@@ -1,0 +1,101 @@
+"""Cross-band coherence and phase lag between two aligned light curves."""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+from scipy import signal
+
+from Tools import common
+
+
+def _align(lc1, lc2):
+    dt = max(float(np.median(np.diff(lc1.time))), float(np.median(np.diff(lc2.time))))
+    t0 = max(float(lc1.time[0]), float(lc2.time[0]))
+    t1 = min(float(lc1.time[-1]), float(lc2.time[-1]))
+    grid = np.arange(t0, t1, dt)
+    x = np.interp(grid, lc1.time, lc1.rate)
+    y = np.interp(grid, lc2.time, lc2.rate)
+    return grid, x - np.mean(x), y - np.mean(y), dt
+
+
+def run(lc1, lc2, cfg):
+    grid, x, y, dt = _align(lc1, lc2)
+    if grid.size < 512:
+        raise ValueError("fewer than 512 aligned samples")
+    nperseg = int(min(cfg.get("nperseg", 2048), grid.size // 2))
+    nperseg = max(256, nperseg)
+    fs = 1.0 / dt
+    f, coh = signal.coherence(x, y, fs=fs, nperseg=nperseg, detrend="constant")
+    _, pxy = signal.csd(x, y, fs=fs, nperseg=nperseg, detrend="constant")
+    fmin = float(cfg.get("f_min_hz") or max(1.0 / (grid[-1] - grid[0]), f[1]))
+    fmax = float(cfg.get("f_max_hz") or 0.5 * fs)
+    band = (f >= fmin) & (f <= fmax)
+    if not band.any():
+        raise ValueError("no coherence bins in the requested band")
+    f_peak = cfg.get("frequency_hz")
+    if f_peak is not None:
+        idx = int(np.argmin(np.abs(f - float(f_peak))))
+    else:
+        sub = np.where(band)[0]
+        idx = int(sub[np.argmax(coh[sub])])
+    lag_s = float(np.angle(pxy[idx]) / (2 * np.pi * f[idx])) if f[idx] > 0 else float("nan")
+    payload = {
+        "source_1": cfg.get("source_1"), "source_2": cfg.get("source_2"),
+        "frequency_hz": float(f[idx]),
+        "coherence": float(coh[idx]),
+        "lag_s": lag_s,
+        "lag_deg": float(np.degrees(np.angle(pxy[idx]))),
+        "n_points": int(grid.size), "dt_s": float(dt),
+        "nperseg": nperseg,
+        "band_hz": [fmin, fmax],
+        "note": "lag is positive when source_2 lags source_1 under the CSD convention",
+    }
+    out = Path(cfg["_out"])
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "multiband.json").write_text(json.dumps(payload, indent=2) + "\n")
+    common.save_series(out, "coherence", {"frequency_hz": f, "coherence": coh})
+    if cfg.get("figure", True):
+        try:
+            import matplotlib
+            matplotlib.use("Agg")
+            import matplotlib.pyplot as plt
+            fig, (ax, ax2) = plt.subplots(2, 1, figsize=(7.2, 5.0), dpi=140, sharex=True)
+            ax.plot(f, coh, lw=0.8, color="#334155")
+            ax.axvline(f[idx], color="#0ea5e9", ls="--", lw=1)
+            ax.set_ylabel("coherence")
+            ax2.plot(f, np.degrees(np.angle(pxy)), lw=0.8, color="#f97316")
+            ax2.axvline(f[idx], color="#0ea5e9", ls="--", lw=1)
+            ax2.set_xlabel("Frequency [Hz]")
+            ax2.set_ylabel("cross-spectral phase [deg]")
+            fig.tight_layout()
+            fig.savefig(out / "multiband.png")
+            plt.close(fig)
+        except Exception:
+            pass
+    return payload
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--lc1", required=True)
+    ap.add_argument("--product1", default=None)
+    ap.add_argument("--lc2", required=True)
+    ap.add_argument("--product2", default=None)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--config", default=None)
+    args = ap.parse_args()
+    cfg = common.load_config(args.config)
+    cfg["_out"] = args.out
+    lc1, meta1 = common.load_inputs(args.lc1, args.product1)
+    lc2, meta2 = common.load_inputs(args.lc2, args.product2)
+    cfg["source_1"] = meta1.get("key", lc1.source_key)
+    cfg["source_2"] = meta2.get("key", lc2.source_key)
+    payload = run(lc1, lc2, cfg)
+    print(json.dumps(payload, indent=2))
+
+
+if __name__ == "__main__":
+    main()

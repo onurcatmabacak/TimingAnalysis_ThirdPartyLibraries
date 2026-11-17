@@ -42,32 +42,104 @@ def _write_hendrics_lc(lc, path: Path):
         hdul.append(gti)
 
 
+def _run(cmd, log_path: Path):
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    with open(log_path, "a") as fh:
+        fh.write("$ " + " ".join(cmd) + "\n")
+        fh.write(res.stdout or "")
+        fh.write(res.stderr or "")
+    if res.returncode != 0:
+        raise RuntimeError(f"{cmd[0]} failed: {(res.stderr or res.stdout).strip()[-800:]}")
+    return res
+
+
+def _event_copy(raw: Path, out: Path, meta: dict) -> Path:
+    """Copy the raw event list and put the timing keywords where Stingray reads them."""
+    copy = out / "_hendrics_events.fits"
+    shutil.copyfile(raw, copy)
+    with fits.open(copy, mode="update", memmap=True) as hdul:
+        ev = next((h for h in hdul if h.name.upper() in ("EVENTS", "EVENT")), None)
+        if ev is None or ev.data is None or "TIME" not in ev.columns.names:
+            raise ValueError(f"{raw}: no EVENTS table with TIME")
+        times = np.asarray(ev.data["TIME"], float)
+        hdr = ev.header
+        hdr.setdefault("TSTART", float(np.nanmin(times)))
+        hdr.setdefault("TSTOP", float(np.nanmax(times)))
+        hdr["MJDREF"] = float(meta.get("t0_mjd") or 0.0)
+        hdr["MJDREFI"] = int(float(meta.get("t0_mjd") or 0.0))
+        hdr["MJDREFF"] = 0.0
+        hdr["TIMEUNIT"] = "s"
+        hdr["TIMESYS"] = "TT"
+        hdr.setdefault("TELESCOP", str(meta.get("mission") or "SYNTH").upper())
+        hdr.setdefault("INSTRUME", str(meta.get("instrument") or "SYNTH").upper())
+    return copy
+
+
+def _reduce_events(raw: Path, out: Path, cfg: dict, meta: dict) -> tuple[Path, dict]:
+    """HENreadevents -> HENlcurve -> HENfspec on a real event list."""
+    log = out / "hendrics.log"
+    log.write_text("")
+    evfile = _event_copy(raw, out, meta)
+    _run(["HENreadevents", "--ignore-detectors", str(evfile)], log)
+    evp = sorted(out.glob("*_ev.p"))
+    if not evp:
+        raise RuntimeError("HENreadevents produced no *_ev.p product")
+    for old in out.glob("*_lc.p"):
+        old.unlink()
+    elo, ehi = meta.get("energy_range_kev") or (0.5, 10.0)
+    dt = float(meta.get("bin_time_s") or 0.1)
+    _run(["HENlcurve", "-e", f"{float(elo):g}", f"{float(ehi):g}",
+          "-b", f"{dt:g}", str(sorted(evp)[-1])], log)
+    lc = sorted(out.glob(f"*_E{float(elo):g}-{float(ehi):g}_lc.p")) or sorted(out.glob("*_lc.p"))
+    if not lc:
+        raise RuntimeError("HENlcurve produced no *_lc.p product")
+    fftlen = float(cfg.get("fftlen_s") or 512.0)
+    _run(["HENfspec", "-f", f"{fftlen:g}", "--norm", cfg.get("norm", "rms"),
+          "--kind", "PDS", str(sorted(lc)[-1])], log)
+    pds = sorted(list(out.glob("*_pds.p")) + list(out.glob("*_pds.nc")))
+    if not pds:
+        raise RuntimeError("HENfspec produced no PDS product")
+    kept = out / f"hendrics_pds{pds[-1].suffix}"
+    shutil.copyfile(pds[-1], kept)
+    # Remove intermediates except the stable copy.
+    for pat in ("_hendrics_events*", "*_ev.p", "*_lc.p"):
+        for tmp in out.glob(pat):
+            if tmp.is_dir():
+                shutil.rmtree(tmp, ignore_errors=True)
+            else:
+                tmp.unlink()
+    return kept, {"event_path": True, "fftlen_s": fftlen,
+                  "reduction": "HENreadevents -> HENlcurve -> HENfspec"}
+
+
 def run(lc, meta, cfg, warnings):
     from hendrics.io import load_pds
 
     out = Path(cfg["_out"])
-    fftlen = float(cfg.get("fftlen_s") or max(64.0, min(512.0, lc.duration / 8.0)))
-    fftlen = min(fftlen, lc.duration)
     norm = cfg.get("norm", "rms")
-    lcfile = out / "_hendrics_input.fits"
-    _write_hendrics_lc(lc, lcfile)
+    raw_events = meta.get("raw_events")
+    raw = common.ROOT / raw_events if raw_events else None
+    reduction = {"event_path": False, "reduction": "HENfspec on canonical light curve"}
 
-    for old in out.glob("*_pds.p"):
-        old.unlink()
-    for old in out.glob("*_pds.nc"):
-        old.unlink()
+    if raw and raw.exists() and cfg.get("event_path", True):
+        pds_path, reduction = _reduce_events(raw, out, cfg, meta)
+        fftlen = reduction["fftlen_s"]
+    else:
+        if raw_events and not raw.exists():
+            warnings.append(f"raw_events not found ({raw_events}); using the canonical light curve")
+        fftlen = float(cfg.get("fftlen_s") or max(64.0, min(512.0, lc.duration / 8.0)))
+        fftlen = min(fftlen, lc.duration)
+        lcfile = out / "_hendrics_input.fits"
+        _write_hendrics_lc(lc, lcfile)
+        for old in list(out.glob("*_pds.p")) + list(out.glob("*_pds.nc")):
+            old.unlink()
+        _run(["HENfspec", "-f", f"{fftlen:g}", "--norm", norm, "--kind", "PDS",
+              "--bintime", f"{lc.dt:g}", str(lcfile)], out / "hendrics.log")
+        candidates = sorted(list(out.glob("*_pds.p")) + list(out.glob("*_pds.nc")))
+        if not candidates:
+            raise RuntimeError("HENfspec produced no *_pds.p/nc product")
+        pds_path = candidates[-1]
 
-    cmd = ["HENfspec", "-f", f"{fftlen:g}", "--norm", norm, "--kind", "PDS",
-           "--bintime", f"{lc.dt:g}", str(lcfile)]
-    res = subprocess.run(cmd, capture_output=True, text=True)
-    (out / "hendrics.log").write_text((res.stdout or "") + "\n" + (res.stderr or ""))
-    if res.returncode != 0:
-        raise RuntimeError(f"HENfspec failed: {res.stderr.strip()[-800:]}")
-
-    candidates = sorted(list(out.glob("*_pds.p")) + list(out.glob("*_pds.nc")))
-    if not candidates:
-        raise RuntimeError("HENfspec produced no *_pds.p/nc product")
-    pds_path = candidates[-1]
     ps = load_pds(str(pds_path))
     freq = np.asarray(ps.freq, float)
     power = np.asarray(ps.power, float)
@@ -93,9 +165,9 @@ def run(lc, meta, cfg, warnings):
     peaks = statistics.cluster_peaks(freq, power, n_max=int(cfg.get("n_candidates", 5)))
     best = dict(summary)
     best["power"] = float(power[np.argmin(np.abs(freq - q["f0"]))]) if np.isfinite(q["f0"]) else None
-    # Keep the upstream PDS product, remove HENDRICS' temporary input tree.
     kept = out / f"hendrics_pds{pds_path.suffix}"
-    shutil.copyfile(pds_path, kept)
+    if pds_path.resolve() != kept.resolve():
+        shutil.copyfile(pds_path, kept)
     for tmp in out.glob("_hendrics_input*"):
         if tmp.is_dir():
             shutil.rmtree(tmp, ignore_errors=True)
@@ -114,10 +186,11 @@ def run(lc, meta, cfg, warnings):
             art["figure"] = fig
     return {
         "method": {
-            "name": "HENDRICS HENfspec (PDS) + shared Lorentzian fit",
+            "name": "HENDRICS (PDS) + shared Lorentzian fit",
             "normalization": norm, "fftlen_s": fftlen, "n_segments": m,
             "frequency_grid": {"f_min_hz": fmin, "f_max_hz": fmax, "n": int(freq.size)},
             "significance": "boundary-corrected likelihood ratio + Delta BIC",
+            **reduction,
         },
         "qpo": {"detected": bool(summary["detected"]), "n_candidates": len(peaks),
                 "best": best,

@@ -78,6 +78,8 @@ def plan(source_key: str, *, goal: str = "auto", include_expensive: bool = False
     band = _norm_band(src.get("band") or product.get("band"))
     cls = (src.get("class") or product.get("class") or "any").lower()
     regular = bool(product.get("regular", False))
+    gapped = bool(product.get("gapped_regular", False))
+    regular_like = regular or gapped
     n = int(product.get("n_points") or 0)
     duration = float(product.get("duration_s") or 0)
     dt = float(product.get("dt_median_s") or 0)
@@ -97,10 +99,12 @@ def plan(source_key: str, *, goal: str = "auto", include_expensive: bool = False
             reasons.append(f"band {band} not supported")
         if cls not in tool.object_classes and "any" not in tool.object_classes:
             reasons.append(f"object class {cls} not in {tool.object_classes}")
-        need = "regular" if regular else "uneven"
+        need = "regular" if regular_like else "uneven"
         if need not in tool.sampling and "both" not in tool.sampling:
             reasons.append(f"requires {tool.sampling}, data are {need}")
-        if tool.family in ("fourier", "bayes") and not regular:
+        if gapped and tool.name == "bayes_lorentz":
+            reasons.append("gapped PDS evidence is not implemented")
+        if tool.family in ("fourier", "bayes") and not regular_like:
             reasons.append("Fourier/Bayes PDS tool without regular sampling")
         if tool.family in ("fourier", "bayes") and n < 256:
             reasons.append("fewer than 256 bins")
@@ -149,7 +153,8 @@ def plan(source_key: str, *, goal: str = "auto", include_expensive: bool = False
                    "instrument": src.get("instrument"), "reference": src.get("reference"),
                    "expected_qpo_hz": expected},
         "data": {
-            "regular_sampling": regular, "n_points": n, "duration_s": duration,
+            "regular_sampling": regular, "gapped_regular": gapped,
+            "n_points": n, "duration_s": duration,
             "dt_s": dt, "f_min_hz": f_min, "f_max_hz": f_max,
             "nyquist_hz": (0.5 / dt) if dt else None,
             "prepared": prod_path.exists(),

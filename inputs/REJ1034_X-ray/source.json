@@ -1,0 +1,23 @@
+{
+  "key": "REJ1034_X-ray",
+  "name": "RE J1034+396",
+  "class": "agn",
+  "subclass": "NLS1",
+  "band": "X-ray",
+  "instrument": "XMM-Newton EPIC-pn",
+  "obs_id": "0865010101",
+  "reference": "XMM-Newton PPS source light curve; QPO reported by Gierlinski et al. 2008",
+  "files": {"lightcurve": "raw/pn_lc.fits"},
+  "ingest": {
+    "kind": "lightcurve",
+    "lightcurve_hdu": "RATE",
+    "rate_column": "RATE",
+    "error_column": "ERROR",
+    "time_unit_seconds": true
+  },
+  "expected_qpo_hz": 0.00027,
+  "analysis": {
+    "pds_lorentz": {"config": "configs/pds_lorentz/xmm.json"},
+    "stingray_pds": {"config": "configs/pds_lorentz/xmm.json"}
+  }
+}

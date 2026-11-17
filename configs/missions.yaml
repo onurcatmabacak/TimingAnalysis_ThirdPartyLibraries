@@ -1,0 +1,9 @@
+# Mission PI-channel calibration used by pipeline/ingest.py.
+# A source manifest can override with ingest.pi_scale_kev or ingest.mission.
+nicer:  {pi_scale_kev: 0.01,  energy_min_kev: 0.2, energy_max_kev: 12.0}
+xmm:    {pi_scale_kev: 0.001, energy_min_kev: 0.2, energy_max_kev: 15.0}
+nustar: {pi_scale_kev: 0.04,  energy_min_kev: 3.0, energy_max_kev: 79.0}
+swift:  {pi_scale_kev: 0.01,  energy_min_kev: 0.2, energy_max_kev: 10.0}
+rxte:   {pi_scale_kev: null}   # response-dependent; use EBOUNDS or an override
+hxmt:   {pi_scale_kev: null}   # instrument-dependent
+chandra:{pi_scale_kev: null}   # instrument-dependent

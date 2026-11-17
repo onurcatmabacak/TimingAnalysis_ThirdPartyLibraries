@@ -1,0 +1,22 @@
+{
+  "tool": "pds_lorentz",
+  "source": "REJ1034_X-ray",
+  "runner": "python -m Tools.pds_lorentz.run",
+  "status": "reference",
+  "licence": "BSD-3-Clause (this repository)",
+  "started": 1794951867.0727456,
+  "output": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/pds_lorentz/REJ1034_X-ray",
+  "input": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/work/prepared/REJ1034_X-ray/lightcurve.fits",
+  "input_sha256": "05f97c95989e088fc25de6bb808ed0f70213dd0d36ca4af222cdcbaea527d129",
+  "image": "qpo/pds_lorentz:latest",
+  "image_id": "sha256:7873abcc2710c8839eab180164e004d027ceafa274b77ffb75dae79049a48eab",
+  "command": "docker run --rm --pull never --network none --name qpo-pds_lorentz-c78fb223 --user 1000:1000 -e HOME=/tmp -e MPLCONFIGDIR=/tmp/mpl -e XDG_CACHE_HOME=/tmp/.cache -e QPO_IN_CONTAINER=1 -e OMP_NUM_THREADS=4 -v /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries:/work -w /work qpo/pds_lorentz:latest --lc work/prepared/REJ1034_X-ray/lightcurve.fits --product work/prepared/REJ1034_X-ray/product.json --out outputs/pds_lorentz/REJ1034_X-ray --config configs/pds_lorentz/xmm.json",
+  "kind": "docker",
+  "exit_code": 0,
+  "finished": 1794951873.4200485,
+  "wall_time_s": 6.35,
+  "log": "work/logs/REJ1034_X-ray/pds_lorentz.log",
+  "summary": "outputs/pds_lorentz/REJ1034_X-ray/qpo_summary.json",
+  "envelope_status": "ok",
+  "ok": true
+}

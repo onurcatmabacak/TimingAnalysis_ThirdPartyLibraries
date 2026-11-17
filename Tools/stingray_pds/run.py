@@ -12,15 +12,17 @@ from pipeline import statistics
 def run(lc, meta, cfg, warnings):
     from stingray import AveragedPowerspectrum, Lightcurve
 
-    if not lc.regular:
-        raise ValueError("stingray_pds requires regular sampling")
+    if not lc.regular and not lc.meta.get("gti"):
+        raise ValueError("stingray_pds requires regular sampling or a GTI")
     counts = lc.counts()
     dt = lc.dt
     fmin, fmax = lc.freq_range(cfg.get("f_min_hz"), cfg.get("f_max_hz"))
     n_segments = int(cfg.get("n_segments") or 16)
     n_seg_bins = max(16, int(counts.size // max(n_segments, 1)))
     seg_size = n_seg_bins * dt
-    s_lc = Lightcurve(lc.time, counts, dt=dt)
+    gti = lc.meta.get("gti")
+    s_lc = Lightcurve(lc.time, counts, dt=dt,
+                      gti=np.asarray(gti, float) if gti else None)
     ps = AveragedPowerspectrum(lc=s_lc, segment_size=seg_size, norm="frac")
     freq = np.asarray(ps.freq, float)
     power = np.asarray(ps.power, float)

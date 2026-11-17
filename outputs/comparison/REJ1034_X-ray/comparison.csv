@@ -1,0 +1,3 @@
+rank,tool,family,detected,frequency_hz,frequency_err_hz,offset_resolution,significance_sigma,log10_fap,delta_bic,log_bayes_factor,wall_time_s
+1,pds_lorentz,fourier,False,0.007021124613217369,0.000360480665923609,,2.2147944403812856,-1.5722838697627162,-4.5710081172687715,,2.8324
+2,stingray_pds,fourier,False,0.006901029830434889,0.0001645260921497882,,2.5416545507321957,-1.957309700053009,-2.399755959512497,,2.9729

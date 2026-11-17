@@ -63,5 +63,6 @@ budget; increase them only if the formatter has not produced `ANSWER.md`.
 - `VERIFICATION.md` — the formal evaluation (if an answer template exists).
 
 The committed [`docs/research/physics_intern_audit.md`](../docs/research/physics_intern_audit.md)
-is the surveyor/planner output from a bounded run.  It is labelled as a plan,
-not a result.
+is the surveyor/planner output from a bounded run.  The production audit answer
+is [`docs/research/physics_intern_production_answer.md`](../docs/research/physics_intern_production_answer.md);
+both are labelled as research notes, not results.

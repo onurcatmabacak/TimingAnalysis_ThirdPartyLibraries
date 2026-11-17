@@ -142,7 +142,7 @@ The comparator (`pipeline/compare_qpo_tools.py`) defines:
 
 ```python
 detected = summary["qpo"]["detected"] and (
-    (log_bayes_factor is not None and log_bayes_factor >= 2.5) or
+    (log_bayes_factor is not None and log_bayes_factor >= 5) or
     (significance_sigma is not None and significance_sigma >= 3.0)
 )
 ```

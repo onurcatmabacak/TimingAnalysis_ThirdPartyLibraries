@@ -1,0 +1,11 @@
+{
+  "files": [
+    {
+      "path": "inputs/S5_0716_optical/raw/tess2019357164649-s0020-0000000147792586-0165-s_lc.fits",
+      "provider": "mast_tess",
+      "target": "S5 0716+714",
+      "uri": "mast:TESS/product/tess2019357164649-s0020-0000000147792586-0165-s_lc.fits",
+      "size_bytes": 1926720
+    }
+  ]
+}

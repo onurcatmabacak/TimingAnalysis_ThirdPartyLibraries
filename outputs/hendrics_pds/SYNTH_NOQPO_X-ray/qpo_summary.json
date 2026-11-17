@@ -17,12 +17,13 @@
     "null_model": "auto"
   },
   "environment": {
-    "host": "bb7d9ed29791",
+    "host": "ab68224f5506",
     "numpy": "1.26.4",
     "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
     "python": "3.12.16"
   },
   "method": {
+    "event_path": false,
     "fftlen_s": 512.0,
     "frequency_grid": {
       "f_max_hz": 4.998046874981817,
@@ -30,8 +31,9 @@
       "n": 2559
     },
     "n_segments": 39,
-    "name": "HENDRICS HENfspec (PDS) + shared Lorentzian fit",
+    "name": "HENDRICS (PDS) + shared Lorentzian fit",
     "normalization": "rms",
+    "reduction": "HENfspec on canonical light curve",
     "significance": "boundary-corrected likelihood ratio + Delta BIC"
   },
   "model": {
@@ -79,11 +81,11 @@
     }
   },
   "performance": {
-    "cpu_time_s": 4.9672,
+    "cpu_time_s": 5.0302,
     "intra_object_parallel": false,
-    "max_rss_mb": 184.3,
+    "max_rss_mb": 184.2,
     "threads": 4,
-    "wall_time_s": 8.435
+    "wall_time_s": 8.5252
   },
   "qpo": {
     "best": {
@@ -139,8 +141,10 @@
     "energy_range_kev": null,
     "expected_qpo_hz": null,
     "gap_fraction": 0.0,
+    "gapped_regular": false,
     "instrument": "synthetic",
     "key": "SYNTH_NOQPO_X-ray",
+    "n_gti": null,
     "n_points": 200000,
     "name": "SYNTH_NOQPO_X-ray",
     "obs_id": null,

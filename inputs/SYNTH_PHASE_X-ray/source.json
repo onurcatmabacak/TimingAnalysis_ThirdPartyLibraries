@@ -1,0 +1,27 @@
+{
+  "band": "X-ray",
+  "class": "bh_lmxb",
+  "expected_qpo_hz": 1.5,
+  "files": {
+    "events": "raw/events.fits"
+  },
+  "ingest": {
+    "bin_time_s": 0.1,
+    "energy_max_kev": 10.0,
+    "energy_min_kev": 0.5,
+    "kind": "events",
+    "mission": "nicer"
+  },
+  "instrument": "NICER-like synthetic",
+  "key": "SYNTH_PHASE_X-ray",
+  "mission": "nicer",
+  "name": "SYNTH_PHASE",
+  "reference": "pipeline/simulate_events.py",
+  "synthetic": true,
+  "truth": {
+    "hard_rms": 0.1,
+    "lag_cycles": 0.1,
+    "qpo_freq_hz": 1.5,
+    "soft_rms": 0.3
+  }
+}

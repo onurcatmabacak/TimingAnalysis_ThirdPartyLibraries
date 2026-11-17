@@ -49,6 +49,11 @@ def _command(tool, lc_path, product_path, out_dir, config, name):
         "-e", "XDG_CACHE_HOME=/tmp/.cache", "-e", "QPO_IN_CONTAINER=1",
         "-e", f"OMP_NUM_THREADS={tool_capabilities.threads_for(tool)}",
         "-v", f"{io_layout.ROOT}:/work", "-w", "/work",
+    ]
+    caldb = os.environ.get("QPO_CALDB")
+    if caldb:
+        cmd += ["-v", f"{caldb}:/caldb:ro", "-e", "CALDB=/caldb"]
+    cmd += [
         image,
         "--lc", rel(lc_path), "--product", rel(product_path), "--out", rel(out_dir),
     ]
@@ -68,7 +73,9 @@ def run_one(source_key: str, tool: str, *, force=False, dry_run=False, timeout=3
         prepare(source_key, force=False, quiet=quiet)
     out_dir = io_layout.ensure_output(source_key, tool, clean=force)
     entry = get(tool)
-    cfg_path = io_layout.ROOT / entry.config if entry.config else None
+    analysis = (src.get("analysis") or {}).get(tool, {})
+    cfg_rel = analysis.get("config") or entry.config
+    cfg_path = io_layout.ROOT / cfg_rel if cfg_rel else None
     name = f"qpo-{tool}-{uuid.uuid4().hex[:8]}"
     record = {
         "tool": tool, "source": source_key, "runner": entry.runner, "status": entry.status,

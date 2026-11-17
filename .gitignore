@@ -28,3 +28,13 @@ outputs/*/*/simulated_lightcurve.fits
 
 outputs/*/*/_hendrics_input*
 outputs/*/*/*.p
+
+inputs/SMOKE_*
+outputs/*/SMOKE_*
+outputs/comparison/SMOKE_*
+outputs/scores/SMOKE_*
+outputs/upper_limits/SMOKE_*
+outputs/report/SMOKE_*
+
+outputs/*/*/window.csv
+outputs/*/*/vmd4qpo_mode.csv

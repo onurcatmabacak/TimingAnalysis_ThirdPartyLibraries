@@ -1,0 +1,22 @@
+{
+  "tool": "astropy_lsp",
+  "source": "S5_0716_optical",
+  "runner": "python -m Tools.astropy_lsp.run",
+  "status": "local",
+  "licence": "BSD-3-Clause",
+  "started": 1794951803.3424387,
+  "output": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/astropy_lsp/S5_0716_optical",
+  "input": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/work/prepared/S5_0716_optical/lightcurve.fits",
+  "input_sha256": "4e57aba75517ca549e95968f762974ebbc10db51eabc0c7ad9432fc45773ca33",
+  "image": "qpo/astropy_lsp:latest",
+  "image_id": "sha256:e6a42b59171996d3e81aa19e6ff93b6e05ac878c07fa8582e861771d69c2127c",
+  "command": "docker run --rm --pull never --network none --name qpo-astropy_lsp-f93168d5 --user 1000:1000 -e HOME=/tmp -e MPLCONFIGDIR=/tmp/mpl -e XDG_CACHE_HOME=/tmp/.cache -e QPO_IN_CONTAINER=1 -e OMP_NUM_THREADS=2 -v /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries:/work -w /work qpo/astropy_lsp:latest --lc work/prepared/S5_0716_optical/lightcurve.fits --product work/prepared/S5_0716_optical/product.json --out outputs/astropy_lsp/S5_0716_optical --config configs/astropy_lsp/default.json",
+  "kind": "docker",
+  "exit_code": 0,
+  "finished": 1794951812.726754,
+  "wall_time_s": 9.38,
+  "log": "work/logs/S5_0716_optical/astropy_lsp.log",
+  "summary": "outputs/astropy_lsp/S5_0716_optical/qpo_summary.json",
+  "envelope_status": "ok",
+  "ok": true
+}

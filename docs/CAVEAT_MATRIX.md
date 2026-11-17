@@ -22,6 +22,7 @@ tool removes.
 | G12 | **Licences and versions** | low | Third-party codes change; pin versions and check licences before redistribution. |
 | G13 | **Image drift** | medium | `qpo/*:latest` is a local tag.  The image IDs in `docs/image_digests.json` are the provenance; a rebuild can change them. |
 | G14 | **Container-only execution** | low | Runtime is `--network none`; a tool that needs a download at analysis time will fail rather than silently fetch data. |
+| G15 | **Real-data systematics** | high | TESS gaps/window and XMM GTIs are not astrophysical QPOs; the window test and GTI-aware PDS are necessary but not sufficient. |
 
 ## 2. Per-tool caveats
 
@@ -39,26 +40,29 @@ tool removes.
 | `bayes_lorentz` | container | prior-sensitive evidence; PDS decimation for speed; a large Bayes factor is not an astrophysical proof | medium |
 | `emd_hht` | container | mode mixing; EEMD noise realisations; the Monte Carlo null is expensive and coarse | high |
 | `vmd_qpo` | container | `K` and `alpha` must be chosen; low-frequency trends dominate the energy ranking; the centre frequency is not a detection | high |
-| `hendrics_pds` | container | HENfspec on a compatibility FITS; event-list/CALDB path is not covered by this adapter; serial, despite upstream MPI support | medium |
+| `vmd4qpo` | container | needs a PDS target; the IMF-variance Monte Carlo is only 2.1σ on the strong QPO; it is a decomposition, not an independent detection | high |
+| `hendrics_pds` | container | light-curve and event-list paths; event path uses HENreadevents→HENlcurve→HENfspec; CALDB must be mounted via `QPO_CALDB`; serial, despite upstream MPI support | medium |
 | `maltpynt_pds` | external | NuSTAR-specific; CALDB and mission event files required; `--nproc` is batch, not intra-object | medium |
 | `xspec_powspec` | external | large HEASoft install; needs a PHA/response; XSPEC's `powspec` is not a general periodogram | medium |
 | `ghats` | external | ESA registration/download; not redistributed | medium |
 | `qhx` | external | research code; long baselines; pin the commit | high |
 | `qpo_estimation` | external | no licence file upstream; nested sampling is slow; GP assumptions apply | high |
 | `bayespsd` | external | older codebase; validate against `bayes_lorentz` on the same PDS | high |
-| `vmd4qpo` | external | GPL-3.0; not vendored; the local `vmd_qpo` is an independent implementation | medium |
+| `vmd4qpo` | container | GPL-3.0 upstream cloned at a pinned commit; not vendored; the local `vmd_qpo` is an independent implementation | medium |
 | `qpoml` | external | no licence/weights in the snapshot; classifier output is not a physical error | high |
-| `pylcsim` | local | simulation only; never a detector in the comparison table | low |
+| `pylcsim` | container | simulation only; never a detector in the comparison table | low |
+| `phase_resolved` | container | needs an event list and a known frequency; phase-bin exposure is approximated; a drifting QPO smears the curve | medium |
+| `multiband_timing` | container | coherence is not a detection; interpolation can create high-frequency coherence; real simultaneous data are required for a physical lag | medium |
 
 ## 3. What may be claimed
 
 | claim | allowed? | qualification |
 |---|---|---|
 | “A 1.5 Hz QPO is present in the synthetic source” | yes | the injection is known; this validates the pipeline |
-| “All tools agree on 1.5 Hz” | no | 9/13 detected; the spread is 0.10 Hz |
+| “All tools agree on 1.5 Hz” | no | 9/14 detected; the spread is 0.10 Hz |
 | “The best fit is 1.498 Hz” | yes, with context | highest-evidence member; the QPO is broad (Q≈8–16) |
 | “Tool X is the best QPO finder” | no | it depends on band, sampling, rms, red noise, runtime and the control |
-| “The noise control produced no detection” | no | three of thirteen tools produced 3.3–5.3σ candidates at different frequencies; the **consensus** produced none |
+| “The noise control produced no detection” | no | three of fourteen tools produced 3.3–5.3σ candidates at different frequencies; the **consensus** produced none |
 | “This method is significant at 5σ” | only with a null | name the null and the trials penalty |
 | “This is a new astrophysical QPO” | not from this repository alone | needs real data, repetition, independent bands and a physical model |
 

@@ -24,4 +24,5 @@ exec docker run --rm --network none \
   -e QPO_IN_CONTAINER=1 \
   -e "OMP_NUM_THREADS=${OMP_NUM_THREADS:-1}" \
   -v "${ROOT}:/work" -w /work \
+  ${QPO_CALDB:+-v "${QPO_CALDB}:/caldb:ro" -e CALDB=/caldb} \
   "$IMAGE" "$@"

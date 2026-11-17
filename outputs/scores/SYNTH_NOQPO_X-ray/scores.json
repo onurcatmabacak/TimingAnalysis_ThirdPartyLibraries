@@ -6,10 +6,10 @@
     "truth_hz": null,
     "truth_rms": null,
     "frequency_resolution_hz": 5.000025000125e-05,
-    "n_tools": 13,
-    "n_matched": 10,
+    "n_tools": 14,
+    "n_matched": 11,
     "n_false_positives": 3,
-    "false_positive_rate": 0.23076923076923078,
+    "false_positive_rate": 0.21428571428571427,
     "best_tool": null,
     "best_frequency_hz": null
   },
@@ -30,7 +30,7 @@
       "log_bayes_factor": null,
       "rms_fraction": 0.006344892712124087,
       "abs_rms_error": 0.006344892712124087,
-      "wall_time_s": 3.883,
+      "wall_time_s": 4.2233,
       "rank": 1
     },
     {
@@ -49,7 +49,7 @@
       "log_bayes_factor": null,
       "rms_fraction": 0.006271591405298515,
       "abs_rms_error": 0.006271591405298515,
-      "wall_time_s": 4.1763,
+      "wall_time_s": 4.6831,
       "rank": 2
     },
     {
@@ -68,7 +68,7 @@
       "log_bayes_factor": null,
       "rms_fraction": null,
       "abs_rms_error": null,
-      "wall_time_s": 76.1874,
+      "wall_time_s": 75.6264,
       "rank": 3
     },
     {
@@ -87,7 +87,7 @@
       "log_bayes_factor": null,
       "rms_fraction": null,
       "abs_rms_error": null,
-      "wall_time_s": 49.7597,
+      "wall_time_s": 50.6529,
       "rank": 4
     },
     {
@@ -106,7 +106,7 @@
       "log_bayes_factor": null,
       "rms_fraction": null,
       "abs_rms_error": null,
-      "wall_time_s": 79.9893,
+      "wall_time_s": 78.7677,
       "rank": 5
     },
     {
@@ -125,7 +125,7 @@
       "log_bayes_factor": null,
       "rms_fraction": 0.003146882489951128,
       "abs_rms_error": 0.003146882489951128,
-      "wall_time_s": 8.435,
+      "wall_time_s": 8.5252,
       "rank": 6
     },
     {
@@ -144,8 +144,27 @@
       "log_bayes_factor": null,
       "rms_fraction": 0.1708995144592138,
       "abs_rms_error": 0.1708995144592138,
-      "wall_time_s": 10.6869,
+      "wall_time_s": 10.8923,
       "rank": 7
+    },
+    {
+      "source": "SYNTH_NOQPO_X-ray",
+      "control": true,
+      "tool": "vmd4qpo",
+      "family": "decomposition",
+      "truth_hz": 1.5,
+      "frequency_hz": 2.7879999999898573,
+      "abs_df_hz": null,
+      "abs_df_resolution": null,
+      "matched": true,
+      "detected": false,
+      "significance_sigma": 0.0,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "rms_fraction": 0.11399466498743656,
+      "abs_rms_error": 0.11399466498743656,
+      "wall_time_s": 8.9814,
+      "rank": 8
     },
     {
       "source": "SYNTH_NOQPO_X-ray",
@@ -163,8 +182,8 @@
       "log_bayes_factor": null,
       "rms_fraction": null,
       "abs_rms_error": null,
-      "wall_time_s": 16.9175,
-      "rank": 8
+      "wall_time_s": 17.0465,
+      "rank": 9
     },
     {
       "source": "SYNTH_NOQPO_X-ray",
@@ -182,8 +201,8 @@
       "log_bayes_factor": -0.3463391757567251,
       "rms_fraction": 0.001072537858629815,
       "abs_rms_error": 0.001072537858629815,
-      "wall_time_s": 45.6174,
-      "rank": 9
+      "wall_time_s": 50.4954,
+      "rank": 10
     },
     {
       "source": "SYNTH_NOQPO_X-ray",
@@ -201,8 +220,8 @@
       "log_bayes_factor": null,
       "rms_fraction": null,
       "abs_rms_error": null,
-      "wall_time_s": 55.6216,
-      "rank": 10
+      "wall_time_s": 57.7451,
+      "rank": 11
     },
     {
       "source": "SYNTH_NOQPO_X-ray",
@@ -220,8 +239,8 @@
       "log_bayes_factor": null,
       "rms_fraction": null,
       "abs_rms_error": null,
-      "wall_time_s": 4.4076,
-      "rank": 11
+      "wall_time_s": 4.5785,
+      "rank": 12
     },
     {
       "source": "SYNTH_NOQPO_X-ray",
@@ -239,8 +258,8 @@
       "log_bayes_factor": null,
       "rms_fraction": 0.00640706306795897,
       "abs_rms_error": 0.00640706306795897,
-      "wall_time_s": 50.039,
-      "rank": 12
+      "wall_time_s": 59.9606,
+      "rank": 13
     },
     {
       "source": "SYNTH_NOQPO_X-ray",
@@ -258,8 +277,8 @@
       "log_bayes_factor": null,
       "rms_fraction": null,
       "abs_rms_error": null,
-      "wall_time_s": 16.9999,
-      "rank": 13
+      "wall_time_s": 17.1176,
+      "rank": 14
     }
   ]
 }

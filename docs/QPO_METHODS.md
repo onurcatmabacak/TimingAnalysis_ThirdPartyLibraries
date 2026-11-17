@@ -204,7 +204,7 @@ Tools handle this differently:
   post-trial p-value, but it is also not immune to a flexible alternative.
 
 This repository's comparator applies a **uniform** threshold: the tool's own
-`detected` flag, plus 3σ or log Bayes factor ≥ 2.5, plus at least two
+`detected` flag, plus 3σ or log Bayes factor ≥ 5, plus at least two
 independent method families for a consensus.  The last condition is the
 strongest defence against a single-method false positive.
 
@@ -218,7 +218,7 @@ always find a “QPO” at the lowest frequency.  Three defences:
 3. Run the same method on a pure-noise control with the same sampling and
    count rate; if the control also “detects”, the method is not calibrated.
 
-`SYNTH_NOQPO-X-ray` is that control.  In the committed run, three of thirteen tools
+`SYNTH_NOQPO_X-ray` is that control.  In the committed run, three of fourteen tools
 produced 3.3–5.3σ candidates at different frequencies and none produced a
 consensus — which is the expected behaviour, not a failure of the framework.
 

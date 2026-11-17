@@ -28,8 +28,10 @@ TimingAnalysis_ThirdPartyLibraries/
 ├── pipeline/
 │   ├── io_layout.py                 # canonical paths
 │   ├── ingest.py                    # FITS event lists and light curves
+│   ├── missions.py                  # PI→keV and mission energy defaults
 │   ├── prepare_inputs.py            # raw -> canonical light curve
-│   ├── simulate.py                  # synthetic QPO sources
+│   ├── simulate.py                  # synthetic QPO light curves
+│   ├── simulate_events.py           # energy-dependent synthetic event lists
 │   ├── tool_registry.py             # the tool matrix (single vocabulary)
 │   ├── tool_capabilities.py         # threads, long runs, GPU
 │   ├── plan_analysis.py             # data-aware method recommendation
@@ -37,6 +39,10 @@ TimingAnalysis_ThirdPartyLibraries/
 │   ├── collect_results.py           # aggregate envelopes
 │   ├── compare_qpo_tools.py         # uniform thresholds, clustering, best fit
 │   ├── score_fits.py                # injection/recovery
+│   ├── upper_limits.py              # 90% rms limits for non-detections
+│   ├── run_multiband.py             # cross-band coherence container
+│   ├── autonomous.py                # fetch→prepare→plan→run→report
+│   ├── smoke_test.py                # Docker CI smoke test
 │   ├── make_report.py               # HTML/Markdown report
 │   ├── validate_outputs.py          # JSON schema + physics sanity
 │   ├── research_query.py            # bounded physics-intern run (optional)
@@ -51,6 +57,9 @@ TimingAnalysis_ThirdPartyLibraries/
 │   ├── base/Dockerfile              # shared pinned Python stack
 │   ├── <tool>/run.py                # one adapter per method
 │   ├── <tool>/Dockerfile            # one image per tool
+│   ├── phase_resolved/              # phase-resolved spectral timing
+│   ├── multiband_timing/            # cross-band coherence/lag
+│   ├── vmd4qpo/                     # upstream VMD, pinned clone
 │   └── <tool>/README.md             # build/run/caveat notes
 ├── pipeline/runners/
 │   ├── build_images.sh              # base + every tool image

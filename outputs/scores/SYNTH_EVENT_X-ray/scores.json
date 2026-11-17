@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "summary": {
+    "source": "SYNTH_EVENT_X-ray",
+    "control": "injected_qpo",
+    "truth_hz": 1.5,
+    "truth_rms": 0.2,
+    "frequency_resolution_hz": 0.001000100010001,
+    "n_tools": 1,
+    "n_matched": 1,
+    "n_false_positives": null,
+    "false_positive_rate": null,
+    "best_tool": "hendrics_pds",
+    "best_frequency_hz": 1.5000189931492396
+  },
+  "tools": [
+    {
+      "source": "SYNTH_EVENT_X-ray",
+      "control": false,
+      "tool": "hendrics_pds",
+      "family": "fourier",
+      "truth_hz": 1.5,
+      "frequency_hz": 1.5000189931492396,
+      "abs_df_hz": 1.8993149239587837e-05,
+      "abs_df_resolution": 0.01899124992466388,
+      "matched": true,
+      "detected": true,
+      "significance_sigma": 37.06578788077213,
+      "delta_bic": 1882.3646837842825,
+      "log_bayes_factor": null,
+      "rms_fraction": 0.10327101189761148,
+      "abs_rms_error": 0.09672898810238853,
+      "wall_time_s": 16.4742,
+      "rank": 1
+    }
+  ]
+}

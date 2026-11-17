@@ -52,8 +52,11 @@ def _psd_model(freq, *, red_rms, beta, f_min, qpo_freq, qpo_rms, qpo_hwhm):
 
 def simulate(*, duration=10000.0, dt=0.1, mean_rate=100.0, red_rms=0.05, beta=1.5,
              qpo_freq=1.5, qpo_rms=0.15, qpo_q=8.0, sampling="regular", n_points=None,
-             gap_fraction=0.0, seed=42, poisson=True):
+             gap_fraction=0.0, seed=42, noise_seed=None, poisson=True):
     rng = np.random.default_rng(seed)
+    # The signal phases use ``seed``; sampling and Poisson noise can use an
+    # independent stream so two bands share a QPO but not the photon noise.
+    rng_noise = rng if noise_seed is None else np.random.default_rng(noise_seed)
     n = max(64, int(round(duration / dt)))
     freq = np.fft.rfftfreq(n, d=dt)
     f_min = max(1.0 / duration, freq[1])
@@ -74,16 +77,16 @@ def simulate(*, duration=10000.0, dt=0.1, mean_rate=100.0, red_rms=0.05, beta=1.
     t = np.arange(n) * dt
     if sampling == "uneven":
         m = int(n_points or max(64, n // 5))
-        tu = np.sort(rng.uniform(0, duration, m))
+        tu = np.sort(rng_noise.uniform(0, duration, m))
         rate_u = np.interp(tu, t, rate)
         t, rate = tu, rate_u
     elif gap_fraction > 0:
-        keep = rng.uniform(0, 1, n) > gap_fraction
+        keep = rng_noise.uniform(0, 1, n) > gap_fraction
         t, rate = t[keep], rate[keep]
 
     rate = np.clip(rate, 0.0, None)
     if poisson:
-        counts = rng.poisson(np.maximum(rate * dt, 0.0)).astype(float)
+        counts = rng_noise.poisson(np.maximum(rate * dt, 0.0)).astype(float)
         rate_out = counts / dt
         error = np.sqrt(np.maximum(counts, 1.0)) / dt
     else:
@@ -100,7 +103,7 @@ def simulate(*, duration=10000.0, dt=0.1, mean_rate=100.0, red_rms=0.05, beta=1.
             "qpo_q": float(qpo_q), "qpo_fwhm_hz": float(2 * qpo_hwhm),
             "red_rms": float(red_rms), "beta": float(beta),
             "mean_rate": float(mean_rate), "duration_s": float(duration),
-            "dt_s": float(dt), "sampling": sampling, "seed": int(seed),
+            "dt_s": float(dt), "sampling": sampling, "seed": int(seed), "noise_seed": (int(noise_seed) if noise_seed is not None else int(seed)),
             "poisson": bool(poisson),
             "injected": bool(qpo_rms > 0),
         },
@@ -180,6 +183,7 @@ def main():
     ap.add_argument("--n-points", type=int, default=None)
     ap.add_argument("--gap-fraction", type=float, default=0.0)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--noise-seed", type=int, default=None)
     ap.add_argument("--class", dest="cls", default="bh_lmxb")
     ap.add_argument("--band", default="X-ray")
     args = ap.parse_args()
@@ -191,7 +195,7 @@ def main():
     sim = simulate(duration=args.duration, dt=args.dt, mean_rate=args.mean_rate,
                    red_rms=args.red_rms, beta=args.beta, qpo_freq=qpo_freq,
                    qpo_rms=args.qpo_rms, qpo_q=args.qpo_q, sampling=args.sampling,
-                   n_points=args.n_points, gap_fraction=args.gap_fraction, seed=args.seed)
+                   n_points=args.n_points, gap_fraction=args.gap_fraction, seed=args.seed, noise_seed=args.noise_seed)
     p = write_prepared(args.key, sim, cls=args.cls, band=args.band)
     print(json.dumps({k: p[k] for k in ("key", "n_points", "duration_s", "dt_median_s",
                                         "regular", "expected_qpo_hz")}, indent=2))

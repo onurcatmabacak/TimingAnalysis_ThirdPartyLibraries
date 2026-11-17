@@ -46,6 +46,8 @@ def build(source_key: str) -> dict:
     else:
         comp = json.loads(comp_path.read_text())
     score = json.loads(score_path.read_text()) if score_path.exists() else None
+    limits_path = io_layout.OUTPUT_ROOT / "upper_limits" / source_key / "upper_limits.json"
+    limits = json.loads(limits_path.read_text()) if limits_path.exists() else None
     product = {}
     p = io_layout.prepared_dir(source_key) / "product.json"
     if p.exists():
@@ -90,6 +92,15 @@ def build(source_key: str) -> dict:
     if score_rows:
         md += ["", "## Injection-recovery score", "",
                _md_table(score_rows, ["rank", "tool", "matched", "f [Hz]", "|Δf|/(1/T)", "|Δrms|", "time [s]"])]
+    limit_rows = []
+    if limits:
+        limit_rows = [[r.get("tool"), _fmt(r.get("frequency_hz"), 5),
+                       _fmt(r.get("rms_fraction_90"), 4), _fmt(r.get("fwhm_hz"), 3),
+                       "yes" if r.get("detected") else "no"]
+                      for r in limits.get("results", []) if "error" not in r]
+        if limit_rows:
+            md += ["", "## 90% upper limits (fractional rms)", "",
+                   _md_table(limit_rows, ["tool", "f [Hz]", "rms90", "FWHM [Hz]", "detected"])]
     if comp["disagreements"]:
         md += ["", "## Disagreements", ""]
         for d in comp["disagreements"]:
@@ -142,6 +153,8 @@ spread {_fmt(summary.get('consensus_spread_hz'), 3)} Hz
 </div>
 <h2>Tool comparison</h2>
 {_table(rows, headers)}
+<h2>90% upper limits</h2>
+{_table(limit_rows, ["tool", "f [Hz]", "rms90", "FWHM [Hz]", "detected"]) if limit_rows else "<p>No upper-limit product.</p>"}
 <h2>Figures</h2>
 {figs}
 <h2>Caveats</h2>

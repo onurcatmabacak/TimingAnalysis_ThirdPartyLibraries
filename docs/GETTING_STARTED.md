@@ -9,7 +9,7 @@ runs in its own image; the host venv only orchestrates.
 ```bash
 uv venv .venv
 uv pip install --python .venv/bin/python -r requirements.txt
-make images        # qpo/base + 14 tool images; first build downloads packages
+make images        # qpo/base + 17 tool images; first build downloads packages
 ```
 
 Python 3.12 and Docker are required.  The host environment has no Stingray,
@@ -20,11 +20,11 @@ GHATS remain external recipes; see [`HEAVY_TOOLS.md`](HEAVY_TOOLS.md).
 
 ```bash
 # 20 ks, 0.1 s bins, a 1.5 Hz QPO with 15 per cent rms and Q=8, no red noise
-python pipeline/simulate.py --key SYNTH_QPO-X-ray --duration 20000 --dt 0.1 \
+python pipeline/simulate.py --key SYNTH_QPO_X-ray --duration 20000 --dt 0.1 \
     --qpo-freq 1.5 --qpo-rms 0.15 --qpo-q 8 --red-rms 0.0 --seed 7
 
-python pipeline/prepare_inputs.py --source SYNTH_QPO-X-ray --force
-python pipeline/plan_analysis.py --source SYNTH_QPO-X-ray
+python pipeline/prepare_inputs.py --source SYNTH_QPO_X-ray --force
+python pipeline/plan_analysis.py --source SYNTH_QPO_X-ray
 ```
 
 The planner prints the data properties and a recommended set.  A typical
@@ -46,11 +46,11 @@ excluded tool and the reason.
 ## 2. Run, compare, report
 
 ```bash
-python pipeline/run_tools.py --source SYNTH_QPO-X-ray --auto --jobs 2
+python pipeline/run_tools.py --source SYNTH_QPO_X-ray --auto --jobs 2
 python pipeline/collect_results.py
-python pipeline/compare_qpo_tools.py --source SYNTH_QPO-X-ray
-python pipeline/score_fits.py --source SYNTH_QPO-X-ray
-python pipeline/make_report.py --source SYNTH_QPO-X-ray
+python pipeline/compare_qpo_tools.py --source SYNTH_QPO_X-ray
+python pipeline/score_fits.py --source SYNTH_QPO_X-ray
+python pipeline/make_report.py --source SYNTH_QPO_X-ray
 python pipeline/validate_outputs.py
 ```
 
@@ -173,7 +173,7 @@ is mandatory; for mHz AGN QPOs it is negligible.
    curve, the envelope, timing and artefact writing.
 3. Add `configs/<name>/default.json`.
 4. Add a caveat and a row to `docs/TOOL_MATRIX.md`.
-5. Run it on `SYNTH_QPO_X-ray` and `SYNTH_NOQPO-X-ray`; a tool that cannot
+5. Run it on `SYNTH_QPO_X-ray` and `SYNTH_NOQPO_X-ray`; a tool that cannot
    recover a strong injected QPO or that fires on pure noise needs a caveat, not
    a headline.
 

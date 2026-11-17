@@ -136,6 +136,37 @@ The repository ships a reproducible benchmark instead of data:
 Generate with `pipeline/simulate.py`; the `truth` block is written to
 `product.json` and used by `score_fits.py`.
 
+## 5b. Automated downloads and the autonomous loop
+
+`pipeline/fetch_data.py` now automates two providers:
+
+```bash
+# TESS 2-minute light curve from MAST
+python pipeline/fetch_data.py --provider mast_tess \
+  --source S5_0716_optical --target "S5 0716+714"
+
+# XMM-Newton PPS TAR -> PN source light curve (deletes the TAR)
+python pipeline/fetch_data.py --provider xmm \
+  --source REJ1034_X-ray --target "RE J1034+396" --max-mb 800
+```
+
+`pipeline/autonomous.py` runs the whole chain:
+
+```bash
+python pipeline/autonomous.py --catalog "S5 0716+714"
+python pipeline/autonomous.py --catalog "OJ 287" --skip-download
+python pipeline/autonomous.py --provider xmm --target "RE J1034+396" --key REJ1034_X-ray
+```
+
+It downloads, prepares, plans, runs the planner's default tools, compares,
+reports and validates.  Real products analysed in this release: TESS OJ 287
+(sector 44), TESS S5 0716+714 (sector 20), XMM-Newton RE J1034+396 (ObsID
+0865010101, EPIC-pn PPS light curve).
+
+Generic HEASARC catalogue queries still return observation directories rather
+than per-file FITS links for several tables; that remains a recipe rather than a
+blind downloader.
+
 ## 6. Data policy
 
 - `inputs/*/raw/` and `work/` are git-ignored.

@@ -1,7 +1,216 @@
 {
   "schema_version": "1.0",
-  "n_rows": 26,
+  "n_rows": 40,
   "rows": [
+    {
+      "source": "OJ287_optical",
+      "tool": "astropy_lsp",
+      "family": "periodogram",
+      "status": "local",
+      "detected": false,
+      "frequency_hz": 3.0449743998998248e-06,
+      "frequency_err_hz": 1.743172255115779e-07,
+      "period_s": 328409.98598638416,
+      "quality_factor": null,
+      "rms_fraction": 0.051648744161703945,
+      "significance_sigma": 0.0,
+      "log10_fap": -300.0,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "wall_time_s": 5.1835,
+      "n_candidates": 5,
+      "warnings": "candidate 3.04497e-06 Hz coincides with the spectral window (ratio 4.52e+04); treat it as sampling structure, not a QPO"
+    },
+    {
+      "source": "OJ287_optical",
+      "tool": "gp_celerite",
+      "family": "gp",
+      "status": "local",
+      "detected": false,
+      "frequency_hz": 3.3841537642331112e-06,
+      "frequency_err_hz": 4.807036596922033e-07,
+      "period_s": 295494.847358572,
+      "quality_factor": null,
+      "rms_fraction": 1.4324472408912528e-05,
+      "significance_sigma": 0.6744897501960817,
+      "log10_fap": -0.3010299956639812,
+      "delta_bic": -28.903745599585818,
+      "log_bayes_factor": null,
+      "wall_time_s": 10.3613,
+      "n_candidates": 1,
+      "warnings": ""
+    },
+    {
+      "source": "OJ287_optical",
+      "tool": "pdm_phase",
+      "family": "periodogram",
+      "status": "reference",
+      "detected": false,
+      "frequency_hz": 1.8670892120601757e-06,
+      "frequency_err_hz": null,
+      "period_s": 535593.0469420817,
+      "quality_factor": null,
+      "rms_fraction": null,
+      "significance_sigma": 2.3337685748071384,
+      "log10_fap": -1.7075701760979363,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "wall_time_s": 35.1542,
+      "n_candidates": 1,
+      "warnings": ""
+    },
+    {
+      "source": "OJ287_optical",
+      "tool": "wwz_libwwz",
+      "family": "wavelet",
+      "status": "local",
+      "detected": true,
+      "frequency_hz": 4.807036596922033e-07,
+      "frequency_err_hz": null,
+      "period_s": 2080283.7254043466,
+      "quality_factor": null,
+      "rms_fraction": null,
+      "significance_sigma": 9.441617370042003,
+      "log10_fap": -20.435252276335117,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "wall_time_s": 21.4329,
+      "n_candidates": 1,
+      "warnings": ""
+    },
+    {
+      "source": "REJ1034_X-ray",
+      "tool": "pds_lorentz",
+      "family": "fourier",
+      "status": "reference",
+      "detected": false,
+      "frequency_hz": 0.007021124613217369,
+      "frequency_err_hz": 0.000360480665923609,
+      "period_s": 142.42732540560317,
+      "quality_factor": 8.251289039816651,
+      "rms_fraction": 0.016817099756563095,
+      "significance_sigma": 2.2147944403812856,
+      "log10_fap": -1.5722838697627162,
+      "delta_bic": -4.5710081172687715,
+      "log_bayes_factor": null,
+      "wall_time_s": 2.8324,
+      "n_candidates": 5,
+      "warnings": "gapped light curve: PDS averaged inside GTIs; no zero filling"
+    },
+    {
+      "source": "REJ1034_X-ray",
+      "tool": "stingray_pds",
+      "family": "fourier",
+      "status": "local",
+      "detected": false,
+      "frequency_hz": 0.006901029830434889,
+      "frequency_err_hz": 0.0001645260921497882,
+      "period_s": 144.9059089108418,
+      "quality_factor": 14.87638364100684,
+      "rms_fraction": 0.0157170237929776,
+      "significance_sigma": 2.5416545507321957,
+      "log10_fap": -1.957309700053009,
+      "delta_bic": -2.399755959512497,
+      "log_bayes_factor": null,
+      "wall_time_s": 2.9729,
+      "n_candidates": 5,
+      "warnings": ""
+    },
+    {
+      "source": "S5_0716_optical",
+      "tool": "astropy_lsp",
+      "family": "periodogram",
+      "status": "local",
+      "detected": false,
+      "frequency_hz": 2.044690388591878e-06,
+      "frequency_err_hz": 1.0627773932276349e-07,
+      "period_s": 489071.6000717705,
+      "quality_factor": null,
+      "rms_fraction": 0.0006042460500454759,
+      "significance_sigma": 0.0,
+      "log10_fap": -300.0,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "wall_time_s": 5.4483,
+      "n_candidates": 5,
+      "warnings": "candidate 2.04469e-06 Hz coincides with the spectral window (ratio 439); treat it as sampling structure, not a QPO"
+    },
+    {
+      "source": "S5_0716_optical",
+      "tool": "gp_celerite",
+      "family": "gp",
+      "status": "local",
+      "detected": false,
+      "frequency_hz": 1.8206909158409368e-06,
+      "frequency_err_hz": 4.3978041445433254e-07,
+      "period_s": 549242.0439402929,
+      "quality_factor": null,
+      "rms_fraction": 2.8876166417680696e-12,
+      "significance_sigma": 0.6744897501960817,
+      "log10_fap": -0.3010299956639812,
+      "delta_bic": -9476.450611872773,
+      "log_bayes_factor": null,
+      "wall_time_s": 5.9001,
+      "n_candidates": 1,
+      "warnings": ""
+    },
+    {
+      "source": "S5_0716_optical",
+      "tool": "pdm_phase",
+      "family": "periodogram",
+      "status": "reference",
+      "detected": false,
+      "frequency_hz": 4.3978041445433254e-07,
+      "frequency_err_hz": null,
+      "period_s": 2273862.0619128128,
+      "quality_factor": null,
+      "rms_fraction": null,
+      "significance_sigma": 2.3337685748071384,
+      "log10_fap": -1.7075701760979363,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "wall_time_s": 39.9695,
+      "n_candidates": 1,
+      "warnings": ""
+    },
+    {
+      "source": "S5_0716_optical",
+      "tool": "wwz_libwwz",
+      "family": "wavelet",
+      "status": "local",
+      "detected": true,
+      "frequency_hz": 4.3978041445433254e-07,
+      "frequency_err_hz": null,
+      "period_s": 2273862.0619128128,
+      "quality_factor": null,
+      "rms_fraction": null,
+      "significance_sigma": 4.239685324357097,
+      "log10_fap": -4.65007523144314,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "wall_time_s": 22.5887,
+      "n_candidates": 1,
+      "warnings": ""
+    },
+    {
+      "source": "SYNTH_EVENT_X-ray",
+      "tool": "hendrics_pds",
+      "family": "fourier",
+      "status": "docker",
+      "detected": true,
+      "frequency_hz": 1.5000189931492396,
+      "frequency_err_hz": 0.0008313219058989285,
+      "period_s": 0.6666582253738891,
+      "quality_factor": 100.0,
+      "rms_fraction": 0.10327101189761148,
+      "significance_sigma": 37.06578788077213,
+      "log10_fap": -300.0,
+      "delta_bic": 1882.3646837842825,
+      "log_bayes_factor": null,
+      "wall_time_s": 16.4742,
+      "n_candidates": 5,
+      "warnings": ""
+    },
     {
       "source": "SYNTH_NOQPO_X-ray",
       "tool": "astropy_lsp",
@@ -17,7 +226,7 @@
       "log10_fap": -3.1201062661058967,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 50.039,
+      "wall_time_s": 59.9606,
       "n_candidates": 5,
       "warnings": ""
     },
@@ -36,7 +245,7 @@
       "log10_fap": null,
       "delta_bic": null,
       "log_bayes_factor": -0.3463391757567251,
-      "wall_time_s": 45.6174,
+      "wall_time_s": 50.4954,
       "n_candidates": 1,
       "warnings": "PDS prefit: detected=False, f0=4.08712 Hz, dBIC=-3.8; adaptive_prior=False; null evidence: logZ=947.69 +/- 0.30 (2150 iterations); qpo evidence: logZ=947.34 +/- 0.31 (2501 iterations, maxiter reached)"
     },
@@ -55,7 +264,7 @@
       "log10_fap": 0.0,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 16.9175,
+      "wall_time_s": 17.0465,
       "n_candidates": 9,
       "warnings": "EEMD used a 4000-point segment of 200000"
     },
@@ -74,7 +283,7 @@
       "log10_fap": -0.30370205741001066,
       "delta_bic": -29.628097672131844,
       "log_bayes_factor": null,
-      "wall_time_s": 10.6869,
+      "wall_time_s": 10.8923,
       "n_candidates": 1,
       "warnings": ""
     },
@@ -93,7 +302,7 @@
       "log10_fap": -0.7035911263406056,
       "delta_bic": -20.56885547078491,
       "log_bayes_factor": null,
-      "wall_time_s": 8.435,
+      "wall_time_s": 8.5252,
       "n_candidates": 5,
       "warnings": ""
     },
@@ -112,7 +321,7 @@
       "log10_fap": -0.8044801891059927,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 79.9893,
+      "wall_time_s": 78.7677,
       "n_candidates": 1,
       "warnings": "PDM decimated by 7 for speed"
     },
@@ -131,7 +340,7 @@
       "log10_fap": -2.7398325882451573,
       "delta_bic": -12.702787425943825,
       "log_bayes_factor": null,
-      "wall_time_s": 3.883,
+      "wall_time_s": 4.2233,
       "n_candidates": 5,
       "warnings": ""
     },
@@ -150,7 +359,7 @@
       "log10_fap": -2.9840317175784374,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 16.9999,
+      "wall_time_s": 17.1176,
       "n_candidates": 5,
       "warnings": ""
     },
@@ -169,7 +378,7 @@
       "log10_fap": null,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 4.4076,
+      "wall_time_s": 4.5785,
       "n_candidates": 1,
       "warnings": ""
     },
@@ -188,8 +397,27 @@
       "log10_fap": -2.6607018857314997,
       "delta_bic": -13.092843841062859,
       "log_bayes_factor": null,
-      "wall_time_s": 4.1763,
+      "wall_time_s": 4.6831,
       "n_candidates": 5,
+      "warnings": ""
+    },
+    {
+      "source": "SYNTH_NOQPO_X-ray",
+      "tool": "vmd4qpo",
+      "family": "decomposition",
+      "status": "docker",
+      "detected": false,
+      "frequency_hz": 2.7879999999898573,
+      "frequency_err_hz": 5.000025000125e-05,
+      "period_s": 0.35868005739011405,
+      "quality_factor": 10.0,
+      "rms_fraction": 0.11399466498743656,
+      "significance_sigma": 0.0,
+      "log10_fap": 0.0,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "wall_time_s": 8.9814,
+      "n_candidates": 1,
       "warnings": ""
     },
     {
@@ -207,7 +435,7 @@
       "log10_fap": -1.3222192947339193,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 49.7597,
+      "wall_time_s": 50.6529,
       "n_candidates": 4,
       "warnings": "VMD used a 20000-point segment of 200000"
     },
@@ -226,7 +454,7 @@
       "log10_fap": 0.0,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 55.6216,
+      "wall_time_s": 57.7451,
       "n_candidates": 1,
       "warnings": ""
     },
@@ -245,7 +473,26 @@
       "log10_fap": -1.3841515311361514,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 76.1874,
+      "wall_time_s": 75.6264,
+      "n_candidates": 1,
+      "warnings": ""
+    },
+    {
+      "source": "SYNTH_PHASE_X-ray",
+      "tool": "phase_resolved",
+      "family": "phase",
+      "status": "reference",
+      "detected": true,
+      "frequency_hz": 1.5,
+      "frequency_err_hz": null,
+      "period_s": 0.6666666666666666,
+      "quality_factor": null,
+      "rms_fraction": 0.2893205053471249,
+      "significance_sigma": 37.06578788077213,
+      "log10_fap": null,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "wall_time_s": 2.1419,
       "n_candidates": 1,
       "warnings": ""
     },
@@ -264,7 +511,7 @@
       "log10_fap": -10.271575008980973,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 49.9582,
+      "wall_time_s": 57.3596,
       "n_candidates": 5,
       "warnings": ""
     },
@@ -283,7 +530,7 @@
       "log10_fap": null,
       "delta_bic": null,
       "log_bayes_factor": 6403.1996502920465,
-      "wall_time_s": 28.8085,
+      "wall_time_s": 31.3299,
       "n_candidates": 1,
       "warnings": "PDS prefit: detected=True, f0=1.49862 Hz, dBIC=9.97e+03; adaptive_prior=True; null evidence: logZ=-5635.66 +/- 0.23 (3001 iterations, maxiter reached); qpo evidence: logZ=767.54 +/- 1.01 (3001 iterations, maxiter reached)"
     },
@@ -302,7 +549,7 @@
       "log10_fap": 0.0,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 16.5049,
+      "wall_time_s": 16.3659,
       "n_candidates": 9,
       "warnings": "EEMD used a 4000-point segment of 200000"
     },
@@ -321,7 +568,7 @@
       "log10_fap": -252.802527392711,
       "delta_bic": 1139.7162993794482,
       "log_bayes_factor": null,
-      "wall_time_s": 11.1391,
+      "wall_time_s": 11.2688,
       "n_candidates": 1,
       "warnings": ""
     },
@@ -340,7 +587,7 @@
       "log10_fap": -300.0,
       "delta_bic": 10129.300787311937,
       "log_bayes_factor": null,
-      "wall_time_s": 8.4033,
+      "wall_time_s": 8.3758,
       "n_candidates": 5,
       "warnings": ""
     },
@@ -359,7 +606,7 @@
       "log10_fap": -1.2304489213782739,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 80.8615,
+      "wall_time_s": 79.9993,
       "n_candidates": 1,
       "warnings": "PDM decimated by 7 for speed"
     },
@@ -378,7 +625,7 @@
       "log10_fap": -300.0,
       "delta_bic": 10174.617419864924,
       "log_bayes_factor": null,
-      "wall_time_s": 4.1019,
+      "wall_time_s": 3.9109,
       "n_candidates": 5,
       "warnings": ""
     },
@@ -397,7 +644,7 @@
       "log10_fap": -7.85265876168836,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 17.0621,
+      "wall_time_s": 16.9422,
       "n_candidates": 5,
       "warnings": ""
     },
@@ -416,7 +663,7 @@
       "log10_fap": null,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 4.0994,
+      "wall_time_s": 4.4428,
       "n_candidates": 1,
       "warnings": ""
     },
@@ -435,8 +682,27 @@
       "log10_fap": -300.0,
       "delta_bic": 10174.745108782561,
       "log_bayes_factor": null,
-      "wall_time_s": 4.3554,
+      "wall_time_s": 4.2491,
       "n_candidates": 5,
+      "warnings": ""
+    },
+    {
+      "source": "SYNTH_QPO_X-ray",
+      "tool": "vmd4qpo",
+      "family": "decomposition",
+      "status": "docker",
+      "detected": false,
+      "frequency_hz": 1.49836582558752,
+      "frequency_err_hz": 5.000025000125e-05,
+      "period_s": 0.6673937585354983,
+      "quality_factor": 11.577736198676588,
+      "rms_fraction": 0.13856758944318268,
+      "significance_sigma": 2.1411981209720183,
+      "log10_fap": -1.4913616938342726,
+      "delta_bic": 10174.617419864924,
+      "log_bayes_factor": null,
+      "wall_time_s": 10.0991,
+      "n_candidates": 1,
       "warnings": ""
     },
     {
@@ -454,7 +720,7 @@
       "log10_fap": -1.3222192947339193,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 50.0156,
+      "wall_time_s": 49.8436,
       "n_candidates": 4,
       "warnings": "VMD used a 20000-point segment of 200000"
     },
@@ -473,7 +739,7 @@
       "log10_fap": -0.3487907117358203,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 55.6587,
+      "wall_time_s": 55.3605,
       "n_candidates": 1,
       "warnings": ""
     },
@@ -492,7 +758,7 @@
       "log10_fap": -3.348769272010382,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 75.2522,
+      "wall_time_s": 76.7277,
       "n_candidates": 1,
       "warnings": ""
     }
@@ -500,11 +766,334 @@
   "envelopes": [
     {
       "tool": "astropy_lsp",
+      "source": "OJ287_optical",
+      "summary": {
+        "artifacts": {
+          "figure": "periodogram.png",
+          "periodogram": "periodogram.csv",
+          "window": "window.csv"
+        },
+        "config": {
+          "_out": "outputs/astropy_lsp/OJ287_optical",
+          "f_max_hz": null,
+          "f_min_hz": null,
+          "fap_method": "baluev",
+          "figure": true,
+          "max_bootstrap_points": 50000,
+          "method": "fast",
+          "n_bootstrap": 20,
+          "n_candidates": 5,
+          "normalization": "standard",
+          "samples_per_peak": 10,
+          "seed": 42
+        },
+        "environment": {
+          "host": "4e8dbcc7de5a",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
+          "python": "3.12.16"
+        },
+        "method": {
+          "frequency_grid": {
+            "f_max_hz": 0.004166260276832453,
+            "f_min_hz": 4.807036596922033e-07,
+            "n": 86661,
+            "samples_per_peak": 10
+          },
+          "name": "Lomb-Scargle (astropy)",
+          "normalization": "standard",
+          "significance": "Baluev analytic FAP + bootstrap",
+          "window_test": {
+            "contaminated": true,
+            "peaks_hz": [
+              6.729851235690847e-07,
+              1.634392442953491e-06,
+              2.595799762337898e-06,
+              2.1150961026456944e-06,
+              1.1536887832612878e-06
+            ],
+            "ratio": 45236.37939077667
+          }
+        },
+        "model": {
+          "alternative": {
+            "amplitude": 11.707328097814253,
+            "name": "single sinusoid"
+          },
+          "comparison": {
+            "delta_bic": null,
+            "fap": 0.0,
+            "note": "Lomb-Scargle FAP is analytic; no red-noise model is fitted"
+          },
+          "null": {
+            "median_power": 1.3539050299013544e-05,
+            "name": "white noise (analytic FAP)"
+          }
+        },
+        "performance": {
+          "cpu_time_s": 7.0813,
+          "intra_object_parallel": false,
+          "max_rss_mb": 159.8,
+          "threads": 2,
+          "wall_time_s": 5.1835
+        },
+        "qpo": {
+          "best": {
+            "delta_bic": null,
+            "detected": false,
+            "frequency_err_hz": 1.743172255115779e-07,
+            "frequency_hz": 3.0449743998998248e-06,
+            "log10_fap": -300.0,
+            "period_err_s": 18800.656448647325,
+            "period_s": 328409.98598638416,
+            "power": 0.2590838736194275,
+            "rms_fraction": 0.051648744161703945,
+            "significance_method": "baluev (window-contaminated)",
+            "significance_sigma": 0.0,
+            "window_contaminated": true,
+            "window_ratio": 45236.37939077667
+          },
+          "candidates": [
+            {
+              "frequency_hz": 3.0284330560608806e-06,
+              "log10_fap": -300.0,
+              "power": 0.2590838736194275,
+              "significance_sigma": 37.06578788077213
+            },
+            {
+              "frequency_hz": 1.44211097907661e-06,
+              "log10_fap": -300.0,
+              "power": 0.16603119702881966,
+              "significance_sigma": 37.06578788077213
+            },
+            {
+              "frequency_hz": 4.470544035137491e-06,
+              "log10_fap": -300.0,
+              "power": 0.11567678228367283,
+              "significance_sigma": 37.06578788077213
+            },
+            {
+              "frequency_hz": 6.729851235690846e-06,
+              "log10_fap": -148.2573712723702,
+              "power": 0.04522321727240005,
+              "significance_sigma": 25.99576940654952
+            },
+            {
+              "frequency_hz": 6.008795746152541e-06,
+              "log10_fap": -143.56520504036567,
+              "power": 0.043869719201073805,
+              "significance_sigma": 25.57741492552633
+            }
+          ],
+          "detected": false,
+          "n_candidates": 5
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "optical",
+          "barycentric": false,
+          "baseline_s": 2080283.7254043466,
+          "class": "agn",
+          "duration_s": 2080283.7254043466,
+          "energy_range_kev": null,
+          "expected_qpo_hz": null,
+          "gap_fraction": 0.0009163503076319301,
+          "gapped_regular": false,
+          "instrument": "TESS",
+          "key": "OJ287_optical",
+          "n_gti": null,
+          "n_points": 15279,
+          "name": "OJ 287",
+          "obs_id": null,
+          "reference": "TESS 2-minute cadence, sector 44",
+          "regular_sampling": false,
+          "sampling_s": 120.01170516887214,
+          "subclass": "blazar"
+        },
+        "status": "ok",
+        "tool": {
+          "family": "periodogram",
+          "licence": "BSD-3-Clause",
+          "name": "astropy_lsp",
+          "source_url": "https://github.com/astropy/astropy",
+          "status": "local",
+          "third_party": true,
+          "version": "7.2.3"
+        },
+        "warnings": [
+          "candidate 3.04497e-06 Hz coincides with the spectral window (ratio 4.52e+04); treat it as sampling structure, not a QPO"
+        ]
+      }
+    },
+    {
+      "tool": "astropy_lsp",
+      "source": "S5_0716_optical",
+      "summary": {
+        "artifacts": {
+          "figure": "periodogram.png",
+          "periodogram": "periodogram.csv",
+          "window": "window.csv"
+        },
+        "config": {
+          "_out": "outputs/astropy_lsp/S5_0716_optical",
+          "f_max_hz": null,
+          "f_min_hz": null,
+          "fap_method": "baluev",
+          "figure": true,
+          "max_bootstrap_points": 50000,
+          "method": "fast",
+          "n_bootstrap": 20,
+          "n_candidates": 5,
+          "normalization": "standard",
+          "samples_per_peak": 10,
+          "seed": 42
+        },
+        "environment": {
+          "host": "7e3ba4af1372",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
+          "python": "3.12.16"
+        },
+        "method": {
+          "frequency_grid": {
+            "f_max_hz": 0.00416669913457893,
+            "f_min_hz": 4.3978041445433254e-07,
+            "n": 94736,
+            "samples_per_peak": 10
+          },
+          "name": "Lomb-Scargle (astropy)",
+          "normalization": "standard",
+          "significance": "Baluev analytic FAP + bootstrap",
+          "window_test": {
+            "contaminated": true,
+            "peaks_hz": [
+              6.156925802360656e-07,
+              1.583209492035597e-06,
+              2.4627703209442624e-06,
+              3.3423311498529274e-06,
+              1.055472994690398e-06
+            ],
+            "ratio": 439.0732159371118
+          }
+        },
+        "model": {
+          "alternative": {
+            "amplitude": 64.01137853873517,
+            "name": "single sinusoid"
+          },
+          "comparison": {
+            "delta_bic": null,
+            "fap": 0.0,
+            "note": "Lomb-Scargle FAP is analytic; no red-noise model is fitted"
+          },
+          "null": {
+            "median_power": 2.688527747759373e-05,
+            "name": "white noise (analytic FAP)"
+          }
+        },
+        "performance": {
+          "cpu_time_s": 7.4772,
+          "intra_object_parallel": false,
+          "max_rss_mb": 160.9,
+          "threads": 2,
+          "wall_time_s": 5.4483
+        },
+        "qpo": {
+          "best": {
+            "delta_bic": null,
+            "detected": false,
+            "frequency_err_hz": 1.0627773932276349e-07,
+            "frequency_hz": 2.044690388591878e-06,
+            "log10_fap": -300.0,
+            "period_err_s": 25420.681934339154,
+            "period_s": 489071.6000717705,
+            "power": 0.2999574662501832,
+            "rms_fraction": 0.0006042460500454759,
+            "significance_method": "baluev (window-contaminated)",
+            "significance_sigma": 0.0,
+            "window_contaminated": true,
+            "window_ratio": 439.0732159371118
+          },
+          "candidates": [
+            {
+              "frequency_hz": 2.0229899064899297e-06,
+              "log10_fap": -300.0,
+              "power": 0.2999574662501832,
+              "significance_sigma": 37.06578788077213
+            },
+            {
+              "frequency_hz": 2.6386824867259954e-06,
+              "log10_fap": -300.0,
+              "power": 0.12115324010977345,
+              "significance_sigma": 37.06578788077213
+            },
+            {
+              "frequency_hz": 3.5622213570800936e-06,
+              "log10_fap": -300.0,
+              "power": 0.08947229015313606,
+              "significance_sigma": 37.06578788077213
+            },
+            {
+              "frequency_hz": 4.661672393215925e-06,
+              "log10_fap": -153.90696388259676,
+              "power": 0.040746424279023495,
+              "significance_sigma": 26.49074834316803
+            },
+            {
+              "frequency_hz": 5.673167346460889e-06,
+              "log10_fap": -103.93785707380556,
+              "power": 0.028117442121413438,
+              "significance_sigma": 21.726450751564702
+            }
+          ],
+          "detected": false,
+          "n_candidates": 5
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "optical",
+          "barycentric": false,
+          "baseline_s": 2273862.0619128128,
+          "class": "agn",
+          "duration_s": 2273862.0619128128,
+          "energy_range_kev": null,
+          "expected_qpo_hz": null,
+          "gap_fraction": 0.008737588652482309,
+          "gapped_regular": false,
+          "instrument": "TESS",
+          "key": "S5_0716_optical",
+          "n_gti": 0,
+          "n_points": 17626,
+          "name": "S5 0716+714",
+          "obs_id": null,
+          "reference": "MAST TESS 2min light curve",
+          "regular_sampling": false,
+          "sampling_s": 119.99906493141316,
+          "subclass": null
+        },
+        "status": "ok",
+        "tool": {
+          "family": "periodogram",
+          "licence": "BSD-3-Clause",
+          "name": "astropy_lsp",
+          "source_url": "https://github.com/astropy/astropy",
+          "status": "local",
+          "third_party": true,
+          "version": "7.2.3"
+        },
+        "warnings": [
+          "candidate 2.04469e-06 Hz coincides with the spectral window (ratio 439); treat it as sampling structure, not a QPO"
+        ]
+      }
+    },
+    {
+      "tool": "astropy_lsp",
       "source": "SYNTH_NOQPO_X-ray",
       "summary": {
         "artifacts": {
           "figure": "periodogram.png",
-          "periodogram": "periodogram.csv"
+          "periodogram": "periodogram.csv",
+          "window": "window.csv"
         },
         "config": {
           "_out": "outputs/astropy_lsp/SYNTH_NOQPO_X-ray",
@@ -521,7 +1110,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "1cd66a341644",
+          "host": "bf425c095cc7",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -535,7 +1124,18 @@
           },
           "name": "Lomb-Scargle (astropy)",
           "normalization": "standard",
-          "significance": "Baluev analytic FAP + bootstrap"
+          "significance": "Baluev analytic FAP + bootstrap",
+          "window_test": {
+            "contaminated": false,
+            "peaks_hz": [
+              7.000035000175e-05,
+              0.000120000600003,
+              0.00017000085000425002,
+              0.00022000110000550003,
+              0.00027000135000675
+            ],
+            "ratio": 0.9611224488576732
+          }
         },
         "model": {
           "alternative": {
@@ -553,11 +1153,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 54.0093,
+          "cpu_time_s": 64.0958,
           "intra_object_parallel": false,
-          "max_rss_mb": 568.9,
+          "max_rss_mb": 569.1,
           "threads": 2,
-          "wall_time_s": 50.039
+          "wall_time_s": 59.9606
         },
         "qpo": {
           "best": {
@@ -571,7 +1171,9 @@
             "power": 0.0002022101308163774,
             "rms_fraction": 0.00640706306795897,
             "significance_method": "baluev",
-            "significance_sigma": 3.3675502712369454
+            "significance_sigma": 3.3675502712369454,
+            "window_contaminated": false,
+            "window_ratio": 0.9611224488576732
           },
           "candidates": [
             {
@@ -618,8 +1220,10 @@
           "energy_range_kev": null,
           "expected_qpo_hz": null,
           "gap_fraction": 0.0,
+          "gapped_regular": false,
           "instrument": "synthetic",
           "key": "SYNTH_NOQPO_X-ray",
+          "n_gti": null,
           "n_points": 200000,
           "name": "SYNTH_NOQPO_X-ray",
           "obs_id": null,
@@ -647,7 +1251,8 @@
       "summary": {
         "artifacts": {
           "figure": "periodogram.png",
-          "periodogram": "periodogram.csv"
+          "periodogram": "periodogram.csv",
+          "window": "window.csv"
         },
         "config": {
           "_out": "outputs/astropy_lsp/SYNTH_QPO_X-ray",
@@ -664,7 +1269,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "4ef5095b9fd7",
+          "host": "03a046fb5a1f",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -678,7 +1283,18 @@
           },
           "name": "Lomb-Scargle (astropy)",
           "normalization": "standard",
-          "significance": "Baluev analytic FAP + bootstrap"
+          "significance": "Baluev analytic FAP + bootstrap",
+          "window_test": {
+            "contaminated": false,
+            "peaks_hz": [
+              7.000035000175e-05,
+              0.000120000600003,
+              0.00017000085000425002,
+              0.00022000110000550003,
+              0.00027000135000675
+            ],
+            "ratio": 4.841221854456143
+          }
         },
         "model": {
           "alternative": {
@@ -696,11 +1312,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 54.0231,
+          "cpu_time_s": 61.508,
           "intra_object_parallel": false,
-          "max_rss_mb": 569.3,
+          "max_rss_mb": 568.9,
           "threads": 2,
-          "wall_time_s": 49.9582
+          "wall_time_s": 57.3596
         },
         "qpo": {
           "best": {
@@ -714,7 +1330,9 @@
             "power": 0.00036985805625673623,
             "rms_fraction": 0.009585491198016622,
             "significance_method": "baluev",
-            "significance_sigma": 6.560830901769959
+            "significance_sigma": 6.560830901769959,
+            "window_contaminated": false,
+            "window_ratio": 4.841221854456143
           },
           "candidates": [
             {
@@ -761,8 +1379,10 @@
           "energy_range_kev": null,
           "expected_qpo_hz": null,
           "gap_fraction": 0.0,
+          "gapped_regular": false,
           "instrument": "synthetic",
           "key": "SYNTH_QPO_X-ray",
+          "n_gti": null,
           "n_points": 200000,
           "name": "SYNTH_QPO_X-ray",
           "obs_id": null,
@@ -812,7 +1432,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "db6c819e19a0",
+          "host": "871fe8bd66ee",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -859,11 +1479,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 48.9943,
+          "cpu_time_s": 53.4971,
           "intra_object_parallel": true,
-          "max_rss_mb": 158.3,
+          "max_rss_mb": 158.2,
           "threads": 4,
-          "wall_time_s": 45.6174
+          "wall_time_s": 50.4954
         },
         "qpo": {
           "best": {
@@ -900,8 +1520,10 @@
           "energy_range_kev": null,
           "expected_qpo_hz": null,
           "gap_fraction": 0.0,
+          "gapped_regular": false,
           "instrument": "synthetic",
           "key": "SYNTH_NOQPO_X-ray",
+          "n_gti": null,
           "n_points": 200000,
           "name": "SYNTH_NOQPO_X-ray",
           "obs_id": null,
@@ -955,7 +1577,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "db4ddf8e67c1",
+          "host": "e32356b7c6d5",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -1002,11 +1624,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 32.5288,
+          "cpu_time_s": 34.199,
           "intra_object_parallel": true,
-          "max_rss_mb": 157.9,
+          "max_rss_mb": 158.4,
           "threads": 4,
-          "wall_time_s": 28.8085
+          "wall_time_s": 31.3299
         },
         "qpo": {
           "best": {
@@ -1043,8 +1665,10 @@
           "energy_range_kev": null,
           "expected_qpo_hz": null,
           "gap_fraction": 0.0,
+          "gapped_regular": false,
           "instrument": "synthetic",
           "key": "SYNTH_QPO_X-ray",
+          "n_gti": null,
           "n_points": 200000,
           "name": "SYNTH_QPO_X-ray",
           "obs_id": null,
@@ -1091,7 +1715,7 @@
           "trials": 20
         },
         "environment": {
-          "host": "344bf79b280a",
+          "host": "fdafbe4ddf7f",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -1119,11 +1743,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 17.078,
+          "cpu_time_s": 17.2177,
           "intra_object_parallel": false,
-          "max_rss_mb": 173.3,
+          "max_rss_mb": 173.2,
           "threads": 2,
-          "wall_time_s": 16.9175
+          "wall_time_s": 17.0465
         },
         "qpo": {
           "best": {
@@ -1209,8 +1833,10 @@
           "energy_range_kev": null,
           "expected_qpo_hz": null,
           "gap_fraction": 0.0,
+          "gapped_regular": false,
           "instrument": "synthetic",
           "key": "SYNTH_NOQPO_X-ray",
+          "n_gti": null,
           "n_points": 200000,
           "name": "SYNTH_NOQPO_X-ray",
           "obs_id": null,
@@ -1255,7 +1881,7 @@
           "trials": 20
         },
         "environment": {
-          "host": "d2df5d515303",
+          "host": "0237e2865ee9",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -1283,11 +1909,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 16.6662,
+          "cpu_time_s": 16.5235,
           "intra_object_parallel": false,
-          "max_rss_mb": 173.0,
+          "max_rss_mb": 172.8,
           "threads": 2,
-          "wall_time_s": 16.5049
+          "wall_time_s": 16.3659
         },
         "qpo": {
           "best": {
@@ -1373,8 +1999,10 @@
           "energy_range_kev": null,
           "expected_qpo_hz": null,
           "gap_fraction": 0.0,
+          "gapped_regular": false,
           "instrument": "synthetic",
           "key": "SYNTH_QPO_X-ray",
+          "n_gti": null,
           "n_points": 200000,
           "name": "SYNTH_QPO_X-ray",
           "obs_id": null,
@@ -1400,6 +2028,254 @@
     },
     {
       "tool": "gp_celerite",
+      "source": "OJ287_optical",
+      "summary": {
+        "artifacts": {
+          "figure": "gp_fit.png"
+        },
+        "config": {
+          "_out": "outputs/gp_celerite/OJ287_optical",
+          "f_max_hz": null,
+          "f_min_hz": null,
+          "figure": true,
+          "max_points": 20000,
+          "seed": 42
+        },
+        "environment": {
+          "host": "0386a2229e1a",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
+          "python": "3.12.16"
+        },
+        "method": {
+          "frequency_grid": {
+            "f_max_hz": 0.004166260276832453,
+            "f_min_hz": 4.807036596922033e-07
+          },
+          "n_points_used": 15279,
+          "name": "celerite2 GP: DRW vs DRW+damped oscillator",
+          "null_kernel": "RealTerm(a, c) (DRW)",
+          "qpo_kernel": "ComplexTerm(a, 0, c, 2*pi*f)",
+          "significance": "likelihood ratio (3 dof) + Delta BIC"
+        },
+        "model": {
+          "alternative": {
+            "bic": 99883.81232992157,
+            "loglike": -49913.003461114124,
+            "params": [
+              11.037195140407253,
+              -17.85984497817878,
+              -5.337354165168487,
+              -11.461467520638184,
+              10.0,
+              3.3841537642331112e-06
+            ]
+          },
+          "comparison": {
+            "bayes_factor": null,
+            "delta_bic": -28.903745599585818,
+            "delta_loglike": -0.0005208764632698148
+          },
+          "null": {
+            "bic": 99854.90858432198,
+            "loglike": -49913.00294023766,
+            "params": [
+              10.972468443813352,
+              -17.794438729163236,
+              -8.492545136914218
+            ]
+          }
+        },
+        "performance": {
+          "cpu_time_s": 15.2328,
+          "intra_object_parallel": false,
+          "max_rss_mb": 170.5,
+          "threads": 2,
+          "wall_time_s": 10.3613
+        },
+        "qpo": {
+          "best": {
+            "delta_bic": -28.903745599585818,
+            "detected": false,
+            "frequency_err_hz": 4.807036596922033e-07,
+            "frequency_hz": 3.3841537642331112e-06,
+            "log10_fap": -0.3010299956639812,
+            "period_s": 295494.847358572,
+            "quality_factor": null,
+            "rms_fraction": 1.4324472408912528e-05,
+            "significance_method": "likelihood ratio + Delta BIC",
+            "significance_sigma": 0.6744897501960817
+          },
+          "candidates": [
+            {
+              "delta_bic": -28.903745599585818,
+              "frequency_hz": 3.3841537642331112e-06
+            }
+          ],
+          "detected": false,
+          "n_candidates": 1
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "optical",
+          "barycentric": false,
+          "baseline_s": 2080283.7254043466,
+          "class": "agn",
+          "duration_s": 2080283.7254043466,
+          "energy_range_kev": null,
+          "expected_qpo_hz": null,
+          "gap_fraction": 0.0009163503076319301,
+          "gapped_regular": false,
+          "instrument": "TESS",
+          "key": "OJ287_optical",
+          "n_gti": null,
+          "n_points": 15279,
+          "name": "OJ 287",
+          "obs_id": null,
+          "reference": "TESS 2-minute cadence, sector 44",
+          "regular_sampling": false,
+          "sampling_s": 120.01170516887214,
+          "subclass": "blazar"
+        },
+        "status": "ok",
+        "tool": {
+          "family": "gp",
+          "licence": "MIT",
+          "name": "gp_celerite",
+          "source_url": "https://github.com/exoplanet-dev/celerite2",
+          "status": "local",
+          "third_party": true,
+          "version": "0.3.3"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "tool": "gp_celerite",
+      "source": "S5_0716_optical",
+      "summary": {
+        "artifacts": {
+          "figure": "gp_fit.png"
+        },
+        "config": {
+          "_out": "outputs/gp_celerite/S5_0716_optical",
+          "f_max_hz": null,
+          "f_min_hz": null,
+          "figure": true,
+          "max_points": 20000,
+          "seed": 42
+        },
+        "environment": {
+          "host": "bec9a38e1a55",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
+          "python": "3.12.16"
+        },
+        "method": {
+          "frequency_grid": {
+            "f_max_hz": 0.00416669913457893,
+            "f_min_hz": 4.3978041445433254e-07
+          },
+          "n_points_used": 17626,
+          "name": "celerite2 GP: DRW vs DRW+damped oscillator",
+          "null_kernel": "RealTerm(a, c) (DRW)",
+          "qpo_kernel": "ComplexTerm(a, 0, c, 2*pi*f)",
+          "significance": "likelihood ratio (3 dof) + Delta BIC"
+        },
+        "model": {
+          "alternative": {
+            "bic": 207442.46280431325,
+            "loglike": -103691.90001106565,
+            "params": [
+              20.0,
+              -29.99960586004713,
+              -30.0,
+              -30.0,
+              10.0,
+              1.8206909158409368e-06
+            ]
+          },
+          "comparison": {
+            "bayes_factor": null,
+            "delta_bic": -9476.450611872773,
+            "delta_loglike": -4723.559610390905
+          },
+          "null": {
+            "bic": 197966.01219244048,
+            "loglike": -98968.34040067474,
+            "params": [
+              20.0,
+              -29.75308595952902,
+              3.769910847707047
+            ]
+          }
+        },
+        "performance": {
+          "cpu_time_s": 6.9185,
+          "intra_object_parallel": false,
+          "max_rss_mb": 173.8,
+          "threads": 2,
+          "wall_time_s": 5.9001
+        },
+        "qpo": {
+          "best": {
+            "delta_bic": -9476.450611872773,
+            "detected": false,
+            "frequency_err_hz": 4.3978041445433254e-07,
+            "frequency_hz": 1.8206909158409368e-06,
+            "log10_fap": -0.3010299956639812,
+            "period_s": 549242.0439402929,
+            "quality_factor": null,
+            "rms_fraction": 2.8876166417680696e-12,
+            "significance_method": "likelihood ratio + Delta BIC",
+            "significance_sigma": 0.6744897501960817
+          },
+          "candidates": [
+            {
+              "delta_bic": -9476.450611872773,
+              "frequency_hz": 1.8206909158409368e-06
+            }
+          ],
+          "detected": false,
+          "n_candidates": 1
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "optical",
+          "barycentric": false,
+          "baseline_s": 2273862.0619128128,
+          "class": "agn",
+          "duration_s": 2273862.0619128128,
+          "energy_range_kev": null,
+          "expected_qpo_hz": null,
+          "gap_fraction": 0.008737588652482309,
+          "gapped_regular": false,
+          "instrument": "TESS",
+          "key": "S5_0716_optical",
+          "n_gti": 0,
+          "n_points": 17626,
+          "name": "S5 0716+714",
+          "obs_id": null,
+          "reference": "MAST TESS 2min light curve",
+          "regular_sampling": false,
+          "sampling_s": 119.99906493141316,
+          "subclass": null
+        },
+        "status": "ok",
+        "tool": {
+          "family": "gp",
+          "licence": "MIT",
+          "name": "gp_celerite",
+          "source_url": "https://github.com/exoplanet-dev/celerite2",
+          "status": "local",
+          "third_party": true,
+          "version": "0.3.3"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "tool": "gp_celerite",
       "source": "SYNTH_NOQPO_X-ray",
       "summary": {
         "artifacts": {
@@ -1414,7 +2290,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "6a446b25a0c8",
+          "host": "606efcfb944e",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -1459,11 +2335,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 13.4025,
+          "cpu_time_s": 13.5963,
           "intra_object_parallel": false,
-          "max_rss_mb": 186.0,
+          "max_rss_mb": 185.5,
           "threads": 2,
-          "wall_time_s": 10.6869
+          "wall_time_s": 10.8923
         },
         "qpo": {
           "best": {
@@ -1497,8 +2373,10 @@
           "energy_range_kev": null,
           "expected_qpo_hz": null,
           "gap_fraction": 0.0,
+          "gapped_regular": false,
           "instrument": "synthetic",
           "key": "SYNTH_NOQPO_X-ray",
+          "n_gti": null,
           "n_points": 200000,
           "name": "SYNTH_NOQPO_X-ray",
           "obs_id": null,
@@ -1536,7 +2414,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "333363bc25be",
+          "host": "65fe13faa0f0",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -1581,11 +2459,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 17.8886,
+          "cpu_time_s": 18.1528,
           "intra_object_parallel": false,
-          "max_rss_mb": 186.3,
+          "max_rss_mb": 185.9,
           "threads": 2,
-          "wall_time_s": 11.1391
+          "wall_time_s": 11.2688
         },
         "qpo": {
           "best": {
@@ -1619,8 +2497,10 @@
           "energy_range_kev": null,
           "expected_qpo_hz": null,
           "gap_fraction": 0.0,
+          "gapped_regular": false,
           "instrument": "synthetic",
           "key": "SYNTH_QPO_X-ray",
+          "n_gti": null,
           "n_points": 200000,
           "name": "SYNTH_QPO_X-ray",
           "obs_id": null,
@@ -1638,6 +2518,180 @@
           "status": "local",
           "third_party": true,
           "version": "0.3.3"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "tool": "hendrics_pds",
+      "source": "SYNTH_EVENT_X-ray",
+      "summary": {
+        "artifacts": {
+          "figure": "periodogram.png",
+          "hendrics_log": "hendrics.log",
+          "pds_pickle": "hendrics_pds.p",
+          "periodogram": "periodogram.csv"
+        },
+        "config": {
+          "_out": "outputs/hendrics_pds/SYNTH_EVENT_X-ray",
+          "f_max_hz": null,
+          "f_min_hz": null,
+          "fftlen_s": 512.0,
+          "figure": true,
+          "n_candidates": 5,
+          "n_starts": 4,
+          "norm": "rms",
+          "null_model": "auto"
+        },
+        "environment": {
+          "host": "0aa1d9f30f82",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
+          "python": "3.12.16"
+        },
+        "method": {
+          "event_path": true,
+          "fftlen_s": 512.0,
+          "frequency_grid": {
+            "f_max_hz": 4.998046875,
+            "f_min_hz": 0.001953125,
+            "n": 2559
+          },
+          "n_segments": 1,
+          "name": "HENDRICS (PDS) + shared Lorentzian fit",
+          "normalization": "rms",
+          "reduction": "HENreadevents -> HENlcurve -> HENfspec",
+          "significance": "boundary-corrected likelihood ratio + Delta BIC"
+        },
+        "model": {
+          "alternative": {
+            "aic": -17135.0187297526,
+            "bic": -17105.781870571802,
+            "errors": {
+              "f0": 0.0008313219058989285,
+              "q": 10.039838792677337,
+              "rms": 0.006903059240601517
+            },
+            "loglike": 8572.5093648763,
+            "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+            "n_bins": 2559,
+            "n_params": 5,
+            "params": {
+              "f0": 1.5000189931492396,
+              "q": 100.0,
+              "rms": 0.10327101189761148
+            },
+            "success": true
+          },
+          "comparison": {
+            "delta_aic": 1899.9067992927594,
+            "delta_bic": 1882.3646837842825,
+            "delta_loglike": 952.9533996463797
+          },
+          "null": {
+            "aic": -15235.11193045984,
+            "bic": -15223.41718678752,
+            "errors": {
+              "alpha": 0.04068893694496738,
+              "amp": 0.006190923117238222
+            },
+            "family": "powerlaw",
+            "loglike": 7619.55596522992,
+            "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+            "n_bins": 2559,
+            "n_params": 2,
+            "params": {
+              "alpha": 0.15030746470707473,
+              "amp": 0.02218563618877184
+            },
+            "success": true
+          }
+        },
+        "performance": {
+          "cpu_time_s": 4.5265,
+          "intra_object_parallel": false,
+          "max_rss_mb": 162.8,
+          "threads": 4,
+          "wall_time_s": 16.4742
+        },
+        "qpo": {
+          "best": {
+            "delta_aic": 1899.9067992927594,
+            "delta_bic": 1882.3646837842825,
+            "delta_loglike": 952.9533996463797,
+            "detected": true,
+            "frequency_err_hz": 0.0008313219058989285,
+            "frequency_hz": 1.5000189931492396,
+            "fwhm_hz": 0.015000189931492396,
+            "log10_fap": -300.0,
+            "period_s": 0.6666582253738891,
+            "power": 20.13227100869257,
+            "quality_factor": 100.0,
+            "quality_factor_err": 10.039838792677337,
+            "rms_err": 0.006903059240601517,
+            "rms_fraction": 0.10327101189761148,
+            "significance_method": "boundary-corrected likelihood ratio (3 extra parameters)",
+            "significance_sigma": 37.06578788077213
+          },
+          "candidates": [
+            {
+              "frequency_hz": 1.5,
+              "power": 20.13227100869257
+            },
+            {
+              "frequency_hz": 1.58203125,
+              "power": 0.08754099887333804
+            },
+            {
+              "frequency_hz": 2.35546875,
+              "power": 0.07876583701313207
+            },
+            {
+              "frequency_hz": 0.662109375,
+              "power": 0.07819587779467714
+            },
+            {
+              "frequency_hz": 4.271484375,
+              "power": 0.07440837237588213
+            }
+          ],
+          "detected": true,
+          "n_candidates": 5
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "X-ray",
+          "barycentric": false,
+          "baseline_s": 999.9000000000001,
+          "class": "bh_lmxb",
+          "duration_s": 999.9000000000001,
+          "energy_range_kev": [
+            0.5,
+            10.0
+          ],
+          "expected_qpo_hz": 1.5,
+          "gap_fraction": 0.0,
+          "gapped_regular": false,
+          "instrument": "NICER-like synthetic",
+          "key": "SYNTH_EVENT_X-ray",
+          "n_gti": 1,
+          "n_points": 10000,
+          "name": "SYNTH_EVENT",
+          "obs_id": null,
+          "reference": "pipeline test event list (1.5 Hz QPO)",
+          "regular_sampling": true,
+          "sampling_s": 0.09999999999999964,
+          "subclass": null
+        },
+        "status": "ok",
+        "tool": {
+          "family": "fourier",
+          "licence": "BSD-3-Clause",
+          "name": "hendrics_pds",
+          "source_url": "https://github.com/StingraySoftware/HENDRICS",
+          "status": "docker",
+          "third_party": true,
+          "version": "8.5.1"
         },
         "warnings": []
       }
@@ -1664,12 +2718,13 @@
           "null_model": "auto"
         },
         "environment": {
-          "host": "bb7d9ed29791",
+          "host": "ab68224f5506",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
         },
         "method": {
+          "event_path": false,
           "fftlen_s": 512.0,
           "frequency_grid": {
             "f_max_hz": 4.998046874981817,
@@ -1677,8 +2732,9 @@
             "n": 2559
           },
           "n_segments": 39,
-          "name": "HENDRICS HENfspec (PDS) + shared Lorentzian fit",
+          "name": "HENDRICS (PDS) + shared Lorentzian fit",
           "normalization": "rms",
+          "reduction": "HENfspec on canonical light curve",
           "significance": "boundary-corrected likelihood ratio + Delta BIC"
         },
         "model": {
@@ -1726,11 +2782,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 4.9672,
+          "cpu_time_s": 5.0302,
           "intra_object_parallel": false,
-          "max_rss_mb": 184.3,
+          "max_rss_mb": 184.2,
           "threads": 4,
-          "wall_time_s": 8.435
+          "wall_time_s": 8.5252
         },
         "qpo": {
           "best": {
@@ -1786,8 +2842,10 @@
           "energy_range_kev": null,
           "expected_qpo_hz": null,
           "gap_fraction": 0.0,
+          "gapped_regular": false,
           "instrument": "synthetic",
           "key": "SYNTH_NOQPO_X-ray",
+          "n_gti": null,
           "n_points": 200000,
           "name": "SYNTH_NOQPO_X-ray",
           "obs_id": null,
@@ -1831,12 +2889,13 @@
           "null_model": "auto"
         },
         "environment": {
-          "host": "d2a5ef7027c2",
+          "host": "13ba940550be",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
         },
         "method": {
+          "event_path": false,
           "fftlen_s": 512.0,
           "frequency_grid": {
             "f_max_hz": 4.998046874981817,
@@ -1844,8 +2903,9 @@
             "n": 2559
           },
           "n_segments": 39,
-          "name": "HENDRICS HENfspec (PDS) + shared Lorentzian fit",
+          "name": "HENDRICS (PDS) + shared Lorentzian fit",
           "normalization": "rms",
+          "reduction": "HENfspec on canonical light curve",
           "significance": "boundary-corrected likelihood ratio + Delta BIC"
         },
         "model": {
@@ -1897,11 +2957,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 6.6531,
+          "cpu_time_s": 6.1719,
           "intra_object_parallel": false,
-          "max_rss_mb": 184.5,
+          "max_rss_mb": 184.1,
           "threads": 4,
-          "wall_time_s": 8.4033
+          "wall_time_s": 8.3758
         },
         "qpo": {
           "best": {
@@ -1957,8 +3017,10 @@
           "energy_range_kev": null,
           "expected_qpo_hz": null,
           "gap_fraction": 0.0,
+          "gapped_regular": false,
           "instrument": "synthetic",
           "key": "SYNTH_QPO_X-ray",
+          "n_gti": null,
           "n_points": 200000,
           "name": "SYNTH_QPO_X-ray",
           "obs_id": null,
@@ -1976,6 +3038,230 @@
           "status": "docker",
           "third_party": true,
           "version": "8.5.1"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "tool": "pdm_phase",
+      "source": "OJ287_optical",
+      "summary": {
+        "artifacts": {
+          "figure": "periodogram.png",
+          "pdm": "pdm.csv"
+        },
+        "config": {
+          "_out": "outputs/pdm_phase/OJ287_optical",
+          "f_max_hz": null,
+          "f_min_hz": null,
+          "figure": true,
+          "max_points": 30000,
+          "n_bins": 10,
+          "n_bootstrap": 50,
+          "n_frequencies": 2000,
+          "seed": 42
+        },
+        "environment": {
+          "host": "c948003de7d6",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
+          "python": "3.12.16"
+        },
+        "method": {
+          "frequency_grid": {
+            "f_max_hz": 0.004166260276832453,
+            "f_min_hz": 4.807036596922033e-07,
+            "n": 2000
+          },
+          "n_bins": 10,
+          "name": "Phase Dispersion Minimization (Stellingwerf 1978)",
+          "significance": "bootstrap (shuffle) FAP"
+        },
+        "model": {
+          "alternative": {
+            "name": "periodic profile"
+          },
+          "comparison": {
+            "delta_bic": null,
+            "fap": 0.0196078431372549
+          },
+          "null": {
+            "name": "no phase coherence"
+          }
+        },
+        "performance": {
+          "cpu_time_s": 35.4667,
+          "intra_object_parallel": false,
+          "max_rss_mb": 143.7,
+          "threads": 4,
+          "wall_time_s": 35.1542
+        },
+        "qpo": {
+          "best": {
+            "delta_bic": null,
+            "detected": false,
+            "frequency_err_hz": null,
+            "frequency_hz": 1.8670892120601757e-06,
+            "log10_fap": -1.7075701760979363,
+            "period_s": 535593.0469420817,
+            "power": -0.8189403688981317,
+            "quality_factor": null,
+            "rms_fraction": null,
+            "significance_method": "shuffle bootstrap",
+            "significance_sigma": 2.3337685748071384
+          },
+          "candidates": [
+            {
+              "frequency_hz": 1.8670892120601757e-06,
+              "theta": 0.8189403688981317
+            }
+          ],
+          "detected": false,
+          "n_candidates": 1
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "optical",
+          "barycentric": false,
+          "baseline_s": 2080283.7254043466,
+          "class": "agn",
+          "duration_s": 2080283.7254043466,
+          "energy_range_kev": null,
+          "expected_qpo_hz": null,
+          "gap_fraction": 0.0009163503076319301,
+          "gapped_regular": false,
+          "instrument": "TESS",
+          "key": "OJ287_optical",
+          "n_gti": null,
+          "n_points": 15279,
+          "name": "OJ 287",
+          "obs_id": null,
+          "reference": "TESS 2-minute cadence, sector 44",
+          "regular_sampling": false,
+          "sampling_s": 120.01170516887214,
+          "subclass": "blazar"
+        },
+        "status": "ok",
+        "tool": {
+          "family": "periodogram",
+          "licence": "BSD-3-Clause (this repository)",
+          "name": "pdm_phase",
+          "source_url": "local reference implementation (Stellingwerf 1978)",
+          "status": "reference",
+          "third_party": false,
+          "version": "1.0"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "tool": "pdm_phase",
+      "source": "S5_0716_optical",
+      "summary": {
+        "artifacts": {
+          "figure": "periodogram.png",
+          "pdm": "pdm.csv"
+        },
+        "config": {
+          "_out": "outputs/pdm_phase/S5_0716_optical",
+          "f_max_hz": null,
+          "f_min_hz": null,
+          "figure": true,
+          "max_points": 30000,
+          "n_bins": 10,
+          "n_bootstrap": 50,
+          "n_frequencies": 2000,
+          "seed": 42
+        },
+        "environment": {
+          "host": "7cbcb3a8331e",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
+          "python": "3.12.16"
+        },
+        "method": {
+          "frequency_grid": {
+            "f_max_hz": 0.00416669913457893,
+            "f_min_hz": 4.3978041445433254e-07,
+            "n": 2000
+          },
+          "n_bins": 10,
+          "name": "Phase Dispersion Minimization (Stellingwerf 1978)",
+          "significance": "bootstrap (shuffle) FAP"
+        },
+        "model": {
+          "alternative": {
+            "name": "periodic profile"
+          },
+          "comparison": {
+            "delta_bic": null,
+            "fap": 0.0196078431372549
+          },
+          "null": {
+            "name": "no phase coherence"
+          }
+        },
+        "performance": {
+          "cpu_time_s": 40.279,
+          "intra_object_parallel": false,
+          "max_rss_mb": 144.3,
+          "threads": 4,
+          "wall_time_s": 39.9695
+        },
+        "qpo": {
+          "best": {
+            "delta_bic": null,
+            "detected": false,
+            "frequency_err_hz": null,
+            "frequency_hz": 4.3978041445433254e-07,
+            "log10_fap": -1.7075701760979363,
+            "period_s": 2273862.0619128128,
+            "power": -0.8469116430438867,
+            "quality_factor": null,
+            "rms_fraction": null,
+            "significance_method": "shuffle bootstrap",
+            "significance_sigma": 2.3337685748071384
+          },
+          "candidates": [
+            {
+              "frequency_hz": 4.3978041445433254e-07,
+              "theta": 0.8469116430438867
+            }
+          ],
+          "detected": false,
+          "n_candidates": 1
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "optical",
+          "barycentric": false,
+          "baseline_s": 2273862.0619128128,
+          "class": "agn",
+          "duration_s": 2273862.0619128128,
+          "energy_range_kev": null,
+          "expected_qpo_hz": null,
+          "gap_fraction": 0.008737588652482309,
+          "gapped_regular": false,
+          "instrument": "TESS",
+          "key": "S5_0716_optical",
+          "n_gti": 0,
+          "n_points": 17626,
+          "name": "S5 0716+714",
+          "obs_id": null,
+          "reference": "MAST TESS 2min light curve",
+          "regular_sampling": false,
+          "sampling_s": 119.99906493141316,
+          "subclass": null
+        },
+        "status": "ok",
+        "tool": {
+          "family": "periodogram",
+          "licence": "BSD-3-Clause (this repository)",
+          "name": "pdm_phase",
+          "source_url": "local reference implementation (Stellingwerf 1978)",
+          "status": "reference",
+          "third_party": false,
+          "version": "1.0"
         },
         "warnings": []
       }
@@ -2000,7 +3286,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "2c80289b6103",
+          "host": "132733a98476",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -2028,11 +3314,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 80.3095,
+          "cpu_time_s": 79.0381,
           "intra_object_parallel": false,
-          "max_rss_mb": 154.8,
+          "max_rss_mb": 154.6,
           "threads": 4,
-          "wall_time_s": 79.9893
+          "wall_time_s": 78.7677
         },
         "qpo": {
           "best": {
@@ -2067,8 +3353,10 @@
           "energy_range_kev": null,
           "expected_qpo_hz": null,
           "gap_fraction": 0.0,
+          "gapped_regular": false,
           "instrument": "synthetic",
           "key": "SYNTH_NOQPO_X-ray",
+          "n_gti": null,
           "n_points": 200000,
           "name": "SYNTH_NOQPO_X-ray",
           "obs_id": null,
@@ -2112,7 +3400,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "5679cdeedb54",
+          "host": "b1d01833a4ed",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -2140,11 +3428,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 81.2121,
+          "cpu_time_s": 80.2318,
           "intra_object_parallel": false,
-          "max_rss_mb": 154.9,
+          "max_rss_mb": 153.7,
           "threads": 4,
-          "wall_time_s": 80.8615
+          "wall_time_s": 79.9993
         },
         "qpo": {
           "best": {
@@ -2179,8 +3467,10 @@
           "energy_range_kev": null,
           "expected_qpo_hz": null,
           "gap_fraction": 0.0,
+          "gapped_regular": false,
           "instrument": "synthetic",
           "key": "SYNTH_QPO_X-ray",
+          "n_gti": null,
           "n_points": 200000,
           "name": "SYNTH_QPO_X-ray",
           "obs_id": null,
@@ -2206,6 +3496,190 @@
     },
     {
       "tool": "pds_lorentz",
+      "source": "REJ1034_X-ray",
+      "summary": {
+        "artifacts": {
+          "figure": "periodogram.png",
+          "model": "psd_model.csv",
+          "periodogram": "periodogram.csv"
+        },
+        "config": {
+          "_out": "outputs/pds_lorentz/REJ1034_X-ray",
+          "f_max_hz": 0.01,
+          "f_min_hz": 0.0001,
+          "figure": true,
+          "n_candidates": 5,
+          "n_starts": 4,
+          "null_model": "auto",
+          "segment_length_s": 6000.0
+        },
+        "environment": {
+          "host": "de6a1aca852c",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
+          "python": "3.12.16"
+        },
+        "method": {
+          "frequency_grid": {
+            "df_hz": 0.00016666999344379732,
+            "f_max_hz": 0.01,
+            "f_min_hz": 0.0001,
+            "n": 59
+          },
+          "likelihood": "Gamma(shape=m, scale=model/m) for averaged fractional powers",
+          "mean_rate": 6.614065370724394,
+          "n_segments": 10,
+          "name": "reference multi-Lorentzian MLE (FFT PDS)",
+          "normalization": "fractional rms",
+          "null_family": "powerlaw",
+          "poisson_floor": 0.30238588340123307,
+          "significance": "boundary-corrected likelihood ratio + Delta BIC"
+        },
+        "model": {
+          "alternative": {
+            "aic": -21.82445868665063,
+            "bic": -11.436771467122032,
+            "errors": {
+              "f0": 0.000360480665923609,
+              "q": 6.292834249876101,
+              "rms": 0.004483887088750258
+            },
+            "loglike": 15.912229343325315,
+            "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+            "n_bins": 59,
+            "n_params": 5,
+            "params": {
+              "f0": 0.007021124613217369,
+              "q": 8.251289039816651,
+              "rms": 0.016817099756563095
+            },
+            "success": true
+          },
+          "comparison": {
+            "bayes_factor": null,
+            "delta_aic": 1.6616042144483885,
+            "delta_bic": -4.5710081172687715,
+            "delta_loglike": 3.8308021072241942
+          },
+          "null": {
+            "aic": -20.16285447220224,
+            "bic": -16.007779584390804,
+            "errors": {
+              "alpha": 0.07175848672862581,
+              "amp": 1.5799392675125887
+            },
+            "family": "powerlaw",
+            "loglike": 12.08142723610112,
+            "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+            "n_bins": 59,
+            "n_params": 2,
+            "params": {
+              "alpha": 1.1227241018950622,
+              "amp": 8.892530779514816
+            },
+            "success": true
+          }
+        },
+        "performance": {
+          "cpu_time_s": 5.381,
+          "intra_object_parallel": false,
+          "max_rss_mb": 178.0,
+          "threads": 4,
+          "wall_time_s": 2.8324
+        },
+        "qpo": {
+          "best": {
+            "delta_aic": 1.6616042144483885,
+            "delta_bic": -4.5710081172687715,
+            "delta_loglike": 3.8308021072241942,
+            "detected": false,
+            "frequency_err_hz": 0.000360480665923609,
+            "frequency_hz": 0.007021124613217369,
+            "fwhm_hz": 0.0008509124549312096,
+            "log10_fap": -1.5722838697627162,
+            "period_s": 142.42732540560317,
+            "power": 0.4636056267518795,
+            "quality_factor": 8.251289039816651,
+            "quality_factor_err": 6.292834249876101,
+            "rms_err": 0.004483887088750258,
+            "rms_fraction": 0.016817099756563095,
+            "significance_method": "boundary-corrected likelihood ratio (3 extra parameters)",
+            "significance_sigma": 2.2147944403812856
+          },
+          "candidates": [
+            {
+              "excess_power": 0.35704333924232,
+              "frequency_hz": 0.006833469731195698,
+              "power": 0.7969328230712764,
+              "significance_sigma": null
+            },
+            {
+              "excess_power": 0.33061534867486275,
+              "frequency_hz": 0.0031667298754321526,
+              "power": 0.9590915385197746,
+              "significance_sigma": null
+            },
+            {
+              "excess_power": 0.2845550057574977,
+              "frequency_hz": 0.00866683965907747,
+              "power": 0.692240572274981,
+              "significance_sigma": null
+            },
+            {
+              "excess_power": 0.21552648149352105,
+              "frequency_hz": 0.00800015968530228,
+              "power": 0.6331131181459272,
+              "significance_sigma": null
+            },
+            {
+              "excess_power": 0.21382098551516415,
+              "frequency_hz": 0.0075001497049708874,
+              "power": 0.6400648059896599,
+              "significance_sigma": null
+            }
+          ],
+          "detected": false,
+          "n_candidates": 5
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "X-ray",
+          "barycentric": false,
+          "baseline_s": 88140.95999991894,
+          "class": "agn",
+          "duration_s": 88140.95999991894,
+          "energy_range_kev": null,
+          "expected_qpo_hz": 0.00027,
+          "gap_fraction": 1.634781613613079e-05,
+          "gapped_regular": true,
+          "instrument": "XMM-Newton EPIC-pn",
+          "key": "REJ1034_X-ray",
+          "n_gti": 13,
+          "n_points": 734044,
+          "name": "RE J1034+396",
+          "obs_id": "0865010101",
+          "reference": "XMM-Newton PPS source light curve; QPO reported by Gierlinski et al. 2008",
+          "regular_sampling": false,
+          "sampling_s": 0.12000000476837158,
+          "subclass": "NLS1"
+        },
+        "status": "ok",
+        "tool": {
+          "family": "fourier",
+          "licence": "BSD-3-Clause (this repository)",
+          "name": "pds_lorentz",
+          "source_url": "local reference implementation (Leahy+1983; Belloni+2002)",
+          "status": "reference",
+          "third_party": false,
+          "version": "1.0"
+        },
+        "warnings": [
+          "gapped light curve: PDS averaged inside GTIs; no zero filling"
+        ]
+      }
+    },
+    {
+      "tool": "pds_lorentz",
       "source": "SYNTH_NOQPO_X-ray",
       "summary": {
         "artifacts": {
@@ -2223,7 +3697,7 @@
           "null_model": "auto"
         },
         "environment": {
-          "host": "2dac3190915b",
+          "host": "39488b9e75ba",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -2290,11 +3764,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 5.9798,
+          "cpu_time_s": 6.4467,
           "intra_object_parallel": false,
-          "max_rss_mb": 172.1,
+          "max_rss_mb": 171.8,
           "threads": 4,
-          "wall_time_s": 3.883
+          "wall_time_s": 4.2233
         },
         "qpo": {
           "best": {
@@ -2360,8 +3834,10 @@
           "energy_range_kev": null,
           "expected_qpo_hz": null,
           "gap_fraction": 0.0,
+          "gapped_regular": false,
           "instrument": "synthetic",
           "key": "SYNTH_NOQPO_X-ray",
+          "n_gti": null,
           "n_points": 200000,
           "name": "SYNTH_NOQPO_X-ray",
           "obs_id": null,
@@ -2402,7 +3878,7 @@
           "null_model": "auto"
         },
         "environment": {
-          "host": "64f028e9e89d",
+          "host": "cf486e089783",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -2473,11 +3949,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 8.8005,
+          "cpu_time_s": 7.7738,
           "intra_object_parallel": false,
           "max_rss_mb": 158.2,
           "threads": 4,
-          "wall_time_s": 4.1019
+          "wall_time_s": 3.9109
         },
         "qpo": {
           "best": {
@@ -2543,8 +4019,10 @@
           "energy_range_kev": null,
           "expected_qpo_hz": null,
           "gap_fraction": 0.0,
+          "gapped_regular": false,
           "instrument": "synthetic",
           "key": "SYNTH_QPO_X-ray",
+          "n_gti": null,
           "n_points": 200000,
           "name": "SYNTH_QPO_X-ray",
           "obs_id": null,
@@ -2559,6 +4037,238 @@
           "licence": "BSD-3-Clause (this repository)",
           "name": "pds_lorentz",
           "source_url": "local reference implementation (Leahy+1983; Belloni+2002)",
+          "status": "reference",
+          "third_party": false,
+          "version": "1.0"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "tool": "phase_resolved",
+      "source": "SYNTH_PHASE_X-ray",
+      "summary": {
+        "artifacts": {
+          "figure": "phase_resolved.png",
+          "phase_resolved": "phase_resolved.json"
+        },
+        "config": {
+          "_out": "outputs/phase_resolved/SYNTH_PHASE_X-ray",
+          "figure": true,
+          "frequency_hz": null,
+          "hard_kev": [
+            2.0,
+            10.0
+          ],
+          "mission": null,
+          "n_bins": 8,
+          "soft_kev": [
+            0.5,
+            2.0
+          ]
+        },
+        "environment": {
+          "host": "447997e8bdba",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
+          "python": "3.12.16"
+        },
+        "method": {
+          "family": "phase",
+          "frequency_hz": 1.5,
+          "hard_kev": [
+            2.0,
+            10.0
+          ],
+          "n_bins": 8,
+          "name": "phase-resolved event folding",
+          "significance": "chi-square sinusoid vs constant in the soft band",
+          "soft_kev": [
+            0.5,
+            2.0
+          ]
+        },
+        "model": {
+          "comparison": {
+            "hardness_amplitude": 0.1318417533490246,
+            "soft_delta_chi2": 26266.839763255826,
+            "soft_sigma": 37.06578788077213
+          },
+          "phase": {
+            "exposure_s": 2000.0,
+            "frequency_hz": 1.5,
+            "hard_counts": [
+              18410.0,
+              18019.0,
+              16669.0,
+              15077.0,
+              14148.0,
+              14514.0,
+              15845.0,
+              17922.0
+            ],
+            "hard_err": [
+              0.5427338205787436,
+              0.5369394751738784,
+              0.5164339260738009,
+              0.49115374375036586,
+              0.4757814624383762,
+              0.48189625439507205,
+              0.5035076960682925,
+              0.5354922968633629
+            ],
+            "hard_kev": [
+              2.0,
+              10.0
+            ],
+            "hard_phase_rad": -0.5430128228547211,
+            "hard_rate": [
+              73.64,
+              72.076,
+              66.676,
+              60.308,
+              56.592,
+              58.056,
+              63.38,
+              71.688
+            ],
+            "hard_rms": 0.09581295399673946,
+            "hardness": [
+              -0.4733153099028737,
+              -0.4117397407854788,
+              -0.3106428733897148,
+              -0.21011132940406024,
+              -0.24249076404133427,
+              -0.37424820539352005,
+              -0.4636903653810354,
+              -0.483091299770705
+            ],
+            "hardness_amplitude": 0.1318417533490246,
+            "hardness_err": [
+              0.0033316291487047412,
+              0.0036818533782872406,
+              0.00432231768442049,
+              0.005003870746018208,
+              0.005019633320688082,
+              0.004305525203704795,
+              0.003644845185781783,
+              0.0033249839344831507
+            ],
+            "hardness_phase_rad": -2.9155233192853585,
+            "lag_cycles": -0.08703056380125547,
+            "lag_deg": -31.33100296845197,
+            "n_bins": 8,
+            "phase": [
+              0.0625,
+              0.1875,
+              0.3125,
+              0.4375,
+              0.5625,
+              0.6875,
+              0.8125,
+              0.9375
+            ],
+            "soft_counts": [
+              51499.0,
+              43243.0,
+              31692.0,
+              23098.0,
+              23206.0,
+              31875.0,
+              43244.0,
+              51421.0
+            ],
+            "soft_delta_chi2": 26266.839763255826,
+            "soft_err": [
+              0.9077356443370505,
+              0.8317980524141663,
+              0.7120898819671574,
+              0.6079210475053484,
+              0.609340627235703,
+              0.7141428428542851,
+              0.8318076700776449,
+              0.9070479590407555
+            ],
+            "soft_kev": [
+              0.5,
+              2.0
+            ],
+            "soft_phase_rad": 0.0038163368968828276,
+            "soft_rate": [
+              205.996,
+              172.972,
+              126.768,
+              92.392,
+              92.824,
+              127.5,
+              172.976,
+              205.684
+            ],
+            "soft_rms": 0.2893205053471249,
+            "soft_sigma": 37.06578788077213
+          }
+        },
+        "performance": {
+          "cpu_time_s": 2.1417,
+          "intra_object_parallel": false,
+          "max_rss_mb": 164.0,
+          "threads": 1,
+          "wall_time_s": 2.1419
+        },
+        "qpo": {
+          "best": {
+            "delta_bic": null,
+            "detected": true,
+            "frequency_err_hz": null,
+            "frequency_hz": 1.5,
+            "period_s": 0.6666666666666666,
+            "rms_err": null,
+            "rms_fraction": 0.2893205053471249,
+            "significance_method": "chi-square (2 dof)",
+            "significance_sigma": 37.06578788077213
+          },
+          "candidates": [
+            {
+              "frequency_hz": 1.5,
+              "hard_rms": 0.09581295399673946,
+              "lag_deg": -31.33100296845197,
+              "soft_rms": 0.2893205053471249
+            }
+          ],
+          "detected": true,
+          "n_candidates": 1
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "X-ray",
+          "barycentric": false,
+          "baseline_s": 1999.9,
+          "class": "bh_lmxb",
+          "duration_s": 1999.9,
+          "energy_range_kev": [
+            0.5,
+            10.0
+          ],
+          "expected_qpo_hz": 1.5,
+          "gap_fraction": 0.0,
+          "gapped_regular": false,
+          "instrument": "NICER-like synthetic",
+          "key": "SYNTH_PHASE_X-ray",
+          "n_gti": 1,
+          "n_points": 20000,
+          "name": "SYNTH_PHASE",
+          "obs_id": null,
+          "reference": "pipeline/simulate_events.py",
+          "regular_sampling": true,
+          "sampling_s": 0.0999999999999659,
+          "subclass": null
+        },
+        "status": "ok",
+        "tool": {
+          "family": "phase",
+          "licence": "BSD-3-Clause (this repository)",
+          "name": "phase_resolved",
+          "source_url": "local reference implementation (phase folding; event selection)",
           "status": "reference",
           "third_party": false,
           "version": "1.0"
@@ -2588,7 +4298,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "72c754c2516f",
+          "host": "3dc105b09865",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -2617,11 +4327,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 16.9987,
+          "cpu_time_s": 17.1162,
           "intra_object_parallel": false,
-          "max_rss_mb": 163.9,
+          "max_rss_mb": 164.0,
           "threads": 1,
-          "wall_time_s": 16.9999
+          "wall_time_s": 17.1176
         },
         "qpo": {
           "best": {
@@ -2681,8 +4391,10 @@
           "energy_range_kev": null,
           "expected_qpo_hz": null,
           "gap_fraction": 0.0,
+          "gapped_regular": false,
           "instrument": "synthetic",
           "key": "SYNTH_NOQPO_X-ray",
+          "n_gti": null,
           "n_points": 200000,
           "name": "SYNTH_NOQPO_X-ray",
           "obs_id": null,
@@ -2726,7 +4438,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "052d186b76f5",
+          "host": "6b937a408059",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -2755,11 +4467,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 17.0571,
+          "cpu_time_s": 16.9358,
           "intra_object_parallel": false,
-          "max_rss_mb": 161.0,
+          "max_rss_mb": 160.8,
           "threads": 1,
-          "wall_time_s": 17.0621
+          "wall_time_s": 16.9422
         },
         "qpo": {
           "best": {
@@ -2819,8 +4531,10 @@
           "energy_range_kev": null,
           "expected_qpo_hz": null,
           "gap_fraction": 0.0,
+          "gapped_regular": false,
           "instrument": "synthetic",
           "key": "SYNTH_QPO_X-ray",
+          "n_gti": null,
           "n_points": 200000,
           "name": "SYNTH_QPO_X-ray",
           "obs_id": null,
@@ -2859,7 +4573,7 @@
           "segment_size_s": null
         },
         "environment": {
-          "host": "a61f21e1b8e6",
+          "host": "cf958160fc6a",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -2886,11 +4600,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 4.4004,
+          "cpu_time_s": 4.5718,
           "intra_object_parallel": false,
-          "max_rss_mb": 171.7,
+          "max_rss_mb": 171.8,
           "threads": 1,
-          "wall_time_s": 4.4076
+          "wall_time_s": 4.5785
         },
         "qpo": {
           "best": {
@@ -2927,8 +4641,10 @@
           "energy_range_kev": null,
           "expected_qpo_hz": null,
           "gap_fraction": 0.0,
+          "gapped_regular": false,
           "instrument": "synthetic",
           "key": "SYNTH_NOQPO_X-ray",
+          "n_gti": null,
           "n_points": 200000,
           "name": "SYNTH_NOQPO_X-ray",
           "obs_id": null,
@@ -2967,7 +4683,7 @@
           "segment_size_s": null
         },
         "environment": {
-          "host": "1bbcba5c8fa7",
+          "host": "365001d6ab47",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -2994,11 +4710,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 4.0924,
+          "cpu_time_s": 4.4358,
           "intra_object_parallel": false,
-          "max_rss_mb": 172.0,
+          "max_rss_mb": 171.6,
           "threads": 1,
-          "wall_time_s": 4.0994
+          "wall_time_s": 4.4428
         },
         "qpo": {
           "best": {
@@ -3035,8 +4751,10 @@
           "energy_range_kev": null,
           "expected_qpo_hz": null,
           "gap_fraction": 0.0,
+          "gapped_regular": false,
           "instrument": "synthetic",
           "key": "SYNTH_QPO_X-ray",
+          "n_gti": null,
           "n_points": 200000,
           "name": "SYNTH_QPO_X-ray",
           "obs_id": null,
@@ -3050,6 +4768,176 @@
           "family": "fourier",
           "licence": "MIT",
           "name": "stingray_dynamical",
+          "source_url": "https://github.com/StingraySoftware/stingray",
+          "status": "local",
+          "third_party": true,
+          "version": "2.3.2"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "tool": "stingray_pds",
+      "source": "REJ1034_X-ray",
+      "summary": {
+        "artifacts": {
+          "figure": "periodogram.png",
+          "periodogram": "periodogram.csv"
+        },
+        "config": {
+          "_out": "outputs/stingray_pds/REJ1034_X-ray",
+          "f_max_hz": 0.01,
+          "f_min_hz": 0.0001,
+          "figure": true,
+          "n_candidates": 5,
+          "n_starts": 4,
+          "null_model": "auto",
+          "segment_length_s": 6000.0
+        },
+        "environment": {
+          "host": "9ec108cbf722",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
+          "python": "3.12.16"
+        },
+        "method": {
+          "frequency_grid": {
+            "f_max_hz": 0.01,
+            "f_min_hz": 0.0001,
+            "n": 55
+          },
+          "likelihood": "Gamma(shape=m, scale=model/m)",
+          "mean_rate": 6.548493096528096,
+          "n_segments": 11,
+          "name": "Stingray AveragedPowerspectrum + MLE Lorentzian",
+          "normalization": "fractional rms",
+          "null_family": "powerlaw",
+          "poisson_floor": 0.30541377543184206,
+          "segment_size_s": 5505.240218758583,
+          "significance": "boundary-corrected likelihood ratio + Delta BIC"
+        },
+        "model": {
+          "alternative": {
+            "aic": -8.729327343333651,
+            "bic": 1.3073385828287059,
+            "errors": {
+              "f0": 0.0001645260921497882,
+              "q": 11.505049522486432,
+              "rms": 0.004025724454531954
+            },
+            "loglike": 9.364663671666825,
+            "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+            "n_bins": 55,
+            "n_params": 5,
+            "params": {
+              "f0": 0.006901029830434889,
+              "q": 14.87638364100684,
+              "rms": 0.0157170237929776
+            },
+            "success": true
+          },
+          "comparison": {
+            "bayes_factor": null,
+            "delta_aic": 3.6222435961849175,
+            "delta_bic": -2.399755959512497
+          },
+          "null": {
+            "aic": -5.107083747148733,
+            "bic": -1.092417376683791,
+            "errors": {
+              "alpha": 0.07344266798876008,
+              "amp": 1.6505831366475314
+            },
+            "family": "powerlaw",
+            "loglike": 4.553541873574367,
+            "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+            "n_bins": 55,
+            "n_params": 2,
+            "params": {
+              "alpha": 1.162941904387248,
+              "amp": 9.334362045043088
+            },
+            "success": true
+          }
+        },
+        "performance": {
+          "cpu_time_s": 5.1185,
+          "intra_object_parallel": true,
+          "max_rss_mb": 194.4,
+          "threads": 4,
+          "wall_time_s": 2.9729
+        },
+        "qpo": {
+          "best": {
+            "delta_aic": 3.6222435961849175,
+            "delta_bic": -2.399755959512497,
+            "delta_loglike": 4.811121798092459,
+            "detected": false,
+            "frequency_err_hz": 0.0001645260921497882,
+            "frequency_hz": 0.006901029830434889,
+            "fwhm_hz": 0.0004638916282995122,
+            "log10_fap": -1.957309700053009,
+            "period_s": 144.9059089108418,
+            "power": 0.7306878937972224,
+            "quality_factor": 14.87638364100684,
+            "quality_factor_err": 11.505049522486432,
+            "rms_err": 0.004025724454531954,
+            "rms_fraction": 0.0157170237929776,
+            "significance_method": "boundary-corrected likelihood ratio (3 extra parameters)",
+            "significance_sigma": 2.5416545507321957
+          },
+          "candidates": [
+            {
+              "frequency_hz": 0.0012715158143595923,
+              "power": 1.7387463044601739
+            },
+            {
+              "frequency_hz": 0.003451257210404608,
+              "power": 0.8929103078428281
+            },
+            {
+              "frequency_hz": 0.00744744976982047,
+              "power": 0.8111138585040764
+            },
+            {
+              "frequency_hz": 0.0067208693044721315,
+              "power": 0.7824211085779035
+            },
+            {
+              "frequency_hz": 0.004359482792090031,
+              "power": 0.7647825675279436
+            }
+          ],
+          "detected": false,
+          "n_candidates": 5
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "X-ray",
+          "barycentric": false,
+          "baseline_s": 88140.95999991894,
+          "class": "agn",
+          "duration_s": 88140.95999991894,
+          "energy_range_kev": null,
+          "expected_qpo_hz": 0.00027,
+          "gap_fraction": 1.634781613613079e-05,
+          "gapped_regular": true,
+          "instrument": "XMM-Newton EPIC-pn",
+          "key": "REJ1034_X-ray",
+          "n_gti": 13,
+          "n_points": 734044,
+          "name": "RE J1034+396",
+          "obs_id": "0865010101",
+          "reference": "XMM-Newton PPS source light curve; QPO reported by Gierlinski et al. 2008",
+          "regular_sampling": false,
+          "sampling_s": 0.12000000476837158,
+          "subclass": "NLS1"
+        },
+        "status": "ok",
+        "tool": {
+          "family": "fourier",
+          "licence": "MIT",
+          "name": "stingray_pds",
           "source_url": "https://github.com/StingraySoftware/stingray",
           "status": "local",
           "third_party": true,
@@ -3076,7 +4964,7 @@
           "null_model": "auto"
         },
         "environment": {
-          "host": "fd1faddc9642",
+          "host": "a4871f1a2d41",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -3142,11 +5030,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 7.0641,
+          "cpu_time_s": 8.021,
           "intra_object_parallel": true,
-          "max_rss_mb": 178.7,
+          "max_rss_mb": 178.3,
           "threads": 4,
-          "wall_time_s": 4.1763
+          "wall_time_s": 4.6831
         },
         "qpo": {
           "best": {
@@ -3202,8 +5090,10 @@
           "energy_range_kev": null,
           "expected_qpo_hz": null,
           "gap_fraction": 0.0,
+          "gapped_regular": false,
           "instrument": "synthetic",
           "key": "SYNTH_NOQPO_X-ray",
+          "n_gti": null,
           "n_points": 200000,
           "name": "SYNTH_NOQPO_X-ray",
           "obs_id": null,
@@ -3243,7 +5133,7 @@
           "null_model": "auto"
         },
         "environment": {
-          "host": "5d7bff14ed26",
+          "host": "8e5780a51b9e",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -3313,11 +5203,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 9.0322,
+          "cpu_time_s": 8.923,
           "intra_object_parallel": true,
-          "max_rss_mb": 165.6,
+          "max_rss_mb": 165.5,
           "threads": 4,
-          "wall_time_s": 4.3554
+          "wall_time_s": 4.2491
         },
         "qpo": {
           "best": {
@@ -3373,8 +5263,10 @@
           "energy_range_kev": null,
           "expected_qpo_hz": null,
           "gap_fraction": 0.0,
+          "gapped_regular": false,
           "instrument": "synthetic",
           "key": "SYNTH_QPO_X-ray",
+          "n_gti": null,
           "n_points": 200000,
           "name": "SYNTH_QPO_X-ray",
           "obs_id": null,
@@ -3392,6 +5284,228 @@
           "status": "local",
           "third_party": true,
           "version": "2.3.2"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "tool": "vmd4qpo",
+      "source": "SYNTH_NOQPO_X-ray",
+      "summary": {
+        "artifacts": {
+          "figure": "vmd4qpo_mode.png",
+          "mode": "vmd4qpo_mode.csv"
+        },
+        "config": {
+          "_out": "outputs/vmd4qpo/SYNTH_NOQPO_X-ray",
+          "default_q": 10.0,
+          "dist_pow_drop": 3.0,
+          "f_max_hz": null,
+          "f_min_hz": null,
+          "figure": true,
+          "n_bootstrap": 30,
+          "pow_drop": 0.25,
+          "seed": 42
+        },
+        "environment": {
+          "host": "b6fe7f9869b3",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
+          "python": "3.12.16"
+        },
+        "method": {
+          "alpha": [
+            0.07019297164039602,
+            0.07116811229168203
+          ],
+          "implementation": "upstream GPL-3.0, pinned commit, not vendored",
+          "name": "vmd4qpo improved VMD (Qin et al. 2026)",
+          "significance": "phase-randomised Monte Carlo on the IMF variance",
+          "target_frequency_hz": 2.7879999999898573,
+          "target_quality_factor": 10.0,
+          "target_source": "strongest PDS bin (no significant candidate)"
+        },
+        "model": {
+          "comparison": {
+            "delta_bic": -12.702787425943825,
+            "fap": 1.0
+          },
+          "pds_prefit": {
+            "detected": false,
+            "frequency_hz": 0.033865356504812115
+          }
+        },
+        "performance": {
+          "cpu_time_s": 8.9809,
+          "intra_object_parallel": false,
+          "max_rss_mb": 274.9,
+          "threads": 1,
+          "wall_time_s": 8.9814
+        },
+        "qpo": {
+          "best": {
+            "delta_bic": null,
+            "detected": false,
+            "frequency_err_hz": 5.000025000125e-05,
+            "frequency_hz": 2.7879999999898573,
+            "log10_fap": 0.0,
+            "period_s": 0.35868005739011405,
+            "quality_factor": 10.0,
+            "rms_fraction": 0.11399466498743656,
+            "significance_method": "Monte Carlo (IMF variance)",
+            "significance_sigma": 0.0
+          },
+          "candidates": [
+            {
+              "frequency_hz": 2.7879999999898573,
+              "rms_fraction": 0.11399466498743656
+            }
+          ],
+          "detected": false,
+          "n_candidates": 1
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "X-ray",
+          "barycentric": false,
+          "baseline_s": 19999.9,
+          "class": "bh_lmxb",
+          "duration_s": 19999.9,
+          "energy_range_kev": null,
+          "expected_qpo_hz": null,
+          "gap_fraction": 0.0,
+          "gapped_regular": false,
+          "instrument": "synthetic",
+          "key": "SYNTH_NOQPO_X-ray",
+          "n_gti": null,
+          "n_points": 200000,
+          "name": "SYNTH_NOQPO_X-ray",
+          "obs_id": null,
+          "reference": "pipeline/simulate.py",
+          "regular_sampling": true,
+          "sampling_s": 0.1000000000003638,
+          "subclass": null
+        },
+        "status": "ok",
+        "tool": {
+          "family": "decomposition",
+          "licence": "GPL-3.0 (upstream; not vendored)",
+          "name": "vmd4qpo",
+          "source_url": "https://github.com/ChynJin/vmd4qpo",
+          "status": "docker",
+          "third_party": true,
+          "version": "upstream b38e16f + adapter"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "tool": "vmd4qpo",
+      "source": "SYNTH_QPO_X-ray",
+      "summary": {
+        "artifacts": {
+          "figure": "vmd4qpo_mode.png",
+          "mode": "vmd4qpo_mode.csv"
+        },
+        "config": {
+          "_out": "outputs/vmd4qpo/SYNTH_QPO_X-ray",
+          "default_q": 10.0,
+          "dist_pow_drop": 3.0,
+          "f_max_hz": null,
+          "f_min_hz": null,
+          "figure": true,
+          "n_bootstrap": 30,
+          "pow_drop": 0.25,
+          "seed": 42
+        },
+        "environment": {
+          "host": "c1c967d68852",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
+          "python": "3.12.16"
+        },
+        "method": {
+          "alpha": [
+            0.3286974286094204,
+            0.3316167799953874
+          ],
+          "implementation": "upstream GPL-3.0, pinned commit, not vendored",
+          "name": "vmd4qpo improved VMD (Qin et al. 2026)",
+          "significance": "phase-randomised Monte Carlo on the IMF variance",
+          "target_frequency_hz": 1.49836582558752,
+          "target_quality_factor": 11.577736198676588,
+          "target_source": "PDS candidate"
+        },
+        "model": {
+          "comparison": {
+            "delta_bic": 10174.617419864924,
+            "fap": 0.03225806451612903
+          },
+          "pds_prefit": {
+            "detected": true,
+            "frequency_hz": 1.49836582558752
+          }
+        },
+        "performance": {
+          "cpu_time_s": 10.0966,
+          "intra_object_parallel": false,
+          "max_rss_mb": 261.3,
+          "threads": 1,
+          "wall_time_s": 10.0991
+        },
+        "qpo": {
+          "best": {
+            "delta_bic": 10174.617419864924,
+            "detected": false,
+            "frequency_err_hz": 5.000025000125e-05,
+            "frequency_hz": 1.49836582558752,
+            "log10_fap": -1.4913616938342726,
+            "period_s": 0.6673937585354983,
+            "quality_factor": 11.577736198676588,
+            "rms_fraction": 0.13856758944318268,
+            "significance_method": "Monte Carlo (IMF variance)",
+            "significance_sigma": 2.1411981209720183
+          },
+          "candidates": [
+            {
+              "frequency_hz": 1.49836582558752,
+              "rms_fraction": 0.13856758944318268
+            }
+          ],
+          "detected": false,
+          "n_candidates": 1
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "X-ray",
+          "barycentric": false,
+          "baseline_s": 19999.9,
+          "class": "bh_lmxb",
+          "duration_s": 19999.9,
+          "energy_range_kev": null,
+          "expected_qpo_hz": null,
+          "gap_fraction": 0.0,
+          "gapped_regular": false,
+          "instrument": "synthetic",
+          "key": "SYNTH_QPO_X-ray",
+          "n_gti": null,
+          "n_points": 200000,
+          "name": "SYNTH_QPO_X-ray",
+          "obs_id": null,
+          "reference": "pipeline/simulate.py",
+          "regular_sampling": true,
+          "sampling_s": 0.1000000000003638,
+          "subclass": null
+        },
+        "status": "ok",
+        "tool": {
+          "family": "decomposition",
+          "licence": "GPL-3.0 (upstream; not vendored)",
+          "name": "vmd4qpo",
+          "source_url": "https://github.com/ChynJin/vmd4qpo",
+          "status": "docker",
+          "third_party": true,
+          "version": "upstream b38e16f + adapter"
         },
         "warnings": []
       }
@@ -3418,7 +5532,7 @@
           "tau": 0.0
         },
         "environment": {
-          "host": "9bcecddf8aa3",
+          "host": "5a6773e84557",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -3446,11 +5560,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 49.7565,
+          "cpu_time_s": 50.6517,
           "intra_object_parallel": false,
-          "max_rss_mb": 217.2,
+          "max_rss_mb": 217.4,
           "threads": 1,
-          "wall_time_s": 49.7597
+          "wall_time_s": 50.6529
         },
         "qpo": {
           "best": {
@@ -3504,8 +5618,10 @@
           "energy_range_kev": null,
           "expected_qpo_hz": null,
           "gap_fraction": 0.0,
+          "gapped_regular": false,
           "instrument": "synthetic",
           "key": "SYNTH_NOQPO_X-ray",
+          "n_gti": null,
           "n_points": 200000,
           "name": "SYNTH_NOQPO_X-ray",
           "obs_id": null,
@@ -3551,7 +5667,7 @@
           "tau": 0.0
         },
         "environment": {
-          "host": "872a73f20391",
+          "host": "dedd97bc30b6",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -3579,11 +5695,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 50.0085,
+          "cpu_time_s": 49.8413,
           "intra_object_parallel": false,
-          "max_rss_mb": 196.8,
+          "max_rss_mb": 197.0,
           "threads": 1,
-          "wall_time_s": 50.0156
+          "wall_time_s": 49.8436
         },
         "qpo": {
           "best": {
@@ -3637,8 +5753,10 @@
           "energy_range_kev": null,
           "expected_qpo_hz": null,
           "gap_fraction": 0.0,
+          "gapped_regular": false,
           "instrument": "synthetic",
           "key": "SYNTH_QPO_X-ray",
+          "n_gti": null,
           "n_points": 200000,
           "name": "SYNTH_QPO_X-ray",
           "obs_id": null,
@@ -3683,7 +5801,7 @@
           "wavelet": "cmor1.5-1.0"
         },
         "environment": {
-          "host": "48d8be6386f8",
+          "host": "ff2496670952",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -3712,11 +5830,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 55.7289,
+          "cpu_time_s": 57.822,
           "intra_object_parallel": false,
-          "max_rss_mb": 1683.4,
+          "max_rss_mb": 1683.8,
           "threads": 2,
-          "wall_time_s": 55.6216
+          "wall_time_s": 57.7451
         },
         "qpo": {
           "best": {
@@ -3751,8 +5869,10 @@
           "energy_range_kev": null,
           "expected_qpo_hz": null,
           "gap_fraction": 0.0,
+          "gapped_regular": false,
           "instrument": "synthetic",
           "key": "SYNTH_NOQPO_X-ray",
+          "n_gti": null,
           "n_points": 200000,
           "name": "SYNTH_NOQPO_X-ray",
           "obs_id": null,
@@ -3795,7 +5915,7 @@
           "wavelet": "cmor1.5-1.0"
         },
         "environment": {
-          "host": "b0e95b52bce8",
+          "host": "fbae295f092e",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -3824,11 +5944,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 55.5289,
+          "cpu_time_s": 55.5345,
           "intra_object_parallel": false,
-          "max_rss_mb": 1683.9,
+          "max_rss_mb": 1683.6,
           "threads": 2,
-          "wall_time_s": 55.6587
+          "wall_time_s": 55.3605
         },
         "qpo": {
           "best": {
@@ -3863,8 +5983,10 @@
           "energy_range_kev": null,
           "expected_qpo_hz": null,
           "gap_fraction": 0.0,
+          "gapped_regular": false,
           "instrument": "synthetic",
           "key": "SYNTH_QPO_X-ray",
+          "n_gti": null,
           "n_points": 200000,
           "name": "SYNTH_QPO_X-ray",
           "obs_id": null,
@@ -3882,6 +6004,240 @@
           "status": "local",
           "third_party": true,
           "version": "1.10.0"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "tool": "wwz_libwwz",
+      "source": "OJ287_optical",
+      "summary": {
+        "artifacts": {
+          "figure": "wwz_map.png",
+          "global_spectrum": "wwz_global.csv",
+          "map": "wwz_map.npz"
+        },
+        "config": {
+          "_out": "outputs/wwz_libwwz/OJ287_optical",
+          "decay_constant": 0.001,
+          "f_max_hz": null,
+          "f_min_hz": null,
+          "figure": true,
+          "n_bootstrap": 0,
+          "n_frequencies": 200,
+          "parallel": true,
+          "time_divisions": 60
+        },
+        "environment": {
+          "host": "239aa12c8d7c",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
+          "python": "3.12.16"
+        },
+        "method": {
+          "decay_constant": 0.001,
+          "frequency_grid": {
+            "f_max_hz": 0.004166260276832453,
+            "f_min_hz": 4.807036596922033e-07,
+            "n": 201
+          },
+          "implementation": "libwwz",
+          "name": "Weighted Wavelet Z-transform (Foster 1996)",
+          "significance": "chi-square tail (3 dof)",
+          "time_divisions": 60
+        },
+        "model": {
+          "alternative": {
+            "name": "time-localised sinusoid"
+          },
+          "comparison": {
+            "delta_bic": null,
+            "fap": 3.670690126709471e-21
+          },
+          "null": {
+            "name": "white/red noise (WWZ chi-square)"
+          }
+        },
+        "performance": {
+          "cpu_time_s": 3.5228,
+          "intra_object_parallel": true,
+          "max_rss_mb": 153.5,
+          "threads": 4,
+          "wall_time_s": 21.4329
+        },
+        "qpo": {
+          "best": {
+            "delta_bic": null,
+            "detected": true,
+            "frequency_err_hz": null,
+            "frequency_hz": 4.807036596922033e-07,
+            "log10_fap": -20.435252276335117,
+            "period_s": 2080283.7254043466,
+            "power": 98.263940336403,
+            "quality_factor": null,
+            "rms_fraction": null,
+            "significance_method": "WWZ chi-square + trial factor approximation",
+            "significance_sigma": 9.441617370042003,
+            "time_of_max_s": 15721.458218089538
+          },
+          "candidates": [
+            {
+              "frequency_hz": 4.807036596922033e-07,
+              "power": 98.263940336403,
+              "time_s": 15721.458218089538
+            }
+          ],
+          "detected": true,
+          "n_candidates": 1
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "optical",
+          "barycentric": false,
+          "baseline_s": 2080283.7254043466,
+          "class": "agn",
+          "duration_s": 2080283.7254043466,
+          "energy_range_kev": null,
+          "expected_qpo_hz": null,
+          "gap_fraction": 0.0009163503076319301,
+          "gapped_regular": false,
+          "instrument": "TESS",
+          "key": "OJ287_optical",
+          "n_gti": null,
+          "n_points": 15279,
+          "name": "OJ 287",
+          "obs_id": null,
+          "reference": "TESS 2-minute cadence, sector 44",
+          "regular_sampling": false,
+          "sampling_s": 120.01170516887214,
+          "subclass": "blazar"
+        },
+        "status": "ok",
+        "tool": {
+          "family": "wavelet",
+          "licence": "Apache-2.0",
+          "name": "wwz_libwwz",
+          "source_url": "https://github.com/isla-uh/libwwz",
+          "status": "local",
+          "third_party": true,
+          "version": "1.3.4"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "tool": "wwz_libwwz",
+      "source": "S5_0716_optical",
+      "summary": {
+        "artifacts": {
+          "figure": "wwz_map.png",
+          "global_spectrum": "wwz_global.csv",
+          "map": "wwz_map.npz"
+        },
+        "config": {
+          "_out": "outputs/wwz_libwwz/S5_0716_optical",
+          "decay_constant": 0.001,
+          "f_max_hz": null,
+          "f_min_hz": null,
+          "figure": true,
+          "n_bootstrap": 0,
+          "n_frequencies": 200,
+          "parallel": true,
+          "time_divisions": 60
+        },
+        "environment": {
+          "host": "1b1ee95e8308",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
+          "python": "3.12.16"
+        },
+        "method": {
+          "decay_constant": 0.001,
+          "frequency_grid": {
+            "f_max_hz": 0.00416669913457893,
+            "f_min_hz": 4.3978041445433254e-07,
+            "n": 201
+          },
+          "implementation": "libwwz",
+          "name": "Weighted Wavelet Z-transform (Foster 1996)",
+          "significance": "chi-square tail (3 dof)",
+          "time_divisions": 60
+        },
+        "model": {
+          "alternative": {
+            "name": "time-localised sinusoid"
+          },
+          "comparison": {
+            "delta_bic": null,
+            "fap": 2.2383333656578314e-05
+          },
+          "null": {
+            "name": "white/red noise (WWZ chi-square)"
+          }
+        },
+        "performance": {
+          "cpu_time_s": 3.498,
+          "intra_object_parallel": true,
+          "max_rss_mb": 153.3,
+          "threads": 4,
+          "wall_time_s": 22.5887
+        },
+        "qpo": {
+          "best": {
+            "delta_bic": null,
+            "detected": true,
+            "frequency_err_hz": null,
+            "frequency_hz": 4.3978041445433254e-07,
+            "log10_fap": -4.65007523144314,
+            "period_s": 2273862.0619128128,
+            "power": 24.228281002765687,
+            "quality_factor": null,
+            "rms_fraction": null,
+            "significance_method": "WWZ chi-square + trial factor approximation",
+            "significance_sigma": 4.239685324357097,
+            "time_of_max_s": 480.0047889344569
+          },
+          "candidates": [
+            {
+              "frequency_hz": 4.3978041445433254e-07,
+              "power": 24.228281002765687,
+              "time_s": 480.0047889344569
+            }
+          ],
+          "detected": true,
+          "n_candidates": 1
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "optical",
+          "barycentric": false,
+          "baseline_s": 2273862.0619128128,
+          "class": "agn",
+          "duration_s": 2273862.0619128128,
+          "energy_range_kev": null,
+          "expected_qpo_hz": null,
+          "gap_fraction": 0.008737588652482309,
+          "gapped_regular": false,
+          "instrument": "TESS",
+          "key": "S5_0716_optical",
+          "n_gti": 0,
+          "n_points": 17626,
+          "name": "S5 0716+714",
+          "obs_id": null,
+          "reference": "MAST TESS 2min light curve",
+          "regular_sampling": false,
+          "sampling_s": 119.99906493141316,
+          "subclass": null
+        },
+        "status": "ok",
+        "tool": {
+          "family": "wavelet",
+          "licence": "Apache-2.0",
+          "name": "wwz_libwwz",
+          "source_url": "https://github.com/isla-uh/libwwz",
+          "status": "local",
+          "third_party": true,
+          "version": "1.3.4"
         },
         "warnings": []
       }
@@ -3907,7 +6263,7 @@
           "time_divisions": 60
         },
         "environment": {
-          "host": "f50946d2790c",
+          "host": "46b27b132eb8",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -3937,11 +6293,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 3.9041,
+          "cpu_time_s": 3.8336,
           "intra_object_parallel": true,
-          "max_rss_mb": 158.1,
+          "max_rss_mb": 158.5,
           "threads": 4,
-          "wall_time_s": 76.1874
+          "wall_time_s": 75.6264
         },
         "qpo": {
           "best": {
@@ -3978,8 +6334,10 @@
           "energy_range_kev": null,
           "expected_qpo_hz": null,
           "gap_fraction": 0.0,
+          "gapped_regular": false,
           "instrument": "synthetic",
           "key": "SYNTH_NOQPO_X-ray",
+          "n_gti": null,
           "n_points": 200000,
           "name": "SYNTH_NOQPO_X-ray",
           "obs_id": null,
@@ -4022,7 +6380,7 @@
           "time_divisions": 60
         },
         "environment": {
-          "host": "1748f2987da9",
+          "host": "b14f1f621f12",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -4052,11 +6410,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 3.9675,
+          "cpu_time_s": 3.876,
           "intra_object_parallel": true,
-          "max_rss_mb": 158.1,
+          "max_rss_mb": 158.4,
           "threads": 4,
-          "wall_time_s": 75.2522
+          "wall_time_s": 76.7277
         },
         "qpo": {
           "best": {
@@ -4093,8 +6451,10 @@
           "energy_range_kev": null,
           "expected_qpo_hz": null,
           "gap_fraction": 0.0,
+          "gapped_regular": false,
           "instrument": "synthetic",
           "key": "SYNTH_QPO_X-ray",
+          "n_gti": null,
           "n_points": 200000,
           "name": "SYNTH_QPO_X-ray",
           "obs_id": null,

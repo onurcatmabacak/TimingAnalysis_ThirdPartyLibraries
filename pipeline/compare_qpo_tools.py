@@ -58,6 +58,8 @@ def _is_detected(summary: dict) -> bool:
     if not (summary.get("qpo") or {}).get("detected"):
         return False
     best = (summary.get("qpo") or {}).get("best") or {}
+    if best.get("window_contaminated"):
+        return False
     sigma = best.get("significance_sigma")
     logbf = best.get("log_bayes_factor")
     if logbf is not None and np.isfinite(logbf) and logbf >= LOG_BF_THRESHOLD:

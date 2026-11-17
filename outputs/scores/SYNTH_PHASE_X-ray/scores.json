@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "summary": {
+    "source": "SYNTH_PHASE_X-ray",
+    "control": "injected_qpo",
+    "truth_hz": 1.5,
+    "truth_rms": NaN,
+    "frequency_resolution_hz": 0.0005000250012500625,
+    "n_tools": 1,
+    "n_matched": 1,
+    "n_false_positives": null,
+    "false_positive_rate": null,
+    "best_tool": "phase_resolved",
+    "best_frequency_hz": 1.5
+  },
+  "tools": [
+    {
+      "source": "SYNTH_PHASE_X-ray",
+      "control": false,
+      "tool": "phase_resolved",
+      "family": "phase",
+      "truth_hz": 1.5,
+      "frequency_hz": 1.5,
+      "abs_df_hz": 0.0,
+      "abs_df_resolution": 0.0,
+      "matched": true,
+      "detected": true,
+      "significance_sigma": 37.06578788077213,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "rms_fraction": 0.2893205053471249,
+      "abs_rms_error": null,
+      "wall_time_s": 2.1419,
+      "rank": 1
+    }
+  ]
+}

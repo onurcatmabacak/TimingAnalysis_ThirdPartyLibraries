@@ -1,0 +1,158 @@
+"""90% upper limits on the fractional rms of a QPO line.
+
+For a non-detection the interesting number is not the best-fit frequency but
+the amplitude that the data would have detected.  This module uses the
+fractional-rms PDS produced by the Fourier tools and a line template:
+
+    I = sum (P_i - model_i) df        (integrated excess power = rms^2)
+    sigma_I^2 = sum (model_i^2 / m) df^2
+    rms_90 = sqrt(max(I + 1.282 sigma_I, 0))
+
+The model is a local median in an annulus around the line; the line width is
+``f0/(2Q)`` with Q from the fit (default 10) and at least one resolution
+element.  This is an analytic, per-tool limit; an injection-recovery limit is
+the next step (docs/UPPER_LIMITS.md).
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from pipeline import io_layout
+
+PDS_TOOLS = ("pds_lorentz", "stingray_pds", "hendrics_pds")
+
+
+def _read_periodogram(path: Path) -> tuple[np.ndarray, np.ndarray]:
+    data = np.genfromtxt(path, delimiter=",", names=True)
+    return np.asarray(data["frequency_hz"], float), np.asarray(data["power"], float)
+
+
+def pds_line_limit(freq, power, f0, *, q=10.0, m=1, confidence=0.90,
+                   width_factor=3.0) -> dict:
+    """Analytic 90% upper limit on the integrated fractional rms of a line."""
+    freq = np.asarray(freq, float)
+    power = np.asarray(power, float)
+    good = np.isfinite(freq) & np.isfinite(power) & (freq > 0)
+    freq, power = freq[good], power[good]
+    if freq.size < 20:
+        raise ValueError("too few PDS bins for an upper limit")
+    df = float(np.median(np.diff(freq)))
+    baseline = 1.0 / max(float(freq[0]), 1e-30)
+    hwhm = max(float(f0) / (2.0 * max(q, 1.0)), df)
+    half = width_factor * hwhm
+    line = np.abs(freq - f0) <= half
+    if line.sum() < 3:
+        raise ValueError("line template is narrower than the frequency grid")
+    annulus = ((np.abs(freq - f0) > 3 * half) & (np.abs(freq - f0) < 10 * half))
+    local = float(np.median(power[annulus])) if annulus.sum() >= 5 else float(np.median(power))
+    model = np.full(line.sum(), local, float)
+    excess = float(np.sum((power[line] - model) * df))
+    sigma = float(np.sqrt(np.sum((model ** 2 / max(m, 1)) * df ** 2)))
+    z = float(__import__("scipy.stats", fromlist=["norm"]).norm.ppf(confidence))
+    rms90 = math.sqrt(max(excess + z * sigma, 0.0))
+    return {
+        "frequency_hz": float(f0),
+        "fwhm_hz": float(2 * hwhm),
+        "quality_factor": float(q),
+        "n_bins": int(line.sum()),
+        "excess_integral": excess,
+        "sigma_integral": sigma,
+        "rms_fraction_90": float(rms90),
+        "rms_fraction_50": float(math.sqrt(max(excess, 0.0))),
+        "confidence": float(confidence),
+        "model_local": local,
+    }
+
+
+def _default_frequencies(freq, expected, n_grid=12) -> list[float]:
+    if expected:
+        return [float(expected)]
+    fmin, fmax = float(freq[0]), float(freq[-1])
+    return [float(x) for x in np.geomspace(max(fmin, 5.0 / (1.0 / fmin)), fmax, n_grid)]
+
+
+def limits_for_source(source_key: str, tools=None, frequencies=None,
+                      expected=None, q=10.0) -> dict:
+    tools = tools or list(PDS_TOOLS)
+    out_rows, per_tool = [], {}
+    for tool in tools:
+        d = io_layout.OUTPUT_ROOT / tool / source_key
+        summary_p = d / "qpo_summary.json"
+        pds_p = d / "periodogram.csv"
+        if not (summary_p.exists() and pds_p.exists()):
+            continue
+        summary = json.loads(summary_p.read_text())
+        if (summary.get("method") or {}).get("normalization") not in ("fractional rms", "rms"):
+            continue
+        freq, power = _read_periodogram(pds_p)
+        m = int((summary.get("method") or {}).get("n_segments") or 1)
+        best = (summary.get("qpo") or {}).get("best") or {}
+        fgrid = ([float(x) for x in frequencies] if frequencies
+                 else _default_frequencies(freq, expected or best.get("frequency_hz")))
+        qq = float(best.get("quality_factor") or q)
+        rows = []
+        for f0 in fgrid:
+            if not (freq[0] <= f0 <= freq[-1]):
+                continue
+            try:
+                lim = pds_line_limit(freq, power, f0, q=qq, m=m)
+            except Exception as exc:
+                rows.append({"frequency_hz": f0, "error": str(exc)})
+                continue
+            lim.update({"tool": tool, "detected": bool(summary.get("qpo", {}).get("detected"))})
+            rows.append(lim)
+        per_tool[tool] = rows
+        out_rows += rows
+    result = {
+        "schema_version": "1.0",
+        "source": source_key,
+        "method": "analytic integrated-excess limit on a fractional-rms PDS line",
+        "confidence": 0.90,
+        "results": out_rows,
+        "by_tool": per_tool,
+    }
+    out = io_layout.OUTPUT_ROOT / "upper_limits" / source_key
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "upper_limits.json").write_text(json.dumps(result, indent=2) + "\n")
+    with open(out / "upper_limits.csv", "w", newline="") as fh:
+        keys = ["tool", "frequency_hz", "rms_fraction_90", "rms_fraction_50",
+                "fwhm_hz", "quality_factor", "n_bins", "detected", "error"]
+        w = csv.DictWriter(fh, fieldnames=keys, extrasaction="ignore")
+        w.writeheader()
+        for r in out_rows:
+            w.writerow(r)
+    return result
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--source", required=True)
+    ap.add_argument("--tools", default=",".join(PDS_TOOLS))
+    ap.add_argument("--frequencies", default=None, help="comma-separated Hz")
+    ap.add_argument("--expected", type=float, default=None)
+    ap.add_argument("--q", type=float, default=10.0)
+    args = ap.parse_args()
+    tools = [t.strip() for t in args.tools.split(",") if t.strip()]
+    freqs = [float(x) for x in args.frequencies.split(",")] if args.frequencies else None
+    r = limits_for_source(args.source, tools, freqs, args.expected, args.q)
+    print(f"{len(r['results'])} limits -> outputs/upper_limits/{args.source}/upper_limits.json")
+    for row in r["results"][:12]:
+        if "error" in row:
+            print(f"  {row['tool']:16s} {row['frequency_hz']:.4g} Hz: {row['error']}")
+        else:
+            print(f"  {row['tool']:16s} {row['frequency_hz']:.4g} Hz  "
+                  f"rms90={row['rms_fraction_90']:.4g}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

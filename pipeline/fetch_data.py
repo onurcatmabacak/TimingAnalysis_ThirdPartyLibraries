@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import json
 import shutil
 import sys
@@ -99,6 +100,105 @@ def recipe(src: dict) -> str:
     return "\n".join(lines)
 
 
+
+def _write_manifest(key: str, data: dict):
+    io_layout.write_source(key, data)
+
+
+def _append_provenance(source_key: str, record: dict):
+    p = io_layout.source_dir(source_key) / "provenance.json"
+    data = json.loads(p.read_text()) if p.exists() else {"files": []}
+    data["files"].append(record)
+    p.write_text(json.dumps(data, indent=2) + "\n")
+
+
+def fetch_mast_tess(source_key: str, target: str, cadence: str = "2min") -> dict:
+    """Download one TESS light curve from MAST and write a source manifest."""
+    from astroquery.mast import Observations
+    obs = Observations.query_criteria(objectname=target, obs_collection="TESS")
+    if len(obs) == 0:
+        raise RuntimeError(f"no TESS observations for {target!r}")
+    prod = Observations.get_product_list(obs)
+    lc = Observations.filter_products(prod, productType="SCIENCE", extension="fits")
+    token = "s_lc.fits" if cadence == "2min" else "fast-lc.fits"
+    sel = [r for r in lc if token in r["productFilename"]]
+    if not sel:
+        raise RuntimeError(f"no {cadence} TESS light curve for {target!r}")
+    row = sel[0]
+    out = io_layout.source_dir(source_key) / "raw"
+    out.mkdir(parents=True, exist_ok=True)
+    dest = out / row["productFilename"]
+    Observations.download_file(row["dataURI"], local_path=str(dest), cache=False)
+    rec = {"path": str(dest.relative_to(io_layout.ROOT)), "provider": "mast_tess",
+           "target": target, "uri": row["dataURI"], "size_bytes": dest.stat().st_size}
+    _write_manifest(source_key, {
+        "key": source_key, "name": target, "class": "agn", "band": "optical",
+        "instrument": "TESS", "reference": f"MAST TESS {cadence} light curve",
+        "files": {"lightcurve": str(dest.relative_to(io_layout.source_dir(source_key)))},
+        "ingest": {"kind": "lightcurve", "lightcurve_hdu": "LIGHTCURVE",
+                   "rate_column": "PDCSAP_FLUX", "error_column": "PDCSAP_FLUX_ERR",
+                   "quality_column": "QUALITY", "quality_max": 0},
+    })
+    _append_provenance(source_key, rec)
+    return rec
+
+
+def fetch_xmm(source_key: str, target: str, obsid: str | None = None,
+              max_mb: float = 800.0) -> dict:
+    """Download an XMM-Newton PPS TAR, extract the first PN source light curve."""
+    from astroquery.esa.xmm_newton import XMMNewton
+    from astropy.coordinates import SkyCoord
+    import astropy.units as u
+    from astroquery.heasarc import Heasarc
+    if not obsid:
+        pos = SkyCoord.from_name(target)
+        res = Heasarc().query_region(pos, catalog="xmmmaster", radius=2 * u.arcmin)
+        if len(res) == 0:
+            raise RuntimeError(f"no XMM observations for {target!r}")
+        obsid = str(res["obsid"][0])
+    out = io_layout.source_dir(source_key) / "raw"
+    out.mkdir(parents=True, exist_ok=True)
+    tar = out / f"{obsid}.tar"
+    cwd = Path.cwd()
+    try:
+        os.chdir(out)
+        XMMNewton.download_data(obsid, filename=tar.name, verbose=True)
+    finally:
+        os.chdir(cwd)
+    if not tar.exists():
+        candidates = sorted(out.glob("*.tar"))
+        if not candidates:
+            raise RuntimeError("XMM download produced no TAR")
+        tar = candidates[-1]
+    if tar.stat().st_size / 1e6 > max_mb:
+        tar.unlink(missing_ok=True)
+        raise RuntimeError(f"XMM TAR exceeds max_mb={max_mb}; increase --max-mb deliberately")
+    extracted = XMMNewton.get_epic_lightcurve(str(tar), 1, instrument=["PN"], path=str(out))
+    files = extracted.get("PN", []) if isinstance(extracted, dict) else []
+    if not files:
+        raise RuntimeError("no PN light curve in the XMM TAR")
+    lc = Path(files[0])
+    dest = out / "pn_lc.fits"
+    shutil.copyfile(lc, dest)
+    tar.unlink(missing_ok=True)
+    for d in out.iterdir():
+        if d.is_dir() and d.name.startswith(obsid):
+            shutil.rmtree(d, ignore_errors=True)
+    rec = {"path": str(dest.relative_to(io_layout.ROOT)), "provider": "xmm",
+           "target": target, "obsid": obsid, "size_bytes": dest.stat().st_size}
+    _write_manifest(source_key, {
+        "key": source_key, "name": target, "class": "agn", "band": "X-ray",
+        "instrument": "XMM-Newton EPIC-pn", "obs_id": obsid,
+        "reference": "XMM-Newton PPS source light curve",
+        "files": {"lightcurve": str(dest.relative_to(io_layout.source_dir(source_key)))},
+        "ingest": {"kind": "lightcurve", "lightcurve_hdu": "RATE",
+                   "rate_column": "RATE", "error_column": "ERROR",
+                   "time_unit_seconds": True},
+    })
+    _append_provenance(source_key, rec)
+    return rec
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--list", action="store_true")
@@ -106,6 +206,11 @@ def main():
     ap.add_argument("--source", default=None, help="source key to write into")
     ap.add_argument("--url", default=None)
     ap.add_argument("--name", default=None)
+    ap.add_argument("--provider", default=None, choices=("url", "mast_tess", "xmm"))
+    ap.add_argument("--target", default=None)
+    ap.add_argument("--obsid", default=None)
+    ap.add_argument("--cadence", default="2min", choices=("2min", "20s"))
+    ap.add_argument("--max-mb", type=float, default=800.0)
     args = ap.parse_args()
     cat = catalog()
     if args.list or args.catalog:
@@ -117,6 +222,16 @@ def main():
                   f"qpo={q.get('frequency_hz') or q.get('range_hz') or '—'} [{s['status']}]")
             if args.catalog:
                 print("\n" + recipe(s) + "\n")
+        return 0
+    if args.provider == "mast_tess":
+        if not args.source or not args.target:
+            ap.error("--provider mast_tess needs --source KEY --target NAME")
+        print(json.dumps(fetch_mast_tess(args.source, args.target, args.cadence), indent=2))
+        return 0
+    if args.provider == "xmm":
+        if not args.source or not (args.target or args.obsid):
+            ap.error("--provider xmm needs --source KEY and --target NAME or --obsid")
+        print(json.dumps(fetch_xmm(args.source, args.target, args.obsid, args.max_mb), indent=2))
         return 0
     if args.url:
         if not args.source:

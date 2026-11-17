@@ -23,17 +23,28 @@ its output.
 
 ## HENDRICS
 
+**Containerised:** `qpo/hendrics_pds` (HENDRICS 8.5.1).  Two paths are
+implemented in `Tools/hendrics_pds/run.py`:
+
+1. **Light curve**: a compatibility FITS → `HENfspec`;
+2. **Event list**: `HENreadevents --ignore-detectors` → `HENlcurve -e lo hi -b dt`
+   → `HENfspec`.
+
 ```bash
-pip install hendrics==8.5.1
-# light-curve path (no CALDB needed)
-HENlcurve --lcinfo --fits-input lc.fits
-HENfspec -i lc.fits -o out/ --segment-size 256 --norm frac
-# event-list path needs HEASoft/CALDB
+bash pipeline/runners/build_images.sh hendrics_pds
+python pipeline/run_tools.py --source SYNTH_EVENT_X-ray --tools hendrics_pds --force
 ```
 
-Adapter notes: parse the `*_fspec`/`*_lcurve` products, fit a Lorentzian in
-`pds_lorentz` or use HENDRICS' own fit, and fill the envelope.  `--nproc` is
-available for MPI/multiprocessing segment averaging; record whether it was used.
+The event path recovers 1.500019 Hz on the synthetic NICER-like event list.
+For NuSTAR/CALDB reductions, mount a CALDB and set `QPO_CALDB`:
+
+```bash
+export QPO_CALDB=/path/to/caldb
+python pipeline/run_tools.py --source NUSTAR-x --tools hendrics_pds
+```
+
+`run_tool_docker.sh` and `run_tools.py` add `-v $QPO_CALDB:/caldb:ro -e
+CALDB=/caldb`.  CALDB itself is not shipped.
 
 ## MaLTPyNT
 
@@ -112,14 +123,18 @@ BSD-2-Clause.  It fits parametric PSD models with MCMC; validate it against
 
 ## vmd4qpo
 
+**Containerised:** `qpo/vmd4qpo`, built from the upstream GPL-3.0 repository at
+pinned commit `b38e16f379ff0a9f79c66a246d604f3162a23934`.  The code is cloned at
+build time and is not vendored in this BSD repository.
+
 ```bash
-git clone https://github.com/ChynJin/vmd4qpo.git   # GPL-3.0
+bash pipeline/runners/build_images.sh vmd4qpo
+python pipeline/run_tools.py --source SYNTH_QPO_X-ray --tools vmd4qpo --force
 ```
 
-The local `Tools/vmd_qpo` is an **independent BSD implementation** of the
-published VMD algorithm, so the repository does not vendor GPL code.  If you
-need the exact upstream improvements, run `vmd4qpo` as an external process and
-compare the centre frequencies.
+The adapter uses a PDS prefit to choose the target frequency, extracts the
+corresponding IMF, and reports a Monte Carlo IMF-variance significance.  The
+local `Tools/vmd_qpo` remains an independent BSD implementation for comparison.
 
 ## QPOML
 

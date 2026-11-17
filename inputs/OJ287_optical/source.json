@@ -1,0 +1,19 @@
+{
+  "key": "OJ287_optical",
+  "name": "OJ 287",
+  "class": "agn",
+  "subclass": "blazar",
+  "band": "optical",
+  "instrument": "TESS",
+  "reference": "TESS 2-minute cadence, sector 44",
+  "files": {"lightcurve": "raw/tess2021284114741-s0044-0000000197241758-0215-s_lc.fits"},
+  "ingest": {
+    "kind": "lightcurve",
+    "lightcurve_hdu": "LIGHTCURVE",
+    "rate_column": "PDCSAP_FLUX",
+    "error_column": "PDCSAP_FLUX_ERR",
+    "quality_column": "QUALITY",
+    "quality_max": 0
+  },
+  "notes": "Real MAST TESS product, downloaded with astroquery.mast.Observations.download_file."
+}

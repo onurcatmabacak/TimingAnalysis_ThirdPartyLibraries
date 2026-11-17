@@ -4,7 +4,7 @@
 - **band / instrument**: X-ray / synthetic
 - **data**: 200000 points, 2e+04 s, regular=True
 - **frequency resolution 1/T**: 5e-05 Hz
-- **tools**: 13, **detected**: 9 (69%)
+- **tools**: 14, **detected**: 9 (64%)
 - **consensus**: YES — weighted mean 1.53777 Hz, spread 0.102 Hz, from 5 independent families (bayes, fourier, gp, periodogram, wavelet)
 - **best fit**: 1.50625 Hz from **bayes_lorentz** (highest evidence in the cluster)
 - **injected truth**: 1.5 Hz, rms=0.15, Q=8
@@ -19,13 +19,14 @@
 | 4 | hendrics_pds | fourier | yes | 1.49824 | 37 | 1e+04 | 8 |
 | 5 | gp_celerite | gp | yes | 1.49467 | 34 | 1e+03 | 1e+01 |
 | 6 | stingray_dynamical | fourier | yes | 1.51002 | 9 | — | 4 |
-| 7 | astropy_lsp | periodogram | yes | 1.45823 | 6.6 | — | 5e+01 |
+| 7 | astropy_lsp | periodogram | yes | 1.45823 | 6.6 | — | 6e+01 |
 | 8 | pyastronomy_glsp | periodogram | yes | 1.56017 | 5.7 | — | 2e+01 |
 | 9 | wwz_libwwz | wavelet | yes | 1.48245 | 3.5 | — | 8e+01 |
-| 10 | vmd_qpo | decomposition | no | 0.14796 | 2 | — | 5e+01 |
-| 11 | pdm_phase | periodogram | no | 3.53408 | 1.9 | — | 8e+01 |
-| 12 | wavelet_morlet | wavelet | no | 1.63266 | 0.76 | — | 6e+01 |
-| 13 | emd_hht | decomposition | no | 3.42118 | 0 | — | 2e+01 |
+| 10 | vmd4qpo | decomposition | no | 1.49837 | 2.1 | 1e+04 | 1e+01 |
+| 11 | vmd_qpo | decomposition | no | 0.14796 | 2 | — | 5e+01 |
+| 12 | pdm_phase | periodogram | no | 3.53408 | 1.9 | — | 8e+01 |
+| 13 | wavelet_morlet | wavelet | no | 1.63266 | 0.76 | — | 6e+01 |
+| 14 | emd_hht | decomposition | no | 3.42118 | 0 | — | 2e+01 |
 
 ## Injection-recovery score
 
@@ -38,12 +39,21 @@
 | 5 | bayes_lorentz | yes | 1.50625 | 1.3e+02 | 0.0844 | 3e+01 |
 | 6 | stingray_dynamical | yes | 1.51002 | 2e+02 | — | 4 |
 | 7 | wwz_libwwz | yes | 1.48245 | 3.5e+02 | — | 8e+01 |
-| 8 | astropy_lsp | yes | 1.45823 | 8.4e+02 | 0.14 | 5e+01 |
+| 8 | astropy_lsp | yes | 1.45823 | 8.4e+02 | 0.14 | 6e+01 |
 | 9 | pyastronomy_glsp | yes | 1.56017 | 1.2e+03 | — | 2e+01 |
-| 10 | wavelet_morlet | no | 1.63266 | 2.7e+03 | — | 6e+01 |
-| 11 | vmd_qpo | no | 0.14796 | 2.7e+04 | — | 5e+01 |
-| 12 | emd_hht | no | 3.42118 | 3.8e+04 | — | 2e+01 |
-| 13 | pdm_phase | no | 3.53408 | 4.1e+04 | — | 8e+01 |
+| 10 | vmd4qpo | no | 1.49837 | 33 | 0.0114 | 1e+01 |
+| 11 | wavelet_morlet | no | 1.63266 | 2.7e+03 | — | 6e+01 |
+| 12 | vmd_qpo | no | 0.14796 | 2.7e+04 | — | 5e+01 |
+| 13 | emd_hht | no | 3.42118 | 3.8e+04 | — | 2e+01 |
+| 14 | pdm_phase | no | 3.53408 | 4.1e+04 | — | 8e+01 |
+
+## 90% upper limits (fractional rms)
+
+| tool | f [Hz] | rms90 | FWHM [Hz] | detected |
+|---|---|---|---|---|
+| pds_lorentz | 1.5 | 0.1289 | 0.13 | yes |
+| stingray_pds | 1.5 | 0.1289 | 0.13 | yes |
+| hendrics_pds | 1.5 | 0.1287 | 0.13 | yes |
 
 ## Caveats
 
@@ -56,6 +66,7 @@
 - **astropy_lsp**: Assumes white noise; red-noise false positives require the GP or WWZ cross-check.
 - **pyastronomy_glsp**: O(N*Nf) slower than astropy fast method; use for cross-checks.
 - **wwz_libwwz**: Trial factor is large; report the time-frequency maximum, not a single cell.
+- **vmd4qpo**: Needs a target frequency from a PDS prefit or expected_qpo_hz; decomposition is not a blind detection test.
 - **vmd_qpo**: Mode number K must be chosen; not a statistical detection by itself.
 - **pdm_phase**: Less powerful than Lomb-Scargle for pure sinusoids; robust to shape.
 - **wavelet_morlet**: Uses an ML red-noise estimate; not a full Bayesian model.

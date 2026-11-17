@@ -1,0 +1,2 @@
+rank,tool,family,matched,detected,frequency_hz,abs_df_resolution,abs_rms_error,significance_sigma,delta_bic,log_bayes_factor,wall_time_s
+1,phase_resolved,phase,True,True,1.5,0.0,,37.06578788077213,,,2.1419

@@ -1,0 +1,31 @@
+{
+  "band": "optical",
+  "class": "agn",
+  "files": {
+    "lightcurve": "raw/lightcurve.fits"
+  },
+  "ingest": {
+    "kind": "lightcurve"
+  },
+  "instrument": "synthetic",
+  "key": "SYNTH_MB_optical",
+  "name": "SYNTH_MB_optical",
+  "reference": "pipeline/simulate.py",
+  "synthetic": true,
+  "truth": {
+    "beta": 1.5,
+    "dt_s": 0.1,
+    "duration_s": 2000.0,
+    "injected": true,
+    "mean_rate": 100.0,
+    "noise_seed": 52,
+    "poisson": true,
+    "qpo_freq_hz": 0.5,
+    "qpo_fwhm_hz": 0.025,
+    "qpo_q": 20.0,
+    "qpo_rms": 0.1,
+    "red_rms": 0.0,
+    "sampling": "regular",
+    "seed": 5
+  }
+}

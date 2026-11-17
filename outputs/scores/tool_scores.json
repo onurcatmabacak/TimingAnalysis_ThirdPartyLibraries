@@ -1,1 +1,22 @@
-[]
+[
+  {
+    "tool": "hendrics_pds",
+    "family": "fourier",
+    "n_sources": 3,
+    "n_matched": 3,
+    "match_rate": 1.0,
+    "median_abs_df_resolution": 17.581903591706567,
+    "median_wall_time_s": 8.5252,
+    "median_significance_sigma": 37.06578788077213
+  },
+  {
+    "tool": "phase_resolved",
+    "family": "phase",
+    "n_sources": 1,
+    "n_matched": 1,
+    "match_rate": 1.0,
+    "median_abs_df_resolution": 0.0,
+    "median_wall_time_s": 2.1419,
+    "median_significance_sigma": 37.06578788077213
+  }
+]

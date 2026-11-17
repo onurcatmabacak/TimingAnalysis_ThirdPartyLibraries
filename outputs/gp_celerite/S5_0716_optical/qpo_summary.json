@@ -1,0 +1,120 @@
+{
+  "artifacts": {
+    "figure": "gp_fit.png"
+  },
+  "config": {
+    "_out": "outputs/gp_celerite/S5_0716_optical",
+    "f_max_hz": null,
+    "f_min_hz": null,
+    "figure": true,
+    "max_points": 20000,
+    "seed": 42
+  },
+  "environment": {
+    "host": "bec9a38e1a55",
+    "numpy": "1.26.4",
+    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
+    "python": "3.12.16"
+  },
+  "method": {
+    "frequency_grid": {
+      "f_max_hz": 0.00416669913457893,
+      "f_min_hz": 4.3978041445433254e-07
+    },
+    "n_points_used": 17626,
+    "name": "celerite2 GP: DRW vs DRW+damped oscillator",
+    "null_kernel": "RealTerm(a, c) (DRW)",
+    "qpo_kernel": "ComplexTerm(a, 0, c, 2*pi*f)",
+    "significance": "likelihood ratio (3 dof) + Delta BIC"
+  },
+  "model": {
+    "alternative": {
+      "bic": 207442.46280431325,
+      "loglike": -103691.90001106565,
+      "params": [
+        20.0,
+        -29.99960586004713,
+        -30.0,
+        -30.0,
+        10.0,
+        1.8206909158409368e-06
+      ]
+    },
+    "comparison": {
+      "bayes_factor": null,
+      "delta_bic": -9476.450611872773,
+      "delta_loglike": -4723.559610390905
+    },
+    "null": {
+      "bic": 197966.01219244048,
+      "loglike": -98968.34040067474,
+      "params": [
+        20.0,
+        -29.75308595952902,
+        3.769910847707047
+      ]
+    }
+  },
+  "performance": {
+    "cpu_time_s": 6.9185,
+    "intra_object_parallel": false,
+    "max_rss_mb": 173.8,
+    "threads": 2,
+    "wall_time_s": 5.9001
+  },
+  "qpo": {
+    "best": {
+      "delta_bic": -9476.450611872773,
+      "detected": false,
+      "frequency_err_hz": 4.3978041445433254e-07,
+      "frequency_hz": 1.8206909158409368e-06,
+      "log10_fap": -0.3010299956639812,
+      "period_s": 549242.0439402929,
+      "quality_factor": null,
+      "rms_fraction": 2.8876166417680696e-12,
+      "significance_method": "likelihood ratio + Delta BIC",
+      "significance_sigma": 0.6744897501960817
+    },
+    "candidates": [
+      {
+        "delta_bic": -9476.450611872773,
+        "frequency_hz": 1.8206909158409368e-06
+      }
+    ],
+    "detected": false,
+    "n_candidates": 1
+  },
+  "schema_version": "1.0",
+  "source": {
+    "band": "optical",
+    "barycentric": false,
+    "baseline_s": 2273862.0619128128,
+    "class": "agn",
+    "duration_s": 2273862.0619128128,
+    "energy_range_kev": null,
+    "expected_qpo_hz": null,
+    "gap_fraction": 0.008737588652482309,
+    "gapped_regular": false,
+    "instrument": "TESS",
+    "key": "S5_0716_optical",
+    "n_gti": 0,
+    "n_points": 17626,
+    "name": "S5 0716+714",
+    "obs_id": null,
+    "reference": "MAST TESS 2min light curve",
+    "regular_sampling": false,
+    "sampling_s": 119.99906493141316,
+    "subclass": null
+  },
+  "status": "ok",
+  "tool": {
+    "family": "gp",
+    "licence": "MIT",
+    "name": "gp_celerite",
+    "source_url": "https://github.com/exoplanet-dev/celerite2",
+    "status": "local",
+    "third_party": true,
+    "version": "0.3.3"
+  },
+  "warnings": []
+}

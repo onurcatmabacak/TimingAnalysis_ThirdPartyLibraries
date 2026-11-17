@@ -104,7 +104,7 @@ TOOLS: tuple[Tool, ...] = (
         source_url="https://github.com/StingraySoftware/HENDRICS",
         pip="hendrics", status="docker",
         config="configs/hendrics_pds/default.json",
-        runner="docs/HEAVY_TOOLS.md",
+        runner="pipeline/runners/run_hendrics_pds_docker.sh",
         description="HENDRICS command-line spectral-timing suite (HENfspec, HENlcurve) on event lists",
         caveat="Event-list path expects HEASoft/CALDB mission files; light-curve path needs no CALDB.",
     ),
@@ -349,6 +349,52 @@ TOOLS: tuple[Tool, ...] = (
         caveat="Manual ESA download step; not shipped in this repository.",
     ),
     Tool(
+        name="phase_resolved",
+        family="phase", wave=("X-ray", "gamma-ray"), sampling=("events",),
+        object_classes=("bh_lmxb", "ns_lmxb", "hmxb", "ulx", "agn"),
+        uncertainty="phase-bin Poisson errors",
+        significance="chi-square of a fundamental sinusoid vs a constant",
+        parallel="threads", intra_object_parallel=False,
+        licence="BSD-3-Clause (this repository)",
+        source_url="local reference implementation (phase folding; event selection)",
+        pip=None, status="reference",
+        config="configs/phase_resolved/default.json",
+        runner="pipeline/runners/run_phase_resolved_docker.sh",
+        description="Phase-resolved event folding in two energy bands: rates, hardness, soft/hard lag",
+        caveat="Requires an event list and a known QPO frequency; it is a follow-up, not a blind search.",
+    ),
+    Tool(
+        name="vmd4qpo",
+        family="decomposition", wave=("X-ray", "gamma-ray", "optical", "multi"),
+        sampling=("regular", "events", "both"),
+        object_classes=("bh_lmxb", "ns_lmxb", "hmxb", "ulx", "agn", "any"),
+        uncertainty="IMF centre and variance",
+        significance="phase-randomised Monte Carlo on the IMF variance",
+        parallel="none", intra_object_parallel=False,
+        licence="GPL-3.0 (upstream; not vendored)",
+        source_url="https://github.com/ChynJin/vmd4qpo",
+        pip=None, status="docker",
+        config="configs/vmd4qpo/default.json",
+        runner="pipeline/runners/run_vmd4qpo_docker.sh",
+        description="Improved VMD for QPO extraction (Qin et al. 2026), upstream GPL-3.0 in a pinned image",
+        caveat="Needs a target frequency from a PDS prefit or expected_qpo_hz; decomposition is not a blind detection test.",
+    ),
+    Tool(
+        name="multiband_timing",
+        family="multiband", wave=("multi",), sampling=("both",),
+        object_classes=("agn", "bh_lmxb", "ns_lmxb", "hmxb", "ulx", "any"),
+        uncertainty="cross-spectral coherence and phase",
+        significance="coherence at the candidate frequency (diagnostic)",
+        parallel="threads", intra_object_parallel=False,
+        licence="BSD-3-Clause (this repository)",
+        source_url="local reference implementation (Welch CSD/coherence)",
+        pip=None, status="reference",
+        config="configs/multiband_timing/default.json",
+        runner="pipeline/runners/run_multiband_timing_docker.sh",
+        description="Cross-band coherence and lag between two aligned light curves",
+        caveat="Requires two prepared sources with overlapping time coverage; coherence is not a QPO detection by itself.",
+    ),
+    Tool(
         name="pylcsim",
         family="simulation", wave=("X-ray", "multi"), sampling=("regular", "events"), object_classes=("bh_lmxb", "ns_lmxb", "agn", "any"),
         uncertainty="N/A (simulation)",
@@ -369,7 +415,7 @@ BY_NAME = {t.name: t for t in TOOLS}
 FAMILIES = tuple(sorted({t.family for t in TOOLS}))
 WAVES = ("radio", "submm", "IR", "optical", "UV", "X-ray", "gamma-ray", "multi")
 
-DETECTORS = tuple(t for t in TOOLS if t.family != "simulation")
+DETECTORS = tuple(t for t in TOOLS if t.family not in ("simulation", "phase", "multiband"))
 SIMULATORS = tuple(t for t in TOOLS if t.family == "simulation")
 
 

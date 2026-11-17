@@ -1,0 +1,100 @@
+{
+  "schema_version": "1.0",
+  "source": "SYNTH_NOQPO_X-ray",
+  "method": "analytic integrated-excess limit on a fractional-rms PDS line",
+  "confidence": 0.9,
+  "results": [
+    {
+      "frequency_hz": 1.5,
+      "fwhm_hz": 0.015,
+      "quality_factor": 100.0,
+      "n_bins": 57,
+      "excess_integral": 3.481409881999621e-05,
+      "sigma_integral": 3.0386004989094536e-05,
+      "rms_fraction_90": 0.008588092400784725,
+      "rms_fraction_50": 0.005900347347402203,
+      "confidence": 0.9,
+      "model_local": 0.020123623405,
+      "tool": "pds_lorentz",
+      "detected": false
+    },
+    {
+      "frequency_hz": 1.5,
+      "fwhm_hz": 0.015,
+      "quality_factor": 100.0,
+      "n_bins": 57,
+      "excess_integral": 3.514949597599602e-05,
+      "sigma_integral": 3.037184440638023e-05,
+      "rms_fraction_90": 0.008606542901971128,
+      "rms_fraction_50": 0.005928701036145778,
+      "confidence": 0.9,
+      "model_local": 0.020114245330000002,
+      "tool": "stingray_pds",
+      "detected": false
+    },
+    {
+      "frequency_hz": 1.5,
+      "fwhm_hz": 0.20058967401920816,
+      "quality_factor": 7.477952229267606,
+      "n_bins": 309,
+      "excess_integral": 7.911285546874814e-06,
+      "sigma_integral": 0.00010968556376479131,
+      "rms_fraction_90": 0.012185195587567942,
+      "rms_fraction_50": 0.0028127007567238316,
+      "confidence": 0.9,
+      "model_local": 0.01995135961,
+      "tool": "hendrics_pds",
+      "detected": false
+    }
+  ],
+  "by_tool": {
+    "pds_lorentz": [
+      {
+        "frequency_hz": 1.5,
+        "fwhm_hz": 0.015,
+        "quality_factor": 100.0,
+        "n_bins": 57,
+        "excess_integral": 3.481409881999621e-05,
+        "sigma_integral": 3.0386004989094536e-05,
+        "rms_fraction_90": 0.008588092400784725,
+        "rms_fraction_50": 0.005900347347402203,
+        "confidence": 0.9,
+        "model_local": 0.020123623405,
+        "tool": "pds_lorentz",
+        "detected": false
+      }
+    ],
+    "stingray_pds": [
+      {
+        "frequency_hz": 1.5,
+        "fwhm_hz": 0.015,
+        "quality_factor": 100.0,
+        "n_bins": 57,
+        "excess_integral": 3.514949597599602e-05,
+        "sigma_integral": 3.037184440638023e-05,
+        "rms_fraction_90": 0.008606542901971128,
+        "rms_fraction_50": 0.005928701036145778,
+        "confidence": 0.9,
+        "model_local": 0.020114245330000002,
+        "tool": "stingray_pds",
+        "detected": false
+      }
+    ],
+    "hendrics_pds": [
+      {
+        "frequency_hz": 1.5,
+        "fwhm_hz": 0.20058967401920816,
+        "quality_factor": 7.477952229267606,
+        "n_bins": 309,
+        "excess_integral": 7.911285546874814e-06,
+        "sigma_integral": 0.00010968556376479131,
+        "rms_fraction_90": 0.012185195587567942,
+        "rms_fraction_50": 0.0028127007567238316,
+        "confidence": 0.9,
+        "model_local": 0.01995135961,
+        "tool": "hendrics_pds",
+        "detected": false
+      }
+    ]
+  }
+}

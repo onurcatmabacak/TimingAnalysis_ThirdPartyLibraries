@@ -11,18 +11,26 @@ one raw FITS product in, many independent methods out, one auditable comparison.
 
 ## What this repository is
 
-- **A containerised tool matrix, not a single pipeline.** 13 methods run in
+- **A containerised tool matrix, not a single pipeline.** 14 detectors run in
   Docker images today: FFT power spectra (reference implementation + Stingray),
   HENDRICS, Lomb-Scargle (astropy + PyAstronomy), WWZ (libwwz), Morlet wavelets,
   phase-dispersion minimisation, Gaussian processes (celerite2),
-  nested-sampling evidence (dynesty), EMD/HHT (PyEMD) and VMD.  The host
+  nested-sampling evidence (dynesty), EMD/HHT (PyEMD), VMD and the upstream
+  vmd4qpo implementation (Qin et al. 2026).  A phase-resolved spectral-timing
+  layer and a cross-band coherence/lag layer are also containers.  The host
   Python environment only orchestrates; no analysis tool runs on the host.
-  8 more third-party codes are documented as external (MaLTPyNT, XSPEC, GHATS,
-  QhX, QPOEstimation, BayesPSD, vmd4qpo, QPOML) because they need CALDB, HEASoft
-  or a licence-restricted download.
+  7 more third-party codes are documented as external (MaLTPyNT, XSPEC, GHATS,
+  QhX, QPOEstimation, BayesPSD, QPOML) because they need CALDB, HEASoft or a
+  licence-restricted download.
 - **A data-aware planner.** It refuses Fourier methods on unevenly sampled
-  data, refuses Bayesian evidence on 200 bins, and reports every exclusion with
-  a reason instead of silently dropping a tool.
+  data, refuses Bayesian evidence on 200 bins, handles gapped regular X-ray
+  light curves through GTIs, and reports every exclusion with a reason.
+- **Production ingestion.** Mission PI→keV calibration (NICER/XMM/NuSTAR/Swift),
+  correct TESS BTJD / XMM MET time units, and GTI-aware PDS.
+- **Upper limits.** Non-detections get 90% fractional-rms limits, not just
+  `detected: false`.
+- **Real-data automation.** `pipeline/autonomous.py` downloads TESS (MAST) or
+  XMM-Newton (XSA) data, prepares, plans, runs, compares and reports.
 - **A common result contract.** Every tool writes `qpo_summary.json` with the
   same frequency, uncertainty, significance, model-comparison and runtime
   fields, so a comparison is a table, not a literature review.
@@ -45,7 +53,7 @@ cd TimingAnalysis_ThirdPartyLibraries
 uv venv .venv
 uv pip install --python .venv/bin/python -r requirements.txt
 
-# 0. build the container images (base + 14 tool images)
+# 0. build the container images (base + 17 tool images)
 make images
 
 # 1. simulate a 20 ks X-ray light curve with a 1.5 Hz QPO (rms 15%, Q=8)
@@ -127,13 +135,15 @@ outputs/report/<source_key>/        # HTML + Markdown report
 | `bayes_lorentz` | nested sampling | X-ray/γ/optical | regular | Bayes factor | MIT |
 | `emd_hht` | EMD/HHT | all | both | Monte Carlo IMF variance | Apache-2.0 |
 | `vmd_qpo` | VMD | X-ray/γ/optical | both | Monte Carlo mode proximity | BSD-3 (this repo) |
+| `vmd4qpo` | improved VMD | X-ray/γ/optical | both | PDS-prefit + IMF variance | GPL-3.0 upstream |
+| `phase_resolved` | phase-resolved | X-ray/γ | events | χ² sinusoid vs constant | BSD-3 (this repo) |
+| `multiband_timing` | coherence/lag | multi | both | Welch coherence | BSD-3 (this repo) |
 
 ### Documented and wired, not shipped as images
 
 `maltpynt_pds` (MaLTPyNT 2.0.1),
 `xspec_powspec` (HEASoft/XSPEC), `ghats` (ESA), `qhx` (QhX1),
-`qpo_estimation` (Huebner+2022), `bayespsd` (BayesPSD), `vmd4qpo` (GPL-3.0),
-`qpoml` (QPOML), `pylcsim` (simulator).  See
+`qpo_estimation` (Huebner+2022), `bayespsd` (BayesPSD), `qpoml` (QPOML).  See
 [`docs/TOOL_MATRIX.md`](docs/TOOL_MATRIX.md) and
 [`docs/HEAVY_TOOLS.md`](docs/HEAVY_TOOLS.md).
 
@@ -141,7 +151,7 @@ outputs/report/<source_key>/        # HTML + Markdown report
 
 The comparator does not average tool outputs into a false precision.  It:
 
-1. applies the same detection threshold (3σ or log Bayes factor ≥ 2.5) to every
+1. applies the same detection threshold (3σ or log Bayes factor ≥ 5) to every
    tool, while respecting each tool's own model comparison;
 2. clusters reported frequencies in units of the resolution `1/T`;
 3. requires **at least two independent method families** before calling a
@@ -150,7 +160,7 @@ The comparator does not average tool outputs into a false precision.  It:
    the spread across tools as a systematic uncertainty;
 5. lists every tool that disagrees, with its frequency and method family.
 
-For the demo source, the injected QPO is at **1.500 Hz**.  Nine of thirteen
+For the demo source, the injected QPO is at **1.500 Hz**.  Nine of fourteen
 tools detect it; the consensus is **1.5378 ± 0.051 Hz** (spread 0.102 Hz, five
 families), and the best fit is **1.50625 Hz** from the nested-sampling PDS fit;
 the independent Stingray and HENDRICS PDS runs give 1.49837 and 1.49824 Hz.
@@ -180,7 +190,9 @@ derivations, literature audits and adversarial review, the repository includes
 an optional [physics-intern](research/README.md) wrapper.  It runs in its own
 workspace and never writes into `outputs/`; the committed
 [`docs/research/physics_intern_audit.md`](docs/research/physics_intern_audit.md)
-is explicitly labelled as a research plan, not a result.
+is a research plan, and the final deepseek-flash answer is
+[`docs/research/physics_intern_production_answer.md`](docs/research/physics_intern_production_answer.md).
+Both are labelled as research notes, not results.
 
 ## Data policy
 
@@ -204,6 +216,12 @@ from `pipeline/simulate.py` with a fixed seed.
 | [`LITERATURE_COVERAGE.md`](docs/LITERATURE_COVERAGE.md) | what is covered, what is missing |
 | [`RESULTS.md`](docs/RESULTS.md) | committed demo and control results |
 | [`HEAVY_TOOLS.md`](docs/HEAVY_TOOLS.md) | HENDRICS/XSPEC/MaLTPyNT/GHATS/QhX/QPOEstimation recipes |
+| [`UPPER_LIMITS.md`](docs/UPPER_LIMITS.md) | 90% limits for non-detections |
+| [`ENERGY_CALIBRATION.md`](docs/ENERGY_CALIBRATION.md) | PI→keV, time units, GTIs |
+| [`PHASE_RESOLVED.md`](docs/PHASE_RESOLVED.md) | phase-resolved spectral timing |
+| [`MULTIBAND.md`](docs/MULTIBAND.md) | cross-band coherence and lag |
+| [`LITERATURE_2021_2026.md`](docs/LITERATURE_2021_2026.md) | recent methods and what is implemented |
+| [`BAND_METHODS.md`](docs/BAND_METHODS.md) | Lomb-Scargle vs PDS, window systematics, real TESS cases |
 | [`ROADMAP.md`](docs/ROADMAP.md) | next tools, data and validation work |
 | [`UNRESOLVED_ITEMS.md`](docs/UNRESOLVED_ITEMS.md) | the open problems and the containerisation acceptance test |
 | [`research/README.md`](research/README.md) | optional physics-intern sidecar for method audits |

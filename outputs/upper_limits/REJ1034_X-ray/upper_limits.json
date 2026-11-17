@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "source": "REJ1034_X-ray",
+  "method": "analytic integrated-excess limit on a fractional-rms PDS line",
+  "confidence": 0.9,
+  "results": [
+    {
+      "frequency_hz": 0.00027,
+      "fwhm_hz": 0.00033333998600000147,
+      "quality_factor": 8.251289039816651,
+      "n_bins": 4,
+      "excess_integral": 0.003857742162248166,
+      "sigma_integral": 5.9763888784290946e-05,
+      "rms_fraction_90": 0.06272425900305804,
+      "rms_fraction_50": 0.06211072501789176,
+      "confidence": 0.9,
+      "model_local": 0.5669587158,
+      "tool": "pds_lorentz",
+      "detected": false
+    },
+    {
+      "frequency_hz": 0.00027,
+      "fwhm_hz": 0.0003632902320000013,
+      "quality_factor": 14.87638364100684,
+      "n_bins": 4,
+      "excess_integral": 0.003963686903534729,
+      "sigma_integral": 6.527867701938793e-05,
+      "rms_fraction_90": 0.06361874640595809,
+      "rms_fraction_50": 0.06295781844643863,
+      "confidence": 0.9,
+      "model_local": 0.5959556834,
+      "tool": "stingray_pds",
+      "detected": false
+    }
+  ],
+  "by_tool": {
+    "pds_lorentz": [
+      {
+        "frequency_hz": 0.00027,
+        "fwhm_hz": 0.00033333998600000147,
+        "quality_factor": 8.251289039816651,
+        "n_bins": 4,
+        "excess_integral": 0.003857742162248166,
+        "sigma_integral": 5.9763888784290946e-05,
+        "rms_fraction_90": 0.06272425900305804,
+        "rms_fraction_50": 0.06211072501789176,
+        "confidence": 0.9,
+        "model_local": 0.5669587158,
+        "tool": "pds_lorentz",
+        "detected": false
+      }
+    ],
+    "stingray_pds": [
+      {
+        "frequency_hz": 0.00027,
+        "fwhm_hz": 0.0003632902320000013,
+        "quality_factor": 14.87638364100684,
+        "n_bins": 4,
+        "excess_integral": 0.003963686903534729,
+        "sigma_integral": 6.527867701938793e-05,
+        "rms_fraction_90": 0.06361874640595809,
+        "rms_fraction_50": 0.06295781844643863,
+        "confidence": 0.9,
+        "model_local": 0.5959556834,
+        "tool": "stingray_pds",
+        "detected": false
+      }
+    ]
+  }
+}

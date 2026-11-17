@@ -1,1 +1,3 @@
 tool,family,n_sources,n_matched,match_rate,median_abs_df_resolution,median_wall_time_s,median_significance_sigma
+hendrics_pds,fourier,3,3,1.0,17.581903591706567,8.5252,37.06578788077213
+phase_resolved,phase,1,1,1.0,0.0,2.1419,37.06578788077213

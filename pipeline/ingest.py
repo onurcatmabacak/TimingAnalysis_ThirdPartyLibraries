@@ -16,6 +16,8 @@ from __future__ import annotations
 import json
 import math
 from dataclasses import dataclass
+
+from pipeline import missions
 from pathlib import Path
 
 import numpy as np
@@ -36,6 +38,14 @@ class Ingested:
     meta: dict
 
 
+def _array(table, name):
+    """Return a float ndarray, converting masked columns to NaN."""
+    col = table[name]
+    if hasattr(col, "mask"):
+        return np.asarray(np.ma.filled(np.ma.asarray(col, dtype=float), np.nan), dtype=float)
+    return np.asarray(col, dtype=float)
+
+
 def _find_col(table, names):
     for n in names:
         if n in table.colnames:
@@ -51,9 +61,11 @@ def _read_gti(path: str | Path) -> list[tuple[float, float]]:
     from astropy.table import Table
     from astropy.io import fits
     with fits.open(path, memmap=True) as hdul:
-        if "GTI" not in [h.name for h in hdul]:
+        names = [h.name for h in hdul]
+        gname = next((n for n in ("GTI", "SRC_GTIS", "STD_GTI") if n in names), None)
+        if gname is None:
             return []
-        g = Table.read(hdul["GTI"])
+        g = Table.read(hdul[gname])
         start = _find_col(g, ("START", "start", "TSTART"))
         stop = _find_col(g, ("STOP", "stop", "TSTOP"))
         if start is None or stop is None:
@@ -167,27 +179,43 @@ def load_events(path, cfg, meta):
         meta["event_hdu"] = ev_name
         meta["event_columns"] = list(table.colnames)
 
+        mission = cfg.get("mission") or meta.get("mission")
+        e_lo, e_hi = missions.energy_defaults(
+            mission, cfg.get("energy_min_kev"), cfg.get("energy_max_kev"))
         if energy is not None and ecol.lower() == "pi":
             eb = _ebounds(path)
             if eb is not None:
                 ch, lo, hi = eb
-                e_lo = float(cfg.get("energy_min_kev", 0.3))
-                e_hi = float(cfg.get("energy_max_kev", 12.0))
-                keep = np.zeros(ch.size, dtype=bool)
-                keep |= (lo >= e_lo) & (hi <= e_hi)
+                keep = (lo >= e_lo) & (hi <= e_hi)
                 channels = ch[keep]
                 sel = np.isin(energy.astype(int), channels)
                 time, energy = time[sel], energy[sel]
                 meta["energy_range_kev"] = [e_lo, e_hi]
+                meta["pi_calibration"] = "EBOUNDS"
             else:
-                meta.setdefault("warnings", []).append(
-                    "PI column without EBOUNDS: energy filter not applied")
+                scale = cfg.get("pi_scale_kev") or missions.pi_scale_kev(mission)
+                if scale:
+                    energy = energy * float(scale)
+                    sel = (energy >= e_lo) & (energy <= e_hi)
+                    time = time[sel]
+                    meta["energy_range_kev"] = [e_lo, e_hi]
+                    meta["pi_scale_kev"] = float(scale)
+                    meta["pi_calibration"] = f"mission:{mission}" if mission else "manifest:pi_scale_kev"
+                elif cfg.get("allow_unfiltered_energy", False):
+                    meta.setdefault("warnings", []).append(
+                        "PI column without EBOUNDS or a known PI scale: energy filter NOT applied "
+                        "(allow_unfiltered_energy=true)")
+                    meta["pi_calibration"] = "none"
+                else:
+                    raise ValueError(
+                        "PI column without EBOUNDS and no PI scale. "
+                        "Set ingest.mission (nicer/xmm/nustar/swift) or ingest.pi_scale_kev; "
+                        "use allow_unfiltered_energy=true only for a documented exception.")
         elif energy is not None:
-            e_lo = float(cfg.get("energy_min_kev", 0.3))
-            e_hi = float(cfg.get("energy_max_kev", 12.0))
             sel = (energy >= e_lo) & (energy <= e_hi)
             time = time[sel]
             meta["energy_range_kev"] = [e_lo, e_hi]
+            meta["pi_calibration"] = "ENERGY column"
 
     gtis = _read_gti(path)
     meta["n_gti"] = len(gtis)
@@ -210,6 +238,7 @@ def load_events(path, cfg, meta):
     meta["bins_used"] = int(t.size)
     meta["live_time_s"] = float(live.sum())
     meta["gti_fraction"] = float(live.sum() / (edges[-1] - edges[0])) if edges[-1] > edges[0] else 0.0
+    meta["gti"] = [(a - edges[0], b - edges[0]) for a, b in gtis]
     return t, r, e, counts, meta
 
 
@@ -229,29 +258,49 @@ def load_lightcurve_table(path, cfg, meta):
                 if not cand:
                     raise ValueError(f"{path}: no table HDU")
                 table = Table.read(hdul[cand[0].name])
-    tcol = _find_col(table, TIME_NAMES)
-    rcol = _find_col(table, RATE_NAMES)
+    tcol = cfg.get("time_column") or _find_col(table, TIME_NAMES)
+    rcol = cfg.get("rate_column") or _find_col(table, RATE_NAMES)
     if tcol is None or rcol is None:
         raise ValueError(f"{path}: cannot identify time/rate columns among {table.colnames}")
-    ecol = _find_col(table, ERROR_NAMES)
+    ecol = cfg.get("error_column") or _find_col(table, ERROR_NAMES)
+    qcol = cfg.get("quality_column") or ("QUALITY" if "QUALITY" in table.colnames else None)
     meta["lightcurve_columns"] = list(table.colnames)
 
-    t = np.asarray(table[tcol], float)
-    y = np.asarray(table[rcol], float)
-    if np.nanmedian(t) > 1e5:  # MJD/JD -> seconds from first sample
-        t0 = float(np.nanmin(t))
-        t = (t - t0) * 86400.0
-        meta["time_input_scale"] = "days->s"
+    t_raw = _array(table, tcol)
+    y = _array(table, rcol)
+    gti_raw = _read_gti(path)
+    unit = str(getattr(table[tcol], "unit", "") or "")
+    header_unit = str(table.meta.get("TUNIT1", "") or "")
+    unit_l = unit.lower()
+    header_l = header_unit.lower()
+    if cfg.get("time_unit_days") or "day" in unit_l or "day" in header_l:
+        days = True
+    elif cfg.get("time_unit_seconds") or unit_l.strip() == "s" or header_l.strip() == "s":
+        days = False
     else:
-        t = t - float(np.nanmin(t))
+        # Fallback: an unlabelled large number is almost always MJD/JD days.
+        days = bool(np.nanmedian(t_raw) > 1e5)
+    t0_raw = float(np.nanmin(t_raw))
+    if days:  # MJD/JD/BTJD -> seconds from first sample
+        t = (t_raw - t0_raw) * 86400.0
+        meta["time_input_scale"] = "days->s"
+        meta["gti"] = [((a - t0_raw) * 86400.0, (b - t0_raw) * 86400.0) for a, b in gti_raw]
+    else:
+        t = t_raw - t0_raw
+        meta["gti"] = [((a - t0_raw), (b - t0_raw)) for a, b in gti_raw]
     if ecol:
-        err = np.asarray(table[ecol], float)
+        err = _array(table, ecol)
     else:
         err = None
 
     good = np.isfinite(t) & np.isfinite(y)
+    if qcol and qcol in table.colnames:
+        q = _array(table, qcol)
+        qmax = float(cfg.get("quality_max", 0))
+        good &= np.isfinite(q) & (q <= qmax)
     t, y = t[good], y[good]
     if err is not None:
+        err = err[good]
         err = np.where(np.isfinite(err) & (err >= 0), err, np.nan)
     order = np.argsort(t)
     t, y = t[order], y[order]

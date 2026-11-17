@@ -1,0 +1,7 @@
+{
+  "frequency_hz": null,
+  "f_min_hz": null,
+  "f_max_hz": null,
+  "nperseg": 2048,
+  "figure": true
+}

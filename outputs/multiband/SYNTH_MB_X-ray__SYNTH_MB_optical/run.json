@@ -1,0 +1,9 @@
+{
+  "kind": "docker",
+  "image": "qpo/multiband_timing:latest",
+  "image_id": "sha256:b9493cfde22e092744086913f9bf1030f9a68906f874b2e530ca14411c5c643b",
+  "command": "docker run --rm --pull never --network none --name qpo-multiband-74296a7e --user 1000:1000 -e HOME=/tmp -e MPLCONFIGDIR=/tmp/mpl -e XDG_CACHE_HOME=/tmp/.cache -e QPO_IN_CONTAINER=1 -v /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries:/work -w /work qpo/multiband_timing:latest --lc1 work/prepared/SYNTH_MB_X-ray/lightcurve.fits --product1 work/prepared/SYNTH_MB_X-ray/product.json --lc2 work/prepared/SYNTH_MB_optical/lightcurve.fits --product2 work/prepared/SYNTH_MB_optical/product.json --out outputs/multiband/SYNTH_MB_X-ray__SYNTH_MB_optical --config configs/multiband_timing/default.json",
+  "source_1": "SYNTH_MB_X-ray",
+  "source_2": "SYNTH_MB_optical",
+  "output": "outputs/multiband/SYNTH_MB_X-ray__SYNTH_MB_optical"
+}

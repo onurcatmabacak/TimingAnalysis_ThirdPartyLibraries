@@ -77,6 +77,8 @@ def _stats(lc: ingest.Ingested) -> dict:
         "input_kind": m.get("input_kind"),
         "input_sha256": m.get("input_sha256"),
         "warnings": m.get("warnings", []),
+        "mission": m.get("mission"),
+        "pi_calibration": m.get("pi_calibration"),
         "truth": m.get("truth"),
         "synthetic": bool(m.get("synthetic", False)),
     }
@@ -141,9 +143,28 @@ def prepare(key: str, *, raw: str | None = None, kind: str | None = None,
     table.meta["TSTOP"] = float(lc.time[-1])
     table.meta["BARYCORR"] = bool(lc.meta.get("barycentric", False))
     table.write(lc_fits, overwrite=True)
+    if lc.meta.get("gti"):
+        from astropy.io import fits as _fits
+        with _fits.open(lc_fits, mode="append") as hdul:
+            gti = _fits.BinTableHDU.from_columns([
+                _fits.Column(name="START", format="D", array=[float(a) for a, _ in lc.meta["gti"]]),
+                _fits.Column(name="STOP", format="D", array=[float(b) for _, b in lc.meta["gti"]]),
+            ], name="GTI")
+            hdul.append(gti)
 
     product = _stats(lc)
     product["prepared_fits"] = str(lc_fits.relative_to(io_layout.ROOT))
+    product["mission"] = lc.meta.get("mission") or cfg.get("mission")
+    product["n_gti"] = len(lc.meta.get("gti") or [])
+    product["gapped_regular"] = bool(
+        (not product.get("regular")) and product["n_gti"] > 0
+        and (product.get("regularity_fraction") or 0) > 0.5)
+    product["pi_calibration"] = lc.meta.get("pi_calibration")
+    if str(lc.meta.get("input_kind")) == "events":
+        try:
+            product["raw_events"] = str(Path(raw_path).resolve().relative_to(io_layout.ROOT))
+        except Exception:
+            product["raw_events"] = None
     product_path.write_text(json.dumps(product, indent=2, sort_keys=True) + "\n")
     if not quiet:
         print(f"[ok] {key}: {product['n_points']} bins, {product['duration_s']:.3g} s, "

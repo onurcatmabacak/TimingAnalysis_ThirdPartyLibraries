@@ -29,6 +29,9 @@ Status legend:
 | `bayes_lorentz` | nested sampling | X-ray/γ/optical | regular | Bayes factor | multiprocessing | MIT | [dynesty 3.2](https://github.com/joshspeagle/dynesty) |
 | `emd_hht` | EMD/HHT | all | both | Monte Carlo IMF variance | threads | Apache-2.0 | [PyEMD 1.10](https://github.com/laszukdawid/PyEMD) |
 | `vmd_qpo` | VMD | X-ray/γ/optical | both | Monte Carlo mode proximity | none | BSD-3 (this repo) | Dragomiretskiy & Zosso 2014 |
+| `vmd4qpo` | improved VMD | X-ray/γ/optical | both | PDS prefit + IMF-variance Monte Carlo | none | GPL-3.0 upstream | [vmd4qpo](https://github.com/ChynJin/vmd4qpo) (Qin et al. 2026) |
+| `phase_resolved` | phase-resolved | X-ray/γ | events | χ² sinusoid vs constant | threads | BSD-3 (this repo) | local phase folding |
+| `multiband_timing` | coherence/lag | multi | both | Welch coherence | threads | BSD-3 (this repo) | local Welch CSD/coherence |
 | `pylcsim` | simulation | X-ray | regular/events | n/a | none | MIT | [PyLCSIM 0.4.0](https://github.com/pabell/pylcsim) |
 
 ## 2. Documented and wired, not shipped as images
@@ -41,16 +44,19 @@ Status legend:
 | `qhx` | wavelet cross-correlation | AGN optical/radio | long-baseline periodicity search | [QhX1](https://github.com/lionandjelka/QhX1) | MIT |
 | `qpo_estimation` | GP + nested sampling | X-ray/γ/optical | Huebner+2022 QPO evidence | [QPOEstimation](https://github.com/MoritzThomasHuebner/QPOEstimation) | not declared |
 | `bayespsd` | Bayesian PDS | X-ray/γ | parametric PSD evidence | [BayesPSD](https://github.com/dhuppenkothen/BayesPSD) | BSD-2 |
-| `vmd4qpo` | VMD/HHT | X-ray | improved VMD phase-resolved analysis | [vmd4qpo](https://github.com/ChynJin/vmd4qpo) | GPL-3.0 |
 | `qpoml` | ML classifier | X-ray binaries | learned QPO detection | [QPOML](https://github.com/thissop/QPOML) | not declared |
 | `eztao` | GP/DRW | optical/radio | AGN DRW + CARMA | `pip install eztao` (0.5.1) | MIT |
 | `redfit` | bias-corrected PDS | radio/γ | uneven-sampling PDS | Fortran source | unclear |
 | `pylag` | spectral timing | γ/X-ray | lags and covariance spectra | literature code | varies |
 
 The install recipes are in [`HEAVY_TOOLS.md`](HEAVY_TOOLS.md).  The registry
-keeps them at status `external`, so the planner never pretends they ran.  Every
+keeps the first seven at status `external`, so the planner never pretends they
+ran; EzTao, REDFIT and pyLag are literature-only entries and are not in the
+runnable registry.  Every
 tool in section 1 is built by `pipeline/runners/build_images.sh` and executed by
-`docker run --network none`; the host venv has no analysis dependencies.
+`docker run --network none`; the host venv has no analysis dependencies.  The
+build produces 17 tool images, including `qpo/hendrics_pds`,
+`qpo/vmd4qpo`, `qpo/phase_resolved` and `qpo/multiband_timing`.
 
 ## 3. Which tool for which band?
 
@@ -95,6 +101,9 @@ benchmarks:
 | `wwz_libwwz` | yes | joblib over time shifts | `parallel: true` |
 | `qhx` | yes | multiprocessing solver | external |
 | `qpo_estimation` | yes | nested-sampling pool | external |
+| `vmd4qpo` | no | PDS prefit + upstream VMD | container |
+| `phase_resolved` | no | two-band phase folding | container |
+| `multiband_timing` | no | Welch coherence | container |
 | `libwwz` / `wavelet_morlet` / `pdm_phase` | no/threads | NumPy | the adapter caps threads via `OMP_NUM_THREADS` |
 | `gp_celerite` | no | celerite2 O(N) solver | no multi-core path in the adapter |
 | `vmd_qpo` | no | NumPy ADMM | K modes, serial |

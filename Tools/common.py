@@ -124,6 +124,17 @@ def read_lightcurve(path: str | Path) -> LightCurve:
     for k, v in meta.items():
         if isinstance(v, np.generic):
             meta[k] = v.item()
+    gti = None
+    try:
+        from astropy.io import fits
+        with fits.open(path, memmap=True) as hdul:
+            if "GTI" in [h.name for h in hdul]:
+                g = hdul["GTI"].data
+                gti = [(float(a), float(b)) for a, b in zip(g["START"], g["STOP"])]
+    except Exception:
+        gti = None
+    if gti:
+        meta["gti"] = gti
     return LightCurve(time=np.asarray(t, float), rate=np.asarray(r, float),
                       error=None if e is None else np.asarray(e, float), meta=meta,
                       source_key=path.parent.name)
@@ -185,6 +196,8 @@ def source_block(lc: LightCurve, meta: dict) -> dict:
         "n_points": int(len(lc)),
         "sampling_s": float(np.median(np.diff(lc.time))),
         "regular_sampling": bool(lc.regular),
+        "gapped_regular": bool(meta.get("gapped_regular", False)),
+        "n_gti": meta.get("n_gti"),
         "gap_fraction": meta.get("gap_fraction"),
         "barycentric": meta.get("barycentric", False),
         "reference": meta.get("reference"),

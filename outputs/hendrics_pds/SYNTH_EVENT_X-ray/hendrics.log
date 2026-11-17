@@ -1,0 +1,18 @@
+$ HENreadevents --ignore-detectors outputs/hendrics_pds/SYNTH_EVENT_X-ray/_hendrics_events.fits
+/usr/local/lib/python3.12/site-packages/stingray/utils.py:54: UserWarning: The recommended numba package is not installed. Some functionality might be slower.
+  warnings.warn(
+/usr/local/lib/python3.12/site-packages/hendrics/io.py:43: UserWarning: Warning! NetCDF is not available. Using pickle format.
+  warnings.warn(msg)
+$ HENlcurve -e 0.5 10 -b 0.1 outputs/hendrics_pds/SYNTH_EVENT_X-ray/_hendrics_events_nicer_nicer_ev.p
+/usr/local/lib/python3.12/site-packages/stingray/utils.py:54: UserWarning: The recommended numba package is not installed. Some functionality might be slower.
+  warnings.warn(
+/usr/local/lib/python3.12/site-packages/hendrics/io.py:43: UserWarning: Warning! NetCDF is not available. Using pickle format.
+  warnings.warn(msg)
+$ HENfspec -f 512 --norm rms --kind PDS outputs/hendrics_pds/SYNTH_EVENT_X-ray/_hendrics_events_nicer_nicer_E0.5-10_lc.p
+/usr/local/lib/python3.12/site-packages/stingray/utils.py:54: UserWarning: The recommended numba package is not installed. Some functionality might be slower.
+  warnings.warn(
+/usr/local/lib/python3.12/site-packages/hendrics/io.py:43: UserWarning: Warning! NetCDF is not available. Using pickle format.
+  warnings.warn(msg)
+
+0it [00:00, ?it/s]
+1it [00:00, 2035.08it/s]

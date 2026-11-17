@@ -14,7 +14,7 @@
     "null_model": "auto"
   },
   "environment": {
-    "host": "64f028e9e89d",
+    "host": "cf486e089783",
     "numpy": "1.26.4",
     "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
     "python": "3.12.16"
@@ -85,11 +85,11 @@
     }
   },
   "performance": {
-    "cpu_time_s": 8.8005,
+    "cpu_time_s": 7.7738,
     "intra_object_parallel": false,
     "max_rss_mb": 158.2,
     "threads": 4,
-    "wall_time_s": 4.1019
+    "wall_time_s": 3.9109
   },
   "qpo": {
     "best": {
@@ -155,8 +155,10 @@
     "energy_range_kev": null,
     "expected_qpo_hz": null,
     "gap_fraction": 0.0,
+    "gapped_regular": false,
     "instrument": "synthetic",
     "key": "SYNTH_QPO_X-ray",
+    "n_gti": null,
     "n_points": 200000,
     "name": "SYNTH_QPO_X-ray",
     "obs_id": null,

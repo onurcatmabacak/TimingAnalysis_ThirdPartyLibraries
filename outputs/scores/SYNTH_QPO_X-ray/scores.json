@@ -6,7 +6,7 @@
     "truth_hz": 1.5,
     "truth_rms": 0.15,
     "frequency_resolution_hz": 5.000025000125e-05,
-    "n_tools": 13,
+    "n_tools": 14,
     "n_matched": 9,
     "n_false_positives": null,
     "false_positive_rate": null,
@@ -30,7 +30,7 @@
       "log_bayes_factor": null,
       "rms_fraction": 0.13231897135803056,
       "abs_rms_error": 0.017681028641969437,
-      "wall_time_s": 4.3554,
+      "wall_time_s": 4.2491,
       "rank": 1
     },
     {
@@ -49,7 +49,7 @@
       "log_bayes_factor": null,
       "rms_fraction": 0.13232023118742187,
       "abs_rms_error": 0.01767976881257813,
-      "wall_time_s": 4.1019,
+      "wall_time_s": 3.9109,
       "rank": 2
     },
     {
@@ -68,7 +68,7 @@
       "log_bayes_factor": null,
       "rms_fraction": 0.132259839124911,
       "abs_rms_error": 0.017740160875089006,
-      "wall_time_s": 8.4033,
+      "wall_time_s": 8.3758,
       "rank": 3
     },
     {
@@ -87,7 +87,7 @@
       "log_bayes_factor": null,
       "rms_fraction": 0.181284118483693,
       "abs_rms_error": 0.031284118483693,
-      "wall_time_s": 11.1391,
+      "wall_time_s": 11.2688,
       "rank": 4
     },
     {
@@ -106,7 +106,7 @@
       "log_bayes_factor": 6403.1996502920465,
       "rms_fraction": 0.06560493896629932,
       "abs_rms_error": 0.08439506103370067,
-      "wall_time_s": 28.8085,
+      "wall_time_s": 31.3299,
       "rank": 5
     },
     {
@@ -125,7 +125,7 @@
       "log_bayes_factor": null,
       "rms_fraction": null,
       "abs_rms_error": null,
-      "wall_time_s": 4.0994,
+      "wall_time_s": 4.4428,
       "rank": 6
     },
     {
@@ -144,7 +144,7 @@
       "log_bayes_factor": null,
       "rms_fraction": null,
       "abs_rms_error": null,
-      "wall_time_s": 75.2522,
+      "wall_time_s": 76.7277,
       "rank": 7
     },
     {
@@ -163,7 +163,7 @@
       "log_bayes_factor": null,
       "rms_fraction": 0.009585491198016622,
       "abs_rms_error": 0.14041450880198336,
-      "wall_time_s": 49.9582,
+      "wall_time_s": 57.3596,
       "rank": 8
     },
     {
@@ -182,8 +182,27 @@
       "log_bayes_factor": null,
       "rms_fraction": null,
       "abs_rms_error": null,
-      "wall_time_s": 17.0621,
+      "wall_time_s": 16.9422,
       "rank": 9
+    },
+    {
+      "source": "SYNTH_QPO_X-ray",
+      "control": false,
+      "tool": "vmd4qpo",
+      "family": "decomposition",
+      "truth_hz": 1.5,
+      "frequency_hz": 1.49836582558752,
+      "abs_df_hz": 0.0016341744124799273,
+      "abs_df_resolution": 32.683324832157304,
+      "matched": false,
+      "detected": false,
+      "significance_sigma": 2.1411981209720183,
+      "delta_bic": 10174.617419864924,
+      "log_bayes_factor": null,
+      "rms_fraction": 0.13856758944318268,
+      "abs_rms_error": 0.011432410556817318,
+      "wall_time_s": 10.0991,
+      "rank": 10
     },
     {
       "source": "SYNTH_QPO_X-ray",
@@ -201,8 +220,8 @@
       "log_bayes_factor": null,
       "rms_fraction": null,
       "abs_rms_error": null,
-      "wall_time_s": 55.6587,
-      "rank": 10
+      "wall_time_s": 55.3605,
+      "rank": 11
     },
     {
       "source": "SYNTH_QPO_X-ray",
@@ -220,8 +239,8 @@
       "log_bayes_factor": null,
       "rms_fraction": null,
       "abs_rms_error": null,
-      "wall_time_s": 50.0156,
-      "rank": 11
+      "wall_time_s": 49.8436,
+      "rank": 12
     },
     {
       "source": "SYNTH_QPO_X-ray",
@@ -239,8 +258,8 @@
       "log_bayes_factor": null,
       "rms_fraction": null,
       "abs_rms_error": null,
-      "wall_time_s": 16.5049,
-      "rank": 12
+      "wall_time_s": 16.3659,
+      "rank": 13
     },
     {
       "source": "SYNTH_QPO_X-ray",
@@ -258,8 +277,8 @@
       "log_bayes_factor": null,
       "rms_fraction": null,
       "abs_rms_error": null,
-      "wall_time_s": 80.8615,
-      "rank": 13
+      "wall_time_s": 79.9993,
+      "rank": 14
     }
   ]
 }

@@ -1,0 +1,22 @@
+{
+  "tool": "vmd4qpo",
+  "source": "SYNTH_QPO_X-ray",
+  "runner": "pipeline/runners/run_vmd4qpo_docker.sh",
+  "status": "docker",
+  "licence": "GPL-3.0 (upstream; not vendored)",
+  "started": 1794951480.460057,
+  "output": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/vmd4qpo/SYNTH_QPO_X-ray",
+  "input": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/work/prepared/SYNTH_QPO_X-ray/lightcurve.fits",
+  "input_sha256": "86c1dc3366ef6af17cfb9f9e97a8c7744c15383e58cebb052b9137ea689f5297",
+  "image": "qpo/vmd4qpo:latest",
+  "image_id": "sha256:a6ed4f226485ab05ab1920ec9bf9eff0a99b24bd93426f5f74ec97f22585579a",
+  "command": "docker run --rm --pull never --network none --name qpo-vmd4qpo-28753b2f --user 1000:1000 -e HOME=/tmp -e MPLCONFIGDIR=/tmp/mpl -e XDG_CACHE_HOME=/tmp/.cache -e QPO_IN_CONTAINER=1 -e OMP_NUM_THREADS=1 -v /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries:/work -w /work qpo/vmd4qpo:latest --lc work/prepared/SYNTH_QPO_X-ray/lightcurve.fits --product work/prepared/SYNTH_QPO_X-ray/product.json --out outputs/vmd4qpo/SYNTH_QPO_X-ray --config configs/vmd4qpo/default.json",
+  "kind": "docker",
+  "exit_code": 0,
+  "finished": 1794951494.2036648,
+  "wall_time_s": 13.74,
+  "log": "work/logs/SYNTH_QPO_X-ray/vmd4qpo.log",
+  "summary": "outputs/vmd4qpo/SYNTH_QPO_X-ray/qpo_summary.json",
+  "envelope_status": "ok",
+  "ok": true
+}

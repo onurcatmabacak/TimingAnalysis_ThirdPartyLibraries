@@ -1,0 +1,19 @@
+{
+  "band": "optical",
+  "class": "agn",
+  "files": {
+    "lightcurve": "raw/tess2019357164649-s0020-0000000147792586-0165-s_lc.fits"
+  },
+  "ingest": {
+    "error_column": "PDCSAP_FLUX_ERR",
+    "kind": "lightcurve",
+    "lightcurve_hdu": "LIGHTCURVE",
+    "quality_column": "QUALITY",
+    "quality_max": 0,
+    "rate_column": "PDCSAP_FLUX"
+  },
+  "instrument": "TESS",
+  "key": "S5_0716_optical",
+  "name": "S5 0716+714",
+  "reference": "MAST TESS 2min light curve"
+}

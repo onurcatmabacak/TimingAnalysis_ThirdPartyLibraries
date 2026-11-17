@@ -78,13 +78,13 @@ next additions.  They are not silently claimed as implemented.
 | candidate | why it matters | licence/runtime | status |
 |---|---|---|---|
 | **XSPEC `powspec`** | the reference PDS fit for X-ray data | HEASoft, large | documented (`external`) |
-| **HENDRICS** | event-list CLI suite with MPI segments | BSD-3, `pip install hendrics` | documented (`external`) |
+| **HENDRICS** | event-list CLI suite with MPI segments | BSD-3, `qpo/hendrics_pds` | **containerised** (light curve + event path) |
 | **MaLTPyNT** | dead-time-corrected NuSTAR cross-PDS | BSD-3 + CALDB | documented (`external`) |
 | **GHATS** | multi-mission aperiodic timing | ESA download | documented (`external`) |
 | **QPOEstimation** | GP + nested-sampling evidence for transients | no licence declared | documented (`external`) |
 | **QhX** | wavelet cross-correlation for long AGN baselines | MIT | documented (`external`) |
 | **BayesPSD** | Bayesian PSD evidence | BSD-2 | documented (`external`) |
-| **vmd4qpo** | improved VMD phase-resolved analysis | GPL-3.0 | documented (`external`); independent BSD VMD is local |
+| **vmd4qpo** | improved VMD phase-resolved analysis | GPL-3.0 | **containerised** (pinned upstream clone); independent BSD VMD is local |
 | **QPOML** | ML classifier for X-ray binaries | no licence declared | documented (`external`) |
 | **REDFIT** | bias-corrected PSD for uneven data | unclear | not implemented |
 | **pyLag** | spectral-timing lags/covariance | literature code | not implemented |
@@ -94,7 +94,7 @@ next additions.  They are not silently claimed as implemented.
 
 | band | depth in this repository | comment |
 |---|---|---|
-| X-ray | high | PDS, GP, Bayes, dynamical; heavy XSPEC/HENDRICS/MaLTPyNT documented |
+| X-ray | high | PDS, GP, Bayes, dynamical; HENDRICS containerised; XSPEC/MaLTPyNT documented |
 | gamma-ray | medium | LSP/WWZ/GP; no LAT-specific aperture photometry |
 | optical/UV | high | LSP/GLSP/WWZ/GP/PDM; TESS ingestion is a recipe, not an automated download |
 | IR | medium | same methods; no WISE-specific pipeline |

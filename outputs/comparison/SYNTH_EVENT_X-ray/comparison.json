@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "source": {
+    "key": "SYNTH_EVENT_X-ray",
+    "name": "SYNTH_EVENT",
+    "class": "bh_lmxb",
+    "band": "X-ray",
+    "duration_s": 999.9000000000001,
+    "n_points": 10000,
+    "regular_sampling": true,
+    "frequency_resolution_hz": 0.001000100010001,
+    "expected_qpo_hz": 1.5,
+    "truth": {
+      "injected": true,
+      "qpo_freq_hz": 1.5,
+      "qpo_q": 10,
+      "qpo_rms": 0.2
+    }
+  },
+  "thresholds": {
+    "significance_sigma": 3.0,
+    "log_bayes_factor": 5.0
+  },
+  "summary": {
+    "n_tools": 1,
+    "n_detected": 1,
+    "detection_fraction": 1.0,
+    "n_families": 1,
+    "consensus": false,
+    "consensus_frequency_hz": 1.5000189931492396,
+    "consensus_frequency_err_hz": 0.0008313219058989285,
+    "consensus_spread_hz": 0.0,
+    "reference_frequency_hz": 1.5000189931492396,
+    "reference_tool": "hendrics_pds",
+    "consensus_n_families": 1,
+    "consensus_n_members": 1,
+    "consensus_spread_resolution": 0.0
+  },
+  "best_fit": {
+    "frequency_hz": 1.5000189931492396,
+    "frequency_err_hz": 0.0008313219058989285,
+    "reference_frequency_hz": 1.5000189931492396,
+    "reference_tool": "hendrics_pds",
+    "frequency_spread_hz": 0.0,
+    "consensus_weighted_mean_hz": 1.5000189931492396,
+    "method": "highest-evidence member of the consensus cluster",
+    "period_s": 0.6666582253738891,
+    "supported_by": [
+      "hendrics_pds"
+    ],
+    "families": [
+      "fourier"
+    ],
+    "independent_method_families": 1,
+    "evidence": 43.38622689038864,
+    "status": "single-family candidate"
+  },
+  "clusters": [
+    {
+      "frequency_hz": 1.5000189931492396,
+      "reference_frequency_hz": 1.5000189931492396,
+      "reference_tool": "hendrics_pds",
+      "frequency_err_hz": 0.0008313219058989285,
+      "n_members": 1,
+      "n_families": 1,
+      "families": [
+        "fourier"
+      ],
+      "members": [
+        "hendrics_pds"
+      ],
+      "spread_hz": 0.0,
+      "spread_resolution": 0.0,
+      "max_evidence": 43.38622689038864,
+      "median_sigma": 37.06578788077213,
+      "independent": false
+    }
+  ],
+  "disagreements": [],
+  "tools": [
+    {
+      "tool": "hendrics_pds",
+      "family": "fourier",
+      "status": "docker",
+      "detected": true,
+      "frequency_hz": 1.5000189931492396,
+      "frequency_err_hz": 0.0008313219058989285,
+      "period_s": 0.6666582253738891,
+      "rms_fraction": 0.10327101189761148,
+      "quality_factor": 100.0,
+      "significance_sigma": 37.06578788077213,
+      "log10_fap": -300.0,
+      "delta_bic": 1882.3646837842825,
+      "log_bayes_factor": null,
+      "evidence": 43.38622689038864,
+      "wall_time_s": 16.4742,
+      "warnings": [],
+      "offset_resolution": 0.0,
+      "rank": 1
+    }
+  ]
+}

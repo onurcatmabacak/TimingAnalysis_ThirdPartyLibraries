@@ -1,0 +1,22 @@
+{
+  "tool": "gp_celerite",
+  "source": "S5_0716_optical",
+  "runner": "python -m Tools.gp_celerite.run",
+  "status": "local",
+  "licence": "MIT",
+  "started": 1794951812.7285056,
+  "output": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/gp_celerite/S5_0716_optical",
+  "input": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/work/prepared/S5_0716_optical/lightcurve.fits",
+  "input_sha256": "4e57aba75517ca549e95968f762974ebbc10db51eabc0c7ad9432fc45773ca33",
+  "image": "qpo/gp_celerite:latest",
+  "image_id": "sha256:10378f2951c0db61c2f3d53395480bcee3755676a99a686d1e5722837d918be7",
+  "command": "docker run --rm --pull never --network none --name qpo-gp_celerite-65d16482 --user 1000:1000 -e HOME=/tmp -e MPLCONFIGDIR=/tmp/mpl -e XDG_CACHE_HOME=/tmp/.cache -e QPO_IN_CONTAINER=1 -e OMP_NUM_THREADS=2 -v /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries:/work -w /work qpo/gp_celerite:latest --lc work/prepared/S5_0716_optical/lightcurve.fits --product work/prepared/S5_0716_optical/product.json --out outputs/gp_celerite/S5_0716_optical --config configs/gp_celerite/default.json",
+  "kind": "docker",
+  "exit_code": 0,
+  "finished": 1794951822.969972,
+  "wall_time_s": 10.24,
+  "log": "work/logs/S5_0716_optical/gp_celerite.log",
+  "summary": "outputs/gp_celerite/S5_0716_optical/qpo_summary.json",
+  "envelope_status": "ok",
+  "ok": true
+}

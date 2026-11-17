@@ -1,0 +1,8 @@
+{
+  "n_bins": 8,
+  "soft_kev": [0.5, 2.0],
+  "hard_kev": [2.0, 10.0],
+  "frequency_hz": null,
+  "mission": null,
+  "figure": true
+}

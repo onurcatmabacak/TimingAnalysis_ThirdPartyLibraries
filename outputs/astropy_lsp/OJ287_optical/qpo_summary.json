@@ -1,0 +1,157 @@
+{
+  "artifacts": {
+    "figure": "periodogram.png",
+    "periodogram": "periodogram.csv",
+    "window": "window.csv"
+  },
+  "config": {
+    "_out": "outputs/astropy_lsp/OJ287_optical",
+    "f_max_hz": null,
+    "f_min_hz": null,
+    "fap_method": "baluev",
+    "figure": true,
+    "max_bootstrap_points": 50000,
+    "method": "fast",
+    "n_bootstrap": 20,
+    "n_candidates": 5,
+    "normalization": "standard",
+    "samples_per_peak": 10,
+    "seed": 42
+  },
+  "environment": {
+    "host": "4e8dbcc7de5a",
+    "numpy": "1.26.4",
+    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
+    "python": "3.12.16"
+  },
+  "method": {
+    "frequency_grid": {
+      "f_max_hz": 0.004166260276832453,
+      "f_min_hz": 4.807036596922033e-07,
+      "n": 86661,
+      "samples_per_peak": 10
+    },
+    "name": "Lomb-Scargle (astropy)",
+    "normalization": "standard",
+    "significance": "Baluev analytic FAP + bootstrap",
+    "window_test": {
+      "contaminated": true,
+      "peaks_hz": [
+        6.729851235690847e-07,
+        1.634392442953491e-06,
+        2.595799762337898e-06,
+        2.1150961026456944e-06,
+        1.1536887832612878e-06
+      ],
+      "ratio": 45236.37939077667
+    }
+  },
+  "model": {
+    "alternative": {
+      "amplitude": 11.707328097814253,
+      "name": "single sinusoid"
+    },
+    "comparison": {
+      "delta_bic": null,
+      "fap": 0.0,
+      "note": "Lomb-Scargle FAP is analytic; no red-noise model is fitted"
+    },
+    "null": {
+      "median_power": 1.3539050299013544e-05,
+      "name": "white noise (analytic FAP)"
+    }
+  },
+  "performance": {
+    "cpu_time_s": 7.0813,
+    "intra_object_parallel": false,
+    "max_rss_mb": 159.8,
+    "threads": 2,
+    "wall_time_s": 5.1835
+  },
+  "qpo": {
+    "best": {
+      "delta_bic": null,
+      "detected": false,
+      "frequency_err_hz": 1.743172255115779e-07,
+      "frequency_hz": 3.0449743998998248e-06,
+      "log10_fap": -300.0,
+      "period_err_s": 18800.656448647325,
+      "period_s": 328409.98598638416,
+      "power": 0.2590838736194275,
+      "rms_fraction": 0.051648744161703945,
+      "significance_method": "baluev (window-contaminated)",
+      "significance_sigma": 0.0,
+      "window_contaminated": true,
+      "window_ratio": 45236.37939077667
+    },
+    "candidates": [
+      {
+        "frequency_hz": 3.0284330560608806e-06,
+        "log10_fap": -300.0,
+        "power": 0.2590838736194275,
+        "significance_sigma": 37.06578788077213
+      },
+      {
+        "frequency_hz": 1.44211097907661e-06,
+        "log10_fap": -300.0,
+        "power": 0.16603119702881966,
+        "significance_sigma": 37.06578788077213
+      },
+      {
+        "frequency_hz": 4.470544035137491e-06,
+        "log10_fap": -300.0,
+        "power": 0.11567678228367283,
+        "significance_sigma": 37.06578788077213
+      },
+      {
+        "frequency_hz": 6.729851235690846e-06,
+        "log10_fap": -148.2573712723702,
+        "power": 0.04522321727240005,
+        "significance_sigma": 25.99576940654952
+      },
+      {
+        "frequency_hz": 6.008795746152541e-06,
+        "log10_fap": -143.56520504036567,
+        "power": 0.043869719201073805,
+        "significance_sigma": 25.57741492552633
+      }
+    ],
+    "detected": false,
+    "n_candidates": 5
+  },
+  "schema_version": "1.0",
+  "source": {
+    "band": "optical",
+    "barycentric": false,
+    "baseline_s": 2080283.7254043466,
+    "class": "agn",
+    "duration_s": 2080283.7254043466,
+    "energy_range_kev": null,
+    "expected_qpo_hz": null,
+    "gap_fraction": 0.0009163503076319301,
+    "gapped_regular": false,
+    "instrument": "TESS",
+    "key": "OJ287_optical",
+    "n_gti": null,
+    "n_points": 15279,
+    "name": "OJ 287",
+    "obs_id": null,
+    "reference": "TESS 2-minute cadence, sector 44",
+    "regular_sampling": false,
+    "sampling_s": 120.01170516887214,
+    "subclass": "blazar"
+  },
+  "status": "ok",
+  "tool": {
+    "family": "periodogram",
+    "licence": "BSD-3-Clause",
+    "name": "astropy_lsp",
+    "source_url": "https://github.com/astropy/astropy",
+    "status": "local",
+    "third_party": true,
+    "version": "7.2.3"
+  },
+  "warnings": [
+    "candidate 3.04497e-06 Hz coincides with the spectral window (ratio 4.52e+04); treat it as sampling structure, not a QPO"
+  ]
+}

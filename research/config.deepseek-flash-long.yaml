@@ -1,0 +1,6 @@
+model: deepseek-flash
+verify_model: deepseek-flash
+max_iterations: 10
+max_total_output_tokens: 80000
+max_wall_seconds: 1800
+max_cost_usd: 1.0

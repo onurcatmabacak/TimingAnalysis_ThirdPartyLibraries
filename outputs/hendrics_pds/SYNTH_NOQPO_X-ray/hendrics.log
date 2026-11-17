@@ -1,4 +1,4 @@
-
+$ HENfspec -f 512 --norm rms --kind PDS --bintime 0.1 outputs/hendrics_pds/SYNTH_NOQPO_X-ray/_hendrics_input.fits
 /usr/local/lib/python3.12/site-packages/stingray/utils.py:54: UserWarning: The recommended numba package is not installed. Some functionality might be slower.
   warnings.warn(
 /usr/local/lib/python3.12/site-packages/hendrics/io.py:43: UserWarning: Warning! NetCDF is not available. Using pickle format.
@@ -11,4 +11,4 @@ WARNING: hdu= was not specified but multiple tables are present, reading in firs
   warnings.warn("SIMON says: {0}".format(message), **kwargs)
 
 0it [00:00, ?it/s]
-39it [00:00, 4205.41it/s]
+39it [00:00, 4119.73it/s]

@@ -67,6 +67,21 @@ def run(lc, meta, cfg, warnings):
                                      samples_per_peak=int(cfg.get("samples_per_peak", 10)))
     sigma = float(stats.norm.isf(max(fap, 1e-300) / 2.0)) if fap < 1 else 0.0
 
+    # Spectral window: a peak that coincides with the sampling pattern is not a
+    # QPO.  This is the most common failure mode in TESS/ground-based data.
+    window = LombScargle(t, np.ones_like(t), fit_mean=False, center_data=False)
+    wf, wp = window.autopower(normalization="psd", samples_per_peak=5,
+                              minimum_frequency=fmin, maximum_frequency=fmax)
+    w_at = float(np.interp(f_best, np.asarray(wf), np.asarray(wp)))
+    w_med = float(np.median(wp)) or 1e-30
+    window_ratio = w_at / w_med
+    window_contaminated = bool(window_ratio > float(cfg.get("window_ratio_threshold", 100)))
+    window_peaks = statistics.cluster_peaks(np.asarray(wf), np.asarray(wp), n_max=5)
+    if window_contaminated:
+        warnings.append(
+            f"candidate {f_best:.6g} Hz coincides with the spectral window "
+            f"(ratio {window_ratio:.3g}); treat it as sampling structure, not a QPO")
+
     # Bootstrap the peak frequency and the max-power null (blocks preserve noise).
     n_boot = int(cfg.get("n_bootstrap", 0))
     f_err = 0.5 / lc.duration
@@ -107,7 +122,7 @@ def run(lc, meta, cfg, warnings):
             "significance_sigma": float(stats.norm.isf(max(fap0, 1e-300) / 2.0)) if fap0 < 1 else 0.0,
         })
 
-    detected = bool(sigma >= 3.0)
+    detected = bool(sigma >= 3.0 and not window_contaminated)
     qpo = {
         "detected": detected,
         "n_candidates": len(candidates),
@@ -118,9 +133,12 @@ def run(lc, meta, cfg, warnings):
             "period_err_s": float(f_err / f_best ** 2),
             "power": p_best,
             "rms_fraction": sin.get("rms_fraction"),
-            "significance_sigma": sigma,
+            "window_contaminated": window_contaminated,
+            "window_ratio": window_ratio,
+            "significance_sigma": 0.0 if window_contaminated else sigma,
             "log10_fap": float(np.log10(max(fap, 1e-300))),
-            "significance_method": cfg.get("fap_method", "baluev"),
+            "significance_method": (cfg.get("fap_method", "baluev") +
+                                    (" (window-contaminated)" if window_contaminated else "")),
             "delta_bic": None,
             "detected": detected,
         },
@@ -133,8 +151,12 @@ def run(lc, meta, cfg, warnings):
         "comparison": {"delta_bic": None, "fap": fap,
                        "note": "Lomb-Scargle FAP is analytic; no red-noise model is fitted"},
     }
-    art = {"periodogram": common.save_series(Path(cfg["_out"]), "periodogram",
-                                             {"frequency_hz": freq, "power": power})}
+    art = {
+        "periodogram": common.save_series(Path(cfg["_out"]), "periodogram",
+                                          {"frequency_hz": freq, "power": power}),
+        "window": common.save_series(Path(cfg["_out"]), "window",
+                                     {"frequency_hz": np.asarray(wf), "power": np.asarray(wp)}),
+    }
     if cfg.get("figure", True):
         fig = common.plot_periodogram(Path(cfg["_out"]), freq, power, f_best,
                                       ylabel="LS power", model=None)
@@ -147,6 +169,8 @@ def run(lc, meta, cfg, warnings):
             "frequency_grid": {"f_min_hz": fmin, "f_max_hz": fmax, "n": int(freq.size),
                                "samples_per_peak": int(cfg.get("samples_per_peak", 10))},
             "significance": "Baluev analytic FAP" + (" + bootstrap" if p_surr is not None else ""),
+            "window_test": {"ratio": window_ratio, "contaminated": window_contaminated,
+                            "peaks_hz": [p[0] for p in window_peaks]},
         },
         "qpo": qpo, "model": model, "artifacts": art,
         "warnings": warnings,

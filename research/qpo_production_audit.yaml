@@ -1,0 +1,32 @@
+problem: |
+  You are auditing a production QPO (quasi-periodic oscillation) timing pipeline
+  that must work across X-ray, gamma-ray, optical/UV, IR and radio data.
+
+  Produce a concise technical note (under 1200 words) covering:
+
+  1. Band-dependent method selection.  When is a Lomb-Scargle periodogram the
+     right tool, and when is a Fourier power spectral density (PDS) or a
+     Gaussian-process/DRW model the right tool?  Explain the role of sampling,
+     red noise, the window function and the frequency resolution 1/T.
+  2. QPO statistical properties that should be measured and reported beyond the
+     centroid frequency: fractional rms amplitude, rms spectrum, quality factor,
+     coherence, phase lag, covariance spectrum, and phase-resolved spectrum.
+     State what each one requires from the data.
+  3. A production checklist for a QPO detection: trials/look-elsewhere, red-noise
+     null, energy calibration (PI to keV), upper limits for non-detections,
+     reproducibility, and containerisation.
+  4. Methods published in the last five years (2021-2026) that are not standard
+     Fourier/periodogram tools, and which of them are mature enough to implement
+     in a container.  Mention Gaussian-process QPO estimation, VMD/HHT variants,
+     machine-learning classifiers, wavelet methods and Bayesian PSD fitting.
+  5. Three failure modes that a production pipeline must test explicitly, and a
+     diagnostic for each.
+
+  Do not invent citations.  Use method names when a reference is uncertain.
+answer: |
+  A technical note with the five sections above.
+answer_template: |
+  # Production QPO timing audit
+
+  ## 1. Band-dependent methods
+  ...

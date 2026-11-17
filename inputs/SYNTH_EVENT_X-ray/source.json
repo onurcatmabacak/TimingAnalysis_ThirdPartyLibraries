@@ -1,0 +1,27 @@
+{
+  "key": "SYNTH_EVENT_X-ray",
+  "name": "SYNTH_EVENT",
+  "class": "bh_lmxb",
+  "band": "X-ray",
+  "instrument": "NICER-like synthetic",
+  "mission": "nicer",
+  "reference": "pipeline test event list (1.5 Hz QPO)",
+  "files": {
+    "events": "raw/evt.fits"
+  },
+  "ingest": {
+    "kind": "events",
+    "mission": "nicer",
+    "energy_min_kev": 0.5,
+    "energy_max_kev": 10.0,
+    "bin_time_s": 0.1
+  },
+  "expected_qpo_hz": 1.5,
+  "synthetic": true,
+  "truth": {
+    "injected": true,
+    "qpo_freq_hz": 1.5,
+    "qpo_rms": 0.2,
+    "qpo_q": 10
+  }
+}
