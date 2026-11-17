@@ -50,9 +50,13 @@ control: images
 		--qpo-rms 0.0 --red-rms 0.0 --seed 11
 	.venv/bin/python pipeline/prepare_inputs.py --source SYNTH_NOQPO-X-ray --force
 	.venv/bin/python pipeline/run_tools.py --source SYNTH_NOQPO-X-ray \
-		--tools pds_lorentz,stingray_pds,astropy_lsp,gp_celerite --jobs 2
+		--tools pds_lorentz,stingray_pds,stingray_dynamical,hendrics_pds,astropy_lsp,pyastronomy_glsp,wwz_libwwz,wavelet_morlet,pdm_phase,gp_celerite,bayes_lorentz,emd_hht,vmd_qpo \
+		--jobs 3 --force --timeout 1200
+	.venv/bin/python pipeline/collect_results.py
 	.venv/bin/python pipeline/compare_qpo_tools.py --source SYNTH_NOQPO-X-ray
+	.venv/bin/python pipeline/score_fits.py --source SYNTH_NOQPO-X-ray
 	.venv/bin/python pipeline/make_report.py --source SYNTH_NOQPO-X-ray
+	.venv/bin/python pipeline/validate_outputs.py
 
 tools: images
 	.venv/bin/python pipeline/run_tools.py --source $(DEMO) --auto --jobs 2
