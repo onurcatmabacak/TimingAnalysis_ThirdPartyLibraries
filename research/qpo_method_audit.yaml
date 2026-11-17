@@ -1,0 +1,29 @@
+problem: |
+  You are auditing a QPO (quasi-periodic oscillation) timing-analysis pipeline
+  that compares many third-party tools on the same astronomical light curve.
+
+  Please produce a concise, self-contained methods note covering:
+
+  1. The log-likelihood of a Leahy-normalised power spectrum averaged over M
+     independent segments, and why each PSD bin is Gamma-distributed with
+     shape M and scale model/M.  State the Poisson floor for Leahy and for
+     fractional-rms normalisation.
+  2. Why a Lorentzian QPO width should be parameterised by the quality factor
+     Q = f0/FWHM rather than a free FWHM, especially when fitting a steep
+     red-noise continuum.
+  3. A conservative multi-tool detection criterion that combines (a) a
+     per-tool significance, (b) a model-comparison statistic (Delta BIC or a
+     Bayes factor), and (c) agreement between at least two independent method
+     families.  Explain what each condition protects against.
+  4. Three failure modes that can produce a false QPO in an X-ray light curve,
+     and one diagnostic for each.
+
+  Keep the note under 900 words.  Use equations where useful.  Do not invent
+  citations; cite a method by name if you are unsure of the reference.
+answer: |
+  A methods note with the four sections above.
+answer_template: |
+  # QPO methods audit
+
+  ## 1. PSD likelihood
+  ...

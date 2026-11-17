@@ -165,6 +165,15 @@ Object classes in the planner and catalogue: `agn`, `bh_lmxb`, `ns_lmxb`,
 [`docs/OBJECT_CLASSES.md`](docs/OBJECT_CLASSES.md) for expected timescales and
 per-class caveats.
 
+## Optional research sidecar
+
+The deterministic pipeline is the authority for measurements.  For method
+derivations, literature audits and adversarial review, the repository includes
+an optional [physics-intern](research/README.md) wrapper.  It runs in its own
+workspace and never writes into `outputs/`; the committed
+[`docs/research/physics_intern_audit.md`](docs/research/physics_intern_audit.md)
+is explicitly labelled as a research plan, not a result.
+
 ## Data policy
 
 No observations are shipped.  `inputs/` contains only source manifests and a
@@ -188,6 +197,7 @@ from `pipeline/simulate.py` with a fixed seed.
 | [`RESULTS.md`](docs/RESULTS.md) | committed demo and control results |
 | [`HEAVY_TOOLS.md`](docs/HEAVY_TOOLS.md) | HENDRICS/XSPEC/MaLTPyNT/GHATS/QhX/QPOEstimation recipes |
 | [`ROADMAP.md`](docs/ROADMAP.md) | next tools, data and validation work |
+| [`research/README.md`](research/README.md) | optional physics-intern sidecar for method audits |
 
 ## Tests and validation
 

@@ -39,6 +39,7 @@ TimingAnalysis_ThirdPartyLibraries/
 │   ├── score_fits.py                # injection/recovery
 │   ├── make_report.py               # HTML/Markdown report
 │   ├── validate_outputs.py          # JSON schema + physics sanity
+│   ├── research_query.py            # bounded physics-intern run (optional)
 │   ├── audit_repo.py                # layout and data hygiene
 │   ├── build_output_manifest.py     # SHA-256 catalogue
 │   ├── fetch_data.py                # direct URL download + archive recipes
@@ -49,6 +50,10 @@ TimingAnalysis_ThirdPartyLibraries/
 │   ├── <tool>/run.py                # one adapter per method
 │   └── <tool>/README.md             # optional per-tool notes
 ├── configs/<tool>/default.json
+├── research/                         # optional physics-intern sidecar
+│   ├── README.md
+│   ├── qpo_method_audit.yaml
+│   └── config.deepseek.yaml
 ├── docs/
 ├── workflow/Snakefile
 └── tests/

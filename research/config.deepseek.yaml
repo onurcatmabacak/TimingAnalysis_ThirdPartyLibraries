@@ -1,0 +1,6 @@
+model: deepseek-v4-pro
+verify_model: deepseek-v4-pro
+max_iterations: 2
+max_total_output_tokens: 12000
+max_wall_seconds: 240
+max_cost_usd: 0.50
