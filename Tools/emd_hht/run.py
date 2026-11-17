@@ -30,8 +30,15 @@ def _imf_stats(imfs, dt, fmin, fmax):
         good = np.isfinite(ifreq) & (ifreq >= fmin) & (ifreq <= fmax)
         w = amp[good] ** 2
         f_med = float(np.average(ifreq[good], weights=w)) if good.sum() > 3 and w.sum() > 0 else float("nan")
+        spec = np.abs(np.fft.rfft(imf - np.mean(imf))) ** 2
+        concentration = float(spec.max() / max(spec.sum(), 1e-30))
+        spec_freq = np.fft.rfftfreq(imf.size, dt)
+        band = (spec_freq >= fmin) & (spec_freq <= fmax)
+        band_power = float(spec[band].sum() / max(spec.sum(), 1e-30))
         rows.append({"imf": i, "variance": float(np.var(imf)), "freq_hz": f_med,
-                     "band_fraction": float(good.mean())})
+                     "band_fraction": float(good.mean()),
+                     "concentration": concentration,
+                     "band_power": band_power})
     return rows
 
 
@@ -48,20 +55,25 @@ def run(lc, meta, cfg, warnings):
     seed = int(cfg.get("seed", 42))
     np.random.seed(seed)
     eemd = EEMD(trials=trials, noise_width=float(cfg.get("noise_width", 0.2)), parallel=False)
+    eemd.random = np.random.RandomState(seed)
     imfs = eemd.eemd(y, max_imf=int(cfg.get("max_imf", 8)))
     rows = _imf_stats(imfs, dt, fmin, fmax)
     if not rows:
         raise ValueError("EEMD produced no usable modes")
-    best = max(rows, key=lambda r: r["variance"] if np.isfinite(r["freq_hz"]) else -1)
+    # Rank by power inside the searched band, not raw variance: a low-frequency
+    # trend dominates the variance and is not the QPO.
+    best = max(rows, key=lambda r: (r["band_power"] * np.sqrt(max(r["variance"], 0.0))
+                                    if np.isfinite(r["freq_hz"]) else -1))
 
     # Monte Carlo null: phase-randomised surrogates, same EEMD settings.
     n_boot = int(cfg.get("n_bootstrap", 10))
     maxima = []
     rng = np.random.default_rng(seed)
-    for _ in range(n_boot):
+    for i in range(n_boot):
         yb = statistics.phase_randomize(y, rng)
-        np.random.seed(seed + 1)
-        imf_b = EEMD(trials=max(6, trials // 3), noise_width=0.2, parallel=False).eemd(yb, max_imf=6)
+        eemd_b = EEMD(trials=max(6, trials // 3), noise_width=0.2, parallel=False)
+        eemd_b.random = np.random.RandomState(seed + 1 + i)
+        imf_b = eemd_b.eemd(yb, max_imf=6)
         rb = _imf_stats(imf_b, dt, fmin, fmax)
         maxima.append(max([r["variance"] for r in rb if np.isfinite(r["freq_hz"])] or [0.0]))
     fap, _ = statistics.fap_from_surrogates(best["variance"], maxima)
@@ -75,6 +87,8 @@ def run(lc, meta, cfg, warnings):
         "variance": [r["variance"] for r in rows],
         "frequency_hz": [r["freq_hz"] for r in rows],
         "band_fraction": [r["band_fraction"] for r in rows],
+        "concentration": [r["concentration"] for r in rows],
+        "band_power": [r["band_power"] for r in rows],
     })}
     if cfg.get("figure", True):
         try:
@@ -107,7 +121,9 @@ def run(lc, meta, cfg, warnings):
                          "delta_bic": None, "detected": detected,
                          "quality_factor": None, "rms_fraction": None,
                          "imf_index": best["imf"]},
-                "candidates": [{"frequency_hz": r["freq_hz"], "variance": r["variance"]} for r in rows]},
+                "candidates": [{"frequency_hz": r["freq_hz"], "variance": r["variance"],
+                                "concentration": r["concentration"],
+                                "band_power": r["band_power"]} for r in rows]},
         "model": {"null": {"name": "phase-randomised surrogate"},
                   "alternative": {"name": "intrinsic mode with stable frequency"},
                   "comparison": {"fap": fap, "delta_bic": None}},

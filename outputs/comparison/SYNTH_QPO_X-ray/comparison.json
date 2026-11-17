@@ -31,34 +31,35 @@
     "log_bayes_factor": 2.5
   },
   "summary": {
-    "n_tools": 12,
-    "n_detected": 8,
-    "detection_fraction": 0.6666666666666666,
+    "n_tools": 13,
+    "n_detected": 9,
+    "detection_fraction": 0.6923076923076923,
     "n_families": 6,
     "consensus": true,
-    "consensus_frequency_hz": 1.5470455371298617,
+    "consensus_frequency_hz": 1.5470384744448633,
     "consensus_frequency_err_hz": 0.05097036738630634,
     "consensus_spread_hz": 0.10194073477261267,
-    "reference_frequency_hz": 1.4979620235185978,
+    "reference_frequency_hz": 1.4980338030448805,
     "reference_tool": "bayes_lorentz",
     "consensus_n_families": 5,
-    "consensus_n_members": 8,
+    "consensus_n_members": 9,
     "consensus_spread_resolution": 2038.8045013787764
   },
   "best_fit": {
-    "frequency_hz": 1.4979620235185978,
-    "frequency_err_hz": 0.0018756507408794754,
-    "reference_frequency_hz": 1.4979620235185978,
+    "frequency_hz": 1.4980338030448805,
+    "frequency_err_hz": 0.0019814018127554123,
+    "reference_frequency_hz": 1.4980338030448805,
     "reference_tool": "bayes_lorentz",
     "frequency_spread_hz": 0.10194073477261267,
-    "consensus_weighted_mean_hz": 1.5470455371298617,
+    "consensus_weighted_mean_hz": 1.5470384744448633,
     "method": "highest-evidence member of the consensus cluster",
-    "period_s": 0.6463933840339557,
+    "period_s": 0.6463963350095985,
     "supported_by": [
       "astropy_lsp",
       "wwz_libwwz",
       "gp_celerite",
       "bayes_lorentz",
+      "hendrics_pds",
       "pds_lorentz",
       "stingray_pds",
       "stingray_dynamical",
@@ -72,16 +73,16 @@
       "wavelet"
     ],
     "independent_method_families": 5,
-    "evidence": 6525.9126730696535,
+    "evidence": 6524.054395365706,
     "status": "consensus"
   },
   "clusters": [
     {
-      "frequency_hz": 1.5470455371298617,
-      "reference_frequency_hz": 1.4979620235185978,
+      "frequency_hz": 1.5470384744448633,
+      "reference_frequency_hz": 1.4980338030448805,
       "reference_tool": "bayes_lorentz",
-      "frequency_err_hz": 2.2355588364381696e-05,
-      "n_members": 8,
+      "frequency_err_hz": 2.2353967626294704e-05,
+      "n_members": 9,
       "n_families": 5,
       "families": [
         "bayes",
@@ -95,6 +96,7 @@
         "wwz_libwwz",
         "gp_celerite",
         "bayes_lorentz",
+        "hendrics_pds",
         "pds_lorentz",
         "stingray_pds",
         "stingray_dynamical",
@@ -102,8 +104,8 @@
       ],
       "spread_hz": 0.10194073477261267,
       "spread_resolution": 2038.8045013787764,
-      "max_evidence": 6525.9126730696535,
-      "median_sigma": 21.49287269659557,
+      "max_evidence": 6524.054395365706,
+      "median_sigma": 34.01017545562968,
       "independent": true
     }
   ],
@@ -114,24 +116,22 @@
       "family": "bayes",
       "status": "local",
       "detected": true,
-      "frequency_hz": 1.4979620235185978,
-      "frequency_err_hz": 0.0018756507408794754,
-      "period_s": 0.6675736662876651,
-      "rms_fraction": 0.5520244569298719,
-      "quality_factor": 7.8554577804023005,
-      "significance_sigma": 114.24458563161454,
+      "frequency_hz": 1.4980338030448805,
+      "frequency_err_hz": 0.0019814018127554123,
+      "period_s": 0.6675416789443706,
+      "rms_fraction": 0.045346894901893774,
+      "quality_factor": 7.843428479625625,
+      "significance_sigma": 114.228318689944,
       "log10_fap": null,
       "delta_bic": null,
-      "log_bayes_factor": 6525.9126730696535,
-      "evidence": 6525.9126730696535,
-      "wall_time_s": 44.3541,
+      "log_bayes_factor": 6524.054395365706,
+      "evidence": 6524.054395365706,
+      "wall_time_s": 58.379,
       "warnings": [
         "null evidence: logZ=-5358.25 +/- 0.25",
-        "qpo evidence: logZ=1167.67 +/- 0.37",
-        "null evidence: logZ=-5358.25 +/- 0.25",
-        "qpo evidence: logZ=1167.67 +/- 0.37"
+        "qpo evidence: logZ=1165.81 +/- 0.38"
       ],
-      "offset_resolution": 981.665363873918,
+      "offset_resolution": 980.0885275325154,
       "rank": 1
     },
     {
@@ -149,9 +149,9 @@
       "delta_bic": 10174.745108782561,
       "log_bayes_factor": null,
       "evidence": 100.86994155238993,
-      "wall_time_s": 3.4619,
+      "wall_time_s": 4.3554,
       "warnings": [],
-      "offset_resolution": 973.5805848936313,
+      "offset_resolution": 973.439331899932,
       "rank": 2
     },
     {
@@ -169,10 +169,30 @@
       "delta_bic": 10174.617419864924,
       "log_bayes_factor": null,
       "evidence": 100.86930861201004,
-      "wall_time_s": 3.2506,
+      "wall_time_s": 4.1019,
       "warnings": [],
-      "offset_resolution": 973.5893628756784,
+      "offset_resolution": 973.448109881979,
       "rank": 3
+    },
+    {
+      "tool": "hendrics_pds",
+      "family": "fourier",
+      "status": "docker",
+      "detected": true,
+      "frequency_hz": 1.4982427504170777,
+      "frequency_err_hz": 0.001768629306506945,
+      "period_s": 0.6674485824954749,
+      "rms_fraction": 0.132259839124911,
+      "quality_factor": 11.545842970799209,
+      "significance_sigma": 37.06578788077213,
+      "log10_fap": -300.0,
+      "delta_bic": 10129.300787311937,
+      "log_bayes_factor": null,
+      "evidence": 100.6444275025296,
+      "wall_time_s": 8.4033,
+      "warnings": [],
+      "offset_resolution": 975.9096009833103,
+      "rank": 4
     },
     {
       "tool": "gp_celerite",
@@ -189,10 +209,10 @@
       "delta_bic": 1139.7162993794482,
       "log_bayes_factor": null,
       "evidence": 33.75968452725007,
-      "wall_time_s": 10.442,
+      "wall_time_s": 11.1391,
       "warnings": [],
-      "offset_resolution": 1047.5758845888129,
-      "rank": 4
+      "offset_resolution": 1047.4346315951136,
+      "rank": 5
     },
     {
       "tool": "stingray_dynamical",
@@ -209,10 +229,10 @@
       "delta_bic": null,
       "log_bayes_factor": null,
       "evidence": 8.975569937561461,
-      "wall_time_s": 3.758,
+      "wall_time_s": 4.0994,
       "warnings": [],
-      "offset_resolution": 740.541841717628,
-      "rank": 5
+      "offset_resolution": 740.4005887239285,
+      "rank": 6
     },
     {
       "tool": "astropy_lsp",
@@ -229,10 +249,10 @@
       "delta_bic": null,
       "log_bayes_factor": null,
       "evidence": 6.560830901769959,
-      "wall_time_s": 41.9884,
+      "wall_time_s": 49.9582,
       "warnings": [],
-      "offset_resolution": 1776.3420227975328,
-      "rank": 6
+      "offset_resolution": 1776.2007698038333,
+      "rank": 7
     },
     {
       "tool": "pyastronomy_glsp",
@@ -249,10 +269,10 @@
       "delta_bic": null,
       "log_bayes_factor": null,
       "evidence": 5.672910438136429,
-      "wall_time_s": 15.2118,
+      "wall_time_s": 17.0621,
       "warnings": [],
-      "offset_resolution": 262.4624785812436,
-      "rank": 7
+      "offset_resolution": 262.60373157494297,
+      "rank": 8
     },
     {
       "tool": "wwz_libwwz",
@@ -269,19 +289,19 @@
       "delta_bic": null,
       "log_bayes_factor": null,
       "evidence": 3.5100922680723348,
-      "wall_time_s": 65.5888,
+      "wall_time_s": 75.2522,
       "warnings": [],
-      "offset_resolution": 1291.9595557393236,
-      "rank": 8
+      "offset_resolution": 1291.8183027456241,
+      "rank": 9
     },
     {
       "tool": "vmd_qpo",
       "family": "decomposition",
       "status": "reference",
       "detected": false,
-      "frequency_hz": 0.1479597489622265,
+      "frequency_hz": 0.14795974896222652,
       "frequency_err_hz": null,
-      "period_s": 6.758594867954905,
+      "period_s": 6.758594867954903,
       "rms_fraction": null,
       "quality_factor": null,
       "significance_sigma": 1.9807523966472789,
@@ -289,13 +309,12 @@
       "delta_bic": null,
       "log_bayes_factor": null,
       "evidence": 1.9807523966472789,
-      "wall_time_s": 52.6203,
+      "wall_time_s": 50.0156,
       "warnings": [
-        "VMD used a 20000-point segment of 200000",
         "VMD used a 20000-point segment of 200000"
       ],
-      "offset_resolution": 27981.57585477389,
-      "rank": 9
+      "offset_resolution": 27981.43460178019,
+      "rank": 10
     },
     {
       "tool": "pdm_phase",
@@ -312,13 +331,12 @@
       "delta_bic": null,
       "log_bayes_factor": null,
       "evidence": 1.88950996033343,
-      "wall_time_s": 63.4932,
+      "wall_time_s": 80.8615,
       "warnings": [
-        "PDM decimated by 7 for speed",
         "PDM decimated by 7 for speed"
       ],
-      "offset_resolution": 39740.416495011385,
-      "rank": 10
+      "offset_resolution": 39740.557748005085,
+      "rank": 11
     },
     {
       "tool": "wavelet_morlet",
@@ -330,24 +348,24 @@
       "period_s": 0.6124967764599598,
       "rms_fraction": null,
       "quality_factor": null,
-      "significance_sigma": 0.0,
-      "log10_fap": 0.0,
+      "significance_sigma": 0.7588720316840788,
+      "log10_fap": -0.3487907117358203,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "evidence": 0.0,
-      "wall_time_s": 36.4828,
+      "evidence": 0.7588720316840788,
+      "wall_time_s": 55.6587,
       "warnings": [],
-      "offset_resolution": 1712.313771716427,
-      "rank": 11
+      "offset_resolution": 1712.4550247101263,
+      "rank": 12
     },
     {
       "tool": "emd_hht",
       "family": "decomposition",
       "status": "local",
       "detected": false,
-      "frequency_hz": 3.4254567579806343,
+      "frequency_hz": 3.4211830590710046,
       "frequency_err_hz": null,
-      "period_s": 0.2919318708870572,
+      "period_s": 0.292296548513701,
       "rms_fraction": null,
       "quality_factor": null,
       "significance_sigma": 0.0,
@@ -355,13 +373,12 @@
       "delta_bic": null,
       "log_bayes_factor": null,
       "evidence": 0.0,
-      "wall_time_s": 14.4151,
+      "wall_time_s": 16.5049,
       "warnings": [
-        "EEMD used a 4000-point segment of 200000",
         "EEMD used a 4000-point segment of 200000"
       ],
-      "offset_resolution": 37568.03657589337,
-      "rank": 12
+      "offset_resolution": 37482.70427806437,
+      "rank": 13
     }
   ]
 }

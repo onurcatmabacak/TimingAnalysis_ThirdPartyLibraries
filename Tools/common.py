@@ -210,6 +210,7 @@ def make_result(*, tool: str, lc: LightCurve, meta: dict, method: dict,
                 config: dict | None = None) -> dict:
     return {
         "schema_version": SCHEMA_VERSION,
+        "status": "ok",
         "source": source_block(lc, meta),
         "tool": tool_block(tool, registry_entry, version),
         "method": method,
@@ -313,12 +314,24 @@ def load_config(path: str | None) -> dict:
         return {}
     p = Path(path)
     if not p.exists():
-        return {}
+        raise FileNotFoundError(
+            f"config not found inside the container: {p}. "
+            "Pass a repository-relative path (only /work is mounted).")
     return json.loads(p.read_text())
 
 
 def run_main(tool_name: str, main_fn, *, description: str, version: str | None = None):
-    """Standard entry point: run, time, envelope, and never lose a failure."""
+    """Standard entry point: run, time, envelope, and never lose a failure.
+
+    Analysis tools are container-only.  The orchestrator sets
+    ``QPO_IN_CONTAINER=1``; a host invocation is refused rather than silently
+    producing a result against the wrong dependency stack.
+    """
+    if os.environ.get("QPO_IN_CONTAINER") != "1":
+        raise SystemExit(
+            "Refusing to run an analysis tool on the host. "
+            "Use: python pipeline/run_tools.py --source KEY --tools "
+            f"{tool_name}  (Docker-only).")
     args = cli(description)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -336,7 +349,8 @@ def run_main(tool_name: str, main_fn, *, description: str, version: str | None =
             tool=tool_name, lc=lc, meta=meta, registry_entry=entry, version=version,
             method=payload["method"], qpo=payload["qpo"], model=payload["model"],
             performance={**timer.stop(), "intra_object_parallel": getattr(entry, "intra_object_parallel", False)},
-            warnings=warnings + payload.get("warnings", []),
+            warnings=warnings + ([] if payload.get("warnings") is warnings
+                                 else payload.get("warnings", [])),
             artifacts=payload.get("artifacts", {}), config=cfg,
         )
     except Exception as exc:  # a failed tool must not kill a batch

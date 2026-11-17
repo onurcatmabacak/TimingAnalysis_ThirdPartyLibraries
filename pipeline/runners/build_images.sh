@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Build qpo/base and one image per registered detector.
+#
+#   bash pipeline/runners/build_images.sh              # all
+#   bash pipeline/runners/build_images.sh stingray_pds # one (builds base first)
+#   FORCE=1 bash pipeline/runners/build_images.sh      # no layer cache
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$ROOT"
+
+TOOLS=(
+  pds_lorentz stingray_pds stingray_dynamical astropy_lsp pyastronomy_glsp
+  wwz_libwwz wavelet_morlet pdm_phase gp_celerite bayes_lorentz emd_hht
+  vmd_qpo pylcsim hendrics_pds
+)
+EXTRA_ARGS=()
+if [[ "${FORCE:-0}" == "1" ]]; then EXTRA_ARGS+=(--no-cache); fi
+
+build_base() {
+  echo "==> qpo/base"
+  docker build "${EXTRA_ARGS[@]}" -f Tools/base/Dockerfile -t qpo/base:latest .
+}
+build_tool() {
+  local tool="$1"
+  if ! docker image inspect qpo/base:latest >/dev/null 2>&1; then build_base; fi
+  echo "==> qpo/${tool}"
+  docker build "${EXTRA_ARGS[@]}" -f "Tools/${tool}/Dockerfile" -t "qpo/${tool}:latest" .
+}
+
+if [[ $# -gt 0 ]]; then
+  for t in "$@"; do
+    if [[ "$t" == "base" ]]; then build_base; else build_tool "$t"; fi
+  done
+else
+  build_base
+  for t in "${TOOLS[@]}"; do build_tool "$t"; done
+fi
+echo "==> images"
+docker images --format '{{.Repository}}:{{.Tag}} {{.Size}}' | grep '^qpo/' | sort

@@ -1,7 +1,10 @@
 {
-  "segment_size_s": null,
-  "norm": "frac",
-  "nproc": 4,
+  "fftlen_s": 512.0,
+  "norm": "rms",
+  "null_model": "auto",
+  "n_starts": 4,
+  "n_candidates": 5,
   "f_min_hz": null,
-  "f_max_hz": null
+  "f_max_hz": null,
+  "figure": true
 }

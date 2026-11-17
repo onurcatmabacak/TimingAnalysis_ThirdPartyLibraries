@@ -25,19 +25,19 @@ from pipeline import io_layout
 
 DEFAULT_HOME = Path("/home/onur/Documents/physics-intern")
 DEFAULT_PROBLEM = io_layout.ROOT / "research" / "qpo_method_audit.yaml"
-DEFAULT_CONFIG = io_layout.ROOT / "research" / "config.deepseek.yaml"
+DEFAULT_CONFIG = io_layout.ROOT / "research" / "config.deepseek-flash.yaml"
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--problem", default=str(DEFAULT_PROBLEM))
     ap.add_argument("--config", default=str(DEFAULT_CONFIG))
-    ap.add_argument("--workspace", default="work/research/qpo_method_audit")
+    ap.add_argument("--workspace", default="work/research/qpo_method_audit_flash")
     ap.add_argument("--physics-intern", default=os.environ.get("PHYSICS_INTERN_HOME", str(DEFAULT_HOME)))
     ap.add_argument("--model", default=None)
-    ap.add_argument("--max-iterations", type=int, default=4)
-    ap.add_argument("--max-total-output-tokens", type=int, default=30000)
-    ap.add_argument("--max-wall-seconds", type=int, default=600)
+    ap.add_argument("--max-iterations", type=int, default=8)
+    ap.add_argument("--max-total-output-tokens", type=int, default=60000)
+    ap.add_argument("--max-wall-seconds", type=int, default=1200)
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 

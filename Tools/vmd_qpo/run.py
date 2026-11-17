@@ -74,11 +74,18 @@ def run(lc, meta, cfg, warnings):
                        tau=float(cfg.get("tau", 0.0)), K=K, DC=False, init=1,
                        tol=float(cfg.get("tol", 1e-7)), max_iter=int(cfg.get("max_iter", 300)))
     energy = np.var(modes, axis=1)
+    concentration = np.zeros_like(energy)
+    for i in range(modes.shape[0]):
+        spec = np.abs(np.fft.rfft(modes[i] - modes[i].mean())) ** 2
+        concentration[i] = float(spec.max() / max(spec.sum(), 1e-30))
     fmin, fmax = lc.freq_range(cfg.get("f_min_hz"), cfg.get("f_max_hz"))
     in_band = (omega >= fmin) & (omega <= fmax)
     if not in_band.any():
         warnings.append("no VMD mode falls inside the requested frequency band")
-    k_best = int(np.argmax(np.where(in_band, energy, -np.inf))) if in_band.any() else int(np.argmax(energy))
+    # A QPO is a narrow-band mode; rank by concentration times amplitude, not
+    # by raw energy, which a low-frequency trend otherwise wins.
+    score = energy * concentration
+    k_best = int(np.argmax(np.where(in_band, score, -np.inf))) if in_band.any() else int(np.argmax(score))
     f0 = float(omega[k_best])
     energy_fraction = float(energy[k_best] / max(energy.sum(), 1e-30))
 
@@ -128,14 +135,16 @@ def run(lc, meta, cfg, warnings):
         "qpo": {"detected": detected, "n_candidates": int(K),
                 "best": {"frequency_hz": f0, "frequency_err_hz": None,
                          "period_s": float(1 / f0) if f0 else None,
-                         "power": float(energy[k_best]), "energy_fraction": energy_fraction,
+                         "power": float(score[k_best]), "energy_fraction": energy_fraction,
+                         "concentration": float(concentration[k_best]),
                          "significance_sigma": sigma,
                          "log10_fap": float(np.log10(max(p, 1e-300))),
                          "significance_method": "Monte Carlo (mode proximity)",
                          "delta_bic": None, "detected": detected,
                          "quality_factor": None, "rms_fraction": None,
                          "mode_index": k_best},
-                "candidates": [{"frequency_hz": float(omega[i]), "energy": float(energy[i])} for i in range(K)]},
+                "candidates": [{"frequency_hz": float(omega[i]), "energy": float(energy[i]),
+                                "concentration": float(concentration[i])} for i in range(K)]},
         "model": {"null": {"name": "phase-randomised surrogate"},
                   "alternative": {"name": "narrow-band VMD mode"},
                   "comparison": {"fap": p, "delta_bic": None}},

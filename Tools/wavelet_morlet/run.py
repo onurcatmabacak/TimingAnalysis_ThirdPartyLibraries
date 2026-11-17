@@ -47,7 +47,12 @@ def run(lc, meta, cfg, warnings):
     # Null: a smooth continuum fitted to the global spectrum *excluding* the
     # peak.  Phase-randomising the data itself would preserve the QPO power and
     # therefore cannot test for the QPO.
-    mask = global_power < np.percentile(global_power, 90)
+    # Fit the continuum *outside* the line: a broad QPO contaminates a global
+    # percentile cut and makes the null too strong.
+    near_peak = np.abs(np.log10(freqs) - np.log10(freqs[best])) < 0.15
+    mask = (global_power < np.percentile(global_power, 90)) & (~near_peak)
+    if mask.sum() < 5:
+        mask = ~near_peak
     if mask.sum() < 5:
         mask = np.ones_like(global_power, dtype=bool)
     cont = np.polyfit(np.log10(freqs[mask]), np.log10(np.maximum(global_power[mask], 1e-30)), 1)
@@ -61,6 +66,7 @@ def run(lc, meta, cfg, warnings):
     psd_i = np.interp(fft_f, freqs, continuum, left=continuum[0], right=continuum[-1])
     df_i = fft_f[1] - fft_f[0]
     maxima = []
+    near_peak_f = np.abs(np.log10(freqs) - np.log10(f_best)) < 0.10
     for _ in range(n_boot):
         if null_model == "phase":
             yb = statistics.phase_randomize_uneven(t_ds, y_ds, rng)
@@ -73,8 +79,13 @@ def run(lc, meta, cfg, warnings):
             yb = np.fft.irfft(amp * np.exp(1j * ph), n=n_ds)
         cb, _ = pywt.cwt(yb - yb.mean(), sc_ds, wavelet, sampling_period=dt_ds, method="fft")
         gb = (np.abs(cb) ** 2 / sc_ds[:, None]).mean(axis=1)
-        maxima.append(float((gb / max(np.median(gb), 1e-30)).max()))
-    fap, _ = statistics.fap_from_surrogates(p_best, np.asarray(maxima))
+        gb = gb / max(np.median(gb), 1e-30)
+        maxima.append(float(gb[near_peak_f].max()))
+    p_local, _ = statistics.fap_from_surrogates(p_best, np.asarray(maxima))
+    # Local test at the candidate frequency, then a trials penalty over the
+    # independent frequency bands actually searched.
+    n_eff = max(1, freqs.size // 2)
+    fap = float(1.0 - (1.0 - p_local) ** n_eff) if np.isfinite(p_local) else float("nan")
     if n_boot == 0:
         fap = float("nan")
     sigma = float(stats.norm.isf(max(fap, 1e-300) / 2.0)) if fap < 1 else 0.0
@@ -112,7 +123,7 @@ def run(lc, meta, cfg, warnings):
                    "wavelet": wavelet,
                    "frequency_grid": {"f_min_hz": fmin, "f_max_hz": fmax, "n": n_freq},
                    "null_model": null_model,
-                   "significance": "Monte Carlo against a smooth-PSD null (peak excluded from the fit)"},
+                   "significance": "local Monte Carlo against a smooth-PSD null, with a trials penalty"},
         "qpo": {"detected": detected, "n_candidates": 1,
                 "best": {"frequency_hz": f_best, "frequency_err_hz": None,
                          "period_s": float(1 / f_best), "power": p_best,

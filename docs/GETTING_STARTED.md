@@ -1,17 +1,20 @@
 # Getting started
 
 This guide takes you from a clean clone to a reported QPO comparison in about
-ten minutes.  Nothing is downloaded and no Docker image is required.
+ten minutes.  No data are downloaded.  Docker is required: every analysis tool
+runs in its own image; the host venv only orchestrates.
 
 ## 0. Install
 
 ```bash
 uv venv .venv
 uv pip install --python .venv/bin/python -r requirements.txt
+make images        # qpo/base + 14 tool images; first build downloads packages
 ```
 
-Python 3.12 is recommended.  The heavy third-party codes (XSPEC, HENDRICS,
-MaLTPyNT, GHATS) are optional; see [`HEAVY_TOOLS.md`](HEAVY_TOOLS.md).
+Python 3.12 and Docker are required.  The host environment has no Stingray,
+celerite2, dynesty or HENDRICS: those live in the images.  XSPEC, MaLTPyNT and
+GHATS remain external recipes; see [`HEAVY_TOOLS.md`](HEAVY_TOOLS.md).
 
 ## 1. The 2-minute tour: a synthetic QPO
 
@@ -31,9 +34,9 @@ output:
 source: SYNTH_QPO_X-ray  class=bh_lmxb  band=X-ray
 data: n=200000 duration=2e+04 s dt=0.1 s regular=True f=5e-05..5 Hz
 recommended:
-  pds_lorentz              fourier        conf=0.80 local venv
-  stingray_pds             fourier        conf=0.80 local venv
-  astropy_lsp              periodogram    conf=0.65 local venv
+  stingray_pds             fourier        conf=0.70 image qpo/stingray_pds:latest
+  astropy_lsp              periodogram    conf=0.35 image qpo/astropy_lsp:latest
+  bayes_lorentz            bayes          conf=0.50 image qpo/bayes_lorentz:latest
   ...
 ```
 
@@ -183,6 +186,7 @@ is mandatory; for mHz AGN QPOs it is negligible.
 | `raw product not found` | put the file in `inputs/<KEY>/raw/` or set `files` |
 | `invalid frequency range` | the baseline or bin width is wrong; inspect `product.json` |
 | tool times out | raise `--timeout`, reduce `n_segments`/`n_bootstrap`, or use `--goal quick` |
+| `image qpo/<tool>:latest is not built` | run `bash pipeline/runners/build_images.sh <tool>` or `make images` |
 | validation error “missing artifact” | the tool crashed before writing its figure/table; read `work/logs/<KEY>/<tool>.log` |
 | all tools report different frequencies | expected for a broad QPO; inspect the spread in `comparison.json` before believing the weighted mean |
 

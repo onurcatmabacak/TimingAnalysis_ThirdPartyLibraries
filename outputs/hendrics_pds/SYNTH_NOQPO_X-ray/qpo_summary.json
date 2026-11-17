@@ -1,0 +1,163 @@
+{
+  "artifacts": {
+    "figure": "periodogram.png",
+    "hendrics_log": "hendrics.log",
+    "pds_pickle": "hendrics_pds.p",
+    "periodogram": "periodogram.csv"
+  },
+  "config": {
+    "_out": "outputs/hendrics_pds/SYNTH_NOQPO_X-ray",
+    "f_max_hz": null,
+    "f_min_hz": null,
+    "fftlen_s": 512.0,
+    "figure": true,
+    "n_candidates": 5,
+    "n_starts": 4,
+    "norm": "rms",
+    "null_model": "auto"
+  },
+  "environment": {
+    "host": "61f862d63861",
+    "numpy": "1.26.4",
+    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
+    "python": "3.12.16"
+  },
+  "method": {
+    "fftlen_s": 512.0,
+    "frequency_grid": {
+      "f_max_hz": 4.998046874981817,
+      "f_min_hz": 0.0019531249999928946,
+      "n": 2559
+    },
+    "n_segments": 39,
+    "name": "HENDRICS HENfspec (PDS) + shared Lorentzian fit",
+    "normalization": "rms",
+    "significance": "boundary-corrected likelihood ratio + Delta BIC"
+  },
+  "model": {
+    "alternative": {
+      "aic": -22184.036301270324,
+      "bic": -22154.799442089527,
+      "errors": {
+        "f0": 0.0005102605466439401,
+        "q": 8.289020230023057,
+        "rms": 0.0020297619855471545
+      },
+      "loglike": 11097.018150635162,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "n_bins": 2559,
+      "n_params": 5,
+      "params": {
+        "f0": 0.007812499999971578,
+        "q": 7.477952229267606,
+        "rms": 0.003146882489951128
+      },
+      "success": true
+    },
+    "comparison": {
+      "delta_aic": -3.0267399623080564,
+      "delta_bic": -20.56885547078491,
+      "delta_loglike": 1.4866300188459718
+    },
+    "null": {
+      "aic": -22187.06304123263,
+      "bic": -22175.36829756031,
+      "errors": {
+        "alpha": null,
+        "amp": null
+      },
+      "family": "powerlaw",
+      "loglike": 11095.531520616316,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "n_bins": 2559,
+      "n_params": 2,
+      "params": {
+        "alpha": 8.383365108011421e-10,
+        "amp": 2.9467735417364573e-05
+      },
+      "success": true
+    }
+  },
+  "performance": {
+    "cpu_time_s": 5.3887,
+    "intra_object_parallel": false,
+    "max_rss_mb": 184.7,
+    "threads": 4,
+    "wall_time_s": 8.4914
+  },
+  "qpo": {
+    "best": {
+      "delta_aic": -3.0267399623080564,
+      "delta_bic": -20.56885547078491,
+      "delta_loglike": 1.4866300188459718,
+      "detected": false,
+      "frequency_err_hz": 0.0005102605466439401,
+      "frequency_hz": 0.007812499999971578,
+      "fwhm_hz": 0.0010447378855129085,
+      "log10_fap": -0.7035911263406056,
+      "period_s": 128.00000000046566,
+      "power": 0.025915736594271734,
+      "quality_factor": 7.477952229267606,
+      "quality_factor_err": 8.289020230023057,
+      "rms_err": 0.0020297619855471545,
+      "rms_fraction": 0.003146882489951128,
+      "significance_method": "boundary-corrected likelihood ratio (3 extra parameters)",
+      "significance_sigma": 1.2876059224056533
+    },
+    "candidates": [
+      {
+        "frequency_hz": 4.078124999985164,
+        "power": 0.032670148285542884
+      },
+      {
+        "frequency_hz": 2.6582031249903295,
+        "power": 0.03108154325988525
+      },
+      {
+        "frequency_hz": 4.544921874983466,
+        "power": 0.030667961072217864
+      },
+      {
+        "frequency_hz": 2.9179687499893845,
+        "power": 0.030004963591024388
+      },
+      {
+        "frequency_hz": 4.283203124984418,
+        "power": 0.029549574458921594
+      }
+    ],
+    "detected": false,
+    "n_candidates": 5
+  },
+  "schema_version": "1.0",
+  "source": {
+    "band": "X-ray",
+    "barycentric": false,
+    "baseline_s": 19999.9,
+    "class": "bh_lmxb",
+    "duration_s": 19999.9,
+    "energy_range_kev": null,
+    "expected_qpo_hz": null,
+    "gap_fraction": 0.0,
+    "instrument": "synthetic",
+    "key": "SYNTH_NOQPO_X-ray",
+    "n_points": 200000,
+    "name": "SYNTH_NOQPO_X-ray",
+    "obs_id": null,
+    "reference": "pipeline/simulate.py",
+    "regular_sampling": true,
+    "sampling_s": 0.1000000000003638,
+    "subclass": null
+  },
+  "status": "ok",
+  "tool": {
+    "family": "fourier",
+    "licence": "BSD-3-Clause",
+    "name": "hendrics_pds",
+    "source_url": "https://github.com/StingraySoftware/HENDRICS",
+    "status": "docker",
+    "third_party": true,
+    "version": "8.5.1"
+  },
+  "warnings": []
+}

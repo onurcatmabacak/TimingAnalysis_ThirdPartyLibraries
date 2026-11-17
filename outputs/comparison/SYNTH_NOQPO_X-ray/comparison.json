@@ -31,9 +31,9 @@
     "log_bayes_factor": 2.5
   },
   "summary": {
-    "n_tools": 4,
+    "n_tools": 5,
     "n_detected": 1,
-    "detection_fraction": 0.25,
+    "detection_fraction": 0.2,
     "n_families": 3,
     "consensus": false,
     "consensus_frequency_hz": 4.38532375145181,
@@ -102,7 +102,7 @@
       "delta_bic": null,
       "log_bayes_factor": null,
       "evidence": 3.3675502712369454,
-      "wall_time_s": 37.9466,
+      "wall_time_s": 43.5285,
       "warnings": [],
       "offset_resolution": 0.0,
       "rank": 1
@@ -122,7 +122,7 @@
       "delta_bic": -29.628097672131844,
       "log_bayes_factor": null,
       "evidence": 0.0,
-      "wall_time_s": 8.9974,
+      "wall_time_s": 10.3528,
       "warnings": [],
       "offset_resolution": 40562.391967390016,
       "rank": 2
@@ -142,7 +142,7 @@
       "delta_bic": -12.702787425943825,
       "log_bayes_factor": null,
       "evidence": 0.0,
-      "wall_time_s": 3.172,
+      "wall_time_s": 3.9217,
       "warnings": [],
       "offset_resolution": 87028.73275310047,
       "rank": 3
@@ -162,10 +162,30 @@
       "delta_bic": -13.092843841062859,
       "log_bayes_factor": null,
       "evidence": 0.0,
-      "wall_time_s": 3.384,
+      "wall_time_s": 4.3199,
       "warnings": [],
       "offset_resolution": 87028.78182104214,
       "rank": 4
+    },
+    {
+      "tool": "hendrics_pds",
+      "family": "fourier",
+      "status": "docker",
+      "detected": false,
+      "frequency_hz": 0.007812499999971578,
+      "frequency_err_hz": 0.0005102605466439401,
+      "period_s": 128.00000000046566,
+      "rms_fraction": 0.003146882489951128,
+      "quality_factor": 7.477952229267606,
+      "significance_sigma": 1.2876059224056533,
+      "log10_fap": -0.7035911263406056,
+      "delta_bic": -20.56885547078491,
+      "log_bayes_factor": null,
+      "evidence": 0.0,
+      "wall_time_s": 8.4914,
+      "warnings": [],
+      "offset_resolution": 87549.78727791163,
+      "rank": 5
     }
   ]
 }

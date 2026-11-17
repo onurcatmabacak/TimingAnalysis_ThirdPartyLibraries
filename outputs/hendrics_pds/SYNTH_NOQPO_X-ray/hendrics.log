@@ -1,0 +1,14 @@
+
+/usr/local/lib/python3.12/site-packages/stingray/utils.py:54: UserWarning: The recommended numba package is not installed. Some functionality might be slower.
+  warnings.warn(
+/usr/local/lib/python3.12/site-packages/hendrics/io.py:43: UserWarning: Warning! NetCDF is not available. Using pickle format.
+  warnings.warn(msg)
+WARNING: hdu= was not specified but multiple tables are present, reading in first available table (hdu=1) [astropy.io.fits.connect]
+/usr/local/lib/python3.12/site-packages/stingray/io.py:345: UserWarning: WARNING! FITS light curve handling is still under testing.
+        Absolute times might be incorrect.
+  warnings.warn(
+/usr/local/lib/python3.12/site-packages/stingray/utils.py:492: UserWarning: SIMON says: Stingray only uses poisson err_dist at the moment. All analysis in the light curve will assume Poisson errors. Sorry for the inconvenience.
+  warnings.warn("SIMON says: {0}".format(message), **kwargs)
+
+0it [00:00, ?it/s]
+39it [00:00, 4332.27it/s]

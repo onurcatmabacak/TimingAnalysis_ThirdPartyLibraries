@@ -40,6 +40,7 @@ TimingAnalysis_ThirdPartyLibraries/
 │   ├── make_report.py               # HTML/Markdown report
 │   ├── validate_outputs.py          # JSON schema + physics sanity
 │   ├── research_query.py            # bounded physics-intern run (optional)
+│   ├── UNRESOLVED_ITEMS.md          # open problems and the container acceptance test
 │   ├── audit_repo.py                # layout and data hygiene
 │   ├── build_output_manifest.py     # SHA-256 catalogue
 │   ├── fetch_data.py                # direct URL download + archive recipes
@@ -47,8 +48,15 @@ TimingAnalysis_ThirdPartyLibraries/
 │   └── runners/                     # docker/legacy wrappers
 ├── Tools/
 │   ├── common.py                    # LightCurve, envelope, timing, plotting
+│   ├── base/Dockerfile              # shared pinned Python stack
 │   ├── <tool>/run.py                # one adapter per method
-│   └── <tool>/README.md             # optional per-tool notes
+│   ├── <tool>/Dockerfile            # one image per tool
+│   └── <tool>/README.md             # build/run/caveat notes
+├── pipeline/runners/
+│   ├── build_images.sh              # base + every tool image
+│   ├── run_tool_docker.sh           # generic --network none runner
+│   ├── run_<tool>_docker.sh         # per-tool wrappers
+│   └── record_image_digests.sh
 ├── configs/<tool>/default.json
 ├── research/                         # optional physics-intern sidecar
 │   ├── README.md
@@ -75,7 +83,7 @@ TimingAnalysis_ThirdPartyLibraries/
 |---|---|
 | `work/` | `source.json` manifests |
 | `inputs/*/raw/*` | `inputs/catalog.json` |
-| `outputs/**/*.fits`, `*.png`, `*.npz`, `*.csv` | `qpo_summary.json` envelopes |
+| `outputs/**/*.fits`, `*.png`, `*.npz`, per-tool `*.csv` | `qpo_summary.json` envelopes |
 | `outputs/qpo_catalog.json` | `outputs/**/README.md` |
 | `outputs/output_catalog.json` | `outputs/report/*.html` (small) |
 

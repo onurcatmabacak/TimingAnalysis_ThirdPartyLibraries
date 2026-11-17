@@ -1,0 +1,8 @@
+# Bounded physics-intern run: the same API endpoint as the Pi session,
+# with the cheaper deepseek-flash model.
+model: deepseek-flash
+verify_model: deepseek-flash
+max_iterations: 8
+max_total_output_tokens: 60000
+max_wall_seconds: 1200
+max_cost_usd: 1.0

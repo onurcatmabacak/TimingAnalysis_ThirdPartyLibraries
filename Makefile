@@ -1,7 +1,9 @@
-.PHONY: help venv plan prepare smoke tools compare score report test validate audit catalog demo control clean
+.PHONY: help venv images digests plan prepare smoke tools compare score report test validate audit catalog demo control clean
 
 help:
-	@echo "make venv       - create .venv and install requirements"
+	@echo "make venv       - create .venv with host orchestration deps"
+	@echo "make images     - build qpo/base and every tool image"
+	@echo "make digests    - record image IDs/digests"
 	@echo "make demo       - simulate a QPO, run the planner's choice, compare and report"
 	@echo "make control    - pure-noise control: no QPO should reach consensus"
 	@echo "make plan       - plan the demo source"
@@ -18,7 +20,13 @@ DEMO = SYNTH_QPO_X-ray
 
 venv:
 	uv venv .venv
-	uv pip install --python .venv/bin/python -r requirements.txt -r requirements-host.txt -r requirements-dev.txt
+	uv pip install --python .venv/bin/python -r requirements.txt -r requirements-dev.txt
+
+images:
+	bash pipeline/runners/build_images.sh
+
+digests:
+	bash pipeline/runners/record_image_digests.sh
 
 plan:
 	.venv/bin/python pipeline/plan_analysis.py --source $(DEMO)
@@ -26,7 +34,7 @@ plan:
 prepare:
 	.venv/bin/python pipeline/prepare_inputs.py --source $(DEMO) --force
 
-demo:
+demo: images
 	.venv/bin/python pipeline/simulate.py --key $(DEMO) --duration 20000 --dt 0.1 \
 		--qpo-freq 1.5 --qpo-rms 0.15 --qpo-q 8 --red-rms 0.0 --seed 7
 	.venv/bin/python pipeline/prepare_inputs.py --source $(DEMO) --force
@@ -37,7 +45,7 @@ demo:
 	.venv/bin/python pipeline/make_report.py --source $(DEMO)
 	.venv/bin/python pipeline/validate_outputs.py
 
-control:
+control: images
 	.venv/bin/python pipeline/simulate.py --key SYNTH_NOQPO-X-ray --duration 20000 --dt 0.1 \
 		--qpo-rms 0.0 --red-rms 0.0 --seed 11
 	.venv/bin/python pipeline/prepare_inputs.py --source SYNTH_NOQPO-X-ray --force
@@ -46,7 +54,7 @@ control:
 	.venv/bin/python pipeline/compare_qpo_tools.py --source SYNTH_NOQPO-X-ray
 	.venv/bin/python pipeline/make_report.py --source SYNTH_NOQPO-X-ray
 
-tools:
+tools: images
 	.venv/bin/python pipeline/run_tools.py --source $(DEMO) --auto --jobs 2
 
 compare:
@@ -70,7 +78,7 @@ audit:
 catalog:
 	.venv/bin/python pipeline/build_output_manifest.py
 
-smoke: audit validate test
+smoke: images audit validate test
 
 clean:
 	rm -rf work outputs/report outputs/comparison outputs/scores

@@ -5,7 +5,7 @@
     "periodogram": "periodogram.csv"
   },
   "config": {
-    "_out": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/pds_lorentz/SYNTH_NOQPO_X-ray",
+    "_out": "outputs/pds_lorentz/SYNTH_NOQPO_X-ray",
     "f_max_hz": null,
     "f_min_hz": null,
     "n_candidates": 5,
@@ -14,10 +14,10 @@
     "null_model": "auto"
   },
   "environment": {
-    "host": "onur-Aspire-VN7-792G",
+    "host": "4b174ad90c86",
     "numpy": "1.26.4",
-    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
-    "python": "3.12.3"
+    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
+    "python": "3.12.16"
   },
   "method": {
     "frequency_grid": {
@@ -81,11 +81,11 @@
     }
   },
   "performance": {
-    "cpu_time_s": 5.5738,
+    "cpu_time_s": 6.0718,
     "intra_object_parallel": false,
-    "max_rss_mb": 169.9,
+    "max_rss_mb": 171.8,
     "threads": 4,
-    "wall_time_s": 3.172
+    "wall_time_s": 3.9217
   },
   "qpo": {
     "best": {
@@ -161,6 +161,7 @@
     "sampling_s": 0.1000000000003638,
     "subclass": null
   },
+  "status": "ok",
   "tool": {
     "family": "fourier",
     "licence": "BSD-3-Clause (this repository)",

@@ -1,0 +1,16 @@
+.git
+.venv
+work
+outputs
+inputs
+docs
+research
+tests
+.github
+__pycache__
+*.pyc
+.pytest_cache
+*.fits
+*.npz
+*.png
+*.pdf

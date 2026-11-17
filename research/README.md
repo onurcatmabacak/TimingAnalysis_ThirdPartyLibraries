@@ -27,7 +27,7 @@ path, not from an LLM.
 # show the command without running
 python pipeline/research_query.py --dry-run
 
-# a bounded run (model/API key from research/config.deepseek.yaml)
+# a bounded run (model/API key from research/config.deepseek-flash.yaml)
 python pipeline/research_query.py \
   --problem research/qpo_method_audit.yaml \
   --workspace work/research/qpo_method_audit \
@@ -39,25 +39,25 @@ budget flags, and copies `ANSWER.md` to `docs/research/<name>.md` if it exists.
 
 ## Configuration
 
-`research/config.deepseek.yaml`:
+`research/config.deepseek-flash.yaml`:
 
 ```yaml
-model: deepseek-v4-pro
-verify_model: deepseek-v4-pro
-max_iterations: 2
-max_total_output_tokens: 12000
-max_wall_seconds: 240
-max_cost_usd: 0.50
+model: deepseek-flash
+verify_model: deepseek-flash
+max_iterations: 8
+max_total_output_tokens: 60000
+max_wall_seconds: 1200
+max_cost_usd: 1.0
 ```
 
 The key and base URL come from the environment used by physics-intern
-(`OPENAI_API_KEY`, `OPENAI_BASE_URL`).  The `deepseek-v4-pro` provider reads
-those variables.  A full audit needs more than two iterations; start with a
-small budget and inspect the workspace before increasing it.
+(`OPENAI_API_KEY`, `OPENAI_BASE_URL`).  The `deepseek` provider reads
+those variables.  The committed run used 8 iterations and a 60k output-token
+budget; increase them only if the formatter has not produced `ANSWER.md`.
 
 ## Outputs
 
-- `ANSWER.md` — the formatted answer, copied into `docs/research/`;
+- `ANSWER.md` — the formatted answer, copied into `docs/research/physics_intern_answer.md`;
 - `RESEARCH_STATE.md` — the structured state (problem, evidence, strategy);
 - `RESEARCH_GRAPH.json` — the dependency graph;
 - `VERIFICATION.md` — the formal evaluation (if an answer template exists).

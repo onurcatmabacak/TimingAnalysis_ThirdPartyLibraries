@@ -17,34 +17,35 @@ figure { margin: 1rem 0; } figcaption { font-size: .8rem; color: #64748b; }
 <b>Band / instrument:</b> X-ray / synthetic<br>
 <b>Data:</b> 200000 points, 2e+04 s,
 regular=True, resolution 1/T=5e-05 Hz<br>
-<b>Tools:</b> 12 &nbsp; <b>Detected:</b> 8
-(67%)<br>
+<b>Tools:</b> 13 &nbsp; <b>Detected:</b> 9
+(69%)<br>
 <b>Consensus:</b> <span class="badge yes">
 YES</span>
-weighted mean 1.54705 Hz,
+weighted mean 1.54704 Hz,
 spread 0.102 Hz
 (5 families: bayes, fourier, gp, periodogram, wavelet)<br>
-<b>Best fit:</b> 1.49796 Hz from bayes_lorentz
+<b>Best fit:</b> 1.49803 Hz from bayes_lorentz
 </div>
 <h2>Tool comparison</h2>
 <table><thead><tr><th>rank</th><th>tool</th><th>family</th><th>detected</th><th>f [Hz]</th><th>sigma</th><th>ΔBIC</th><th>time [s]</th></tr></thead><tbody>
-<tr><td>1</td><td>bayes_lorentz</td><td>bayes</td><td>yes</td><td>1.49796</td><td>1.1e+02</td><td>—</td><td>4e+01</td></tr>
-<tr><td>2</td><td>stingray_pds</td><td>fourier</td><td>yes</td><td>1.49837</td><td>37</td><td>1e+04</td><td>3</td></tr>
-<tr><td>3</td><td>pds_lorentz</td><td>fourier</td><td>yes</td><td>1.49837</td><td>37</td><td>1e+04</td><td>3</td></tr>
-<tr><td>4</td><td>gp_celerite</td><td>gp</td><td>yes</td><td>1.49467</td><td>34</td><td>1e+03</td><td>1e+01</td></tr>
-<tr><td>5</td><td>stingray_dynamical</td><td>fourier</td><td>yes</td><td>1.51002</td><td>9</td><td>—</td><td>4</td></tr>
-<tr><td>6</td><td>astropy_lsp</td><td>periodogram</td><td>yes</td><td>1.45823</td><td>6.6</td><td>—</td><td>4e+01</td></tr>
-<tr><td>7</td><td>pyastronomy_glsp</td><td>periodogram</td><td>yes</td><td>1.56017</td><td>5.7</td><td>—</td><td>2e+01</td></tr>
-<tr><td>8</td><td>wwz_libwwz</td><td>wavelet</td><td>yes</td><td>1.48245</td><td>3.5</td><td>—</td><td>7e+01</td></tr>
-<tr><td>9</td><td>vmd_qpo</td><td>decomposition</td><td>no</td><td>0.14796</td><td>2</td><td>—</td><td>5e+01</td></tr>
-<tr><td>10</td><td>pdm_phase</td><td>periodogram</td><td>no</td><td>3.53408</td><td>1.9</td><td>—</td><td>6e+01</td></tr>
-<tr><td>11</td><td>wavelet_morlet</td><td>wavelet</td><td>no</td><td>1.63266</td><td>0</td><td>—</td><td>4e+01</td></tr>
-<tr><td>12</td><td>emd_hht</td><td>decomposition</td><td>no</td><td>3.42546</td><td>0</td><td>—</td><td>1e+01</td></tr>
+<tr><td>1</td><td>bayes_lorentz</td><td>bayes</td><td>yes</td><td>1.49803</td><td>1.1e+02</td><td>—</td><td>6e+01</td></tr>
+<tr><td>2</td><td>stingray_pds</td><td>fourier</td><td>yes</td><td>1.49837</td><td>37</td><td>1e+04</td><td>4</td></tr>
+<tr><td>3</td><td>pds_lorentz</td><td>fourier</td><td>yes</td><td>1.49837</td><td>37</td><td>1e+04</td><td>4</td></tr>
+<tr><td>4</td><td>hendrics_pds</td><td>fourier</td><td>yes</td><td>1.49824</td><td>37</td><td>1e+04</td><td>8</td></tr>
+<tr><td>5</td><td>gp_celerite</td><td>gp</td><td>yes</td><td>1.49467</td><td>34</td><td>1e+03</td><td>1e+01</td></tr>
+<tr><td>6</td><td>stingray_dynamical</td><td>fourier</td><td>yes</td><td>1.51002</td><td>9</td><td>—</td><td>4</td></tr>
+<tr><td>7</td><td>astropy_lsp</td><td>periodogram</td><td>yes</td><td>1.45823</td><td>6.6</td><td>—</td><td>5e+01</td></tr>
+<tr><td>8</td><td>pyastronomy_glsp</td><td>periodogram</td><td>yes</td><td>1.56017</td><td>5.7</td><td>—</td><td>2e+01</td></tr>
+<tr><td>9</td><td>wwz_libwwz</td><td>wavelet</td><td>yes</td><td>1.48245</td><td>3.5</td><td>—</td><td>8e+01</td></tr>
+<tr><td>10</td><td>vmd_qpo</td><td>decomposition</td><td>no</td><td>0.14796</td><td>2</td><td>—</td><td>5e+01</td></tr>
+<tr><td>11</td><td>pdm_phase</td><td>periodogram</td><td>no</td><td>3.53408</td><td>1.9</td><td>—</td><td>8e+01</td></tr>
+<tr><td>12</td><td>wavelet_morlet</td><td>wavelet</td><td>no</td><td>1.63266</td><td>0.76</td><td>—</td><td>6e+01</td></tr>
+<tr><td>13</td><td>emd_hht</td><td>decomposition</td><td>no</td><td>3.42118</td><td>0</td><td>—</td><td>2e+01</td></tr>
 </tbody></table>
 <h2>Figures</h2>
 
 <h2>Caveats</h2>
 <ul>
-<li><b>bayes_lorentz</b>: Slow; run after the frequentist pass. Evidence is prior-sensitive.</li><li><b>stingray_pds</b>: Default PDS normalisation is Leahy; rms is computed from the fit.</li><li><b>pds_lorentz</b>: Needs regular sampling (or GTIs). For uneven sampling use a periodogram tool.</li><li><b>gp_celerite</b>: Kernel choice is a model assumption; a QPO kernel can absorb red noise.</li><li><b>stingray_dynamical</b>: Best for transient QPOs; not a substitute for a time-integrated significance test.</li><li><b>astropy_lsp</b>: Assumes white noise; red-noise false positives require the GP or WWZ cross-check.</li><li><b>pyastronomy_glsp</b>: O(N*Nf) slower than astropy fast method; use for cross-checks.</li><li><b>wwz_libwwz</b>: Trial factor is large; report the time-frequency maximum, not a single cell.</li><li><b>vmd_qpo</b>: Mode number K must be chosen; not a statistical detection by itself.</li><li><b>pdm_phase</b>: Less powerful than Lomb-Scargle for pure sinusoids; robust to shape.</li><li><b>wavelet_morlet</b>: Uses an ML red-noise estimate; not a full Bayesian model.</li><li><b>emd_hht</b>: Mode mixing; results depend on EEMD noise realisations.</li>
+<li><b>bayes_lorentz</b>: Slow; run after the frequentist pass. Evidence is prior-sensitive.</li><li><b>stingray_pds</b>: Default PDS normalisation is Leahy; rms is computed from the fit.</li><li><b>pds_lorentz</b>: Needs regular sampling (or GTIs). For uneven sampling use a periodogram tool.</li><li><b>hendrics_pds</b>: Event-list path expects HEASoft/CALDB mission files; light-curve path needs no CALDB.</li><li><b>gp_celerite</b>: Kernel choice is a model assumption; a QPO kernel can absorb red noise.</li><li><b>stingray_dynamical</b>: Best for transient QPOs; not a substitute for a time-integrated significance test.</li><li><b>astropy_lsp</b>: Assumes white noise; red-noise false positives require the GP or WWZ cross-check.</li><li><b>pyastronomy_glsp</b>: O(N*Nf) slower than astropy fast method; use for cross-checks.</li><li><b>wwz_libwwz</b>: Trial factor is large; report the time-frequency maximum, not a single cell.</li><li><b>vmd_qpo</b>: Mode number K must be chosen; not a statistical detection by itself.</li><li><b>pdm_phase</b>: Less powerful than Lomb-Scargle for pure sinusoids; robust to shape.</li><li><b>wavelet_morlet</b>: Uses an ML red-noise estimate; not a full Bayesian model.</li><li><b>emd_hht</b>: Mode mixing; results depend on EEMD noise realisations.</li>
 </ul>
 </body></html>

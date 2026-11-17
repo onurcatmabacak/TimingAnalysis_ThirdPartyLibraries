@@ -6,10 +6,10 @@
     "truth_hz": null,
     "truth_rms": null,
     "frequency_resolution_hz": 5.000025000125e-05,
-    "n_tools": 4,
-    "n_matched": 3,
+    "n_tools": 5,
+    "n_matched": 4,
     "n_false_positives": 1,
-    "false_positive_rate": 0.25,
+    "false_positive_rate": 0.2,
     "best_tool": null,
     "best_frequency_hz": null
   },
@@ -30,7 +30,7 @@
       "log_bayes_factor": null,
       "rms_fraction": 0.006344892712124087,
       "abs_rms_error": 0.006344892712124087,
-      "wall_time_s": 3.172,
+      "wall_time_s": 3.9217,
       "rank": 1
     },
     {
@@ -49,8 +49,27 @@
       "log_bayes_factor": null,
       "rms_fraction": 0.006271591405298515,
       "abs_rms_error": 0.006271591405298515,
-      "wall_time_s": 3.384,
+      "wall_time_s": 4.3199,
       "rank": 2
+    },
+    {
+      "source": "SYNTH_NOQPO_X-ray",
+      "control": true,
+      "tool": "hendrics_pds",
+      "family": "fourier",
+      "truth_hz": 1.5,
+      "frequency_hz": 0.007812499999971578,
+      "abs_df_hz": null,
+      "abs_df_resolution": null,
+      "matched": true,
+      "detected": false,
+      "significance_sigma": 1.2876059224056533,
+      "delta_bic": -20.56885547078491,
+      "log_bayes_factor": null,
+      "rms_fraction": 0.003146882489951128,
+      "abs_rms_error": 0.003146882489951128,
+      "wall_time_s": 8.4914,
+      "rank": 3
     },
     {
       "source": "SYNTH_NOQPO_X-ray",
@@ -68,8 +87,8 @@
       "log_bayes_factor": null,
       "rms_fraction": 0.1708995144592138,
       "abs_rms_error": 0.1708995144592138,
-      "wall_time_s": 8.9974,
-      "rank": 3
+      "wall_time_s": 10.3528,
+      "rank": 4
     },
     {
       "source": "SYNTH_NOQPO_X-ray",
@@ -87,8 +106,8 @@
       "log_bayes_factor": null,
       "rms_fraction": 0.00640706306795897,
       "abs_rms_error": 0.00640706306795897,
-      "wall_time_s": 37.9466,
-      "rank": 4
+      "wall_time_s": 43.5285,
+      "rank": 5
     }
   ]
 }

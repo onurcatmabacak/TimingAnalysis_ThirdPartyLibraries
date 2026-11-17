@@ -11,13 +11,15 @@ one raw FITS product in, many independent methods out, one auditable comparison.
 
 ## What this repository is
 
-- **A tool matrix, not a single pipeline.** 12 methods run locally today:
-  FFT power spectra (reference implementation + Stingray), Lomb-Scargle
-  (astropy + PyAstronomy), WWZ (libwwz), Morlet wavelets, phase-dispersion
-  minimisation, Gaussian processes (celerite2), nested-sampling evidence
-  (dynesty), EMD/HHT (PyEMD) and VMD.  8 more third-party codes are documented
-  with pinned install recipes (HENDRICS, MaLTPyNT, XSPEC, GHATS, QhX,
-  QPOEstimation, BayesPSD, vmd4qpo).
+- **A containerised tool matrix, not a single pipeline.** 13 methods run in
+  Docker images today: FFT power spectra (reference implementation + Stingray),
+  HENDRICS, Lomb-Scargle (astropy + PyAstronomy), WWZ (libwwz), Morlet wavelets,
+  phase-dispersion minimisation, Gaussian processes (celerite2),
+  nested-sampling evidence (dynesty), EMD/HHT (PyEMD) and VMD.  The host
+  Python environment only orchestrates; no analysis tool runs on the host.
+  8 more third-party codes are documented as external (MaLTPyNT, XSPEC, GHATS,
+  QhX, QPOEstimation, BayesPSD, vmd4qpo, QPOML) because they need CALDB, HEASoft
+  or a licence-restricted download.
 - **A data-aware planner.** It refuses Fourier methods on unevenly sampled
   data, refuses Bayesian evidence on 200 bins, and reports every exclusion with
   a reason instead of silently dropping a tool.
@@ -43,6 +45,9 @@ cd TimingAnalysis_ThirdPartyLibraries
 uv venv .venv
 uv pip install --python .venv/bin/python -r requirements.txt
 
+# 0. build the container images (base + 14 tool images)
+make images
+
 # 1. simulate a 20 ks X-ray light curve with a 1.5 Hz QPO (rms 15%, Q=8)
 python pipeline/simulate.py --key SYNTH_QPO_X-ray --duration 20000 --dt 0.1 \
     --qpo-freq 1.5 --qpo-rms 0.15 --qpo-q 8 --red-rms 0.0 --seed 7
@@ -61,7 +66,7 @@ python pipeline/make_report.py --source SYNTH_QPO_X-ray
 
 Open `outputs/report/SYNTH_QPO_X-ray/report.html`.
 
-The same sequence is `make demo`.
+The same sequence is `make images && make demo`.  Docker is required.
 
 ## How it works
 
@@ -105,13 +110,14 @@ outputs/report/<source_key>/        # HTML + Markdown report
 
 ## Tool matrix
 
-### Runnable in the project venv
+### Runnable Docker images
 
 | tool | family | bands | sampling | significance | licence |
 |---|---|---|---|---|---|
 | `pds_lorentz` | Fourier PDS | all | regular | likelihood ratio + ΔBIC | BSD-3 (this repo) |
 | `stingray_pds` | Fourier PDS | all | regular/events | likelihood ratio + ΔBIC | MIT |
 | `stingray_dynamical` | time–frequency | X-ray/γ | regular/events | cell z-score (diagnostic) | MIT |
+| `hendrics_pds` | HENfspec PDS | X-ray | regular/events | likelihood ratio + ΔBIC | BSD-3 |
 | `astropy_lsp` | Lomb-Scargle | all | uneven | Baluev FAP + bootstrap | BSD-3 |
 | `pyastronomy_glsp` | GLSP | optical/radio/γ | uneven | analytic FAP | MIT |
 | `wwz_libwwz` | WWZ | optical/radio/γ | uneven | χ² + trial factor | Apache-2.0 |
@@ -124,7 +130,7 @@ outputs/report/<source_key>/        # HTML + Markdown report
 
 ### Documented and wired, not shipped as images
 
-`hendrics_pds` (HENDRICS 8.5.1), `maltpynt_pds` (MaLTPyNT 2.0.1),
+`maltpynt_pds` (MaLTPyNT 2.0.1),
 `xspec_powspec` (HEASoft/XSPEC), `ghats` (ESA), `qhx` (QhX1),
 `qpo_estimation` (Huebner+2022), `bayespsd` (BayesPSD), `vmd4qpo` (GPL-3.0),
 `qpoml` (QPOML), `pylcsim` (simulator).  See
@@ -144,11 +150,12 @@ The comparator does not average tool outputs into a false precision.  It:
    the spread across tools as a systematic uncertainty;
 5. lists every tool that disagrees, with its frequency and method family.
 
-For the demo source, the injected QPO is at **1.500 Hz**.  Eight of twelve
+For the demo source, the injected QPO is at **1.500 Hz**.  Nine of thirteen
 tools detect it; the consensus is **1.547 ± 0.051 Hz** (spread 0.102 Hz, five
 families), and the best fit is **1.4980 Hz** from the nested-sampling PDS fit.
 The spread is not a bug: the injected line has FWHM 0.19 Hz, so different
-methods peak at different places inside a broad line.
+methods peak at different places inside a broad line.  HENDRICS (a real
+third-party container) recovers 1.49824 Hz with ΔBIC ≈ 1.0×10⁴.
 
 ## Supported bands and objects
 
@@ -197,6 +204,7 @@ from `pipeline/simulate.py` with a fixed seed.
 | [`RESULTS.md`](docs/RESULTS.md) | committed demo and control results |
 | [`HEAVY_TOOLS.md`](docs/HEAVY_TOOLS.md) | HENDRICS/XSPEC/MaLTPyNT/GHATS/QhX/QPOEstimation recipes |
 | [`ROADMAP.md`](docs/ROADMAP.md) | next tools, data and validation work |
+| [`UNRESOLVED_ITEMS.md`](docs/UNRESOLVED_ITEMS.md) | the open problems and the containerisation acceptance test |
 | [`research/README.md`](research/README.md) | optional physics-intern sidecar for method audits |
 
 ## Tests and validation

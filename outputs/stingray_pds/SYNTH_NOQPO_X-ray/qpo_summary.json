@@ -4,7 +4,7 @@
     "periodogram": "periodogram.csv"
   },
   "config": {
-    "_out": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/stingray_pds/SYNTH_NOQPO_X-ray",
+    "_out": "outputs/stingray_pds/SYNTH_NOQPO_X-ray",
     "f_max_hz": null,
     "f_min_hz": null,
     "n_candidates": 5,
@@ -13,10 +13,10 @@
     "null_model": "auto"
   },
   "environment": {
-    "host": "onur-Aspire-VN7-792G",
+    "host": "5b3eddae876a",
     "numpy": "1.26.4",
-    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
-    "python": "3.12.3"
+    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
+    "python": "3.12.16"
   },
   "method": {
     "frequency_grid": {
@@ -79,11 +79,11 @@
     }
   },
   "performance": {
-    "cpu_time_s": 6.6596,
+    "cpu_time_s": 7.6381,
     "intra_object_parallel": true,
-    "max_rss_mb": 188.4,
+    "max_rss_mb": 179.0,
     "threads": 4,
-    "wall_time_s": 3.384
+    "wall_time_s": 4.3199
   },
   "qpo": {
     "best": {
@@ -149,6 +149,7 @@
     "sampling_s": 0.1000000000003638,
     "subclass": null
   },
+  "status": "ok",
   "tool": {
     "family": "fourier",
     "licence": "MIT",

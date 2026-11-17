@@ -32,7 +32,6 @@ THREADS = {
 }
 
 LONG = {
-    "bayes_lorentz",       # nested sampling
     "qpo_estimation",      # GP nested sampling
     "bayespsd",            # MCMC
     "xspec_powspec",       # large image

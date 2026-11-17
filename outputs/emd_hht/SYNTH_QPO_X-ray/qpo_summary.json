@@ -4,7 +4,7 @@
     "imf_summary": "imf_summary.csv"
   },
   "config": {
-    "_out": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/emd_hht/SYNTH_QPO_X-ray",
+    "_out": "outputs/emd_hht/SYNTH_QPO_X-ray",
     "f_max_hz": null,
     "f_min_hz": null,
     "figure": true,
@@ -16,10 +16,10 @@
     "trials": 20
   },
   "environment": {
-    "host": "onur-Aspire-VN7-792G",
+    "host": "d2df5d515303",
     "numpy": "1.26.4",
-    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
-    "python": "3.12.3"
+    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
+    "python": "3.12.16"
   },
   "method": {
     "frequency_grid": {
@@ -44,22 +44,22 @@
     }
   },
   "performance": {
-    "cpu_time_s": 14.5922,
+    "cpu_time_s": 16.6662,
     "intra_object_parallel": false,
-    "max_rss_mb": 169.6,
+    "max_rss_mb": 173.0,
     "threads": 2,
-    "wall_time_s": 14.4151
+    "wall_time_s": 16.5049
   },
   "qpo": {
     "best": {
       "delta_bic": null,
       "detected": false,
       "frequency_err_hz": null,
-      "frequency_hz": 3.4254567579806343,
+      "frequency_hz": 3.4211830590710046,
       "imf_index": 0,
       "log10_fap": 0.0,
-      "period_s": 0.2919318708870572,
-      "power": 652.3689850754412,
+      "period_s": 0.292296548513701,
+      "power": 649.5935069414056,
       "quality_factor": null,
       "rms_fraction": null,
       "significance_method": "Monte Carlo (IMF variance)",
@@ -67,40 +67,58 @@
     },
     "candidates": [
       {
-        "frequency_hz": 3.4254567579806343,
-        "variance": 652.3689850754412
+        "band_power": 1.0,
+        "concentration": 0.006859798773717916,
+        "frequency_hz": 3.4211830590710046,
+        "variance": 649.5935069414056
       },
       {
-        "frequency_hz": 1.5521426356729835,
-        "variance": 282.6885253477525
+        "band_power": 1.0,
+        "concentration": 0.023639347767845608,
+        "frequency_hz": 1.5634381580849297,
+        "variance": 281.51566470285445
       },
       {
-        "frequency_hz": 0.8111086735827043,
-        "variance": 90.69113868269889
+        "band_power": 1.0,
+        "concentration": 0.030030163008537593,
+        "frequency_hz": 0.8203781475212926,
+        "variance": 92.07608377714351
       },
       {
-        "frequency_hz": 0.3936129183624713,
-        "variance": 37.31593155321536
+        "band_power": 1.0000000000000002,
+        "concentration": 0.025521528501880632,
+        "frequency_hz": 0.39906133511088565,
+        "variance": 44.849886357856995
       },
       {
-        "frequency_hz": 0.18121850967003084,
-        "variance": 21.482015128440263
+        "band_power": 1.0,
+        "concentration": 0.05494669961609797,
+        "frequency_hz": 0.1901659637694824,
+        "variance": 20.01204010419902
       },
       {
-        "frequency_hz": 0.09826584394112109,
-        "variance": 9.124799019687597
+        "band_power": 0.9999999999999998,
+        "concentration": 0.06851682150396962,
+        "frequency_hz": 0.10086869164184592,
+        "variance": 10.484756096930871
       },
       {
-        "frequency_hz": 0.04084866833880908,
-        "variance": 4.073645348408254
+        "band_power": 1.0000000000000004,
+        "concentration": 0.14878445655234454,
+        "frequency_hz": 0.04083034634894762,
+        "variance": 3.8628828325730784
       },
       {
-        "frequency_hz": 0.015548699350200663,
-        "variance": 2.5511220508888375
+        "band_power": 1.0000000000000002,
+        "concentration": 0.2422266942409634,
+        "frequency_hz": 0.016823465190000376,
+        "variance": 2.2113711257136903
       },
       {
-        "frequency_hz": 0.008296975188191006,
-        "variance": 1.192019364514893
+        "band_power": 1.0,
+        "concentration": 0.7571901550594202,
+        "frequency_hz": 0.00444163918291775,
+        "variance": 2.695752153786826
       }
     ],
     "detected": false,
@@ -126,6 +144,7 @@
     "sampling_s": 0.1000000000003638,
     "subclass": null
   },
+  "status": "ok",
   "tool": {
     "family": "decomposition",
     "licence": "Apache-2.0",
@@ -136,7 +155,6 @@
     "version": "1.10.0"
   },
   "warnings": [
-    "EEMD used a 4000-point segment of 200000",
     "EEMD used a 4000-point segment of 200000"
   ]
 }

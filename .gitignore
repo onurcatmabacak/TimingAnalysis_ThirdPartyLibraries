@@ -25,3 +25,6 @@ outputs/*/*/wavelet_global.csv
 outputs/*/*/imf_summary.csv
 outputs/*/*/vmd_modes.csv
 outputs/*/*/simulated_lightcurve.fits
+
+outputs/*/*/_hendrics_input*
+outputs/*/*/*.p

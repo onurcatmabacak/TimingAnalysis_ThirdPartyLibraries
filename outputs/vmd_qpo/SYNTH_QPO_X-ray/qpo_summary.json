@@ -5,7 +5,7 @@
   },
   "config": {
     "K": 4,
-    "_out": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/vmd_qpo/SYNTH_QPO_X-ray",
+    "_out": "outputs/vmd_qpo/SYNTH_QPO_X-ray",
     "alpha": 2000.0,
     "f_max_hz": null,
     "f_min_hz": null,
@@ -17,10 +17,10 @@
     "tau": 0.0
   },
   "environment": {
-    "host": "onur-Aspire-VN7-792G",
+    "host": "872a73f20391",
     "numpy": "1.26.4",
-    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
-    "python": "3.12.3"
+    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
+    "python": "3.12.16"
   },
   "method": {
     "K": 4,
@@ -45,23 +45,24 @@
     }
   },
   "performance": {
-    "cpu_time_s": 52.6147,
+    "cpu_time_s": 50.0085,
     "intra_object_parallel": false,
-    "max_rss_mb": 195.6,
+    "max_rss_mb": 196.8,
     "threads": 1,
-    "wall_time_s": 52.6203
+    "wall_time_s": 50.0156
   },
   "qpo": {
     "best": {
+      "concentration": 0.0163670614897507,
       "delta_bic": null,
       "detected": false,
-      "energy_fraction": 0.4866094459877814,
+      "energy_fraction": 0.48660944598778133,
       "frequency_err_hz": null,
-      "frequency_hz": 0.1479597489622265,
+      "frequency_hz": 0.14795974896222652,
       "log10_fap": -1.3222192947339193,
       "mode_index": 0,
-      "period_s": 6.758594867954905,
-      "power": 49.4865679668096,
+      "period_s": 6.758594867954903,
+      "power": 0.8099497008294998,
       "quality_factor": null,
       "rms_fraction": null,
       "significance_method": "Monte Carlo (mode proximity)",
@@ -69,20 +70,24 @@
     },
     "candidates": [
       {
-        "energy": 49.4865679668096,
-        "frequency_hz": 0.1479597489622265
+        "concentration": 0.0163670614897507,
+        "energy": 49.48656796680959,
+        "frequency_hz": 0.14795974896222652
       },
       {
-        "energy": 16.812833029587782,
-        "frequency_hz": 0.22394945214123518
+        "concentration": 0.009923448317953469,
+        "energy": 16.81283302958778,
+        "frequency_hz": 0.22394945214123504
       },
       {
-        "energy": 17.88565209691292,
+        "concentration": 0.015099344631343345,
+        "energy": 17.885652096912924,
         "frequency_hz": 0.32121184427893645
       },
       {
-        "energy": 17.511632770145365,
-        "frequency_hz": 0.43533068951502857
+        "concentration": 0.012348504812979442,
+        "energy": 17.51163277014536,
+        "frequency_hz": 0.4353306895150288
       }
     ],
     "detected": false,
@@ -108,6 +113,7 @@
     "sampling_s": 0.1000000000003638,
     "subclass": null
   },
+  "status": "ok",
   "tool": {
     "family": "decomposition",
     "licence": "BSD-3-Clause (this repository; method: Dragomiretskiy & Zosso 2014)",
@@ -118,7 +124,6 @@
     "version": "1.0"
   },
   "warnings": [
-    "VMD used a 20000-point segment of 200000",
     "VMD used a 20000-point segment of 200000"
   ]
 }

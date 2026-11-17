@@ -61,21 +61,13 @@ def _docker_image(tool: str) -> str | None:
 
 
 def availability(tool: Tool) -> tuple[bool, str]:
-    if tool.status in ("reference", "local"):
-        if tool.pip:
-            try:
-                __import__(tool.pip.replace("-", "_"))
-            except Exception:
-                pass
-        return True, "local venv"
-    if tool.status == "docker":
-        if not shutil.which("docker"):
-            return False, "docker not installed"
-        img = _docker_image(tool.name)
-        return (True, f"image {img}") if img else (False, "image not built (run pipeline/runners/build_images.sh)")
     if tool.status == "external":
-        return False, "external download required"
-    return False, f"unknown status {tool.status}"
+        return False, "external; install recipe in docs/HEAVY_TOOLS.md"
+    if not shutil.which("docker"):
+        return False, "docker not installed"
+    img = _docker_image(tool.name)
+    return ((True, f"image {img}") if img else
+            (False, f"image qpo/{tool.name}:latest not built (run: make images)"))
 
 
 def plan(source_key: str, *, goal: str = "auto", include_expensive: bool = False,
@@ -141,10 +133,16 @@ def plan(source_key: str, *, goal: str = "auto", include_expensive: bool = False
         })
 
     chosen.sort(key=lambda x: (-x["confidence"], x["expensive"], x["tool"]))
+    all_chosen = list(chosen)
     if goal == "quick":
         chosen = chosen[:3]
     elif goal == "auto":
-        chosen = _core_set(chosen)
+        chosen = _core_set(chosen, include_decomposition=False)
+    selected = {c["tool"] for c in chosen}
+    for c in all_chosen:
+        if c["tool"] not in selected:
+            excluded.append({"tool": c["tool"],
+                             "reason": "not in the default core set (pass --goal all or --tools)"})
 
     return {
         "source": {"key": source_key, "name": src.get("name"), "class": cls, "band": band,
@@ -192,10 +190,16 @@ def _confidence(tool: Tool, regular: bool, n: int, expected, duration) -> float:
     return round(min(max(score, 0.0), 1.0), 2)
 
 
-def _core_set(chosen: list[dict]) -> list[dict]:
-    """One strong representative per method family, plus a fast cross-check."""
+def _core_set(chosen: list[dict], include_decomposition: bool = False) -> list[dict]:
+    """One strong representative per method family, plus a fast cross-check.
+
+    Decomposition methods (EMD/VMD) are exploratory and are not part of the
+    default set: they are not detection tests for a stationary broad QPO.
+    """
     out, families = [], set()
-    priority = ["fourier", "periodogram", "wavelet", "gp", "bayes", "decomposition"]
+    priority = ["fourier", "periodogram", "wavelet", "gp", "bayes"]
+    if include_decomposition:
+        priority.append("decomposition")
     for fam in priority:
         for c in chosen:
             if c["family"] == fam and not c["expensive"]:

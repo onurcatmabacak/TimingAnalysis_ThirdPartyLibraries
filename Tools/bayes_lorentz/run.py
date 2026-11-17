@@ -58,9 +58,11 @@ def run(lc, meta, cfg, warnings):
         return [(-6 + 9 * u[0]), 4.0 * u[1]]
 
     def ptform_qpo(u):
+        # log-uniform rms prior: a scale parameter should not be uniform over
+        # three decades, which biases the posterior high.
         return [(-6 + 9 * u[0]), 4.0 * u[1],
                 fmin + (fmax - fmin) * u[2],
-                2.0 * u[3], 1.0 * u[4]]
+                2.0 * u[3], 10 ** (-3.0 + 3.0 * u[4])]
 
     results = {}
     for name, logl, ptf, ndim in (("null", loglike_null, ptform_null, 2),
@@ -92,7 +94,10 @@ def run(lc, meta, cfg, warnings):
         return float(np.interp(q, c, x[o]))
     f0 = wquant(samp[:, 2])
     q = 10 ** wquant(samp[:, 3])
-    rms = wquant(samp[:, 4])
+    # samp[:, 4] is the unit-cube coordinate; the prior is log-uniform in rms.
+    rms = 10 ** (-3.0 + 3.0 * wquant(samp[:, 4]))
+    rms_lo = 10 ** (-3.0 + 3.0 * wquant(samp[:, 4], 0.16))
+    rms_hi = 10 ** (-3.0 + 3.0 * wquant(samp[:, 4], 0.84))
     f_lo, f_hi = wquant(samp[:, 2], 0.16), wquant(samp[:, 2], 0.84)
 
     out = Path(cfg["_out"])
@@ -123,6 +128,7 @@ def run(lc, meta, cfg, warnings):
                 "best": {"frequency_hz": f0, "frequency_err_hz": (f_hi - f_lo) / 2,
                          "period_s": float(1 / f0) if f0 else None,
                          "quality_factor": q, "rms_fraction": rms,
+                         "rms_err": (rms_hi - rms_lo) / 2.0,
                          "significance_sigma": float(np.sqrt(max(2 * logbf, 0.0))),
                          "log10_fap": None,
                          "significance_method": "nested-sampling Bayes factor",

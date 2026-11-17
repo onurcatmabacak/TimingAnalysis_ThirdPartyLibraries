@@ -6,19 +6,20 @@ Status legend:
 
 | status | meaning |
 |---|---|
-| `local` | runs in the project venv via `python -m Tools.<name>.run` |
-| `reference` | our implementation of a published method; not a third-party code |
+| `local` | source lives in this repo and runs in `qpo/<name>:latest` |
+| `reference` | our implementation of a published method, also containerised |
 | `docker` | containerised upstream code (not shipped in this release) |
 | `external` | public code with a pinned install recipe; not redistributed |
 | `simulation` | generates light curves; never a detector in the comparison table |
 
-## 1. Runnable in the project venv
+## 1. Runnable Docker images
 
 | tool | family | bands | sampling | significance | parallel | licence | upstream |
 |---|---|---|---|---|---|---|---|
 | `pds_lorentz` | Fourier PDS | all | regular | likelihood ratio + ΔBIC | threads | BSD-3 (this repo) | Leahy+1983; Belloni+2002 |
 | `stingray_pds` | Fourier PDS | all | regular/events | likelihood ratio + ΔBIC | multiprocessing | MIT | [Stingray 2.3.2](https://github.com/StingraySoftware/stingray) |
 | `stingray_dynamical` | time–frequency | X-ray, γ | regular/events | cell z-score (diagnostic) | none | MIT | Stingray 2.3.2 |
+| `hendrics_pds` | HENfspec PDS | X-ray | regular/events | likelihood ratio + ΔBIC | none (adapter) | BSD-3 | [HENDRICS 8.5.1](https://github.com/StingraySoftware/HENDRICS) |
 | `astropy_lsp` | Lomb-Scargle | all | uneven | Baluev FAP + bootstrap | threads | BSD-3 | [astropy 7.2.3](https://github.com/astropy/astropy) |
 | `pyastronomy_glsp` | GLSP | optical/IR/radio/γ | uneven | analytic FAP | none | MIT | [PyAstronomy 0.25.0](https://github.com/sczesla/PyAstronomy) |
 | `wwz_libwwz` | WWZ | optical/IR/radio/γ | uneven | χ² + trial factor | multiprocessing | Apache-2.0 | [libwwz 1.3.4](https://github.com/isla-uh/libwwz) |
@@ -34,7 +35,6 @@ Status legend:
 
 | tool | family | bands | why it matters | install | licence |
 |---|---|---|---|---|---|
-| `hendrics_pds` | Fourier CLI suite | X-ray | HENfspec/HENlcurve; MPI segment parallelisation | `pip install hendrics` (8.5.1) | BSD-3 |
 | `maltpynt_pds` | Fourier cross-PDS | X-ray (NuSTAR) | dead-time-corrected CPDS | `pip install maltpynt` (2.0.1) + CALDB | BSD-3 |
 | `xspec_powspec` | PDS fitting | X-ray | the long-standing reference (`powspec` + Lorentzians) | HEASoft 6.36 | NASA/HEASoft |
 | `ghats` | multi-mission PDS | X-ray | aperiodic timing suite | ESA download | ESA |
@@ -48,7 +48,9 @@ Status legend:
 | `pylag` | spectral timing | γ/X-ray | lags and covariance spectra | literature code | varies |
 
 The install recipes are in [`HEAVY_TOOLS.md`](HEAVY_TOOLS.md).  The registry
-keeps them at status `external`, so the planner never pretends they ran.
+keeps them at status `external`, so the planner never pretends they ran.  Every
+tool in section 1 is built by `pipeline/runners/build_images.sh` and executed by
+`docker run --network none`; the host venv has no analysis dependencies.
 
 ## 3. Which tool for which band?
 
@@ -87,7 +89,7 @@ benchmarks:
 | `stingray_dynamical` | no | — | segment loop is serial in this adapter |
 | `pds_lorentz` | no | NumPy/BLAS | 16 averaged segments, one fit |
 | `bayes_lorentz` | yes (dynesty pool) | multiprocessing | the adapter uses a serial pool by default for reproducibility |
-| `hendrics_pds` | yes | MPI/multiprocessing (`HENfspec`) | external |
+| `hendrics_pds` | no in this adapter | HENfspec serial; HENparfspec offers MPI | container |
 | `maltpynt_pds` | no for one observation | `--nproc` is batch across files | external |
 | `xspec_powspec` | partial | parallel `error`/`steppar`/`goodness` | external |
 | `wwz_libwwz` | yes | joblib over time shifts | `parallel: true` |

@@ -16,6 +16,7 @@ import shlex
 import subprocess
 import sys
 import time
+import uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -24,24 +25,36 @@ from pipeline import ingest, io_layout, plan_analysis, tool_capabilities
 from pipeline.tool_registry import BY_NAME, get
 
 
-def _command(tool, lc_path: Path, product_path: Path, out_dir: Path, config: Path | None):
+def _command(tool, lc_path, product_path, out_dir, config, name):
+    """Every analysis runs in its own image; there is no host fallback."""
     entry = get(tool)
-    if entry.status in ("reference", "local"):
-        cmd = [sys.executable, "-m", f"Tools.{entry.name}.run",
-               "--lc", str(lc_path), "--product", str(product_path), "--out", str(out_dir)]
-        if config and config.exists():
-            cmd += ["--config", str(config)]
-        return cmd, "local"
-    if entry.status == "docker":
-        runner = io_layout.ROOT / entry.runner.lstrip("./")
-        if not runner.exists():
-            raise FileNotFoundError(f"docker runner missing: {runner}")
-        cmd = ["bash", str(runner), "--lc", str(lc_path), "--product", str(product_path),
-               "--out", str(out_dir)]
-        if config and config.exists():
-            cmd += ["--config", str(config)]
-        return cmd, "docker"
-    raise RuntimeError(f"{tool}: status {entry.status} cannot be executed unattended")
+    if entry.status == "external":
+        raise RuntimeError(
+            f"{tool} is external (no verified image): see docs/HEAVY_TOOLS.md")
+    image = f"qpo/{tool}:latest"
+    inspect = subprocess.run(["docker", "image", "inspect", image],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if inspect.returncode != 0:
+        raise RuntimeError(
+            f"image {image} is not built; run: bash pipeline/runners/build_images.sh {tool}")
+
+    def rel(p):
+        return str(Path(p).resolve().relative_to(io_layout.ROOT))
+
+    cmd = [
+        "docker", "run", "--rm", "--pull", "never", "--network", "none",
+        "--name", name,
+        "--user", f"{os.getuid()}:{os.getgid()}",
+        "-e", "HOME=/tmp", "-e", "MPLCONFIGDIR=/tmp/mpl",
+        "-e", "XDG_CACHE_HOME=/tmp/.cache", "-e", "QPO_IN_CONTAINER=1",
+        "-e", f"OMP_NUM_THREADS={tool_capabilities.threads_for(tool)}",
+        "-v", f"{io_layout.ROOT}:/work", "-w", "/work",
+        image,
+        "--lc", rel(lc_path), "--product", rel(product_path), "--out", rel(out_dir),
+    ]
+    if config and Path(config).exists():
+        cmd += ["--config", rel(config)]
+    return cmd, "docker"
 
 
 def run_one(source_key: str, tool: str, *, force=False, dry_run=False, timeout=3600,
@@ -56,12 +69,20 @@ def run_one(source_key: str, tool: str, *, force=False, dry_run=False, timeout=3
     out_dir = io_layout.ensure_output(source_key, tool, clean=force)
     entry = get(tool)
     cfg_path = io_layout.ROOT / entry.config if entry.config else None
+    name = f"qpo-{tool}-{uuid.uuid4().hex[:8]}"
     record = {
         "tool": tool, "source": source_key, "runner": entry.runner, "status": entry.status,
         "licence": entry.licence, "started": time.time(), "output": str(out_dir),
         "input": str(lc_path), "input_sha256": ingest._sha256(lc_path),
+        "image": f"qpo/{tool}:latest",
     }
-    cmd, kind = _command(tool, lc_path, product_path, out_dir, cfg_path)
+    try:
+        record["image_id"] = subprocess.run(
+            ["docker", "image", "inspect", "--format", "{{.Id}}", f"qpo/{tool}:latest"],
+            capture_output=True, text=True, timeout=10).stdout.strip() or None
+    except Exception:
+        record["image_id"] = None
+    cmd, kind = _command(tool, lc_path, product_path, out_dir, cfg_path, name)
     record["command"] = " ".join(shlex.quote(c) for c in cmd)
     record["kind"] = kind
     if dry_run:
@@ -77,6 +98,7 @@ def run_one(source_key: str, tool: str, *, force=False, dry_run=False, timeout=3
         env[var] = str(nthreads)
     env["QPO_TOOL"] = tool
     env["QPO_SOURCE"] = source_key
+    timed_out = False
     try:
         with open(log_path, "w") as fh:
             fh.write(f"# {' '.join(cmd)}\n")
@@ -85,11 +107,18 @@ def run_one(source_key: str, tool: str, *, force=False, dry_run=False, timeout=3
                                  timeout=timeout, cwd=str(io_layout.ROOT))
         record["exit_code"] = res.returncode
     except subprocess.TimeoutExpired:
+        timed_out = True
+        subprocess.run(["docker", "kill", name], stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL)
         record["exit_code"] = -9
-        record["error"] = f"timeout after {timeout}s"
+        record["error"] = f"timeout after {timeout}s; container killed"
     except Exception as exc:
         record["exit_code"] = -1
         record["error"] = f"{type(exc).__name__}: {exc}"
+    finally:
+        if timed_out:
+            subprocess.run(["docker", "rm", "-f", name], stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL)
     record["finished"] = time.time()
     record["wall_time_s"] = round(record["finished"] - record["started"], 2)
     record["log"] = str(log_path.relative_to(io_layout.ROOT))
