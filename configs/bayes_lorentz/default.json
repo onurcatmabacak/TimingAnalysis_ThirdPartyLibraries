@@ -1,0 +1,10 @@
+{
+  "n_segments": 16,
+  "nlive": 200,
+  "dlogz": 1.0,
+  "max_bins": 500,
+  "seed": 42,
+  "figure": true,
+  "f_min_hz": null,
+  "f_max_hz": null
+}

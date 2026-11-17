@@ -1,0 +1,19 @@
+{
+  "tool": "astropy_lsp",
+  "source": "SYNTH_NOQPO_X-ray",
+  "runner": "python -m Tools.astropy_lsp.run",
+  "status": "local",
+  "licence": "BSD-3-Clause",
+  "started": 1794932128.6716225,
+  "output": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/astropy_lsp/SYNTH_NOQPO_X-ray",
+  "input": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/work/prepared/SYNTH_NOQPO_X-ray/lightcurve.fits",
+  "input_sha256": "35ab2db8a08181cfb8ead63bef592eb25ce3d417d1683ec04d8f9ad417ed939c",
+  "command": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/.venv/bin/python -m Tools.astropy_lsp.run --lc /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/work/prepared/SYNTH_NOQPO_X-ray/lightcurve.fits --product /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/work/prepared/SYNTH_NOQPO_X-ray/product.json --out /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/astropy_lsp/SYNTH_NOQPO_X-ray --config /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/configs/astropy_lsp/default.json",
+  "kind": "local",
+  "exit_code": 0,
+  "finished": 1794932168.6375258,
+  "wall_time_s": 39.97,
+  "log": "work/logs/SYNTH_NOQPO_X-ray/astropy_lsp.log",
+  "summary": "outputs/astropy_lsp/SYNTH_NOQPO_X-ray/qpo_summary.json",
+  "ok": true
+}

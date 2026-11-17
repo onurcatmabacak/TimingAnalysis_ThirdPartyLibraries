@@ -1,0 +1,2505 @@
+{
+  "schema_version": "1.0",
+  "n_rows": 16,
+  "rows": [
+    {
+      "source": "SYNTH_NOQPO_X-ray",
+      "tool": "astropy_lsp",
+      "family": "periodogram",
+      "status": "local",
+      "detected": true,
+      "frequency_hz": 4.38532375145181,
+      "frequency_err_hz": 1.3396057131767556,
+      "period_s": 0.2280333349775918,
+      "quality_factor": null,
+      "rms_fraction": 0.00640706306795897,
+      "significance_sigma": 3.3675502712369454,
+      "log10_fap": -3.1201062661058967,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "wall_time_s": 37.9466,
+      "n_candidates": 5,
+      "warnings": ""
+    },
+    {
+      "source": "SYNTH_NOQPO_X-ray",
+      "tool": "gp_celerite",
+      "family": "gp",
+      "status": "local",
+      "detected": false,
+      "frequency_hz": 2.357194012433614,
+      "frequency_err_hz": 5.000025000125e-05,
+      "period_s": 0.42423321742938763,
+      "quality_factor": null,
+      "rms_fraction": 0.1708995144592138,
+      "significance_sigma": 0.6793231684894909,
+      "log10_fap": -0.30370205741001066,
+      "delta_bic": -29.628097672131844,
+      "log_bayes_factor": null,
+      "wall_time_s": 8.9974,
+      "n_candidates": 1,
+      "warnings": ""
+    },
+    {
+      "source": "SYNTH_NOQPO_X-ray",
+      "tool": "pds_lorentz",
+      "family": "fourier",
+      "status": "reference",
+      "detected": false,
+      "frequency_hz": 0.033865356504812115,
+      "frequency_err_hz": 0.00015905192124460906,
+      "period_s": 29.528701398962227,
+      "quality_factor": 100.0,
+      "rms_fraction": 0.006344892712124087,
+      "significance_sigma": 3.11806889390229,
+      "log10_fap": -2.7398325882451573,
+      "delta_bic": -12.702787425943825,
+      "log_bayes_factor": null,
+      "wall_time_s": 3.172,
+      "n_candidates": 5,
+      "warnings": ""
+    },
+    {
+      "source": "SYNTH_NOQPO_X-ray",
+      "tool": "stingray_pds",
+      "family": "fourier",
+      "status": "local",
+      "detected": false,
+      "frequency_hz": 0.03386290309546193,
+      "frequency_err_hz": 0.00016213746144859553,
+      "period_s": 29.53084079002113,
+      "quality_factor": 100.0,
+      "rms_fraction": 0.006271591405298515,
+      "significance_sigma": 3.0639671777950976,
+      "log10_fap": -2.6607018857314997,
+      "delta_bic": -13.092843841062859,
+      "log_bayes_factor": null,
+      "wall_time_s": 3.384,
+      "n_candidates": 5,
+      "warnings": ""
+    },
+    {
+      "source": "SYNTH_QPO_X-ray",
+      "tool": "astropy_lsp",
+      "family": "periodogram",
+      "status": "local",
+      "detected": true,
+      "frequency_hz": 1.458227991902259,
+      "frequency_err_hz": 0.03147304576143418,
+      "period_s": 0.6857638212632989,
+      "quality_factor": null,
+      "rms_fraction": 0.009585491198016622,
+      "significance_sigma": 6.560830901769959,
+      "log10_fap": -10.271575008980973,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "wall_time_s": 41.9884,
+      "n_candidates": 5,
+      "warnings": ""
+    },
+    {
+      "source": "SYNTH_QPO_X-ray",
+      "tool": "bayes_lorentz",
+      "family": "bayes",
+      "status": "local",
+      "detected": true,
+      "frequency_hz": 1.4979620235185978,
+      "frequency_err_hz": 0.0018756507408794754,
+      "period_s": 0.6675736662876651,
+      "quality_factor": 7.8554577804023005,
+      "rms_fraction": 0.5520244569298719,
+      "significance_sigma": 114.24458563161454,
+      "log10_fap": null,
+      "delta_bic": null,
+      "log_bayes_factor": 6525.9126730696535,
+      "wall_time_s": 44.3541,
+      "n_candidates": 1,
+      "warnings": "null evidence: logZ=-5358.25 +/- 0.25; qpo evidence: logZ=1167.67 +/- 0.37; null evidence: logZ=-5358.25 +/- 0.25; qpo evidence: logZ=1167.67 +/- 0.37"
+    },
+    {
+      "source": "SYNTH_QPO_X-ray",
+      "tool": "emd_hht",
+      "family": "decomposition",
+      "status": "local",
+      "detected": false,
+      "frequency_hz": 3.4254567579806343,
+      "frequency_err_hz": null,
+      "period_s": 0.2919318708870572,
+      "quality_factor": null,
+      "rms_fraction": null,
+      "significance_sigma": 0.0,
+      "log10_fap": 0.0,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "wall_time_s": 14.4151,
+      "n_candidates": 9,
+      "warnings": "EEMD used a 4000-point segment of 200000; EEMD used a 4000-point segment of 200000"
+    },
+    {
+      "source": "SYNTH_QPO_X-ray",
+      "tool": "gp_celerite",
+      "family": "gp",
+      "status": "local",
+      "detected": true,
+      "frequency_hz": 1.4946664810051404,
+      "frequency_err_hz": 5.000025000125e-05,
+      "period_s": 0.6690455781998371,
+      "quality_factor": null,
+      "rms_fraction": 0.181284118483693,
+      "significance_sigma": 34.01017545562968,
+      "log10_fap": -252.802527392711,
+      "delta_bic": 1139.7162993794482,
+      "log_bayes_factor": null,
+      "wall_time_s": 10.442,
+      "n_candidates": 1,
+      "warnings": ""
+    },
+    {
+      "source": "SYNTH_QPO_X-ray",
+      "tool": "pdm_phase",
+      "family": "periodogram",
+      "status": "reference",
+      "detected": false,
+      "frequency_hz": 3.5340762970342303,
+      "frequency_err_hz": null,
+      "period_s": 0.2829593692810742,
+      "quality_factor": null,
+      "rms_fraction": null,
+      "significance_sigma": 1.88950996033343,
+      "log10_fap": -1.2304489213782739,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "wall_time_s": 63.4932,
+      "n_candidates": 1,
+      "warnings": "PDM decimated by 7 for speed; PDM decimated by 7 for speed"
+    },
+    {
+      "source": "SYNTH_QPO_X-ray",
+      "tool": "pds_lorentz",
+      "family": "fourier",
+      "status": "reference",
+      "detected": true,
+      "frequency_hz": 1.49836582558752,
+      "frequency_err_hz": 0.001759806135614523,
+      "period_s": 0.6673937585354983,
+      "quality_factor": 11.577736198676588,
+      "rms_fraction": 0.13232023118742187,
+      "significance_sigma": 37.06578788077213,
+      "log10_fap": -300.0,
+      "delta_bic": 10174.617419864924,
+      "log_bayes_factor": null,
+      "wall_time_s": 3.2506,
+      "n_candidates": 5,
+      "warnings": ""
+    },
+    {
+      "source": "SYNTH_QPO_X-ray",
+      "tool": "pyastronomy_glsp",
+      "family": "periodogram",
+      "status": "local",
+      "detected": true,
+      "frequency_hz": 1.5601687266748716,
+      "frequency_err_hz": 2.5000125000625e-05,
+      "period_s": 0.6409563163923059,
+      "quality_factor": null,
+      "rms_fraction": null,
+      "significance_sigma": 5.672910438136429,
+      "log10_fap": -7.85265876168836,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "wall_time_s": 15.2118,
+      "n_candidates": 5,
+      "warnings": ""
+    },
+    {
+      "source": "SYNTH_QPO_X-ray",
+      "tool": "stingray_dynamical",
+      "family": "fourier",
+      "status": "local",
+      "detected": true,
+      "frequency_hz": 1.5100182599075942,
+      "frequency_err_hz": null,
+      "period_s": 0.6622436473458243,
+      "quality_factor": null,
+      "rms_fraction": null,
+      "significance_sigma": 8.975569937561461,
+      "log10_fap": null,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "wall_time_s": 3.758,
+      "n_candidates": 1,
+      "warnings": ""
+    },
+    {
+      "source": "SYNTH_QPO_X-ray",
+      "tool": "stingray_pds",
+      "family": "fourier",
+      "status": "local",
+      "detected": true,
+      "frequency_hz": 1.498366264488817,
+      "frequency_err_hz": 0.001759723661209758,
+      "period_s": 0.6673935630425851,
+      "quality_factor": 11.578359187424839,
+      "rms_fraction": 0.13231897135803056,
+      "significance_sigma": 37.06578788077213,
+      "log10_fap": -300.0,
+      "delta_bic": 10174.745108782561,
+      "log_bayes_factor": null,
+      "wall_time_s": 3.4619,
+      "n_candidates": 5,
+      "warnings": ""
+    },
+    {
+      "source": "SYNTH_QPO_X-ray",
+      "tool": "vmd_qpo",
+      "family": "decomposition",
+      "status": "reference",
+      "detected": false,
+      "frequency_hz": 0.1479597489622265,
+      "frequency_err_hz": null,
+      "period_s": 6.758594867954905,
+      "quality_factor": null,
+      "rms_fraction": null,
+      "significance_sigma": 1.9807523966472789,
+      "log10_fap": -1.3222192947339193,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "wall_time_s": 52.6203,
+      "n_candidates": 4,
+      "warnings": "VMD used a 20000-point segment of 200000; VMD used a 20000-point segment of 200000"
+    },
+    {
+      "source": "SYNTH_QPO_X-ray",
+      "tool": "wavelet_morlet",
+      "family": "wavelet",
+      "status": "local",
+      "detected": false,
+      "frequency_hz": 1.6326616537962664,
+      "frequency_err_hz": null,
+      "period_s": 0.6124967764599598,
+      "quality_factor": null,
+      "rms_fraction": null,
+      "significance_sigma": 0.0,
+      "log10_fap": 0.0,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "wall_time_s": 36.4828,
+      "n_candidates": 1,
+      "warnings": ""
+    },
+    {
+      "source": "SYNTH_QPO_X-ray",
+      "tool": "wwz_libwwz",
+      "family": "wavelet",
+      "status": "local",
+      "detected": true,
+      "frequency_hz": 1.4824472363513916,
+      "frequency_err_hz": null,
+      "period_s": 0.6745602645941088,
+      "quality_factor": null,
+      "rms_fraction": null,
+      "significance_sigma": 3.5100922680723348,
+      "log10_fap": -3.348769272010382,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "wall_time_s": 65.5888,
+      "n_candidates": 1,
+      "warnings": ""
+    }
+  ],
+  "envelopes": [
+    {
+      "tool": "astropy_lsp",
+      "source": "SYNTH_NOQPO_X-ray",
+      "summary": {
+        "artifacts": {
+          "figure": "periodogram.png",
+          "periodogram": "periodogram.csv"
+        },
+        "config": {
+          "_out": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/astropy_lsp/SYNTH_NOQPO_X-ray",
+          "f_max_hz": null,
+          "f_min_hz": null,
+          "fap_method": "baluev",
+          "figure": true,
+          "max_bootstrap_points": 50000,
+          "method": "fast",
+          "n_bootstrap": 20,
+          "n_candidates": 5,
+          "normalization": "standard",
+          "samples_per_peak": 10,
+          "seed": 42
+        },
+        "environment": {
+          "host": "onur-Aspire-VN7-792G",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+          "python": "3.12.3"
+        },
+        "method": {
+          "frequency_grid": {
+            "f_max_hz": 4.99999999998181,
+            "f_min_hz": 5.000025000125e-05,
+            "n": 999986,
+            "samples_per_peak": 10
+          },
+          "name": "Lomb-Scargle (astropy)",
+          "normalization": "standard",
+          "significance": "Baluev analytic FAP + bootstrap"
+        },
+        "model": {
+          "alternative": {
+            "amplitude": 0.6412521885692871,
+            "name": "single sinusoid"
+          },
+          "comparison": {
+            "delta_bic": null,
+            "fap": 0.0007583919838534965,
+            "note": "Lomb-Scargle FAP is analytic; no red-noise model is fitted"
+          },
+          "null": {
+            "median_power": 1.0680271309194394e-05,
+            "name": "white noise (analytic FAP)"
+          }
+        },
+        "performance": {
+          "cpu_time_s": 42.0457,
+          "intra_object_parallel": false,
+          "max_rss_mb": 582.7,
+          "threads": 2,
+          "wall_time_s": 37.9466
+        },
+        "qpo": {
+          "best": {
+            "delta_bic": null,
+            "detected": true,
+            "frequency_err_hz": 1.3396057131767556,
+            "frequency_hz": 4.38532375145181,
+            "log10_fap": -3.1201062661058967,
+            "period_err_s": 0.06965842789363044,
+            "period_s": 0.2280333349775918,
+            "power": 0.0002022101308163774,
+            "rms_fraction": 0.00640706306795897,
+            "significance_method": "baluev",
+            "significance_sigma": 3.3675502712369454
+          },
+          "candidates": [
+            {
+              "frequency_hz": 4.385321926609634,
+              "log10_fap": -3.120106700237098,
+              "power": 0.0002022101308163774,
+              "significance_sigma": 3.367550546866507
+            },
+            {
+              "frequency_hz": 0.750038750193751,
+              "log10_fap": -2.2404234875647075,
+              "power": 0.0001813899436691996,
+              "significance_sigma": 2.76177597442722
+            },
+            {
+              "frequency_hz": 3.364721823609118,
+              "log10_fap": -2.1524184176853645,
+              "power": 0.00017929943677247196,
+              "significance_sigma": 2.6949393398470227
+            },
+            {
+              "frequency_hz": 0.36202181010905055,
+              "log10_fap": -1.9494255336198332,
+              "power": 0.0001744684079412282,
+              "significance_sigma": 2.5353021936161277
+            },
+            {
+              "frequency_hz": 1.0780203901019505,
+              "log10_fap": -1.7428802365486842,
+              "power": 0.00016953523046810617,
+              "significance_sigma": 2.3640427707010585
+            }
+          ],
+          "detected": true,
+          "n_candidates": 5
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "X-ray",
+          "barycentric": false,
+          "baseline_s": 19999.9,
+          "class": "bh_lmxb",
+          "duration_s": 19999.9,
+          "energy_range_kev": null,
+          "expected_qpo_hz": null,
+          "gap_fraction": 0.0,
+          "instrument": "synthetic",
+          "key": "SYNTH_NOQPO_X-ray",
+          "n_points": 200000,
+          "name": "SYNTH_NOQPO_X-ray",
+          "obs_id": null,
+          "reference": "pipeline/simulate.py",
+          "regular_sampling": true,
+          "sampling_s": 0.1000000000003638,
+          "subclass": null
+        },
+        "tool": {
+          "family": "periodogram",
+          "licence": "BSD-3-Clause",
+          "name": "astropy_lsp",
+          "source_url": "https://github.com/astropy/astropy",
+          "status": "local",
+          "third_party": true,
+          "version": "7.2.3"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "tool": "astropy_lsp",
+      "source": "SYNTH_QPO_X-ray",
+      "summary": {
+        "artifacts": {
+          "figure": "periodogram.png",
+          "periodogram": "periodogram.csv"
+        },
+        "config": {
+          "_out": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/astropy_lsp/SYNTH_QPO_X-ray",
+          "f_max_hz": null,
+          "f_min_hz": null,
+          "fap_method": "baluev",
+          "figure": true,
+          "max_bootstrap_points": 50000,
+          "method": "fast",
+          "n_bootstrap": 20,
+          "n_candidates": 5,
+          "normalization": "standard",
+          "samples_per_peak": 10,
+          "seed": 42
+        },
+        "environment": {
+          "host": "onur-Aspire-VN7-792G",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+          "python": "3.12.3"
+        },
+        "method": {
+          "frequency_grid": {
+            "f_max_hz": 4.99999999998181,
+            "f_min_hz": 5.000025000125e-05,
+            "n": 999986,
+            "samples_per_peak": 10
+          },
+          "name": "Lomb-Scargle (astropy)",
+          "normalization": "standard",
+          "significance": "Baluev analytic FAP + bootstrap"
+        },
+        "model": {
+          "alternative": {
+            "amplitude": 0.9585428892323836,
+            "name": "single sinusoid"
+          },
+          "comparison": {
+            "delta_bic": null,
+            "fap": 5.3508772834758104e-11,
+            "note": "Lomb-Scargle FAP is analytic; no red-noise model is fitted"
+          },
+          "null": {
+            "median_power": 1.1777241685074544e-05,
+            "name": "white noise (analytic FAP)"
+          }
+        },
+        "performance": {
+          "cpu_time_s": 46.2256,
+          "intra_object_parallel": false,
+          "max_rss_mb": 582.4,
+          "threads": 2,
+          "wall_time_s": 41.9884
+        },
+        "qpo": {
+          "best": {
+            "delta_bic": null,
+            "detected": true,
+            "frequency_err_hz": 0.03147304576143418,
+            "frequency_hz": 1.458227991902259,
+            "log10_fap": -10.271575008980973,
+            "period_err_s": 0.014800892760260791,
+            "period_s": 0.6857638212632989,
+            "power": 0.00036985805625673623,
+            "rms_fraction": 0.009585491198016622,
+            "significance_method": "baluev",
+            "significance_sigma": 6.560830901769959
+          },
+          "candidates": [
+            {
+              "frequency_hz": 1.4582272911364556,
+              "log10_fap": -10.271575443277145,
+              "power": 0.00036985805625673623,
+              "significance_sigma": 6.560831050871279
+            },
+            {
+              "frequency_hz": 1.4677773388866944,
+              "log10_fap": -7.763976669675714,
+              "power": 0.0003112750361452752,
+              "significance_sigma": 5.637840278841611
+            },
+            {
+              "frequency_hz": 1.4230221151105755,
+              "log10_fap": -6.601245477006694,
+              "power": 0.0002840521261595387,
+              "significance_sigma": 5.157350032005066
+            },
+            {
+              "frequency_hz": 1.4722323611618058,
+              "log10_fap": -6.527287689802985,
+              "power": 0.00028231904135022777,
+              "significance_sigma": 5.125359967608488
+            },
+            {
+              "frequency_hz": 1.516927584637923,
+              "log10_fap": -5.75339482293153,
+              "power": 0.00026417190102253106,
+              "significance_sigma": 4.778687357447724
+            }
+          ],
+          "detected": true,
+          "n_candidates": 5
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "X-ray",
+          "barycentric": false,
+          "baseline_s": 19999.9,
+          "class": "bh_lmxb",
+          "duration_s": 19999.9,
+          "energy_range_kev": null,
+          "expected_qpo_hz": null,
+          "gap_fraction": 0.0,
+          "instrument": "synthetic",
+          "key": "SYNTH_QPO_X-ray",
+          "n_points": 200000,
+          "name": "SYNTH_QPO_X-ray",
+          "obs_id": null,
+          "reference": "pipeline/simulate.py",
+          "regular_sampling": true,
+          "sampling_s": 0.1000000000003638,
+          "subclass": null
+        },
+        "tool": {
+          "family": "periodogram",
+          "licence": "BSD-3-Clause",
+          "name": "astropy_lsp",
+          "source_url": "https://github.com/astropy/astropy",
+          "status": "local",
+          "third_party": true,
+          "version": "7.2.3"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "tool": "bayes_lorentz",
+      "source": "SYNTH_QPO_X-ray",
+      "summary": {
+        "artifacts": {
+          "figure": "posterior_frequency.png",
+          "posterior": "posterior.npz"
+        },
+        "config": {
+          "_out": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/bayes_lorentz/SYNTH_QPO_X-ray",
+          "dlogz": 1.0,
+          "f_max_hz": null,
+          "f_min_hz": null,
+          "figure": true,
+          "max_bins": 500,
+          "n_segments": 16,
+          "nlive": 200,
+          "seed": 42
+        },
+        "environment": {
+          "host": "onur-Aspire-VN7-792G",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+          "python": "3.12.3"
+        },
+        "method": {
+          "dlogz": 1.0,
+          "effective_m": 208,
+          "n_bins_used": 480,
+          "n_segments": 16,
+          "name": "dynesty nested sampling on the fractional PDS",
+          "nlive": 200,
+          "significance": "Bayes factor (evidence difference)"
+        },
+        "model": {
+          "alternative": {
+            "logz": 1167.6654293238591,
+            "logzerr": 0.37241581257222006
+          },
+          "comparison": {
+            "log_bayes_factor": 6525.9126730696535,
+            "verdict": "decisive"
+          },
+          "null": {
+            "logz": -5358.247243745795,
+            "logzerr": 0.2513907162344055
+          }
+        },
+        "performance": {
+          "cpu_time_s": 44.7045,
+          "intra_object_parallel": true,
+          "max_rss_mb": 170.9,
+          "threads": 4,
+          "wall_time_s": 44.3541
+        },
+        "qpo": {
+          "best": {
+            "bayes_verdict": "decisive",
+            "delta_bic": null,
+            "detected": true,
+            "frequency_err_hz": 0.0018756507408794754,
+            "frequency_hz": 1.4979620235185978,
+            "log10_fap": null,
+            "log_bayes_factor": 6525.9126730696535,
+            "period_s": 0.6675736662876651,
+            "quality_factor": 7.8554577804023005,
+            "rms_fraction": 0.5520244569298719,
+            "significance_method": "nested-sampling Bayes factor",
+            "significance_sigma": 114.24458563161454
+          },
+          "candidates": [
+            {
+              "frequency_hz": 1.4979620235185978,
+              "log_bayes_factor": 6525.9126730696535
+            }
+          ],
+          "detected": true,
+          "n_candidates": 1
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "X-ray",
+          "barycentric": false,
+          "baseline_s": 19999.9,
+          "class": "bh_lmxb",
+          "duration_s": 19999.9,
+          "energy_range_kev": null,
+          "expected_qpo_hz": null,
+          "gap_fraction": 0.0,
+          "instrument": "synthetic",
+          "key": "SYNTH_QPO_X-ray",
+          "n_points": 200000,
+          "name": "SYNTH_QPO_X-ray",
+          "obs_id": null,
+          "reference": "pipeline/simulate.py",
+          "regular_sampling": true,
+          "sampling_s": 0.1000000000003638,
+          "subclass": null
+        },
+        "tool": {
+          "family": "bayes",
+          "licence": "MIT (dynesty) / BSD-3-Clause (this repository)",
+          "name": "bayes_lorentz",
+          "source_url": "https://github.com/joshspeagle/dynesty",
+          "status": "local",
+          "third_party": true,
+          "version": "3.2.0"
+        },
+        "warnings": [
+          "null evidence: logZ=-5358.25 +/- 0.25",
+          "qpo evidence: logZ=1167.67 +/- 0.37",
+          "null evidence: logZ=-5358.25 +/- 0.25",
+          "qpo evidence: logZ=1167.67 +/- 0.37"
+        ]
+      }
+    },
+    {
+      "tool": "emd_hht",
+      "source": "SYNTH_QPO_X-ray",
+      "summary": {
+        "artifacts": {
+          "figure": "imfs.png",
+          "imf_summary": "imf_summary.csv"
+        },
+        "config": {
+          "_out": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/emd_hht/SYNTH_QPO_X-ray",
+          "f_max_hz": null,
+          "f_min_hz": null,
+          "figure": true,
+          "max_imf": 8,
+          "max_points": 4000,
+          "n_bootstrap": 10,
+          "noise_width": 0.2,
+          "seed": 42,
+          "trials": 20
+        },
+        "environment": {
+          "host": "onur-Aspire-VN7-792G",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+          "python": "3.12.3"
+        },
+        "method": {
+          "frequency_grid": {
+            "f_max_hz": 4.99999999998181,
+            "f_min_hz": 5.000025000125e-05
+          },
+          "n_imfs": 9,
+          "name": "EEMD + Hilbert-Huang transform (PyEMD)",
+          "significance": "phase-randomised Monte Carlo on IMF variance",
+          "trials": 20
+        },
+        "model": {
+          "alternative": {
+            "name": "intrinsic mode with stable frequency"
+          },
+          "comparison": {
+            "delta_bic": null,
+            "fap": 1.0
+          },
+          "null": {
+            "name": "phase-randomised surrogate"
+          }
+        },
+        "performance": {
+          "cpu_time_s": 14.5922,
+          "intra_object_parallel": false,
+          "max_rss_mb": 169.6,
+          "threads": 2,
+          "wall_time_s": 14.4151
+        },
+        "qpo": {
+          "best": {
+            "delta_bic": null,
+            "detected": false,
+            "frequency_err_hz": null,
+            "frequency_hz": 3.4254567579806343,
+            "imf_index": 0,
+            "log10_fap": 0.0,
+            "period_s": 0.2919318708870572,
+            "power": 652.3689850754412,
+            "quality_factor": null,
+            "rms_fraction": null,
+            "significance_method": "Monte Carlo (IMF variance)",
+            "significance_sigma": 0.0
+          },
+          "candidates": [
+            {
+              "frequency_hz": 3.4254567579806343,
+              "variance": 652.3689850754412
+            },
+            {
+              "frequency_hz": 1.5521426356729835,
+              "variance": 282.6885253477525
+            },
+            {
+              "frequency_hz": 0.8111086735827043,
+              "variance": 90.69113868269889
+            },
+            {
+              "frequency_hz": 0.3936129183624713,
+              "variance": 37.31593155321536
+            },
+            {
+              "frequency_hz": 0.18121850967003084,
+              "variance": 21.482015128440263
+            },
+            {
+              "frequency_hz": 0.09826584394112109,
+              "variance": 9.124799019687597
+            },
+            {
+              "frequency_hz": 0.04084866833880908,
+              "variance": 4.073645348408254
+            },
+            {
+              "frequency_hz": 0.015548699350200663,
+              "variance": 2.5511220508888375
+            },
+            {
+              "frequency_hz": 0.008296975188191006,
+              "variance": 1.192019364514893
+            }
+          ],
+          "detected": false,
+          "n_candidates": 9
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "X-ray",
+          "barycentric": false,
+          "baseline_s": 19999.9,
+          "class": "bh_lmxb",
+          "duration_s": 19999.9,
+          "energy_range_kev": null,
+          "expected_qpo_hz": null,
+          "gap_fraction": 0.0,
+          "instrument": "synthetic",
+          "key": "SYNTH_QPO_X-ray",
+          "n_points": 200000,
+          "name": "SYNTH_QPO_X-ray",
+          "obs_id": null,
+          "reference": "pipeline/simulate.py",
+          "regular_sampling": true,
+          "sampling_s": 0.1000000000003638,
+          "subclass": null
+        },
+        "tool": {
+          "family": "decomposition",
+          "licence": "Apache-2.0",
+          "name": "emd_hht",
+          "source_url": "https://github.com/laszukdawid/PyEMD",
+          "status": "local",
+          "third_party": true,
+          "version": "1.10.0"
+        },
+        "warnings": [
+          "EEMD used a 4000-point segment of 200000",
+          "EEMD used a 4000-point segment of 200000"
+        ]
+      }
+    },
+    {
+      "tool": "gp_celerite",
+      "source": "SYNTH_NOQPO_X-ray",
+      "summary": {
+        "artifacts": {
+          "figure": "gp_fit.png"
+        },
+        "config": {
+          "_out": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/gp_celerite/SYNTH_NOQPO_X-ray",
+          "f_max_hz": null,
+          "f_min_hz": null,
+          "figure": true,
+          "max_points": 20000,
+          "seed": 42
+        },
+        "environment": {
+          "host": "onur-Aspire-VN7-792G",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+          "python": "3.12.3"
+        },
+        "method": {
+          "frequency_grid": {
+            "f_max_hz": 4.99999999998181,
+            "f_min_hz": 5.000025000125e-05
+          },
+          "n_points_used": 20000,
+          "name": "celerite2 GP: DRW vs DRW+damped oscillator",
+          "null_kernel": "RealTerm(a, c) (DRW)",
+          "qpo_kernel": "ComplexTerm(a, 0, c, 2*pi*f)",
+          "significance": "likelihood ratio (3 dof) + Delta BIC"
+        },
+        "model": {
+          "alternative": {
+            "bic": 195536.81987983608,
+            "loglike": -97738.69947726044,
+            "params": [
+              8.96539584722412,
+              -19.157203264257884,
+              -0.0027340281325195738,
+              5.428841552467629,
+              5.286018536483462,
+              2.357194012433614
+            ]
+          },
+          "comparison": {
+            "bayes_factor": null,
+            "delta_bic": -29.628097672131844,
+            "delta_loglike": 0.04118249272869434
+          },
+          "null": {
+            "bic": 195507.19178216395,
+            "loglike": -97738.74065975317,
+            "params": [
+              9.306046933820431,
+              -19.625021583733428,
+              2.720448093656882
+            ]
+          }
+        },
+        "performance": {
+          "cpu_time_s": 11.5662,
+          "intra_object_parallel": false,
+          "max_rss_mb": 184.0,
+          "threads": 2,
+          "wall_time_s": 8.9974
+        },
+        "qpo": {
+          "best": {
+            "delta_bic": -29.628097672131844,
+            "detected": false,
+            "frequency_err_hz": 5.000025000125e-05,
+            "frequency_hz": 2.357194012433614,
+            "log10_fap": -0.30370205741001066,
+            "period_s": 0.42423321742938763,
+            "quality_factor": null,
+            "rms_fraction": 0.1708995144592138,
+            "significance_method": "likelihood ratio + Delta BIC",
+            "significance_sigma": 0.6793231684894909
+          },
+          "candidates": [
+            {
+              "delta_bic": -29.628097672131844,
+              "frequency_hz": 2.357194012433614
+            }
+          ],
+          "detected": false,
+          "n_candidates": 1
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "X-ray",
+          "barycentric": false,
+          "baseline_s": 19999.9,
+          "class": "bh_lmxb",
+          "duration_s": 19999.9,
+          "energy_range_kev": null,
+          "expected_qpo_hz": null,
+          "gap_fraction": 0.0,
+          "instrument": "synthetic",
+          "key": "SYNTH_NOQPO_X-ray",
+          "n_points": 200000,
+          "name": "SYNTH_NOQPO_X-ray",
+          "obs_id": null,
+          "reference": "pipeline/simulate.py",
+          "regular_sampling": true,
+          "sampling_s": 0.1000000000003638,
+          "subclass": null
+        },
+        "tool": {
+          "family": "gp",
+          "licence": "MIT",
+          "name": "gp_celerite",
+          "source_url": "https://github.com/exoplanet-dev/celerite2",
+          "status": "local",
+          "third_party": true,
+          "version": "0.3.3"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "tool": "gp_celerite",
+      "source": "SYNTH_QPO_X-ray",
+      "summary": {
+        "artifacts": {
+          "figure": "gp_fit.png"
+        },
+        "config": {
+          "_out": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/gp_celerite/SYNTH_QPO_X-ray",
+          "f_max_hz": null,
+          "f_min_hz": null,
+          "figure": true,
+          "max_points": 20000,
+          "seed": 42
+        },
+        "environment": {
+          "host": "onur-Aspire-VN7-792G",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+          "python": "3.12.3"
+        },
+        "method": {
+          "frequency_grid": {
+            "f_max_hz": 4.99999999998181,
+            "f_min_hz": 5.000025000125e-05
+          },
+          "n_points_used": 20000,
+          "name": "celerite2 GP: DRW vs DRW+damped oscillator",
+          "null_kernel": "RealTerm(a, c) (DRW)",
+          "qpo_kernel": "ComplexTerm(a, 0, c, 2*pi*f)",
+          "significance": "likelihood ratio (3 dof) + Delta BIC"
+        },
+        "model": {
+          "alternative": {
+            "bic": 198141.49263764513,
+            "loglike": -99041.03585616496,
+            "params": [
+              8.718484790097538,
+              -16.76636123876236,
+              2.6346737969951484,
+              5.468818302990219,
+              -0.4735967615404009,
+              1.4946664810051404
+            ]
+          },
+          "comparison": {
+            "bayes_factor": null,
+            "delta_bic": 1139.7162993794482,
+            "delta_loglike": 584.7133810185187
+          },
+          "null": {
+            "bic": 199281.20893702458,
+            "loglike": -99625.74923718348,
+            "params": [
+              8.732167697810096,
+              -16.836084131735145,
+              3.006848017903767
+            ]
+          }
+        },
+        "performance": {
+          "cpu_time_s": 17.3183,
+          "intra_object_parallel": false,
+          "max_rss_mb": 184.0,
+          "threads": 2,
+          "wall_time_s": 10.442
+        },
+        "qpo": {
+          "best": {
+            "delta_bic": 1139.7162993794482,
+            "detected": true,
+            "frequency_err_hz": 5.000025000125e-05,
+            "frequency_hz": 1.4946664810051404,
+            "log10_fap": -252.802527392711,
+            "period_s": 0.6690455781998371,
+            "quality_factor": null,
+            "rms_fraction": 0.181284118483693,
+            "significance_method": "likelihood ratio + Delta BIC",
+            "significance_sigma": 34.01017545562968
+          },
+          "candidates": [
+            {
+              "delta_bic": 1139.7162993794482,
+              "frequency_hz": 1.4946664810051404
+            }
+          ],
+          "detected": true,
+          "n_candidates": 1
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "X-ray",
+          "barycentric": false,
+          "baseline_s": 19999.9,
+          "class": "bh_lmxb",
+          "duration_s": 19999.9,
+          "energy_range_kev": null,
+          "expected_qpo_hz": null,
+          "gap_fraction": 0.0,
+          "instrument": "synthetic",
+          "key": "SYNTH_QPO_X-ray",
+          "n_points": 200000,
+          "name": "SYNTH_QPO_X-ray",
+          "obs_id": null,
+          "reference": "pipeline/simulate.py",
+          "regular_sampling": true,
+          "sampling_s": 0.1000000000003638,
+          "subclass": null
+        },
+        "tool": {
+          "family": "gp",
+          "licence": "MIT",
+          "name": "gp_celerite",
+          "source_url": "https://github.com/exoplanet-dev/celerite2",
+          "status": "local",
+          "third_party": true,
+          "version": "0.3.3"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "tool": "pdm_phase",
+      "source": "SYNTH_QPO_X-ray",
+      "summary": {
+        "artifacts": {
+          "figure": "periodogram.png",
+          "pdm": "pdm.csv"
+        },
+        "config": {
+          "_out": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/pdm_phase/SYNTH_QPO_X-ray",
+          "f_max_hz": null,
+          "f_min_hz": null,
+          "figure": true,
+          "max_points": 30000,
+          "n_bins": 10,
+          "n_bootstrap": 50,
+          "n_frequencies": 2000,
+          "seed": 42
+        },
+        "environment": {
+          "host": "onur-Aspire-VN7-792G",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+          "python": "3.12.3"
+        },
+        "method": {
+          "frequency_grid": {
+            "f_max_hz": 4.99999999998181,
+            "f_min_hz": 5.000025000125e-05,
+            "n": 2000
+          },
+          "n_bins": 10,
+          "name": "Phase Dispersion Minimization (Stellingwerf 1978)",
+          "significance": "bootstrap (shuffle) FAP"
+        },
+        "model": {
+          "alternative": {
+            "name": "periodic profile"
+          },
+          "comparison": {
+            "delta_bic": null,
+            "fap": 0.058823529411764705
+          },
+          "null": {
+            "name": "no phase coherence"
+          }
+        },
+        "performance": {
+          "cpu_time_s": 63.7839,
+          "intra_object_parallel": false,
+          "max_rss_mb": 152.4,
+          "threads": 4,
+          "wall_time_s": 63.4932
+        },
+        "qpo": {
+          "best": {
+            "delta_bic": null,
+            "detected": false,
+            "frequency_err_hz": null,
+            "frequency_hz": 3.5340762970342303,
+            "log10_fap": -1.2304489213782739,
+            "period_s": 0.2829593692810742,
+            "power": -0.9992562758166683,
+            "quality_factor": null,
+            "rms_fraction": null,
+            "significance_method": "shuffle bootstrap",
+            "significance_sigma": 1.88950996033343
+          },
+          "candidates": [
+            {
+              "frequency_hz": 3.5340762970342303,
+              "theta": 0.9992562758166683
+            }
+          ],
+          "detected": false,
+          "n_candidates": 1
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "X-ray",
+          "barycentric": false,
+          "baseline_s": 19999.9,
+          "class": "bh_lmxb",
+          "duration_s": 19999.9,
+          "energy_range_kev": null,
+          "expected_qpo_hz": null,
+          "gap_fraction": 0.0,
+          "instrument": "synthetic",
+          "key": "SYNTH_QPO_X-ray",
+          "n_points": 200000,
+          "name": "SYNTH_QPO_X-ray",
+          "obs_id": null,
+          "reference": "pipeline/simulate.py",
+          "regular_sampling": true,
+          "sampling_s": 0.1000000000003638,
+          "subclass": null
+        },
+        "tool": {
+          "family": "periodogram",
+          "licence": "BSD-3-Clause (this repository)",
+          "name": "pdm_phase",
+          "source_url": "local reference implementation (Stellingwerf 1978)",
+          "status": "reference",
+          "third_party": false,
+          "version": "1.0"
+        },
+        "warnings": [
+          "PDM decimated by 7 for speed",
+          "PDM decimated by 7 for speed"
+        ]
+      }
+    },
+    {
+      "tool": "pds_lorentz",
+      "source": "SYNTH_NOQPO_X-ray",
+      "summary": {
+        "artifacts": {
+          "figure": "periodogram.png",
+          "model": "psd_model.csv",
+          "periodogram": "periodogram.csv"
+        },
+        "config": {
+          "_out": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/pds_lorentz/SYNTH_NOQPO_X-ray",
+          "f_max_hz": null,
+          "f_min_hz": null,
+          "n_candidates": 5,
+          "n_segments": 16,
+          "n_starts": 4,
+          "null_model": "auto"
+        },
+        "environment": {
+          "host": "onur-Aspire-VN7-792G",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+          "python": "3.12.3"
+        },
+        "method": {
+          "frequency_grid": {
+            "df_hz": 0.0007999999999971363,
+            "f_max_hz": 4.99999999998181,
+            "f_min_hz": 5.000025000125e-05,
+            "n": 6249
+          },
+          "likelihood": "Gamma(shape=m, scale=model/m) for averaged fractional powers",
+          "mean_rate": 100.08519999999999,
+          "n_segments": 16,
+          "name": "reference multi-Lorentzian MLE (FFT PDS)",
+          "normalization": "fractional rms",
+          "null_family": "powerlaw",
+          "poisson_floor": 0.01998297450572113,
+          "significance": "boundary-corrected likelihood ratio + Delta BIC"
+        },
+        "model": {
+          "alternative": {
+            "aic": -48690.554109157456,
+            "bic": -48656.85322550781,
+            "errors": {
+              "f0": 0.00015905192124460906,
+              "q": 189.18117345252182,
+              "rms": 0.004705004611473542
+            },
+            "loglike": 24350.277054578728,
+            "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+            "n_bins": 6249,
+            "n_params": 5,
+            "params": {
+              "f0": 0.033865356504812115,
+              "q": 100.0,
+              "rms": 0.006344892712124087
+            },
+            "success": true
+          },
+          "comparison": {
+            "bayes_factor": null,
+            "delta_aic": 7.517742763840943,
+            "delta_bic": -12.702787425943825,
+            "delta_loglike": 6.758871381920471
+          },
+          "null": {
+            "aic": -48683.036366393615,
+            "bic": -48669.556012933754,
+            "errors": {
+              "alpha": null,
+              "amp": null
+            },
+            "family": "powerlaw",
+            "loglike": 24343.518183196808,
+            "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+            "n_bins": 6249,
+            "n_params": 2,
+            "params": {
+              "alpha": 3.4007645326341134e-10,
+              "amp": 2.7983693742197992e-05
+            },
+            "success": true
+          }
+        },
+        "performance": {
+          "cpu_time_s": 5.5738,
+          "intra_object_parallel": false,
+          "max_rss_mb": 169.9,
+          "threads": 4,
+          "wall_time_s": 3.172
+        },
+        "qpo": {
+          "best": {
+            "delta_aic": 7.517742763840943,
+            "delta_bic": -12.702787425943825,
+            "delta_loglike": 6.758871381920471,
+            "detected": false,
+            "frequency_err_hz": 0.00015905192124460906,
+            "frequency_hz": 0.033865356504812115,
+            "fwhm_hz": 0.00033865356504812115,
+            "log10_fap": -2.7398325882451573,
+            "period_s": 29.528701398962227,
+            "power": 0.042683639158134154,
+            "quality_factor": 100.0,
+            "quality_factor_err": 189.18117345252182,
+            "rms_err": 0.004705004611473542,
+            "rms_fraction": 0.006344892712124087,
+            "significance_method": "boundary-corrected likelihood ratio (3 extra parameters)",
+            "significance_sigma": 3.11806889390229
+          },
+          "candidates": [
+            {
+              "excess_power": 0.0228194735368934,
+              "frequency_hz": 2.7879999999898573,
+              "power": 0.04283043173627911,
+              "significance_sigma": null
+            },
+            {
+              "excess_power": 0.022672680958706396,
+              "frequency_hz": 0.03359999999987776,
+              "power": 0.042683639158134154,
+              "significance_sigma": null
+            },
+            {
+              "excess_power": 0.021685797489431526,
+              "frequency_hz": 2.0023999999927153,
+              "power": 0.041696755688820385,
+              "significance_sigma": null
+            },
+            {
+              "excess_power": 0.02159705593601832,
+              "frequency_hz": 3.2471999999881866,
+              "power": 0.04160801413540258,
+              "significance_sigma": null
+            },
+            {
+              "excess_power": 0.02144597184008388,
+              "frequency_hz": 4.9831999999818715,
+              "power": 0.04145693003946406,
+              "significance_sigma": null
+            }
+          ],
+          "detected": false,
+          "n_candidates": 5
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "X-ray",
+          "barycentric": false,
+          "baseline_s": 19999.9,
+          "class": "bh_lmxb",
+          "duration_s": 19999.9,
+          "energy_range_kev": null,
+          "expected_qpo_hz": null,
+          "gap_fraction": 0.0,
+          "instrument": "synthetic",
+          "key": "SYNTH_NOQPO_X-ray",
+          "n_points": 200000,
+          "name": "SYNTH_NOQPO_X-ray",
+          "obs_id": null,
+          "reference": "pipeline/simulate.py",
+          "regular_sampling": true,
+          "sampling_s": 0.1000000000003638,
+          "subclass": null
+        },
+        "tool": {
+          "family": "fourier",
+          "licence": "BSD-3-Clause (this repository)",
+          "name": "pds_lorentz",
+          "source_url": "local reference implementation (Leahy+1983; Belloni+2002)",
+          "status": "reference",
+          "third_party": false,
+          "version": "1.0"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "tool": "pds_lorentz",
+      "source": "SYNTH_QPO_X-ray",
+      "summary": {
+        "artifacts": {
+          "figure": "periodogram.png",
+          "model": "psd_model.csv",
+          "periodogram": "periodogram.csv"
+        },
+        "config": {
+          "_out": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/pds_lorentz/SYNTH_QPO_X-ray",
+          "f_max_hz": null,
+          "f_min_hz": null,
+          "n_candidates": 5,
+          "n_segments": 16,
+          "n_starts": 4,
+          "null_model": "auto"
+        },
+        "environment": {
+          "host": "onur-Aspire-VN7-792G",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+          "python": "3.12.3"
+        },
+        "method": {
+          "frequency_grid": {
+            "df_hz": 0.0007999999999971363,
+            "f_max_hz": 4.99999999998181,
+            "f_min_hz": 5.000025000125e-05,
+            "n": 6249
+          },
+          "likelihood": "Gamma(shape=m, scale=model/m) for averaged fractional powers",
+          "mean_rate": 99.99935,
+          "n_segments": 16,
+          "name": "reference multi-Lorentzian MLE (FFT PDS)",
+          "normalization": "fractional rms",
+          "null_family": "bent",
+          "poisson_floor": 0.020000130000845003,
+          "significance": "boundary-corrected likelihood ratio + Delta BIC"
+        },
+        "model": {
+          "alternative": {
+            "aic": -44264.25997031382,
+            "bic": -44217.07873320432,
+            "errors": {
+              "f0": 0.001759806135614523,
+              "q": 0.31183638114524953,
+              "rms": 0.0012654004727589206
+            },
+            "loglike": 22139.12998515691,
+            "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+            "n_bins": 6249,
+            "n_params": 7,
+            "params": {
+              "f0": 1.49836582558752,
+              "q": 11.577736198676588,
+              "rms": 0.13232023118742187
+            },
+            "success": true
+          },
+          "comparison": {
+            "bayes_factor": null,
+            "delta_aic": 10194.837950054709,
+            "delta_bic": 10174.617419864924,
+            "delta_loglike": 5100.4189750273545
+          },
+          "null": {
+            "aic": -34069.42202025911,
+            "bic": -34042.461313339394,
+            "errors": {
+              "alpha_high": null,
+              "alpha_low": null,
+              "amp": null,
+              "f_bend": null
+            },
+            "family": "bent",
+            "loglike": 17038.711010129555,
+            "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+            "n_bins": 6249,
+            "n_params": 4,
+            "params": {
+              "alpha_high": 0.19552294414947957,
+              "alpha_low": 0.0,
+              "amp": 0.01943797558434181,
+              "f_bend": 4.999199999981813
+            },
+            "success": true
+          }
+        },
+        "performance": {
+          "cpu_time_s": 7.0379,
+          "intra_object_parallel": false,
+          "max_rss_mb": 156.2,
+          "threads": 4,
+          "wall_time_s": 3.2506
+        },
+        "qpo": {
+          "best": {
+            "delta_aic": 10194.837950054709,
+            "delta_bic": 10174.617419864924,
+            "delta_loglike": 5100.4189750273545,
+            "detected": true,
+            "frequency_err_hz": 0.001759806135614523,
+            "frequency_hz": 1.49836582558752,
+            "fwhm_hz": 0.12941785854118815,
+            "log10_fap": -300.0,
+            "period_s": 0.6673937585354983,
+            "power": 0.12180732065673419,
+            "quality_factor": 11.577736198676588,
+            "quality_factor_err": 0.31183638114524953,
+            "rms_err": 0.0012654004727589206,
+            "rms_fraction": 0.13232023118742187,
+            "significance_method": "boundary-corrected likelihood ratio (3 extra parameters)",
+            "significance_sigma": 37.06578788077213
+          },
+          "candidates": [
+            {
+              "excess_power": 0.126160509240853,
+              "frequency_hz": 1.4807999999946129,
+              "power": 0.1508127080251137,
+              "significance_sigma": null
+            },
+            {
+              "excess_power": 0.10558004862604556,
+              "frequency_hz": 1.5183999999944762,
+              "power": 0.13021492052827824,
+              "significance_sigma": null
+            },
+            {
+              "excess_power": 0.09852931518864207,
+              "frequency_hz": 1.5295999999944354,
+              "power": 0.12315911717697291,
+              "significance_sigma": null
+            },
+            {
+              "excess_power": 0.09833995413029757,
+              "frequency_hz": 1.4703999999946507,
+              "power": 0.12299703115546307,
+              "significance_sigma": null
+            },
+            {
+              "excess_power": 0.0981317781901193,
+              "frequency_hz": 1.4951999999945604,
+              "power": 0.12277728445785564,
+              "significance_sigma": null
+            }
+          ],
+          "detected": true,
+          "n_candidates": 5
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "X-ray",
+          "barycentric": false,
+          "baseline_s": 19999.9,
+          "class": "bh_lmxb",
+          "duration_s": 19999.9,
+          "energy_range_kev": null,
+          "expected_qpo_hz": null,
+          "gap_fraction": 0.0,
+          "instrument": "synthetic",
+          "key": "SYNTH_QPO_X-ray",
+          "n_points": 200000,
+          "name": "SYNTH_QPO_X-ray",
+          "obs_id": null,
+          "reference": "pipeline/simulate.py",
+          "regular_sampling": true,
+          "sampling_s": 0.1000000000003638,
+          "subclass": null
+        },
+        "tool": {
+          "family": "fourier",
+          "licence": "BSD-3-Clause (this repository)",
+          "name": "pds_lorentz",
+          "source_url": "local reference implementation (Leahy+1983; Belloni+2002)",
+          "status": "reference",
+          "third_party": false,
+          "version": "1.0"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "tool": "pyastronomy_glsp",
+      "source": "SYNTH_QPO_X-ray",
+      "summary": {
+        "artifacts": {
+          "figure": "periodogram.png",
+          "periodogram": "periodogram.csv"
+        },
+        "config": {
+          "_out": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/pyastronomy_glsp/SYNTH_QPO_X-ray",
+          "f_max_hz": null,
+          "f_min_hz": null,
+          "figure": true,
+          "max_points": 50000,
+          "n_bootstrap": 0,
+          "n_candidates": 5,
+          "n_frequencies": 5000,
+          "normalization": "ZK",
+          "oversample": 10,
+          "seed": 42
+        },
+        "environment": {
+          "host": "onur-Aspire-VN7-792G",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+          "python": "3.12.3"
+        },
+        "method": {
+          "frequency_grid": {
+            "f_max_hz": 4.99999999998181,
+            "f_min_hz": 5.000025000125e-05,
+            "n": 5000,
+            "n_points_used": 50000
+          },
+          "name": "Generalized Lomb-Scargle (PyAstronomy)",
+          "normalization": "ZK",
+          "significance": "analytic GLS FAP"
+        },
+        "model": {
+          "alternative": {
+            "name": "sinusoid"
+          },
+          "comparison": {
+            "delta_bic": null,
+            "fap": 1.4039163708665083e-08
+          },
+          "null": {
+            "name": "white noise"
+          }
+        },
+        "performance": {
+          "cpu_time_s": 15.2098,
+          "intra_object_parallel": false,
+          "max_rss_mb": 198.0,
+          "threads": 1,
+          "wall_time_s": 15.2118
+        },
+        "qpo": {
+          "best": {
+            "delta_bic": null,
+            "detected": true,
+            "frequency_err_hz": 2.5000125000625e-05,
+            "frequency_hz": 1.5601687266748716,
+            "log10_fap": -7.85265876168836,
+            "period_err_s": 1.0270676341461548e-05,
+            "period_s": 0.6409563163923059,
+            "power": 0.0011277519569002845,
+            "significance_method": "analytic GLS FAP",
+            "significance_sigma": 5.672910438136429
+          },
+          "candidates": [
+            {
+              "frequency_hz": 1.5600344001663256,
+              "log10_fap": -7.85265876168836,
+              "power": 0.0011277519569002845,
+              "significance_sigma": 5.672910438136429
+            },
+            {
+              "frequency_hz": 1.456035440171904,
+              "log10_fap": -7.6453556816438315,
+              "power": 0.0011086788436840756,
+              "significance_sigma": 5.590605588786105
+            },
+            {
+              "frequency_hz": 1.4790352101706703,
+              "log10_fap": -6.218103354821581,
+              "power": 0.0009773532765366293,
+              "significance_sigma": 4.989551358206103
+            },
+            {
+              "frequency_hz": 1.5290347101679884,
+              "log10_fap": -5.487431739792977,
+              "power": 0.0009101154103579848,
+              "significance_sigma": 4.654027765063578
+            },
+            {
+              "frequency_hz": 1.5530344701667012,
+              "log10_fap": -4.006831333181107,
+              "power": 0.0007738537179046689,
+              "significance_sigma": 3.8944067911412454
+            }
+          ],
+          "detected": true,
+          "n_candidates": 5
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "X-ray",
+          "barycentric": false,
+          "baseline_s": 19999.9,
+          "class": "bh_lmxb",
+          "duration_s": 19999.9,
+          "energy_range_kev": null,
+          "expected_qpo_hz": null,
+          "gap_fraction": 0.0,
+          "instrument": "synthetic",
+          "key": "SYNTH_QPO_X-ray",
+          "n_points": 200000,
+          "name": "SYNTH_QPO_X-ray",
+          "obs_id": null,
+          "reference": "pipeline/simulate.py",
+          "regular_sampling": true,
+          "sampling_s": 0.1000000000003638,
+          "subclass": null
+        },
+        "tool": {
+          "family": "periodogram",
+          "licence": "MIT",
+          "name": "pyastronomy_glsp",
+          "source_url": "https://github.com/sczesla/PyAstronomy",
+          "status": "local",
+          "third_party": true,
+          "version": "0.25.0"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "tool": "stingray_dynamical",
+      "source": "SYNTH_QPO_X-ray",
+      "summary": {
+        "artifacts": {
+          "figure": "dynamical.png",
+          "matrix": "dynamical.npz"
+        },
+        "config": {
+          "_out": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/stingray_dynamical/SYNTH_QPO_X-ray",
+          "f_max_hz": null,
+          "f_min_hz": null,
+          "figure": true,
+          "sample_time_s": null,
+          "segment_size_s": null
+        },
+        "environment": {
+          "host": "onur-Aspire-VN7-792G",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+          "python": "3.12.3"
+        },
+        "method": {
+          "n_freq_bins": 8332,
+          "n_time_bins": 12,
+          "name": "Stingray DynamicalPowerspectrum",
+          "normalization": "fractional rms",
+          "sample_time_s": 416.6645833333334,
+          "segment_size_s": 1666.6583333333335
+        },
+        "model": {
+          "alternative": {
+            "name": "transient Lorentzian"
+          },
+          "comparison": {
+            "delta_bic": null,
+            "note": "dynamical PDS is a diagnostic, not a significance test"
+          },
+          "null": {
+            "median_power": 0.015561997190466251,
+            "name": "stationary red noise"
+          }
+        },
+        "performance": {
+          "cpu_time_s": 3.5679,
+          "intra_object_parallel": false,
+          "max_rss_mb": 183.0,
+          "threads": 1,
+          "wall_time_s": 3.758
+        },
+        "qpo": {
+          "best": {
+            "coherent_fraction": 1.0,
+            "delta_bic": null,
+            "detected": true,
+            "frequency_err_hz": null,
+            "frequency_hz": 1.5100182599075942,
+            "log10_fap": null,
+            "period_s": 0.6622436473458243,
+            "quality_factor": null,
+            "rms_fraction": null,
+            "significance_method": "cell z-score vs median/MAD (descriptive)",
+            "significance_sigma": 8.975569937561461,
+            "time_of_max_s": 17499.862500000003
+          },
+          "candidates": [
+            {
+              "frequency_hz": 1.495859834387934,
+              "power": 0.7065523101725834,
+              "time_s": 17499.862500000003
+            }
+          ],
+          "detected": true,
+          "n_candidates": 1
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "X-ray",
+          "barycentric": false,
+          "baseline_s": 19999.9,
+          "class": "bh_lmxb",
+          "duration_s": 19999.9,
+          "energy_range_kev": null,
+          "expected_qpo_hz": null,
+          "gap_fraction": 0.0,
+          "instrument": "synthetic",
+          "key": "SYNTH_QPO_X-ray",
+          "n_points": 200000,
+          "name": "SYNTH_QPO_X-ray",
+          "obs_id": null,
+          "reference": "pipeline/simulate.py",
+          "regular_sampling": true,
+          "sampling_s": 0.1000000000003638,
+          "subclass": null
+        },
+        "tool": {
+          "family": "fourier",
+          "licence": "MIT",
+          "name": "stingray_dynamical",
+          "source_url": "https://github.com/StingraySoftware/stingray",
+          "status": "local",
+          "third_party": true,
+          "version": "2.3.2"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "tool": "stingray_pds",
+      "source": "SYNTH_NOQPO_X-ray",
+      "summary": {
+        "artifacts": {
+          "figure": "periodogram.png",
+          "periodogram": "periodogram.csv"
+        },
+        "config": {
+          "_out": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/stingray_pds/SYNTH_NOQPO_X-ray",
+          "f_max_hz": null,
+          "f_min_hz": null,
+          "n_candidates": 5,
+          "n_segments": 16,
+          "n_starts": 4,
+          "null_model": "auto"
+        },
+        "environment": {
+          "host": "onur-Aspire-VN7-792G",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+          "python": "3.12.3"
+        },
+        "method": {
+          "frequency_grid": {
+            "f_max_hz": 4.99999999998181,
+            "f_min_hz": 5.000025000125e-05,
+            "n": 6249
+          },
+          "likelihood": "Gamma(shape=m, scale=model/m)",
+          "mean_rate": 100.08519999999999,
+          "n_segments": 16,
+          "name": "Stingray AveragedPowerspectrum + MLE Lorentzian",
+          "normalization": "fractional rms",
+          "null_family": "powerlaw",
+          "poisson_floor": 0.01998297450572113,
+          "segment_size_s": 1250.0000000045475,
+          "significance": "boundary-corrected likelihood ratio + Delta BIC"
+        },
+        "model": {
+          "alternative": {
+            "aic": -48690.5494386803,
+            "bic": -48656.84855503065,
+            "errors": {
+              "f0": 0.00016213746144859553,
+              "q": 185.29740202264782,
+              "rms": 0.004608246393235519
+            },
+            "loglike": 24350.27471934015,
+            "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+            "n_bins": 6249,
+            "n_params": 5,
+            "params": {
+              "f0": 0.03386290309546193,
+              "q": 100.0,
+              "rms": 0.006271591405298515
+            },
+            "success": true
+          },
+          "comparison": {
+            "bayes_factor": null,
+            "delta_aic": 7.127686348721909,
+            "delta_bic": -13.092843841062859
+          },
+          "null": {
+            "aic": -48683.421752331575,
+            "bic": -48669.94139887171,
+            "errors": {
+              "alpha": 0.4686119847313099,
+              "amp": 0.0019878845236216925
+            },
+            "family": "powerlaw",
+            "loglike": 24343.710876165787,
+            "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+            "n_bins": 6249,
+            "n_params": 2,
+            "params": {
+              "alpha": 0.41023353724877554,
+              "amp": 0.0006501144957115075
+            },
+            "success": true
+          }
+        },
+        "performance": {
+          "cpu_time_s": 6.6596,
+          "intra_object_parallel": true,
+          "max_rss_mb": 188.4,
+          "threads": 4,
+          "wall_time_s": 3.384
+        },
+        "qpo": {
+          "best": {
+            "delta_aic": 7.127686348721909,
+            "delta_bic": -13.092843841062859,
+            "delta_loglike": 6.563843174360954,
+            "detected": false,
+            "frequency_err_hz": 0.00016213746144859553,
+            "frequency_hz": 0.03386290309546193,
+            "fwhm_hz": 0.0003386290309546193,
+            "log10_fap": -2.6607018857314997,
+            "period_s": 29.53084079002113,
+            "power": 0.04259987351650544,
+            "quality_factor": 100.0,
+            "quality_factor_err": 185.29740202264782,
+            "rms_err": 0.004608246393235519,
+            "rms_fraction": 0.006271591405298515,
+            "significance_method": "boundary-corrected likelihood ratio (3 extra parameters)",
+            "significance_sigma": 3.0639671777950976
+          },
+          "candidates": [
+            {
+              "frequency_hz": 2.7879999999898573,
+              "power": 0.04283817122813676
+            },
+            {
+              "frequency_hz": 0.03359999999987776,
+              "power": 0.04259987351650544
+            },
+            {
+              "frequency_hz": 2.0023999999927153,
+              "power": 0.04170171631067907
+            },
+            {
+              "frequency_hz": 3.2471999999881866,
+              "power": 0.04159504410225851
+            },
+            {
+              "frequency_hz": 4.9831999999818715,
+              "power": 0.041403078708182744
+            }
+          ],
+          "detected": false,
+          "n_candidates": 5
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "X-ray",
+          "barycentric": false,
+          "baseline_s": 19999.9,
+          "class": "bh_lmxb",
+          "duration_s": 19999.9,
+          "energy_range_kev": null,
+          "expected_qpo_hz": null,
+          "gap_fraction": 0.0,
+          "instrument": "synthetic",
+          "key": "SYNTH_NOQPO_X-ray",
+          "n_points": 200000,
+          "name": "SYNTH_NOQPO_X-ray",
+          "obs_id": null,
+          "reference": "pipeline/simulate.py",
+          "regular_sampling": true,
+          "sampling_s": 0.1000000000003638,
+          "subclass": null
+        },
+        "tool": {
+          "family": "fourier",
+          "licence": "MIT",
+          "name": "stingray_pds",
+          "source_url": "https://github.com/StingraySoftware/stingray",
+          "status": "local",
+          "third_party": true,
+          "version": "2.3.2"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "tool": "stingray_pds",
+      "source": "SYNTH_QPO_X-ray",
+      "summary": {
+        "artifacts": {
+          "figure": "periodogram.png",
+          "periodogram": "periodogram.csv"
+        },
+        "config": {
+          "_out": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/stingray_pds/SYNTH_QPO_X-ray",
+          "f_max_hz": null,
+          "f_min_hz": null,
+          "n_candidates": 5,
+          "n_segments": 16,
+          "n_starts": 4,
+          "null_model": "auto"
+        },
+        "environment": {
+          "host": "onur-Aspire-VN7-792G",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+          "python": "3.12.3"
+        },
+        "method": {
+          "frequency_grid": {
+            "f_max_hz": 4.99999999998181,
+            "f_min_hz": 5.000025000125e-05,
+            "n": 6249
+          },
+          "likelihood": "Gamma(shape=m, scale=model/m)",
+          "mean_rate": 99.99935,
+          "n_segments": 16,
+          "name": "Stingray AveragedPowerspectrum + MLE Lorentzian",
+          "normalization": "fractional rms",
+          "null_family": "bent",
+          "poisson_floor": 0.020000130000845003,
+          "segment_size_s": 1250.0000000045475,
+          "significance": "boundary-corrected likelihood ratio + Delta BIC"
+        },
+        "model": {
+          "alternative": {
+            "aic": -44264.58335074305,
+            "bic": -44217.40211363355,
+            "errors": {
+              "f0": 0.001759723661209758,
+              "q": 0.3118548704170284,
+              "rms": 0.0012653976855787987
+            },
+            "loglike": 22139.291675371525,
+            "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+            "n_bins": 6249,
+            "n_params": 7,
+            "params": {
+              "f0": 1.498366264488817,
+              "q": 11.578359187424839,
+              "rms": 0.13231897135803056
+            },
+            "success": true
+          },
+          "comparison": {
+            "bayes_factor": null,
+            "delta_aic": 10194.965638972346,
+            "delta_bic": 10174.745108782561
+          },
+          "null": {
+            "aic": -34069.617711770705,
+            "bic": -34042.65700485099,
+            "errors": {
+              "alpha_high": null,
+              "alpha_low": null,
+              "amp": null,
+              "f_bend": null
+            },
+            "family": "bent",
+            "loglike": 17038.808855885352,
+            "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+            "n_bins": 6249,
+            "n_params": 4,
+            "params": {
+              "alpha_high": 0.19552368517416982,
+              "alpha_low": 0.0,
+              "amp": 0.01943695705174165,
+              "f_bend": 4.999199999981813
+            },
+            "success": true
+          }
+        },
+        "performance": {
+          "cpu_time_s": 8.0497,
+          "intra_object_parallel": true,
+          "max_rss_mb": 174.6,
+          "threads": 4,
+          "wall_time_s": 3.4619
+        },
+        "qpo": {
+          "best": {
+            "delta_aic": 10194.965638972346,
+            "delta_bic": 10174.745108782561,
+            "delta_loglike": 5100.482819486173,
+            "detected": true,
+            "frequency_err_hz": 0.001759723661209758,
+            "frequency_hz": 1.498366264488817,
+            "fwhm_hz": 0.1294109329512061,
+            "log10_fap": -300.0,
+            "period_s": 0.6673935630425851,
+            "power": 0.12174944948095133,
+            "quality_factor": 11.578359187424839,
+            "quality_factor_err": 0.3118548704170284,
+            "rms_err": 0.0012653976855787987,
+            "rms_fraction": 0.13231897135803056,
+            "significance_method": "boundary-corrected likelihood ratio (3 extra parameters)",
+            "significance_sigma": 37.06578788077213
+          },
+          "candidates": [
+            {
+              "frequency_hz": 1.4807999999946129,
+              "power": 0.15087171437376018
+            },
+            {
+              "frequency_hz": 1.5183999999944762,
+              "power": 0.13003505507603777
+            },
+            {
+              "frequency_hz": 1.5295999999944354,
+              "power": 0.12306415594152324
+            },
+            {
+              "frequency_hz": 1.4703999999946507,
+              "power": 0.12301799920415435
+            },
+            {
+              "frequency_hz": 1.4951999999945604,
+              "power": 0.12297183526622991
+            }
+          ],
+          "detected": true,
+          "n_candidates": 5
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "X-ray",
+          "barycentric": false,
+          "baseline_s": 19999.9,
+          "class": "bh_lmxb",
+          "duration_s": 19999.9,
+          "energy_range_kev": null,
+          "expected_qpo_hz": null,
+          "gap_fraction": 0.0,
+          "instrument": "synthetic",
+          "key": "SYNTH_QPO_X-ray",
+          "n_points": 200000,
+          "name": "SYNTH_QPO_X-ray",
+          "obs_id": null,
+          "reference": "pipeline/simulate.py",
+          "regular_sampling": true,
+          "sampling_s": 0.1000000000003638,
+          "subclass": null
+        },
+        "tool": {
+          "family": "fourier",
+          "licence": "MIT",
+          "name": "stingray_pds",
+          "source_url": "https://github.com/StingraySoftware/stingray",
+          "status": "local",
+          "third_party": true,
+          "version": "2.3.2"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "tool": "vmd_qpo",
+      "source": "SYNTH_QPO_X-ray",
+      "summary": {
+        "artifacts": {
+          "figure": "vmd_modes.png",
+          "modes": "vmd_modes.csv"
+        },
+        "config": {
+          "K": 4,
+          "_out": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/vmd_qpo/SYNTH_QPO_X-ray",
+          "alpha": 2000.0,
+          "f_max_hz": null,
+          "f_min_hz": null,
+          "figure": true,
+          "max_iter": 300,
+          "max_points": 20000,
+          "n_bootstrap": 20,
+          "seed": 42,
+          "tau": 0.0
+        },
+        "environment": {
+          "host": "onur-Aspire-VN7-792G",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+          "python": "3.12.3"
+        },
+        "method": {
+          "K": 4,
+          "alpha": 2000.0,
+          "frequency_grid": {
+            "f_max_hz": 4.99999999998181,
+            "f_min_hz": 5.000025000125e-05
+          },
+          "name": "Variational Mode Decomposition (Dragomiretskiy & Zosso 2014)",
+          "significance": "phase-randomised Monte Carlo on mode proximity"
+        },
+        "model": {
+          "alternative": {
+            "name": "narrow-band VMD mode"
+          },
+          "comparison": {
+            "delta_bic": null,
+            "fap": 0.047619047619047616
+          },
+          "null": {
+            "name": "phase-randomised surrogate"
+          }
+        },
+        "performance": {
+          "cpu_time_s": 52.6147,
+          "intra_object_parallel": false,
+          "max_rss_mb": 195.6,
+          "threads": 1,
+          "wall_time_s": 52.6203
+        },
+        "qpo": {
+          "best": {
+            "delta_bic": null,
+            "detected": false,
+            "energy_fraction": 0.4866094459877814,
+            "frequency_err_hz": null,
+            "frequency_hz": 0.1479597489622265,
+            "log10_fap": -1.3222192947339193,
+            "mode_index": 0,
+            "period_s": 6.758594867954905,
+            "power": 49.4865679668096,
+            "quality_factor": null,
+            "rms_fraction": null,
+            "significance_method": "Monte Carlo (mode proximity)",
+            "significance_sigma": 1.9807523966472789
+          },
+          "candidates": [
+            {
+              "energy": 49.4865679668096,
+              "frequency_hz": 0.1479597489622265
+            },
+            {
+              "energy": 16.812833029587782,
+              "frequency_hz": 0.22394945214123518
+            },
+            {
+              "energy": 17.88565209691292,
+              "frequency_hz": 0.32121184427893645
+            },
+            {
+              "energy": 17.511632770145365,
+              "frequency_hz": 0.43533068951502857
+            }
+          ],
+          "detected": false,
+          "n_candidates": 4
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "X-ray",
+          "barycentric": false,
+          "baseline_s": 19999.9,
+          "class": "bh_lmxb",
+          "duration_s": 19999.9,
+          "energy_range_kev": null,
+          "expected_qpo_hz": null,
+          "gap_fraction": 0.0,
+          "instrument": "synthetic",
+          "key": "SYNTH_QPO_X-ray",
+          "n_points": 200000,
+          "name": "SYNTH_QPO_X-ray",
+          "obs_id": null,
+          "reference": "pipeline/simulate.py",
+          "regular_sampling": true,
+          "sampling_s": 0.1000000000003638,
+          "subclass": null
+        },
+        "tool": {
+          "family": "decomposition",
+          "licence": "BSD-3-Clause (this repository; method: Dragomiretskiy & Zosso 2014)",
+          "name": "vmd_qpo",
+          "source_url": "https://github.com/ChynJin/vmd4qpo (upstream GPL-3.0, documented only)",
+          "status": "reference",
+          "third_party": false,
+          "version": "1.0"
+        },
+        "warnings": [
+          "VMD used a 20000-point segment of 200000",
+          "VMD used a 20000-point segment of 200000"
+        ]
+      }
+    },
+    {
+      "tool": "wavelet_morlet",
+      "source": "SYNTH_QPO_X-ray",
+      "summary": {
+        "artifacts": {
+          "figure": "wavelet_map.png",
+          "global_spectrum": "wavelet_global.csv",
+          "map": "wavelet_map.npz"
+        },
+        "config": {
+          "_out": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/wavelet_morlet/SYNTH_QPO_X-ray",
+          "f_max_hz": null,
+          "f_min_hz": null,
+          "figure": true,
+          "max_mc_points": 20000,
+          "n_bootstrap": 50,
+          "n_frequencies": 60,
+          "seed": 42,
+          "wavelet": "cmor1.5-1.0"
+        },
+        "environment": {
+          "host": "onur-Aspire-VN7-792G",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+          "python": "3.12.3"
+        },
+        "method": {
+          "frequency_grid": {
+            "f_max_hz": 4.99999999998181,
+            "f_min_hz": 0.00040000200001,
+            "n": 60
+          },
+          "name": "Morlet continuous wavelet transform (PyWavelets)",
+          "null_model": "smooth_psd",
+          "significance": "Monte Carlo against a smooth-PSD null (peak excluded from the fit)",
+          "wavelet": "cmor1.5-1.0"
+        },
+        "model": {
+          "alternative": {
+            "name": "wavelet-localised oscillation"
+          },
+          "comparison": {
+            "delta_bic": null,
+            "fap": 1.0
+          },
+          "null": {
+            "name": "stationary noise (phase-randomised)"
+          }
+        },
+        "performance": {
+          "cpu_time_s": 36.634,
+          "intra_object_parallel": false,
+          "max_rss_mb": 1682.0,
+          "threads": 2,
+          "wall_time_s": 36.4828
+        },
+        "qpo": {
+          "best": {
+            "delta_bic": null,
+            "detected": false,
+            "frequency_err_hz": null,
+            "frequency_hz": 1.6326616537962664,
+            "log10_fap": 0.0,
+            "period_s": 0.6124967764599598,
+            "power": 55.26723665946834,
+            "quality_factor": null,
+            "rms_fraction": null,
+            "significance_method": "Monte Carlo (phase randomisation)",
+            "significance_sigma": 0.0
+          },
+          "candidates": [
+            {
+              "frequency_hz": 1.6326616537962664,
+              "power": 55.26723665946834
+            }
+          ],
+          "detected": false,
+          "n_candidates": 1
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "X-ray",
+          "barycentric": false,
+          "baseline_s": 19999.9,
+          "class": "bh_lmxb",
+          "duration_s": 19999.9,
+          "energy_range_kev": null,
+          "expected_qpo_hz": null,
+          "gap_fraction": 0.0,
+          "instrument": "synthetic",
+          "key": "SYNTH_QPO_X-ray",
+          "n_points": 200000,
+          "name": "SYNTH_QPO_X-ray",
+          "obs_id": null,
+          "reference": "pipeline/simulate.py",
+          "regular_sampling": true,
+          "sampling_s": 0.1000000000003638,
+          "subclass": null
+        },
+        "tool": {
+          "family": "wavelet",
+          "licence": "MIT (PyWavelets)",
+          "name": "wavelet_morlet",
+          "source_url": "https://pywavelets.readthedocs.io",
+          "status": "local",
+          "third_party": true,
+          "version": "1.10.0"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "tool": "wwz_libwwz",
+      "source": "SYNTH_QPO_X-ray",
+      "summary": {
+        "artifacts": {
+          "figure": "wwz_map.png",
+          "global_spectrum": "wwz_global.csv",
+          "map": "wwz_map.npz"
+        },
+        "config": {
+          "_out": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/wwz_libwwz/SYNTH_QPO_X-ray",
+          "decay_constant": 0.001,
+          "f_max_hz": null,
+          "f_min_hz": null,
+          "figure": true,
+          "n_bootstrap": 0,
+          "n_frequencies": 200,
+          "parallel": true,
+          "time_divisions": 60
+        },
+        "environment": {
+          "host": "onur-Aspire-VN7-792G",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+          "python": "3.12.3"
+        },
+        "method": {
+          "decay_constant": 0.001,
+          "frequency_grid": {
+            "f_max_hz": 4.99999999998181,
+            "f_min_hz": 5.000025000125e-05,
+            "n": 200
+          },
+          "implementation": "libwwz",
+          "name": "Weighted Wavelet Z-transform (Foster 1996)",
+          "significance": "chi-square tail (3 dof)",
+          "time_divisions": 60
+        },
+        "model": {
+          "alternative": {
+            "name": "time-localised sinusoid"
+          },
+          "comparison": {
+            "delta_bic": null,
+            "fap": 0.000447951224389258
+          },
+          "null": {
+            "name": "white/red noise (WWZ chi-square)"
+          }
+        },
+        "performance": {
+          "cpu_time_s": 2.7007,
+          "intra_object_parallel": true,
+          "max_rss_mb": 156.2,
+          "threads": 4,
+          "wall_time_s": 65.5888
+        },
+        "qpo": {
+          "best": {
+            "delta_bic": null,
+            "detected": true,
+            "frequency_err_hz": null,
+            "frequency_hz": 1.4824472363513916,
+            "log10_fap": -3.348769272010382,
+            "period_s": 0.6745602645941088,
+            "power": 17.96156505104812,
+            "quality_factor": null,
+            "rms_fraction": null,
+            "significance_method": "WWZ chi-square + trial factor approximation",
+            "significance_sigma": 3.5100922680723348,
+            "time_of_max_s": 18304.993220338984
+          },
+          "candidates": [
+            {
+              "frequency_hz": 1.4824472363513916,
+              "power": 17.96156505104812,
+              "time_s": 18304.993220338984
+            }
+          ],
+          "detected": true,
+          "n_candidates": 1
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "X-ray",
+          "barycentric": false,
+          "baseline_s": 19999.9,
+          "class": "bh_lmxb",
+          "duration_s": 19999.9,
+          "energy_range_kev": null,
+          "expected_qpo_hz": null,
+          "gap_fraction": 0.0,
+          "instrument": "synthetic",
+          "key": "SYNTH_QPO_X-ray",
+          "n_points": 200000,
+          "name": "SYNTH_QPO_X-ray",
+          "obs_id": null,
+          "reference": "pipeline/simulate.py",
+          "regular_sampling": true,
+          "sampling_s": 0.1000000000003638,
+          "subclass": null
+        },
+        "tool": {
+          "family": "wavelet",
+          "licence": "Apache-2.0",
+          "name": "wwz_libwwz",
+          "source_url": "https://github.com/isla-uh/libwwz",
+          "status": "local",
+          "third_party": true,
+          "version": "1.3.4"
+        },
+        "warnings": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+{
+  "artifacts": {
+    "figure": "periodogram.png",
+    "model": "psd_model.csv",
+    "periodogram": "periodogram.csv"
+  },
+  "config": {
+    "_out": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/pds_lorentz/SYNTH_QPO_X-ray",
+    "f_max_hz": null,
+    "f_min_hz": null,
+    "n_candidates": 5,
+    "n_segments": 16,
+    "n_starts": 4,
+    "null_model": "auto"
+  },
+  "environment": {
+    "host": "onur-Aspire-VN7-792G",
+    "numpy": "1.26.4",
+    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "method": {
+    "frequency_grid": {
+      "df_hz": 0.0007999999999971363,
+      "f_max_hz": 4.99999999998181,
+      "f_min_hz": 5.000025000125e-05,
+      "n": 6249
+    },
+    "likelihood": "Gamma(shape=m, scale=model/m) for averaged fractional powers",
+    "mean_rate": 99.99935,
+    "n_segments": 16,
+    "name": "reference multi-Lorentzian MLE (FFT PDS)",
+    "normalization": "fractional rms",
+    "null_family": "bent",
+    "poisson_floor": 0.020000130000845003,
+    "significance": "boundary-corrected likelihood ratio + Delta BIC"
+  },
+  "model": {
+    "alternative": {
+      "aic": -44264.25997031382,
+      "bic": -44217.07873320432,
+      "errors": {
+        "f0": 0.001759806135614523,
+        "q": 0.31183638114524953,
+        "rms": 0.0012654004727589206
+      },
+      "loglike": 22139.12998515691,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "n_bins": 6249,
+      "n_params": 7,
+      "params": {
+        "f0": 1.49836582558752,
+        "q": 11.577736198676588,
+        "rms": 0.13232023118742187
+      },
+      "success": true
+    },
+    "comparison": {
+      "bayes_factor": null,
+      "delta_aic": 10194.837950054709,
+      "delta_bic": 10174.617419864924,
+      "delta_loglike": 5100.4189750273545
+    },
+    "null": {
+      "aic": -34069.42202025911,
+      "bic": -34042.461313339394,
+      "errors": {
+        "alpha_high": null,
+        "alpha_low": null,
+        "amp": null,
+        "f_bend": null
+      },
+      "family": "bent",
+      "loglike": 17038.711010129555,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "n_bins": 6249,
+      "n_params": 4,
+      "params": {
+        "alpha_high": 0.19552294414947957,
+        "alpha_low": 0.0,
+        "amp": 0.01943797558434181,
+        "f_bend": 4.999199999981813
+      },
+      "success": true
+    }
+  },
+  "performance": {
+    "cpu_time_s": 7.0379,
+    "intra_object_parallel": false,
+    "max_rss_mb": 156.2,
+    "threads": 4,
+    "wall_time_s": 3.2506
+  },
+  "qpo": {
+    "best": {
+      "delta_aic": 10194.837950054709,
+      "delta_bic": 10174.617419864924,
+      "delta_loglike": 5100.4189750273545,
+      "detected": true,
+      "frequency_err_hz": 0.001759806135614523,
+      "frequency_hz": 1.49836582558752,
+      "fwhm_hz": 0.12941785854118815,
+      "log10_fap": -300.0,
+      "period_s": 0.6673937585354983,
+      "power": 0.12180732065673419,
+      "quality_factor": 11.577736198676588,
+      "quality_factor_err": 0.31183638114524953,
+      "rms_err": 0.0012654004727589206,
+      "rms_fraction": 0.13232023118742187,
+      "significance_method": "boundary-corrected likelihood ratio (3 extra parameters)",
+      "significance_sigma": 37.06578788077213
+    },
+    "candidates": [
+      {
+        "excess_power": 0.126160509240853,
+        "frequency_hz": 1.4807999999946129,
+        "power": 0.1508127080251137,
+        "significance_sigma": null
+      },
+      {
+        "excess_power": 0.10558004862604556,
+        "frequency_hz": 1.5183999999944762,
+        "power": 0.13021492052827824,
+        "significance_sigma": null
+      },
+      {
+        "excess_power": 0.09852931518864207,
+        "frequency_hz": 1.5295999999944354,
+        "power": 0.12315911717697291,
+        "significance_sigma": null
+      },
+      {
+        "excess_power": 0.09833995413029757,
+        "frequency_hz": 1.4703999999946507,
+        "power": 0.12299703115546307,
+        "significance_sigma": null
+      },
+      {
+        "excess_power": 0.0981317781901193,
+        "frequency_hz": 1.4951999999945604,
+        "power": 0.12277728445785564,
+        "significance_sigma": null
+      }
+    ],
+    "detected": true,
+    "n_candidates": 5
+  },
+  "schema_version": "1.0",
+  "source": {
+    "band": "X-ray",
+    "barycentric": false,
+    "baseline_s": 19999.9,
+    "class": "bh_lmxb",
+    "duration_s": 19999.9,
+    "energy_range_kev": null,
+    "expected_qpo_hz": null,
+    "gap_fraction": 0.0,
+    "instrument": "synthetic",
+    "key": "SYNTH_QPO_X-ray",
+    "n_points": 200000,
+    "name": "SYNTH_QPO_X-ray",
+    "obs_id": null,
+    "reference": "pipeline/simulate.py",
+    "regular_sampling": true,
+    "sampling_s": 0.1000000000003638,
+    "subclass": null
+  },
+  "tool": {
+    "family": "fourier",
+    "licence": "BSD-3-Clause (this repository)",
+    "name": "pds_lorentz",
+    "source_url": "local reference implementation (Leahy+1983; Belloni+2002)",
+    "status": "reference",
+    "third_party": false,
+    "version": "1.0"
+  },
+  "warnings": []
+}

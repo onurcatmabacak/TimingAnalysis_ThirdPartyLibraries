@@ -1,0 +1,204 @@
+# QPO timing analysis: a third-party tool matrix and autonomous comparison pipeline
+
+A source-keyed framework for **quasi-periodic oscillation (QPO) searches in
+astrophysical light curves**, across radio, IR, optical, UV, X-ray and
+gamma-ray data.  It is the timing analogue of
+[AGNEmissionLines_ThirdPartyLibraries](https://github.com/onurcatmabacak/AGNEmissionLines_ThirdPartyLibraries):
+one raw FITS product in, many independent methods out, one auditable comparison.
+
+> **New here?** Read [`docs/GETTING_STARTED.md`](docs/GETTING_STARTED.md).  It has
+> a 2-minute no-download tour and a 10-minute first analysis.
+
+## What this repository is
+
+- **A tool matrix, not a single pipeline.** 12 methods run locally today:
+  FFT power spectra (reference implementation + Stingray), Lomb-Scargle
+  (astropy + PyAstronomy), WWZ (libwwz), Morlet wavelets, phase-dispersion
+  minimisation, Gaussian processes (celerite2), nested-sampling evidence
+  (dynesty), EMD/HHT (PyEMD) and VMD.  8 more third-party codes are documented
+  with pinned install recipes (HENDRICS, MaLTPyNT, XSPEC, GHATS, QhX,
+  QPOEstimation, BayesPSD, vmd4qpo).
+- **A data-aware planner.** It refuses Fourier methods on unevenly sampled
+  data, refuses Bayesian evidence on 200 bins, and reports every exclusion with
+  a reason instead of silently dropping a tool.
+- **A common result contract.** Every tool writes `qpo_summary.json` with the
+  same frequency, uncertainty, significance, model-comparison and runtime
+  fields, so a comparison is a table, not a literature review.
+- **An injection/recovery benchmark.** Synthetic light curves with a known QPO
+  (and a pure-noise control) are first-class sources: "best fit" is measured
+  against truth, and false positives are counted.
+- **A results record.** [`docs/RESULTS.md`](docs/RESULTS.md) holds the committed
+  demo numbers, including where methods disagree.
+
+It is **not** a claim that every QPO candidate is real, an automatic
+discovery engine, or a substitute for a publication-grade timing analysis.
+Read [`docs/CAVEAT_MATRIX.md`](docs/CAVEAT_MATRIX.md) before quoting a number.
+
+## Quick start (no downloads)
+
+```bash
+git clone https://github.com/onurcatmabacak/TimingAnalysis_ThirdPartyLibraries.git
+cd TimingAnalysis_ThirdPartyLibraries
+
+uv venv .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+
+# 1. simulate a 20 ks X-ray light curve with a 1.5 Hz QPO (rms 15%, Q=8)
+python pipeline/simulate.py --key SYNTH_QPO_X-ray --duration 20000 --dt 0.1 \
+    --qpo-freq 1.5 --qpo-rms 0.15 --qpo-q 8 --red-rms 0.0 --seed 7
+
+# 2. turn it into the canonical product and ask which methods are valid
+python pipeline/prepare_inputs.py --source SYNTH_QPO_X-ray --force
+python pipeline/plan_analysis.py --source SYNTH_QPO_X-ray
+
+# 3. run the planner's choice, compare, score and report
+python pipeline/run_tools.py --source SYNTH_QPO_X-ray --auto --jobs 2
+python pipeline/collect_results.py
+python pipeline/compare_qpo_tools.py --source SYNTH_QPO_X-ray
+python pipeline/score_fits.py --source SYNTH_QPO_X-ray
+python pipeline/make_report.py --source SYNTH_QPO_X-ray
+```
+
+Open `outputs/report/SYNTH_QPO_X-ray/report.html`.
+
+The same sequence is `make demo`.
+
+## How it works
+
+```text
+raw FITS (event list or light curve)
+        │
+        ▼
+pipeline/ingest.py        GTIs, energy band, binning, barycentre (optional)
+        │
+        ▼
+work/prepared/<key>/      lightcurve.fits + product.json (sampling, gaps, band)
+        │
+        ▼
+pipeline/plan_analysis.py band × sampling × object class × availability
+        │
+        ├── Fourier PDS ............ pds_lorentz, stingray_pds, stingray_dynamical
+        ├── Periodograms ........... astropy_lsp, pyastronomy_glsp, pdm_phase
+        ├── Wavelets ............... wwz_libwwz, wavelet_morlet
+        ├── GP ..................... gp_celerite
+        ├── Bayesian evidence ...... bayes_lorentz
+        └── Decomposition .......... emd_hht, vmd_qpo
+        │
+        ▼
+outputs/<tool>/<key>/qpo_summary.json   (one schema for every method)
+        │
+        ▼
+collect → compare → score → report
+```
+
+The canonical data layout is deliberately boring:
+
+```text
+inputs/<source_key>/source.json     # metadata, file roles, ingest options
+inputs/<source_key>/raw/            # one unmodified raw product (not committed)
+work/prepared/<source_key>/         # generated lightcurve.fits + product.json
+outputs/<tool>/<source_key>/        # qpo_summary.json, tables, figures, run.json
+outputs/comparison/<source_key>/    # cross-tool consensus and disagreements
+outputs/scores/<source_key>/        # injection-recovery scores
+outputs/report/<source_key>/        # HTML + Markdown report
+```
+
+## Tool matrix
+
+### Runnable in the project venv
+
+| tool | family | bands | sampling | significance | licence |
+|---|---|---|---|---|---|
+| `pds_lorentz` | Fourier PDS | all | regular | likelihood ratio + ΔBIC | BSD-3 (this repo) |
+| `stingray_pds` | Fourier PDS | all | regular/events | likelihood ratio + ΔBIC | MIT |
+| `stingray_dynamical` | time–frequency | X-ray/γ | regular/events | cell z-score (diagnostic) | MIT |
+| `astropy_lsp` | Lomb-Scargle | all | uneven | Baluev FAP + bootstrap | BSD-3 |
+| `pyastronomy_glsp` | GLSP | optical/radio/γ | uneven | analytic FAP | MIT |
+| `wwz_libwwz` | WWZ | optical/radio/γ | uneven | χ² + trial factor | Apache-2.0 |
+| `wavelet_morlet` | Morlet CWT | all | both | smooth-PSD Monte Carlo | MIT |
+| `pdm_phase` | PDM | optical/radio/X-ray | uneven | shuffle bootstrap | BSD-3 (this repo) |
+| `gp_celerite` | Gaussian process | all | uneven | ΔlnL + ΔBIC | MIT |
+| `bayes_lorentz` | nested sampling | X-ray/γ/optical | regular | Bayes factor | MIT |
+| `emd_hht` | EMD/HHT | all | both | Monte Carlo IMF variance | Apache-2.0 |
+| `vmd_qpo` | VMD | X-ray/γ/optical | both | Monte Carlo mode proximity | BSD-3 (this repo) |
+
+### Documented and wired, not shipped as images
+
+`hendrics_pds` (HENDRICS 8.5.1), `maltpynt_pds` (MaLTPyNT 2.0.1),
+`xspec_powspec` (HEASoft/XSPEC), `ghats` (ESA), `qhx` (QhX1),
+`qpo_estimation` (Huebner+2022), `bayespsd` (BayesPSD), `vmd4qpo` (GPL-3.0),
+`qpoml` (QPOML), `pylcsim` (simulator).  See
+[`docs/TOOL_MATRIX.md`](docs/TOOL_MATRIX.md) and
+[`docs/HEAVY_TOOLS.md`](docs/HEAVY_TOOLS.md).
+
+## What "best fit" means here
+
+The comparator does not average tool outputs into a false precision.  It:
+
+1. applies the same detection threshold (3σ or log Bayes factor ≥ 2.5) to every
+   tool, while respecting each tool's own model comparison;
+2. clusters reported frequencies in units of the resolution `1/T`;
+3. requires **at least two independent method families** before calling a
+   consensus;
+4. reports the **highest-evidence member** of that cluster as the best fit, and
+   the spread across tools as a systematic uncertainty;
+5. lists every tool that disagrees, with its frequency and method family.
+
+For the demo source, the injected QPO is at **1.500 Hz**.  Eight of twelve
+tools detect it; the consensus is **1.547 ± 0.051 Hz** (spread 0.102 Hz, five
+families), and the best fit is **1.4980 Hz** from the nested-sampling PDS fit.
+The spread is not a bug: the injected line has FWHM 0.19 Hz, so different
+methods peak at different places inside a broad line.
+
+## Supported bands and objects
+
+| band | typical data | methods that are valid |
+|---|---|---|
+| X-ray | NICER/XMM/NuSTAR/RXTE event lists or light curves | PDS, dynamical PDS, Bayes, GP, XSPEC |
+| gamma-ray | Fermi-LAT weekly/monthly light curves, GRB prompt | LSP, WWZ, GP, PDS for continuous data |
+| optical/UV | TESS/Kepler, ground-based monitoring | LSP, WWZ, GP, PDM |
+| IR | WISE/Spitzer monitoring | LSP, WWZ, GP |
+| radio/sub-mm | OVRO/Metsähovi/ALMA light curves | LSP, WWZ, GP, PDS for regular sampling |
+
+Object classes in the planner and catalogue: `agn`, `bh_lmxb`, `ns_lmxb`,
+`hmxb`, `ulx`, `hlx`, `grb`.  See
+[`docs/OBJECT_CLASSES.md`](docs/OBJECT_CLASSES.md) for expected timescales and
+per-class caveats.
+
+## Data policy
+
+No observations are shipped.  `inputs/` contains only source manifests and a
+public-source catalogue; `outputs/` contains the analysis products.  Raw and
+generated products are git-ignored.  The synthetic sources are reproducible
+from `pipeline/simulate.py` with a fixed seed.
+
+## Documentation
+
+| document | contents |
+|---|---|
+| [`GETTING_STARTED.md`](docs/GETTING_STARTED.md) | 2-minute tour, first real FITS file, troubleshooting |
+| [`TOOL_MATRIX.md`](docs/TOOL_MATRIX.md) | every tool, band suitability, licences, parallelisation, evidence |
+| [`DATASETS.md`](docs/DATASETS.md) | archives, 30-source catalogue, ingestion recipes |
+| [`QPO_METHODS.md`](docs/QPO_METHODS.md) | method families, significance, red noise, stationarity |
+| [`OBJECT_CLASSES.md`](docs/OBJECT_CLASSES.md) | AGN/BH/NS/HMXB/ULX/HLX/GRB expectations |
+| [`OUTPUT_SCHEMA.md`](docs/OUTPUT_SCHEMA.md) | the `qpo_summary.json` contract |
+| [`REPO_LAYOUT.md`](docs/REPO_LAYOUT.md) | directories and file roles |
+| [`CAVEAT_MATRIX.md`](docs/CAVEAT_MATRIX.md) | per-tool and global limitations |
+| [`LITERATURE_COVERAGE.md`](docs/LITERATURE_COVERAGE.md) | what is covered, what is missing |
+| [`RESULTS.md`](docs/RESULTS.md) | committed demo and control results |
+| [`HEAVY_TOOLS.md`](docs/HEAVY_TOOLS.md) | HENDRICS/XSPEC/MaLTPyNT/GHATS/QhX/QPOEstimation recipes |
+| [`ROADMAP.md`](docs/ROADMAP.md) | next tools, data and validation work |
+
+## Tests and validation
+
+```bash
+python -m pytest -q                     # unit + end-to-end smoke tests
+python pipeline/validate_outputs.py    # JSON-schema + physics sanity
+python pipeline/audit_repo.py          # layout, registry wiring, data hygiene
+python pipeline/build_output_manifest.py
+```
+
+## Licence and citation
+
+Code in this repository is BSD-3-Clause.  Third-party tools keep their own
+licences; see [`docs/TOOL_MATRIX.md`](docs/TOOL_MATRIX.md) and `CITATION.cff`.

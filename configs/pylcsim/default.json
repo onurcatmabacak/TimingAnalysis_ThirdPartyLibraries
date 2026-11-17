@@ -1,0 +1,11 @@
+{
+  "duration_s": 100000,
+  "dt_s": 0.1,
+  "mean_rate": 100.0,
+  "red_rms": 0.05,
+  "beta": 1.0,
+  "qpo_freq_hz": 1.0,
+  "qpo_rms": 0.1,
+  "qpo_q": 8.0,
+  "seed": 42
+}

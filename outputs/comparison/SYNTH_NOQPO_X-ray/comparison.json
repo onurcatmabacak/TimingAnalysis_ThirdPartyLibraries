@@ -1,0 +1,171 @@
+{
+  "schema_version": "1.0",
+  "source": {
+    "key": "SYNTH_NOQPO_X-ray",
+    "name": "SYNTH_NOQPO_X-ray",
+    "class": "bh_lmxb",
+    "band": "X-ray",
+    "duration_s": 19999.9,
+    "n_points": 200000,
+    "regular_sampling": true,
+    "frequency_resolution_hz": 5.000025000125e-05,
+    "expected_qpo_hz": null,
+    "truth": {
+      "beta": 1.5,
+      "dt_s": 0.1,
+      "duration_s": 20000.0,
+      "injected": false,
+      "mean_rate": 100.0,
+      "poisson": true,
+      "qpo_freq_hz": 1.5,
+      "qpo_fwhm_hz": 0.1875,
+      "qpo_q": 8.0,
+      "qpo_rms": 0.0,
+      "red_rms": 0.0,
+      "sampling": "regular",
+      "seed": 11
+    }
+  },
+  "thresholds": {
+    "significance_sigma": 3.0,
+    "log_bayes_factor": 2.5
+  },
+  "summary": {
+    "n_tools": 4,
+    "n_detected": 1,
+    "detection_fraction": 0.25,
+    "n_families": 3,
+    "consensus": false,
+    "consensus_frequency_hz": 4.38532375145181,
+    "consensus_frequency_err_hz": 1.3396057131767556,
+    "consensus_spread_hz": 0.0,
+    "reference_frequency_hz": 4.38532375145181,
+    "reference_tool": "astropy_lsp",
+    "consensus_n_families": 1,
+    "consensus_n_members": 1,
+    "consensus_spread_resolution": 0.0
+  },
+  "best_fit": {
+    "frequency_hz": 4.38532375145181,
+    "frequency_err_hz": 1.3396057131767556,
+    "reference_frequency_hz": 4.38532375145181,
+    "reference_tool": "astropy_lsp",
+    "frequency_spread_hz": 0.0,
+    "consensus_weighted_mean_hz": 4.38532375145181,
+    "method": "highest-evidence member of the consensus cluster",
+    "period_s": 0.2280333349775918,
+    "supported_by": [
+      "astropy_lsp"
+    ],
+    "families": [
+      "periodogram"
+    ],
+    "independent_method_families": 1,
+    "evidence": 3.3675502712369454,
+    "status": "single-family candidate"
+  },
+  "clusters": [
+    {
+      "frequency_hz": 4.38532375145181,
+      "reference_frequency_hz": 4.38532375145181,
+      "reference_tool": "astropy_lsp",
+      "frequency_err_hz": 1.3396057131767556,
+      "n_members": 1,
+      "n_families": 1,
+      "families": [
+        "periodogram"
+      ],
+      "members": [
+        "astropy_lsp"
+      ],
+      "spread_hz": 0.0,
+      "spread_resolution": 0.0,
+      "max_evidence": 3.3675502712369454,
+      "median_sigma": 3.3675502712369454,
+      "independent": false
+    }
+  ],
+  "disagreements": [],
+  "tools": [
+    {
+      "tool": "astropy_lsp",
+      "family": "periodogram",
+      "status": "local",
+      "detected": true,
+      "frequency_hz": 4.38532375145181,
+      "frequency_err_hz": 1.3396057131767556,
+      "period_s": 0.2280333349775918,
+      "rms_fraction": 0.00640706306795897,
+      "quality_factor": null,
+      "significance_sigma": 3.3675502712369454,
+      "log10_fap": -3.1201062661058967,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "evidence": 3.3675502712369454,
+      "wall_time_s": 37.9466,
+      "warnings": [],
+      "offset_resolution": 0.0,
+      "rank": 1
+    },
+    {
+      "tool": "gp_celerite",
+      "family": "gp",
+      "status": "local",
+      "detected": false,
+      "frequency_hz": 2.357194012433614,
+      "frequency_err_hz": 5.000025000125e-05,
+      "period_s": 0.42423321742938763,
+      "rms_fraction": 0.1708995144592138,
+      "quality_factor": null,
+      "significance_sigma": 0.6793231684894909,
+      "log10_fap": -0.30370205741001066,
+      "delta_bic": -29.628097672131844,
+      "log_bayes_factor": null,
+      "evidence": 0.0,
+      "wall_time_s": 8.9974,
+      "warnings": [],
+      "offset_resolution": 40562.391967390016,
+      "rank": 2
+    },
+    {
+      "tool": "pds_lorentz",
+      "family": "fourier",
+      "status": "reference",
+      "detected": false,
+      "frequency_hz": 0.033865356504812115,
+      "frequency_err_hz": 0.00015905192124460906,
+      "period_s": 29.528701398962227,
+      "rms_fraction": 0.006344892712124087,
+      "quality_factor": 100.0,
+      "significance_sigma": 3.11806889390229,
+      "log10_fap": -2.7398325882451573,
+      "delta_bic": -12.702787425943825,
+      "log_bayes_factor": null,
+      "evidence": 0.0,
+      "wall_time_s": 3.172,
+      "warnings": [],
+      "offset_resolution": 87028.73275310047,
+      "rank": 3
+    },
+    {
+      "tool": "stingray_pds",
+      "family": "fourier",
+      "status": "local",
+      "detected": false,
+      "frequency_hz": 0.03386290309546193,
+      "frequency_err_hz": 0.00016213746144859553,
+      "period_s": 29.53084079002113,
+      "rms_fraction": 0.006271591405298515,
+      "quality_factor": 100.0,
+      "significance_sigma": 3.0639671777950976,
+      "log10_fap": -2.6607018857314997,
+      "delta_bic": -13.092843841062859,
+      "log_bayes_factor": null,
+      "evidence": 0.0,
+      "wall_time_s": 3.384,
+      "warnings": [],
+      "offset_resolution": 87028.78182104214,
+      "rank": 4
+    }
+  ]
+}

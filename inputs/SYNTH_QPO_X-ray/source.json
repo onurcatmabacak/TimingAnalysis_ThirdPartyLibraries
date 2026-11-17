@@ -1,0 +1,30 @@
+{
+  "band": "X-ray",
+  "class": "bh_lmxb",
+  "files": {
+    "lightcurve": "raw/lightcurve.fits"
+  },
+  "ingest": {
+    "kind": "lightcurve"
+  },
+  "instrument": "synthetic",
+  "key": "SYNTH_QPO_X-ray",
+  "name": "SYNTH_QPO_X-ray",
+  "reference": "pipeline/simulate.py",
+  "synthetic": true,
+  "truth": {
+    "beta": 0.0,
+    "dt_s": 0.1,
+    "duration_s": 20000.0,
+    "injected": true,
+    "mean_rate": 100.0,
+    "poisson": true,
+    "qpo_freq_hz": 1.5,
+    "qpo_fwhm_hz": 0.1875,
+    "qpo_q": 8.0,
+    "qpo_rms": 0.15,
+    "red_rms": 0.0,
+    "sampling": "regular",
+    "seed": 7
+  }
+}

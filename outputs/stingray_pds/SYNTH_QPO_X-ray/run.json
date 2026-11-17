@@ -1,0 +1,19 @@
+{
+  "tool": "stingray_pds",
+  "source": "SYNTH_QPO_X-ray",
+  "runner": "python -m Tools.stingray_pds.run",
+  "status": "local",
+  "licence": "MIT",
+  "started": 1794931503.638193,
+  "output": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/stingray_pds/SYNTH_QPO_X-ray",
+  "input": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/work/prepared/SYNTH_QPO_X-ray/lightcurve.fits",
+  "input_sha256": "86c1dc3366ef6af17cfb9f9e97a8c7744c15383e58cebb052b9137ea689f5297",
+  "command": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/.venv/bin/python -m Tools.stingray_pds.run --lc /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/work/prepared/SYNTH_QPO_X-ray/lightcurve.fits --product /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/work/prepared/SYNTH_QPO_X-ray/product.json --out /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/stingray_pds/SYNTH_QPO_X-ray --config /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/configs/stingray_pds/default.json",
+  "kind": "local",
+  "exit_code": 0,
+  "finished": 1794931508.9932063,
+  "wall_time_s": 5.36,
+  "log": "work/logs/SYNTH_QPO_X-ray/stingray_pds.log",
+  "summary": "outputs/stingray_pds/SYNTH_QPO_X-ray/qpo_summary.json",
+  "ok": true
+}

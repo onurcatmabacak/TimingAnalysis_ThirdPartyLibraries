@@ -1,0 +1,8 @@
+{
+  "null_model": "auto",
+  "n_segments": 16,
+  "n_starts": 4,
+  "n_candidates": 5,
+  "f_min_hz": null,
+  "f_max_hz": null
+}

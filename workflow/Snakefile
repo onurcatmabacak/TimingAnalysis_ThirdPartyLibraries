@@ -1,0 +1,51 @@
+"""Optional Snakemake layer over the same runner.
+
+    snakemake -s workflow/Snakefile -n --config source=SYNTH_QPO_X-ray
+    snakemake -s workflow/Snakefile --cores 2 --config source=SYNTH_QPO_X-ray
+
+It is a dependency graph, not a second implementation: every rule shells out to
+pipeline/prepare_inputs.py or pipeline/run_tools.py.
+"""
+
+configfile: "configs/workflow.yaml"
+
+SOURCE = config.get("source", "SYNTH_QPO_X-ray")
+TOOLS = config.get("tools", ["pds_lorentz", "stingray_pds", "astropy_lsp", "gp_celerite"])
+
+rule all:
+    input:
+        expand("outputs/{tool}/{source}/qpo_summary.json", tool=TOOLS, source=SOURCE),
+        "outputs/comparison/{source}/comparison.json".format(source=SOURCE),
+        "outputs/report/{source}/report.html".format(source=SOURCE),
+
+rule prepare:
+    output:
+        "work/prepared/{source}/product.json",
+    shell:
+        "python pipeline/prepare_inputs.py --source {wildcards.source} --force"
+
+rule run_tool:
+    input:
+        "work/prepared/{source}/product.json",
+    output:
+        "outputs/{tool}/{source}/qpo_summary.json",
+    shell:
+        "python pipeline/run_tools.py --source {wildcards.source} "
+        "--tools {wildcards.tool} --timeout 3600"
+
+rule compare:
+    input:
+        "work/prepared/{source}/product.json",
+        expand("outputs/{tool}/{source}/qpo_summary.json", tool=TOOLS, source=SOURCE),
+    output:
+        "outputs/comparison/{source}/comparison.json",
+    shell:
+        "python pipeline/compare_qpo_tools.py --source {wildcards.source}"
+
+rule report:
+    input:
+        "outputs/comparison/{source}/comparison.json",
+    output:
+        "outputs/report/{source}/report.html",
+    shell:
+        "python pipeline/make_report.py --source {wildcards.source}"

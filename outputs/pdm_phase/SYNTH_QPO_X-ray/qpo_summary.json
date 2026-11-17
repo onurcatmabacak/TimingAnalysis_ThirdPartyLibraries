@@ -1,0 +1,108 @@
+{
+  "artifacts": {
+    "figure": "periodogram.png",
+    "pdm": "pdm.csv"
+  },
+  "config": {
+    "_out": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/pdm_phase/SYNTH_QPO_X-ray",
+    "f_max_hz": null,
+    "f_min_hz": null,
+    "figure": true,
+    "max_points": 30000,
+    "n_bins": 10,
+    "n_bootstrap": 50,
+    "n_frequencies": 2000,
+    "seed": 42
+  },
+  "environment": {
+    "host": "onur-Aspire-VN7-792G",
+    "numpy": "1.26.4",
+    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "method": {
+    "frequency_grid": {
+      "f_max_hz": 4.99999999998181,
+      "f_min_hz": 5.000025000125e-05,
+      "n": 2000
+    },
+    "n_bins": 10,
+    "name": "Phase Dispersion Minimization (Stellingwerf 1978)",
+    "significance": "bootstrap (shuffle) FAP"
+  },
+  "model": {
+    "alternative": {
+      "name": "periodic profile"
+    },
+    "comparison": {
+      "delta_bic": null,
+      "fap": 0.058823529411764705
+    },
+    "null": {
+      "name": "no phase coherence"
+    }
+  },
+  "performance": {
+    "cpu_time_s": 63.7839,
+    "intra_object_parallel": false,
+    "max_rss_mb": 152.4,
+    "threads": 4,
+    "wall_time_s": 63.4932
+  },
+  "qpo": {
+    "best": {
+      "delta_bic": null,
+      "detected": false,
+      "frequency_err_hz": null,
+      "frequency_hz": 3.5340762970342303,
+      "log10_fap": -1.2304489213782739,
+      "period_s": 0.2829593692810742,
+      "power": -0.9992562758166683,
+      "quality_factor": null,
+      "rms_fraction": null,
+      "significance_method": "shuffle bootstrap",
+      "significance_sigma": 1.88950996033343
+    },
+    "candidates": [
+      {
+        "frequency_hz": 3.5340762970342303,
+        "theta": 0.9992562758166683
+      }
+    ],
+    "detected": false,
+    "n_candidates": 1
+  },
+  "schema_version": "1.0",
+  "source": {
+    "band": "X-ray",
+    "barycentric": false,
+    "baseline_s": 19999.9,
+    "class": "bh_lmxb",
+    "duration_s": 19999.9,
+    "energy_range_kev": null,
+    "expected_qpo_hz": null,
+    "gap_fraction": 0.0,
+    "instrument": "synthetic",
+    "key": "SYNTH_QPO_X-ray",
+    "n_points": 200000,
+    "name": "SYNTH_QPO_X-ray",
+    "obs_id": null,
+    "reference": "pipeline/simulate.py",
+    "regular_sampling": true,
+    "sampling_s": 0.1000000000003638,
+    "subclass": null
+  },
+  "tool": {
+    "family": "periodogram",
+    "licence": "BSD-3-Clause (this repository)",
+    "name": "pdm_phase",
+    "source_url": "local reference implementation (Stellingwerf 1978)",
+    "status": "reference",
+    "third_party": false,
+    "version": "1.0"
+  },
+  "warnings": [
+    "PDM decimated by 7 for speed",
+    "PDM decimated by 7 for speed"
+  ]
+}

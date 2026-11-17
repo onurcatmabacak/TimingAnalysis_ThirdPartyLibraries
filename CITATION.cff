@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+message: "If you use this repository, cite it and the third-party tools it orchestrates."
+type: software
+title: "TimingAnalysis_ThirdPartyLibraries: a QPO timing tool matrix and comparison pipeline"
+abstract: >-
+  A source-keyed framework for quasi-periodic oscillation searches across radio,
+  infrared, optical, ultraviolet, X-ray and gamma-ray light curves. It ingests
+  raw FITS products, plans valid methods, runs multiple independent tools,
+  compares their frequencies and evidence, calibrates them with injection and
+  pure-noise controls, and renders an auditable report.
+authors:
+  - family-names: Catmabacak
+    given-names: Onur
+version: 0.1.0
+date-released: 2026-11-17
+license: BSD-3-Clause
+repository-code: "https://github.com/onurcatmabacak/TimingAnalysis_ThirdPartyLibraries"
+keywords:
+  - quasi-periodic oscillations
+  - X-ray timing
+  - time series analysis
+  - astronomy
+  - reproducibility
+references:
+  - type: software
+    title: "Stingray: A Modern Python Library for Spectral Timing"
+    authors:
+      - family-names: Huppenkothen
+    year: 2019
+    notes: "MIT; https://github.com/StingraySoftware/stingray"
+  - type: software
+    title: "HENDRICS: High ENergy Data Reduction Interface from the Command Shell"
+    year: 2018
+    notes: "BSD-3; https://github.com/StingraySoftware/HENDRICS"
+  - type: software
+    title: "celerite2: Fast and scalable Gaussian Processes in 1D"
+    year: 2020
+    notes: "MIT; https://github.com/exoplanet-dev/celerite2"
+  - type: software
+    title: "dynesty: A Dynamic Nested Sampling Package for Estimating Bayesian Posteriors and Evidences"
+    year: 2020
+    notes: "MIT; https://github.com/joshspeagle/dynesty"

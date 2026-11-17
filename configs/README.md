@@ -1,0 +1,15 @@
+# Configs
+
+One directory per tool, with `default.json`.  Keys use units in their names:
+
+| key | meaning |
+|---|---|
+| `f_min_hz`, `f_max_hz` | search band; `null` uses the data's natural band |
+| `n_segments` | number of averaged PDS segments |
+| `n_bootstrap` | Monte Carlo / bootstrap realisations (0 disables) |
+| `n_frequencies` | periodogram grid size |
+| `null_model` | `auto`, `powerlaw`, `bent` |
+| `max_points` | contiguous segment length for O(N²) methods |
+
+A config is passed with `--config configs/<tool>/default.json`.  Missing keys
+fall back to the defaults in the adapter.

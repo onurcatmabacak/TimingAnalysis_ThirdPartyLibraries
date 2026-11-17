@@ -1,0 +1,107 @@
+{
+  "artifacts": {
+    "figure": "wavelet_map.png",
+    "global_spectrum": "wavelet_global.csv",
+    "map": "wavelet_map.npz"
+  },
+  "config": {
+    "_out": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/wavelet_morlet/SYNTH_QPO_X-ray",
+    "f_max_hz": null,
+    "f_min_hz": null,
+    "figure": true,
+    "max_mc_points": 20000,
+    "n_bootstrap": 50,
+    "n_frequencies": 60,
+    "seed": 42,
+    "wavelet": "cmor1.5-1.0"
+  },
+  "environment": {
+    "host": "onur-Aspire-VN7-792G",
+    "numpy": "1.26.4",
+    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "method": {
+    "frequency_grid": {
+      "f_max_hz": 4.99999999998181,
+      "f_min_hz": 0.00040000200001,
+      "n": 60
+    },
+    "name": "Morlet continuous wavelet transform (PyWavelets)",
+    "null_model": "smooth_psd",
+    "significance": "Monte Carlo against a smooth-PSD null (peak excluded from the fit)",
+    "wavelet": "cmor1.5-1.0"
+  },
+  "model": {
+    "alternative": {
+      "name": "wavelet-localised oscillation"
+    },
+    "comparison": {
+      "delta_bic": null,
+      "fap": 1.0
+    },
+    "null": {
+      "name": "stationary noise (phase-randomised)"
+    }
+  },
+  "performance": {
+    "cpu_time_s": 36.634,
+    "intra_object_parallel": false,
+    "max_rss_mb": 1682.0,
+    "threads": 2,
+    "wall_time_s": 36.4828
+  },
+  "qpo": {
+    "best": {
+      "delta_bic": null,
+      "detected": false,
+      "frequency_err_hz": null,
+      "frequency_hz": 1.6326616537962664,
+      "log10_fap": 0.0,
+      "period_s": 0.6124967764599598,
+      "power": 55.26723665946834,
+      "quality_factor": null,
+      "rms_fraction": null,
+      "significance_method": "Monte Carlo (phase randomisation)",
+      "significance_sigma": 0.0
+    },
+    "candidates": [
+      {
+        "frequency_hz": 1.6326616537962664,
+        "power": 55.26723665946834
+      }
+    ],
+    "detected": false,
+    "n_candidates": 1
+  },
+  "schema_version": "1.0",
+  "source": {
+    "band": "X-ray",
+    "barycentric": false,
+    "baseline_s": 19999.9,
+    "class": "bh_lmxb",
+    "duration_s": 19999.9,
+    "energy_range_kev": null,
+    "expected_qpo_hz": null,
+    "gap_fraction": 0.0,
+    "instrument": "synthetic",
+    "key": "SYNTH_QPO_X-ray",
+    "n_points": 200000,
+    "name": "SYNTH_QPO_X-ray",
+    "obs_id": null,
+    "reference": "pipeline/simulate.py",
+    "regular_sampling": true,
+    "sampling_s": 0.1000000000003638,
+    "subclass": null
+  },
+  "tool": {
+    "family": "wavelet",
+    "licence": "MIT (PyWavelets)",
+    "name": "wavelet_morlet",
+    "source_url": "https://pywavelets.readthedocs.io",
+    "status": "local",
+    "third_party": true,
+    "version": "1.10.0"
+  },
+  "warnings": []
+}

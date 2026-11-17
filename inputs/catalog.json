@@ -1,0 +1,292 @@
+{
+  "schema_version": "1.0",
+  "description": "Curated public QPO sources across wavebands and compact-object classes. This is a starting catalogue of archive queries, not a claim that every entry has a confirmed QPO. Set 'verified' after a product has been downloaded and ingested.",
+  "archives": {
+    "heasarc": "https://heasarc.gsfc.nasa.gov/ (XMM-Newton, NICER, NuSTAR, RXTE, Swift, MAXI, Chandra)",
+    "mast": "https://mast.stsci.edu/ (TESS, Kepler, HST)",
+    "fssc": "https://fermi.gsfc.nasa.gov/ssc/data/access/lat/ (Fermi-LAT light curves)",
+    "hxmt": "http://archive.hxmt.cn/ (Insight-HXMT)",
+    "issdc": "https://www.issdc.gov.in/ (AstroSat)",
+    "alma": "https://almascience.nrao.edu/ (ALMA)",
+    "nrao": "https://data.nrao.edu/ (VLA, GBT)",
+    "aavso": "https://www.aavso.org/ (optical light curves)",
+    "zenodo": "https://zenodo.org/ (curated reproduction packages)"
+  },
+  "sources": [
+    {
+      "name": "RE J1034+396", "class": "agn", "subclass": "NLS1", "band": "X-ray",
+      "instrument": "XMM-Newton EPIC-pn", "archive": "heasarc",
+      "download": {"provider": "heasarc", "table": "xmmmaster", "name": "RE J1034+396"},
+      "qpo": {"frequency_hz": 0.00027, "scale": "mHz", "status": "detected",
+              "reference": "Gierlinski et al. 2008, Nature 455, 369"},
+      "why": "The canonical AGN X-ray QPO: a ~1 h quasi-periodicity in a narrow-line Seyfert 1.",
+      "ingest": {"kind": "events", "energy_min_kev": 0.3, "energy_max_kev": 10.0, "bin_time_s": 100.0},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "1ES 1927+654", "class": "agn", "subclass": "changing-look Seyfert", "band": "X-ray",
+      "instrument": "XMM-Newton / NICER", "archive": "heasarc",
+      "download": {"provider": "heasarc", "table": "xmmmaster", "name": "1ES 1927+654"},
+      "qpo": {"frequency_hz": 0.00012, "scale": "mHz", "status": "detected",
+              "reference": "Masterson et al. 2024/2025 (mHz QPO persistence)"},
+      "why": "A rare AGN with a persistent mHz QPO and repeated X-ray flares.",
+      "ingest": {"kind": "events", "energy_min_kev": 0.3, "energy_max_kev": 10.0, "bin_time_s": 50.0},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "1H 0707-495", "class": "agn", "subclass": "NLS1", "band": "X-ray",
+      "instrument": "XMM-Newton EPIC-pn", "archive": "heasarc",
+      "download": {"provider": "heasarc", "table": "xmmmaster", "name": "1H 0707-495"},
+      "qpo": {"frequency_hz": null, "range_hz": [1e-4, 1e-3], "scale": "sub-mHz", "status": "tentative",
+              "reference": "Possible QPO reported in long XMM-Newton exposures"},
+      "why": "Bright, highly variable NLS1; a testbed for red-noise vs QPO systematics.",
+      "ingest": {"kind": "events", "bin_time_s": 100.0},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "MCG-6-30-15", "class": "agn", "subclass": "Seyfert 1", "band": "X-ray",
+      "instrument": "XMM-Newton EPIC-pn", "archive": "heasarc",
+      "download": {"provider": "heasarc", "table": "xmmmaster", "name": "MCG-6-30-15"},
+      "qpo": {"frequency_hz": null, "range_hz": [1e-4, 1e-3], "scale": "sub-mHz", "status": "tentative"},
+      "why": "Strong soft excess and relativistic reflection; red-noise dominated.",
+      "ingest": {"kind": "events", "bin_time_s": 100.0},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "NGC 4051", "class": "agn", "subclass": "NLS1", "band": "X-ray",
+      "instrument": "XMM-Newton EPIC-pn", "archive": "heasarc",
+      "download": {"provider": "heasarc", "table": "xmmmaster", "name": "NGC 4051"},
+      "qpo": {"frequency_hz": null, "range_hz": [1e-4, 1e-3], "scale": "sub-mHz", "status": "tentative"},
+      "why": "Classic steep-spectrum AGN variability; useful as a red-noise null.",
+      "ingest": {"kind": "events", "bin_time_s": 100.0},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "IRAS 13224-3809", "class": "agn", "subclass": "NLS1", "band": "X-ray",
+      "instrument": "XMM-Newton EPIC-pn", "archive": "heasarc",
+      "download": {"provider": "heasarc", "table": "xmmmaster", "name": "IRAS 13224-3809"},
+      "qpo": {"frequency_hz": null, "range_hz": [1e-4, 1e-3], "scale": "sub-mHz", "status": "tentative"},
+      "why": "Extreme X-ray variability, strong relativistic reflection.",
+      "ingest": {"kind": "events", "bin_time_s": 50.0},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "Mrk 766", "class": "agn", "subclass": "NLS1", "band": "X-ray",
+      "instrument": "XMM-Newton EPIC-pn", "archive": "heasarc",
+      "download": {"provider": "heasarc", "table": "xmmmaster", "name": "Mrk 766"},
+      "qpo": {"frequency_hz": null, "range_hz": [1e-4, 1e-3], "scale": "sub-mHz", "status": "tentative"},
+      "why": "Historically important QPO significance debate (Vaughan & Uttley).",
+      "ingest": {"kind": "events", "bin_time_s": 100.0},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "NGC 1365", "class": "agn", "subclass": "Seyfert 1.8", "band": "X-ray",
+      "instrument": "XMM-Newton EPIC-pn", "archive": "heasarc",
+      "download": {"provider": "heasarc", "table": "xmmmaster", "name": "NGC 1365"},
+      "qpo": {"frequency_hz": null, "range_hz": [1e-4, 1e-2], "scale": "mHz", "status": "tentative",
+              "reference": "2024 high-frequency QPO report"},
+      "why": "A recent high-frequency AGN QPO candidate; tests short-timescale sensitivity.",
+      "ingest": {"kind": "events", "bin_time_s": 10.0},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "OJ 287", "class": "agn", "subclass": "blazar", "band": "optical",
+      "instrument": "ground-based / TESS", "archive": "aavso",
+      "download": {"provider": "mast_tess", "target": "OJ 287"},
+      "qpo": {"frequency_hz": 3.7e-8, "period_days": 314, "scale": "months", "status": "tentative",
+              "reference": "~314 d gamma-ray QPO reported; optical/radio long-term periodicity debated"},
+      "why": "Flagship long-baseline blazar periodicity; ideal for LSP/WWZ/GP.",
+      "ingest": {"kind": "lightcurve", "bin_time_s": 86400.0},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "S5 0716+714", "class": "agn", "subclass": "blazar", "band": "optical",
+      "instrument": "ground-based / TESS", "archive": "aavso",
+      "download": {"provider": "mast_tess", "target": "S5 0716+714"},
+      "qpo": {"frequency_hz": 2.7e-7, "period_days": 43, "scale": "days", "status": "tentative"},
+      "why": "Repeated intraday/43 d optical QPO claims; high-cadence TESS data.",
+      "ingest": {"kind": "lightcurve", "bin_time_s": 120.0},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "3C 454.3", "class": "agn", "subclass": "FSRQ", "band": "gamma-ray",
+      "instrument": "Fermi-LAT", "archive": "fssc",
+      "download": {"provider": "fssc", "name": "3C 454.3"},
+      "qpo": {"frequency_hz": null, "scale": "days", "status": "tentative"},
+      "why": "Bright, well-sampled Fermi light curve; multi-band QPO claims.",
+      "ingest": {"kind": "lightcurve", "bin_time_s": 86400.0},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "BL Lacertae", "class": "agn", "subclass": "blazar", "band": "radio",
+      "instrument": "OVRO / Metsahovi", "archive": "nrao",
+      "download": {"provider": "archive", "archive": "OVRO", "name": "BL Lac"},
+      "qpo": {"frequency_hz": null, "scale": "days", "status": "tentative"},
+      "why": "Decades of radio monitoring; tests uneven-sampling methods.",
+      "ingest": {"kind": "lightcurve", "bin_time_s": 86400.0},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "GRS 1915+105", "class": "bh_lmxb", "subclass": "microquasar", "band": "X-ray",
+      "instrument": "RXTE PCA / NICER", "archive": "heasarc",
+      "download": {"provider": "heasarc", "table": "xtemaster", "name": "GRS 1915+105"},
+      "qpo": {"frequency_hz": null, "range_hz": [0.5, 6.0], "scale": "Hz", "status": "detected",
+              "reference": "Type-C QPOs throughout the RXTE era"},
+      "why": "The richest X-ray QPO laboratory: type-A/B/C states and phase-resolved studies.",
+      "ingest": {"kind": "events", "energy_min_kev": 2.0, "energy_max_kev": 20.0, "bin_time_s": 0.125},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "Cyg X-1", "class": "bh_lmxb", "subclass": "HMXB", "band": "X-ray",
+      "instrument": "NICER", "archive": "heasarc",
+      "download": {"provider": "heasarc", "table": "nicermastr", "name": "Cyg X-1"},
+      "qpo": {"frequency_hz": null, "range_hz": [0.1, 10.0], "scale": "Hz", "status": "tentative"},
+      "why": "Persistent black-hole binary; low-frequency QPO and hard-state timing.",
+      "ingest": {"kind": "events", "energy_min_kev": 0.5, "energy_max_kev": 10.0, "bin_time_s": 0.05},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "MAXI J1820+070", "class": "bh_lmxb", "subclass": "transient", "band": "X-ray",
+      "instrument": "NICER", "archive": "heasarc",
+      "download": {"provider": "heasarc", "table": "nicermastr", "name": "MAXI J1820+070"},
+      "qpo": {"frequency_hz": null, "range_hz": [0.1, 20.0], "scale": "Hz", "status": "detected",
+              "reference": "NICER 2018 outburst; type-C QPOs"},
+      "why": "Bright, well-sampled NICER event lists; excellent for Fourier and phase-resolved tests.",
+      "ingest": {"kind": "events", "energy_min_kev": 0.5, "energy_max_kev": 10.0, "bin_time_s": 0.05},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "MAXI J1535-571", "class": "bh_lmxb", "subclass": "transient", "band": "X-ray",
+      "instrument": "NICER / Insight-HXMT", "archive": "heasarc",
+      "download": {"provider": "heasarc", "table": "nicermastr", "name": "MAXI J1535-571"},
+      "qpo": {"frequency_hz": null, "range_hz": [0.5, 10.0], "scale": "Hz", "status": "detected"},
+      "why": "Type-C QPO and spectral-state evolution.",
+      "ingest": {"kind": "events", "bin_time_s": 0.1},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "Swift J1727.8-1613", "class": "bh_lmxb", "subclass": "transient", "band": "X-ray",
+      "instrument": "NICER / Insight-HXMT", "archive": "heasarc",
+      "download": {"provider": "heasarc", "table": "nicermastr", "name": "Swift J1727.8-1613"},
+      "qpo": {"frequency_hz": null, "range_hz": [0.1, 10.0], "scale": "Hz", "status": "detected",
+              "reference": "2023-2024 outburst QPO studies"},
+      "why": "Recent bright transient with public NICER data and QPO reports.",
+      "ingest": {"kind": "events", "bin_time_s": 0.05},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "GX 339-4", "class": "bh_lmxb", "subclass": "transient", "band": "X-ray",
+      "instrument": "RXTE PCA / NICER", "archive": "heasarc",
+      "download": {"provider": "heasarc", "table": "xtemaster", "name": "GX 339-4"},
+      "qpo": {"frequency_hz": null, "range_hz": [0.1, 10.0], "scale": "Hz", "status": "detected"},
+      "why": "Long RXTE baseline; state-dependent QPOs.",
+      "ingest": {"kind": "events", "bin_time_s": 0.125},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "H 1743-322", "class": "bh_lmxb", "subclass": "transient", "band": "X-ray",
+      "instrument": "RXTE PCA", "archive": "heasarc",
+      "download": {"provider": "heasarc", "table": "xtemaster", "name": "H 1743-322"},
+      "qpo": {"frequency_hz": null, "range_hz": [0.1, 10.0], "scale": "Hz", "status": "detected"},
+      "why": "Classic type-B/C QPO phenomenology.",
+      "ingest": {"kind": "events", "bin_time_s": 0.125},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "Sco X-1", "class": "ns_lmxb", "subclass": "Z-source", "band": "X-ray",
+      "instrument": "RXTE PCA", "archive": "heasarc",
+      "download": {"provider": "heasarc", "table": "xtemaster", "name": "Sco X-1"},
+      "qpo": {"frequency_hz": 6.0, "range_hz": [5.0, 7.0], "scale": "Hz", "status": "detected",
+              "reference": "Normal-branch QPO; kHz QPOs also reported"},
+      "why": "Prototype neutron-star Z-source with a 6 Hz normal-branch QPO.",
+      "ingest": {"kind": "events", "energy_min_kev": 2.0, "energy_max_kev": 30.0, "bin_time_s": 0.0625},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "4U 0614+09", "class": "ns_lmxb", "subclass": "atoll", "band": "X-ray",
+      "instrument": "NICER", "archive": "heasarc",
+      "download": {"provider": "heasarc", "table": "nicermastr", "name": "4U 0614+09"},
+      "qpo": {"frequency_hz": null, "range_hz": [500.0, 800.0], "scale": "kHz", "status": "detected",
+              "reference": "NICER kilohertz QPO detection"},
+      "why": "High-frequency QPO requiring fine time bins; tests Nyquist handling.",
+      "ingest": {"kind": "events", "energy_min_kev": 0.5, "energy_max_kev": 10.0, "bin_time_s": 0.0005},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "4U 1728-34", "class": "ns_lmxb", "subclass": "atoll", "band": "X-ray",
+      "instrument": "RXTE PCA", "archive": "heasarc",
+      "download": {"provider": "heasarc", "table": "xtemaster", "name": "4U 1728-34"},
+      "qpo": {"frequency_hz": null, "range_hz": [600.0, 1100.0], "scale": "kHz", "status": "detected"},
+      "why": "Classic kHz QPO source; twin-peak QPOs.",
+      "ingest": {"kind": "events", "bin_time_s": 0.00025},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "SAX J1808.4-3658", "class": "ns_lmxb", "subclass": "AMXP", "band": "X-ray",
+      "instrument": "RXTE PCA / NICER", "archive": "heasarc",
+      "download": {"provider": "heasarc", "table": "xtemaster", "name": "SAX J1808.4-3658"},
+      "qpo": {"frequency_hz": 401.0, "range_hz": [400.0, 700.0], "scale": "Hz", "status": "detected",
+              "reference": "401 Hz accretion-powered pulsar; kHz QPO"},
+      "why": "Coherent pulsation plus QPO; tests pulse-removal and timing.",
+      "ingest": {"kind": "events", "bin_time_s": 0.00025},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "Vela X-1", "class": "hmxb", "subclass": "wind-fed pulsar", "band": "X-ray",
+      "instrument": "XMM-Newton / NuSTAR", "archive": "heasarc",
+      "download": {"provider": "heasarc", "table": "xmmmaster", "name": "Vela X-1"},
+      "qpo": {"frequency_hz": null, "range_hz": [0.001, 0.1], "scale": "mHz", "status": "tentative"},
+      "why": "Wind accretion variability and low-frequency QPOs.",
+      "ingest": {"kind": "events", "bin_time_s": 1.0},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "M82 X-1", "class": "ulx", "subclass": "intermediate-mass BH candidate", "band": "X-ray",
+      "instrument": "XMM-Newton / NuSTAR", "archive": "heasarc",
+      "download": {"provider": "heasarc", "table": "xmmmaster", "name": "M82 X-1"},
+      "qpo": {"frequency_hz": 0.054, "range_hz": [0.05, 0.17], "scale": "mHz", "status": "detected",
+              "reference": "3:2 QPO pair reported"},
+      "why": "The best ULX QPO case; tests low-frequency Fourier analysis.",
+      "ingest": {"kind": "events", "bin_time_s": 10.0},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "NGC 5408 X-1", "class": "ulx", "subclass": "ULX", "band": "X-ray",
+      "instrument": "XMM-Newton EPIC-pn", "archive": "heasarc",
+      "download": {"provider": "heasarc", "table": "xmmmaster", "name": "NGC 5408 X-1"},
+      "qpo": {"frequency_hz": 0.01, "scale": "mHz", "status": "tentative",
+              "reference": "~10 mHz QPO reported"},
+      "why": "Long XMM exposures; low-frequency QPO candidate.",
+      "ingest": {"kind": "events", "bin_time_s": 20.0},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "NGC 1313 X-1", "class": "ulx", "subclass": "ULX", "band": "X-ray",
+      "instrument": "XMM-Newton EPIC-pn", "archive": "heasarc",
+      "download": {"provider": "heasarc", "table": "xmmmaster", "name": "NGC 1313 X-1"},
+      "qpo": {"frequency_hz": null, "range_hz": [0.001, 0.1], "scale": "mHz", "status": "tentative"},
+      "why": "ULX variability and QPO claims; tests red-noise control.",
+      "ingest": {"kind": "events", "bin_time_s": 20.0},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "ESO 243-49 HLX-1", "class": "hlx", "subclass": "hyper-luminous X-ray source", "band": "X-ray",
+      "instrument": "XMM-Newton / Swift", "archive": "heasarc",
+      "download": {"provider": "heasarc", "table": "xmmmaster", "name": "ESO 243-49 HLX-1"},
+      "qpo": {"frequency_hz": null, "scale": "mHz", "status": "unknown"},
+      "why": "The archetypal HLX; sparse, low-count data stress the significance machinery.",
+      "ingest": {"kind": "events", "bin_time_s": 100.0},
+      "verified": false, "status": "catalogued"
+    },
+    {
+      "name": "GRB 220711B", "class": "grb", "subclass": "long GRB afterglow", "band": "X-ray",
+      "instrument": "Swift XRT / NICER", "archive": "heasarc",
+      "download": {"provider": "heasarc", "table": "swiftxrt", "name": "GRB 220711B"},
+      "qpo": {"frequency_hz": 0.02, "period_s": 50.0, "scale": "s", "status": "tentative",
+              "reference": "50 s QPO reported in the early X-ray afterglow"},
+      "why": "Short-lived QPO in a transient afterglow; tests time-localised methods.",
+      "ingest": {"kind": "lightcurve", "bin_time_s": 1.0},
+      "verified": false, "status": "catalogued"
+    }
+  ]
+}

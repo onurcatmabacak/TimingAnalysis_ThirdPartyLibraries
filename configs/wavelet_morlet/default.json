@@ -1,0 +1,10 @@
+{
+  "wavelet": "cmor1.5-1.0",
+  "n_frequencies": 60,
+  "n_bootstrap": 50,
+  "max_mc_points": 20000,
+  "seed": 42,
+  "figure": true,
+  "f_min_hz": null,
+  "f_max_hz": null
+}

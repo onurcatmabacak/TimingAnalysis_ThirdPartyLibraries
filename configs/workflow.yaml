@@ -1,0 +1,6 @@
+source: SYNTH_QPO_X-ray
+tools:
+  - pds_lorentz
+  - stingray_pds
+  - astropy_lsp
+  - gp_celerite

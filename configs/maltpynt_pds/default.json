@@ -1,0 +1,8 @@
+{
+  "energy_range_kev": [
+    3,
+    79
+  ],
+  "segment_size_s": 256,
+  "nproc": 4
+}

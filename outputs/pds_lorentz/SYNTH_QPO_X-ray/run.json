@@ -1,0 +1,19 @@
+{
+  "tool": "pds_lorentz",
+  "source": "SYNTH_QPO_X-ray",
+  "runner": "python -m Tools.pds_lorentz.run",
+  "status": "reference",
+  "licence": "BSD-3-Clause (this repository)",
+  "started": 1794931503.6383018,
+  "output": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/pds_lorentz/SYNTH_QPO_X-ray",
+  "input": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/work/prepared/SYNTH_QPO_X-ray/lightcurve.fits",
+  "input_sha256": "86c1dc3366ef6af17cfb9f9e97a8c7744c15383e58cebb052b9137ea689f5297",
+  "command": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/.venv/bin/python -m Tools.pds_lorentz.run --lc /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/work/prepared/SYNTH_QPO_X-ray/lightcurve.fits --product /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/work/prepared/SYNTH_QPO_X-ray/product.json --out /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/pds_lorentz/SYNTH_QPO_X-ray --config /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/configs/pds_lorentz/default.json",
+  "kind": "local",
+  "exit_code": 0,
+  "finished": 1794931508.6904397,
+  "wall_time_s": 5.05,
+  "log": "work/logs/SYNTH_QPO_X-ray/pds_lorentz.log",
+  "summary": "outputs/pds_lorentz/SYNTH_QPO_X-ray/qpo_summary.json",
+  "ok": true
+}

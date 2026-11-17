@@ -1,0 +1,76 @@
+.PHONY: help venv plan prepare smoke tools compare score report test validate audit catalog demo control clean
+
+help:
+	@echo "make venv       - create .venv and install requirements"
+	@echo "make demo       - simulate a QPO, run the planner's choice, compare and report"
+	@echo "make control    - pure-noise control: no QPO should reach consensus"
+	@echo "make plan       - plan the demo source"
+	@echo "make tools      - run all compatible local tools on the demo source"
+	@echo "make compare    - cross-tool comparison and consensus"
+	@echo "make score      - injection-recovery score (synthetic only)"
+	@echo "make report     - HTML/Markdown report"
+	@echo "make validate   - JSON-schema validation of every tool result"
+	@echo "make audit      - repository layout and data-hygiene audit"
+	@echo "make catalog    - SHA-256 catalogue of outputs"
+	@echo "make test       - pytest"
+
+DEMO = SYNTH_QPO_X-ray
+
+venv:
+	uv venv .venv
+	uv pip install --python .venv/bin/python -r requirements.txt -r requirements-host.txt -r requirements-dev.txt
+
+plan:
+	.venv/bin/python pipeline/plan_analysis.py --source $(DEMO)
+
+prepare:
+	.venv/bin/python pipeline/prepare_inputs.py --source $(DEMO) --force
+
+demo:
+	.venv/bin/python pipeline/simulate.py --key $(DEMO) --duration 20000 --dt 0.1 \
+		--qpo-freq 1.5 --qpo-rms 0.15 --qpo-q 8 --red-rms 0.0 --seed 7
+	.venv/bin/python pipeline/prepare_inputs.py --source $(DEMO) --force
+	.venv/bin/python pipeline/run_tools.py --source $(DEMO) --auto --jobs 2
+	.venv/bin/python pipeline/collect_results.py
+	.venv/bin/python pipeline/compare_qpo_tools.py --source $(DEMO)
+	.venv/bin/python pipeline/score_fits.py --source $(DEMO)
+	.venv/bin/python pipeline/make_report.py --source $(DEMO)
+	.venv/bin/python pipeline/validate_outputs.py
+
+control:
+	.venv/bin/python pipeline/simulate.py --key SYNTH_NOQPO-X-ray --duration 20000 --dt 0.1 \
+		--qpo-rms 0.0 --red-rms 0.0 --seed 11
+	.venv/bin/python pipeline/prepare_inputs.py --source SYNTH_NOQPO-X-ray --force
+	.venv/bin/python pipeline/run_tools.py --source SYNTH_NOQPO-X-ray \
+		--tools pds_lorentz,stingray_pds,astropy_lsp,gp_celerite --jobs 2
+	.venv/bin/python pipeline/compare_qpo_tools.py --source SYNTH_NOQPO-X-ray
+	.venv/bin/python pipeline/make_report.py --source SYNTH_NOQPO-X-ray
+
+tools:
+	.venv/bin/python pipeline/run_tools.py --source $(DEMO) --auto --jobs 2
+
+compare:
+	.venv/bin/python pipeline/compare_qpo_tools.py --source $(DEMO)
+
+score:
+	.venv/bin/python pipeline/score_fits.py --source $(DEMO)
+
+report:
+	.venv/bin/python pipeline/make_report.py --source $(DEMO)
+
+test:
+	.venv/bin/python -m pytest -q
+
+validate:
+	.venv/bin/python pipeline/validate_outputs.py
+
+audit:
+	.venv/bin/python pipeline/audit_repo.py
+
+catalog:
+	.venv/bin/python pipeline/build_output_manifest.py
+
+smoke: audit validate test
+
+clean:
+	rm -rf work outputs/report outputs/comparison outputs/scores

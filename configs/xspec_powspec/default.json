@@ -1,0 +1,8 @@
+{
+  "segment_size_s": 256,
+  "norm": "frac",
+  "energy_range_kev": [
+    0.5,
+    10
+  ]
+}

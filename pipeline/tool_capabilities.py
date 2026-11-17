@@ -1,0 +1,85 @@
+"""Thread/long-run capabilities for every registered tool.
+
+The values are *declared capabilities*, not promises.  They are used by the
+scheduler to decide which jobs run serially with a full thread budget and which
+can run concurrently, and by the report to label whether a wall time reflects
+intra-object parallelisation.
+"""
+from __future__ import annotations
+
+THREADS = {
+    "pds_lorentz": 4,
+    "stingray_pds": 4,          # multiprocessing over Bartlett segments
+    "stingray_dynamical": 1,
+    "hendrics_pds": 4,          # MPI/multiprocessing over segments
+    "maltpynt_pds": 4,          # --nproc is batch; single-obs path is serial
+    "xspec_powspec": 4,         # parallel error/steppar/goodness
+    "astropy_lsp": 2,           # numpy/BLAS in the fast method
+    "pyastronomy_glsp": 1,
+    "wwz_libwwz": 4,            # joblib fan-out over tau
+    "wavelet_morlet": 2,
+    "pdm_phase": 4,
+    "gp_celerite": 2,
+    "bayes_lorentz": 4,
+    "emd_hht": 2,
+    "vmd_qpo": 1,
+    "qhx": 4,
+    "qpo_estimation": 4,
+    "bayespsd": 1,
+    "qpoml": 1,
+    "ghats": 1,
+    "pylcsim": 1,
+}
+
+LONG = {
+    "bayes_lorentz",       # nested sampling
+    "qpo_estimation",      # GP nested sampling
+    "bayespsd",            # MCMC
+    "xspec_powspec",       # large image
+    "hendrics_pds",        # HEASoft image
+    "maltpynt_pds",        # HEASoft + CALDB image
+}
+
+GPU = {"stingray_pds": "CUDA histogram path via numba (optional, large event lists)"}
+
+FULL_CAPABILITY = {
+    "pds_lorentz": "binned/averaged Leahy PDS; bent power-law null; multi-Lorentzian QPO",
+    "stingray_pds": "AveragedPowerspectrum, Leahy/frac normalisation, Bartlett segments, Lorentzian fit",
+    "stingray_dynamical": "time-frequency dynamical PDS with segment_size/sample_time control",
+    "hendrics_pds": "HENfspec/HENlcurve on event lists or light curves; MPI segment parallelisation",
+    "maltpynt_pds": "NuSTAR cross-PDS with dead-time treatment",
+    "xspec_powspec": "powspec + Lorentzian models in XSPEC; Delta chi-square",
+    "astropy_lsp": "fast/chi2 Lomb-Scargle, Baluev FAP, bootstrap, floating mean",
+    "pyastronomy_glsp": "GLS with ZK normalisation and analytic FAP",
+    "wwz_libwwz": "Foster WWZ, linear/octave frequency bands, parallel tau",
+    "wavelet_morlet": "Morlet CWT, red-noise Monte Carlo significance",
+    "pdm_phase": "PDM with bootstrap error and surrogate FAP",
+    "gp_celerite": "DRW vs DRW+QPO kernels, celerite2 marginal likelihood",
+    "bayes_lorentz": "dynesty evidence for null vs Lorentzian QPO",
+    "emd_hht": "EEMD + Hilbert transform instantaneous frequency",
+    "vmd_qpo": "VMD mode decomposition and centre-frequency tracking",
+    "qhx": "wavelet cross-correlation periodicity search (AGN)",
+    "qpo_estimation": "GP QPO search with nested-sampling evidence",
+    "bayespsd": "Bayesian PSD model comparison",
+    "qpoml": "ML classifier (research code)",
+    "ghats": "multi-mission PDS/QPO suite (external)",
+    "pylcsim": "PSD-based light-curve simulation for injection/recovery",
+}
+
+DEPENDENT_TOOLS = {"pylcsim"}
+
+
+def threads_for(tool: str) -> int:
+    return int(THREADS.get(tool, 1))
+
+
+def is_threaded(tool: str) -> bool:
+    return threads_for(tool) > 1
+
+
+def is_long(tool: str) -> bool:
+    return tool in LONG
+
+
+def full_capability(tool: str) -> str:
+    return FULL_CAPABILITY.get(tool, "declared capability not documented")

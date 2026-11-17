@@ -1,0 +1,158 @@
+"""Run one or more registered tools on a prepared source and record provenance.
+
+Usage::
+
+    python pipeline/run_tools.py --source SYNTH_QPO_X-ray --auto
+    python pipeline/run_tools.py --source REJ1034+396_X-ray --tools stingray_pds,astropy_lsp
+    python pipeline/run_tools.py --all --auto --jobs 2
+"""
+from __future__ import annotations
+
+import argparse
+import concurrent.futures as cf
+import json
+import os
+import shlex
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from pipeline import ingest, io_layout, plan_analysis, tool_capabilities
+from pipeline.tool_registry import BY_NAME, get
+
+
+def _command(tool, lc_path: Path, product_path: Path, out_dir: Path, config: Path | None):
+    entry = get(tool)
+    if entry.status in ("reference", "local"):
+        cmd = [sys.executable, "-m", f"Tools.{entry.name}.run",
+               "--lc", str(lc_path), "--product", str(product_path), "--out", str(out_dir)]
+        if config and config.exists():
+            cmd += ["--config", str(config)]
+        return cmd, "local"
+    if entry.status == "docker":
+        runner = io_layout.ROOT / entry.runner.lstrip("./")
+        if not runner.exists():
+            raise FileNotFoundError(f"docker runner missing: {runner}")
+        cmd = ["bash", str(runner), "--lc", str(lc_path), "--product", str(product_path),
+               "--out", str(out_dir)]
+        if config and config.exists():
+            cmd += ["--config", str(config)]
+        return cmd, "docker"
+    raise RuntimeError(f"{tool}: status {entry.status} cannot be executed unattended")
+
+
+def run_one(source_key: str, tool: str, *, force=False, dry_run=False, timeout=3600,
+            quiet=False) -> dict:
+    src = io_layout.load_source(source_key)
+    prod_dir = io_layout.prepared_dir(source_key)
+    lc_path = prod_dir / "lightcurve.fits"
+    product_path = prod_dir / "product.json"
+    if not lc_path.exists():
+        from pipeline.prepare_inputs import prepare
+        prepare(source_key, force=False, quiet=quiet)
+    out_dir = io_layout.ensure_output(source_key, tool, clean=force)
+    entry = get(tool)
+    cfg_path = io_layout.ROOT / entry.config if entry.config else None
+    record = {
+        "tool": tool, "source": source_key, "runner": entry.runner, "status": entry.status,
+        "licence": entry.licence, "started": time.time(), "output": str(out_dir),
+        "input": str(lc_path), "input_sha256": ingest._sha256(lc_path),
+    }
+    cmd, kind = _command(tool, lc_path, product_path, out_dir, cfg_path)
+    record["command"] = " ".join(shlex.quote(c) for c in cmd)
+    record["kind"] = kind
+    if dry_run:
+        record["dry_run"] = True
+        return record
+    log = io_layout.log_dir(source_key)
+    log.mkdir(parents=True, exist_ok=True)
+    log_path = log / f"{tool}.log"
+    env = os.environ.copy()
+    nthreads = tool_capabilities.threads_for(tool)
+    for var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+                "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+        env[var] = str(nthreads)
+    env["QPO_TOOL"] = tool
+    env["QPO_SOURCE"] = source_key
+    try:
+        with open(log_path, "w") as fh:
+            fh.write(f"# {' '.join(cmd)}\n")
+            fh.flush()
+            res = subprocess.run(cmd, stdout=fh, stderr=subprocess.STDOUT, env=env,
+                                 timeout=timeout, cwd=str(io_layout.ROOT))
+        record["exit_code"] = res.returncode
+    except subprocess.TimeoutExpired:
+        record["exit_code"] = -9
+        record["error"] = f"timeout after {timeout}s"
+    except Exception as exc:
+        record["exit_code"] = -1
+        record["error"] = f"{type(exc).__name__}: {exc}"
+    record["finished"] = time.time()
+    record["wall_time_s"] = round(record["finished"] - record["started"], 2)
+    record["log"] = str(log_path.relative_to(io_layout.ROOT))
+    summary = out_dir / "qpo_summary.json"
+    record["summary"] = str(summary.relative_to(io_layout.ROOT)) if summary.exists() else None
+    record["ok"] = bool(summary.exists() and record.get("exit_code", 1) == 0)
+    (out_dir / "run.json").write_text(json.dumps(record, indent=2) + "\n")
+    if not quiet:
+        flag = "ok" if record["ok"] else "FAIL"
+        print(f"[{flag}] {source_key} / {tool} ({record['wall_time_s']:.1f} s)")
+    return record
+
+
+def run_many(source_key: str, tools: list[str], *, jobs=1, force=False, dry_run=False,
+             timeout=3600, quiet=False) -> list[dict]:
+    if jobs <= 1:
+        return [run_one(source_key, t, force=force, dry_run=dry_run, timeout=timeout, quiet=quiet)
+                for t in tools]
+    with cf.ThreadPoolExecutor(max_workers=jobs) as pool:
+        futures = [pool.submit(run_one, source_key, t, force=force, dry_run=dry_run,
+                               timeout=timeout, quiet=quiet) for t in tools]
+        return [f.result() for f in futures]
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--source", action="append", default=None)
+    ap.add_argument("--all", action="store_true")
+    ap.add_argument("--tools", default=None, help="comma-separated tool names")
+    ap.add_argument("--auto", action="store_true", help="use the planner's recommendation")
+    ap.add_argument("--goal", default="auto", choices=("auto", "quick", "qpo", "all", "sensitivity"))
+    ap.add_argument("--include-expensive", action="store_true")
+    ap.add_argument("--jobs", type=int, default=1)
+    ap.add_argument("--timeout", type=int, default=3600)
+    ap.add_argument("--force", action="store_true")
+    ap.add_argument("--dry-run", action="store_true")
+    args = ap.parse_args()
+
+    keys = list(args.source or [])
+    if args.all:
+        keys += [s["key"] for s in io_layout.iter_sources()]
+    keys = list(dict.fromkeys(keys))
+    if not keys:
+        ap.error("pass --source KEY or --all")
+    records = []
+    for key in keys:
+        if args.tools:
+            tools = [t.strip() for t in args.tools.split(",") if t.strip()]
+        elif args.auto:
+            p = plan_analysis.plan(key, goal=args.goal, include_expensive=args.include_expensive)
+            tools = [c["tool"] for c in p["recommended"]]
+        else:
+            ap.error("pass --tools or --auto")
+        print(f"== {key}: {len(tools)} tools: {', '.join(tools)}")
+        records += run_many(key, tools, jobs=args.jobs, force=args.force,
+                            dry_run=args.dry_run, timeout=args.timeout)
+    manifest = io_layout.OUTPUT_ROOT / "run_manifest.json"
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    manifest.write_text(json.dumps(records, indent=2) + "\n")
+    n_ok = sum(1 for r in records if r.get("ok") or r.get("dry_run"))
+    print(f"\n{n_ok}/{len(records)} succeeded; manifest: {manifest.relative_to(io_layout.ROOT)}")
+    return 0 if n_ok == len(records) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

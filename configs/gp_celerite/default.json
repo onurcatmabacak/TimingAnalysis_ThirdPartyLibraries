@@ -1,0 +1,7 @@
+{
+  "max_points": 20000,
+  "seed": 42,
+  "f_min_hz": null,
+  "f_max_hz": null,
+  "figure": true
+}

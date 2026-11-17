@@ -1,0 +1,7 @@
+{
+  "segment_size_s": null,
+  "norm": "frac",
+  "nproc": 4,
+  "f_min_hz": null,
+  "f_max_hz": null
+}

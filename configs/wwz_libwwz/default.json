@@ -1,0 +1,10 @@
+{
+  "n_frequencies": 200,
+  "time_divisions": 60,
+  "decay_constant": 0.001,
+  "parallel": true,
+  "n_bootstrap": 0,
+  "f_min_hz": null,
+  "f_max_hz": null,
+  "figure": true
+}

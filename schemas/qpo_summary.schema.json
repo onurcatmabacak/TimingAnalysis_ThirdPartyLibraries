@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/onurcatmabacak/TimingAnalysis_ThirdPartyLibraries/schemas/qpo_summary.schema.json",
+  "title": "QPO tool result envelope",
+  "type": "object",
+  "required": ["schema_version", "source", "tool", "method", "qpo", "model", "performance", "warnings", "artifacts"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "source": {
+      "type": "object",
+      "required": ["key", "duration_s", "n_points", "sampling_s", "regular_sampling"],
+      "properties": {
+        "key": {"type": "string"},
+        "name": {"type": ["string", "null"]},
+        "class": {"type": ["string", "null"]},
+        "subclass": {"type": ["string", "null"]},
+        "band": {"type": ["string", "null"]},
+        "instrument": {"type": ["string", "null"]},
+        "obs_id": {"type": ["string", "null"]},
+        "energy_range_kev": {"type": ["array", "null"], "items": {"type": "number"}},
+        "duration_s": {"type": "number"},
+        "baseline_s": {"type": "number"},
+        "n_points": {"type": "integer"},
+        "sampling_s": {"type": "number"},
+        "regular_sampling": {"type": "boolean"},
+        "gap_fraction": {"type": ["number", "null"]},
+        "barycentric": {"type": "boolean"},
+        "reference": {"type": ["string", "null"]},
+        "expected_qpo_hz": {"type": ["number", "null"]}
+      }
+    },
+    "tool": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": {"type": "string"},
+        "version": {"type": ["string", "null"]},
+        "family": {"type": ["string", "null"]},
+        "licence": {"type": ["string", "null"]},
+        "source_url": {"type": ["string", "null"]},
+        "status": {"type": ["string", "null"]},
+        "third_party": {"type": "boolean"}
+      }
+    },
+    "method": {"type": "object", "properties": {"name": {"type": "string"}}},
+    "qpo": {
+      "type": "object",
+      "required": ["detected", "n_candidates", "best", "candidates"],
+      "properties": {
+        "detected": {"type": "boolean"},
+        "n_candidates": {"type": "integer"},
+        "best": {
+          "type": ["object", "null"],
+          "properties": {
+            "frequency_hz": {"type": ["number", "null"]},
+            "frequency_err_hz": {"type": ["number", "null"]},
+            "period_s": {"type": ["number", "null"]},
+            "period_err_s": {"type": ["number", "null"]},
+            "fwhm_hz": {"type": ["number", "null"]},
+            "quality_factor": {"type": ["number", "null"]},
+            "rms_fraction": {"type": ["number", "null"]},
+            "rms_err": {"type": ["number", "null"]},
+            "power": {"type": ["number", "null"]},
+            "significance_sigma": {"type": ["number", "null"]},
+            "significance_method": {"type": ["string", "null"]},
+            "log10_fap": {"type": ["number", "null"]},
+            "delta_bic": {"type": ["number", "null"]},
+            "delta_aic": {"type": ["number", "null"]},
+            "log_bayes_factor": {"type": ["number", "null"]},
+            "detected": {"type": "boolean"}
+          }
+        },
+        "candidates": {"type": "array", "items": {"type": "object"}}
+      }
+    },
+    "model": {"type": "object"},
+    "performance": {
+      "type": "object",
+      "required": ["wall_time_s"],
+      "properties": {
+        "wall_time_s": {"type": "number"},
+        "cpu_time_s": {"type": ["number", "null"]},
+        "max_rss_mb": {"type": ["number", "null"]},
+        "threads": {"type": ["integer", "null"]},
+        "intra_object_parallel": {"type": ["boolean", "null"]}
+      }
+    },
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "artifacts": {"type": "object"},
+    "config": {"type": "object"},
+    "environment": {"type": "object"},
+    "status": {"type": "string"}
+  }
+}

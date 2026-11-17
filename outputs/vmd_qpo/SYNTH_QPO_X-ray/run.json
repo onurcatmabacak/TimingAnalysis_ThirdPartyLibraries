@@ -1,0 +1,19 @@
+{
+  "tool": "vmd_qpo",
+  "source": "SYNTH_QPO_X-ray",
+  "runner": "python -m Tools.vmd_qpo.run",
+  "status": "reference",
+  "licence": "BSD-3-Clause (this repository; method: Dragomiretskiy & Zosso 2014)",
+  "started": 1794931848.5666506,
+  "output": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/vmd_qpo/SYNTH_QPO_X-ray",
+  "input": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/work/prepared/SYNTH_QPO_X-ray/lightcurve.fits",
+  "input_sha256": "86c1dc3366ef6af17cfb9f9e97a8c7744c15383e58cebb052b9137ea689f5297",
+  "command": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/.venv/bin/python -m Tools.vmd_qpo.run --lc /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/work/prepared/SYNTH_QPO_X-ray/lightcurve.fits --product /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/work/prepared/SYNTH_QPO_X-ray/product.json --out /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/vmd_qpo/SYNTH_QPO_X-ray --config /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/configs/vmd_qpo/default.json",
+  "kind": "local",
+  "exit_code": 0,
+  "finished": 1794931903.0214708,
+  "wall_time_s": 54.45,
+  "log": "work/logs/SYNTH_QPO_X-ray/vmd_qpo.log",
+  "summary": "outputs/vmd_qpo/SYNTH_QPO_X-ray/qpo_summary.json",
+  "ok": true
+}
