@@ -28,43 +28,62 @@
   },
   "thresholds": {
     "significance_sigma": 3.0,
-    "log_bayes_factor": 2.5
+    "log_bayes_factor": 5.0
   },
   "summary": {
-    "n_tools": 5,
-    "n_detected": 1,
-    "detection_fraction": 0.2,
-    "n_families": 3,
+    "n_tools": 13,
+    "n_detected": 3,
+    "detection_fraction": 0.23076923076923078,
+    "n_families": 6,
     "consensus": false,
-    "consensus_frequency_hz": 4.38532375145181,
-    "consensus_frequency_err_hz": 1.3396057131767556,
+    "consensus_frequency_hz": 2.667514178680678,
+    "consensus_frequency_err_hz": 0.0,
     "consensus_spread_hz": 0.0,
-    "reference_frequency_hz": 4.38532375145181,
-    "reference_tool": "astropy_lsp",
+    "reference_frequency_hz": 2.667514178680678,
+    "reference_tool": "stingray_dynamical",
     "consensus_n_families": 1,
     "consensus_n_members": 1,
     "consensus_spread_resolution": 0.0
   },
   "best_fit": {
-    "frequency_hz": 4.38532375145181,
-    "frequency_err_hz": 1.3396057131767556,
-    "reference_frequency_hz": 4.38532375145181,
-    "reference_tool": "astropy_lsp",
+    "frequency_hz": 2.667514178680678,
+    "frequency_err_hz": 5.000025000125e-05,
+    "reference_frequency_hz": 2.667514178680678,
+    "reference_tool": "stingray_dynamical",
     "frequency_spread_hz": 0.0,
-    "consensus_weighted_mean_hz": 4.38532375145181,
+    "consensus_weighted_mean_hz": 2.667514178680678,
     "method": "highest-evidence member of the consensus cluster",
-    "period_s": 0.2280333349775918,
+    "period_s": 0.37488085648886355,
     "supported_by": [
-      "astropy_lsp"
+      "stingray_dynamical"
     ],
     "families": [
-      "periodogram"
+      "fourier"
     ],
     "independent_method_families": 1,
-    "evidence": 3.3675502712369454,
+    "evidence": 5.250026589404045,
     "status": "single-family candidate"
   },
   "clusters": [
+    {
+      "frequency_hz": 2.667514178680678,
+      "reference_frequency_hz": 2.667514178680678,
+      "reference_tool": "stingray_dynamical",
+      "frequency_err_hz": null,
+      "n_members": 1,
+      "n_families": 1,
+      "families": [
+        "fourier"
+      ],
+      "members": [
+        "stingray_dynamical"
+      ],
+      "spread_hz": 0.0,
+      "spread_resolution": 0.0,
+      "max_evidence": 5.250026589404045,
+      "median_sigma": 5.250026589404045,
+      "independent": false
+    },
     {
       "frequency_hz": 4.38532375145181,
       "reference_frequency_hz": 4.38532375145181,
@@ -83,10 +102,64 @@
       "max_evidence": 3.3675502712369454,
       "median_sigma": 3.3675502712369454,
       "independent": false
+    },
+    {
+      "frequency_hz": 2.2289721695566693,
+      "reference_frequency_hz": 2.2289721695566693,
+      "reference_tool": "pyastronomy_glsp",
+      "frequency_err_hz": 2.5000125000625e-05,
+      "n_members": 1,
+      "n_families": 1,
+      "families": [
+        "periodogram"
+      ],
+      "members": [
+        "pyastronomy_glsp"
+      ],
+      "spread_hz": 0.0,
+      "spread_resolution": 0.0,
+      "max_evidence": 3.28016806616872,
+      "median_sigma": 3.28016806616872,
+      "independent": false
     }
   ],
-  "disagreements": [],
+  "disagreements": [
+    {
+      "frequency_hz": 4.38532375145181,
+      "tools": [
+        "astropy_lsp"
+      ],
+      "reason": "independent frequency cluster not supported by a second method family"
+    },
+    {
+      "frequency_hz": 2.2289721695566693,
+      "tools": [
+        "pyastronomy_glsp"
+      ],
+      "reason": "independent frequency cluster not supported by a second method family"
+    }
+  ],
   "tools": [
+    {
+      "tool": "stingray_dynamical",
+      "family": "fourier",
+      "status": "local",
+      "detected": true,
+      "frequency_hz": 2.667514178680678,
+      "frequency_err_hz": null,
+      "period_s": 0.37488085648886355,
+      "rms_fraction": null,
+      "quality_factor": null,
+      "significance_sigma": 5.250026589404045,
+      "log10_fap": null,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "evidence": 5.250026589404045,
+      "wall_time_s": 4.4076,
+      "warnings": [],
+      "offset_resolution": 0.0,
+      "rank": 1
+    },
     {
       "tool": "astropy_lsp",
       "family": "periodogram",
@@ -102,10 +175,94 @@
       "delta_bic": null,
       "log_bayes_factor": null,
       "evidence": 3.3675502712369454,
-      "wall_time_s": 43.5285,
+      "wall_time_s": 50.039,
       "warnings": [],
-      "offset_resolution": 0.0,
-      "rank": 1
+      "offset_resolution": 34356.01967446536,
+      "rank": 2
+    },
+    {
+      "tool": "pyastronomy_glsp",
+      "family": "periodogram",
+      "status": "local",
+      "detected": true,
+      "frequency_hz": 2.2289721695566693,
+      "frequency_err_hz": 2.5000125000625e-05,
+      "period_s": 0.4486372749099396,
+      "rms_fraction": null,
+      "quality_factor": null,
+      "significance_sigma": 3.28016806616872,
+      "log10_fap": -2.9840317175784374,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "evidence": 3.28016806616872,
+      "wall_time_s": 16.9999,
+      "warnings": [],
+      "offset_resolution": 8770.79632827926,
+      "rank": 3
+    },
+    {
+      "tool": "wwz_libwwz",
+      "family": "wavelet",
+      "status": "local",
+      "detected": false,
+      "frequency_hz": 3.944734170892684,
+      "frequency_err_hz": null,
+      "period_s": 0.2535025065513356,
+      "rms_fraction": null,
+      "quality_factor": null,
+      "significance_sigma": 2.0406026262466197,
+      "log10_fap": -1.3841515311361514,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "evidence": 2.0406026262466197,
+      "wall_time_s": 76.1874,
+      "warnings": [],
+      "offset_resolution": 25544.2721222409,
+      "rank": 4
+    },
+    {
+      "tool": "vmd_qpo",
+      "family": "decomposition",
+      "status": "reference",
+      "detected": false,
+      "frequency_hz": 0.41421044812070973,
+      "frequency_err_hz": null,
+      "period_s": 2.414231713702641,
+      "rms_fraction": null,
+      "quality_factor": null,
+      "significance_sigma": 1.9807523966472789,
+      "log10_fap": -1.3222192947339193,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "evidence": 1.9807523966472789,
+      "wall_time_s": 49.7597,
+      "warnings": [
+        "VMD used a 20000-point segment of 200000"
+      ],
+      "offset_resolution": 45065.84928082631,
+      "rank": 5
+    },
+    {
+      "tool": "pdm_phase",
+      "family": "periodogram",
+      "status": "reference",
+      "detected": false,
+      "frequency_hz": 1.5865779416511885,
+      "frequency_err_hz": null,
+      "period_s": 0.6302873459587348,
+      "rms_fraction": null,
+      "quality_factor": null,
+      "significance_sigma": 1.4157020938005065,
+      "log10_fap": -0.8044801891059927,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "evidence": 1.4157020938005065,
+      "wall_time_s": 79.9893,
+      "warnings": [
+        "PDM decimated by 7 for speed"
+      ],
+      "offset_resolution": 21618.61664696609,
+      "rank": 6
     },
     {
       "tool": "gp_celerite",
@@ -122,10 +279,52 @@
       "delta_bic": -29.628097672131844,
       "log_bayes_factor": null,
       "evidence": 0.0,
-      "wall_time_s": 10.3528,
+      "wall_time_s": 10.6869,
       "warnings": [],
-      "offset_resolution": 40562.391967390016,
-      "rank": 2
+      "offset_resolution": 6206.372292924657,
+      "rank": 7
+    },
+    {
+      "tool": "emd_hht",
+      "family": "decomposition",
+      "status": "local",
+      "detected": false,
+      "frequency_hz": 3.5115123073568246,
+      "frequency_err_hz": null,
+      "period_s": 0.28477758654154256,
+      "rms_fraction": null,
+      "quality_factor": null,
+      "significance_sigma": 0.0,
+      "log10_fap": 0.0,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "evidence": 0.0,
+      "wall_time_s": 16.9175,
+      "warnings": [
+        "EEMD used a 4000-point segment of 200000"
+      ],
+      "offset_resolution": 16879.878173710065,
+      "rank": 8
+    },
+    {
+      "tool": "wavelet_morlet",
+      "family": "wavelet",
+      "status": "local",
+      "detected": false,
+      "frequency_hz": 3.631547862812518,
+      "frequency_err_hz": null,
+      "period_s": 0.2753646758287613,
+      "rms_fraction": null,
+      "quality_factor": null,
+      "significance_sigma": 0.0,
+      "log10_fap": 0.0,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "evidence": 0.0,
+      "wall_time_s": 55.6216,
+      "warnings": [],
+      "offset_resolution": 19280.577279268393,
+      "rank": 9
     },
     {
       "tool": "pds_lorentz",
@@ -142,10 +341,10 @@
       "delta_bic": -12.702787425943825,
       "log_bayes_factor": null,
       "evidence": 0.0,
-      "wall_time_s": 3.9217,
+      "wall_time_s": 3.883,
       "warnings": [],
-      "offset_resolution": 87028.73275310047,
-      "rank": 3
+      "offset_resolution": 52672.713078635104,
+      "rank": 10
     },
     {
       "tool": "stingray_pds",
@@ -162,10 +361,10 @@
       "delta_bic": -13.092843841062859,
       "log_bayes_factor": null,
       "evidence": 0.0,
-      "wall_time_s": 4.3199,
+      "wall_time_s": 4.1763,
       "warnings": [],
-      "offset_resolution": 87028.78182104214,
-      "rank": 4
+      "offset_resolution": 52672.762146576766,
+      "rank": 11
     },
     {
       "tool": "hendrics_pds",
@@ -182,10 +381,34 @@
       "delta_bic": -20.56885547078491,
       "log_bayes_factor": null,
       "evidence": 0.0,
-      "wall_time_s": 8.4914,
+      "wall_time_s": 8.435,
       "warnings": [],
-      "offset_resolution": 87549.78727791163,
-      "rank": 5
+      "offset_resolution": 53193.767603446264,
+      "rank": 12
+    },
+    {
+      "tool": "bayes_lorentz",
+      "family": "bayes",
+      "status": "local",
+      "detected": false,
+      "frequency_hz": 2.990126446203666,
+      "frequency_err_hz": 1.5955324673947544,
+      "period_s": 0.33443401742077605,
+      "rms_fraction": 0.001072537858629815,
+      "quality_factor": 7.734551809891133,
+      "significance_sigma": 0.0,
+      "log10_fap": null,
+      "delta_bic": null,
+      "log_bayes_factor": -0.3463391757567251,
+      "evidence": -0.3463391757567251,
+      "wall_time_s": 45.6174,
+      "warnings": [
+        "PDS prefit: detected=False, f0=4.08712 Hz, dBIC=-3.8; adaptive_prior=False",
+        "null evidence: logZ=947.69 +/- 0.30 (2150 iterations)",
+        "qpo evidence: logZ=947.34 +/- 0.31 (2501 iterations, maxiter reached)"
+      ],
+      "offset_resolution": 6452.213089233011,
+      "rank": 13
     }
   ]
 }

@@ -1,0 +1,22 @@
+{
+  "tool": "bayes_lorentz",
+  "source": "SYNTH_NOQPO_X-ray",
+  "runner": "python -m Tools.bayes_lorentz.run",
+  "status": "local",
+  "licence": "MIT (dynesty) / BSD-3-Clause (this repository)",
+  "started": 1794946183.2989366,
+  "output": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/bayes_lorentz/SYNTH_NOQPO_X-ray",
+  "input": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/work/prepared/SYNTH_NOQPO_X-ray/lightcurve.fits",
+  "input_sha256": "35ab2db8a08181cfb8ead63bef592eb25ce3d417d1683ec04d8f9ad417ed939c",
+  "image": "qpo/bayes_lorentz:latest",
+  "image_id": "sha256:4196681e7dce37fe7cf269b8c83de6a634111ae15a976daaa0d1b52ae89f4ba5",
+  "command": "docker run --rm --pull never --network none --name qpo-bayes_lorentz-8231e2e6 --user 1000:1000 -e HOME=/tmp -e MPLCONFIGDIR=/tmp/mpl -e XDG_CACHE_HOME=/tmp/.cache -e QPO_IN_CONTAINER=1 -e OMP_NUM_THREADS=4 -v /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries:/work -w /work qpo/bayes_lorentz:latest --lc work/prepared/SYNTH_NOQPO_X-ray/lightcurve.fits --product work/prepared/SYNTH_NOQPO_X-ray/product.json --out outputs/bayes_lorentz/SYNTH_NOQPO_X-ray --config configs/bayes_lorentz/default.json",
+  "kind": "docker",
+  "exit_code": 0,
+  "finished": 1794946232.3540676,
+  "wall_time_s": 49.06,
+  "log": "work/logs/SYNTH_NOQPO_X-ray/bayes_lorentz.log",
+  "summary": "outputs/bayes_lorentz/SYNTH_NOQPO_X-ray/qpo_summary.json",
+  "envelope_status": "ok",
+  "ok": true
+}

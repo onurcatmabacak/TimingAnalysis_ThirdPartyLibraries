@@ -35,9 +35,36 @@ def run(lc, meta, cfg, warnings):
         raise ValueError("too few PDS bins for evidence sampling")
     freq_d, power_d, m_d = _decimate(freq, power, m, int(cfg.get("max_bins", 600)))
     fref = float(freq_d[0])
-    nlive = int(cfg.get("nlive", 250))
-    dlogz = float(cfg.get("dlogz", 0.5))
     seed = int(cfg.get("seed", 42))
+
+    # Adaptive prior: a fast PDS fit tells us whether a follow-up Bayesian
+    # search is warranted.  With a candidate, restrict the frequency/width
+    # prior to the line; without one, use a broad prior and a cheap sampler.
+    pds_null, pds_qpo, _ = statistics.fit_qpo_psd(
+        freq_d, power_d, m=m_d, null="auto", floor=floor)
+    pds_summary = statistics.qpo_summary_from_fits(pds_null, pds_qpo)
+    candidate = bool(pds_summary["detected"] and
+                     (pds_summary["delta_bic"] or 0) > float(cfg.get("candidate_delta_bic", 10)))
+    qfit = float(pds_qpo.params.get("q", 8.0))
+    if candidate and cfg.get("adaptive_prior", True):
+        f0c = float(pds_qpo.params["f0"])
+        hwhm = f0c / (2 * max(qfit, 1e-3))
+        f_lo_prior = max(fmin, f0c - 5 * hwhm)
+        f_hi_prior = min(fmax, f0c + 5 * hwhm)
+        q_lo, q_hi = max(1.0, qfit / 2), min(100.0, qfit * 2)
+        nlive = int(cfg.get("nlive_candidate", 250))
+        dlogz = float(cfg.get("dlogz_candidate", 0.5))
+        maxiter = int(cfg.get("maxiter_candidate", 3000))
+    else:
+        f_lo_prior, f_hi_prior = fmin, fmax
+        q_lo, q_hi = 1.0, 100.0
+        nlive = int(cfg.get("nlive", 150))
+        dlogz = float(cfg.get("dlogz", 1.5))
+        maxiter = int(cfg.get("maxiter", 2500))
+    warnings.append(
+        f"PDS prefit: detected={pds_summary['detected']}, "
+        f"f0={pds_qpo.params.get('f0'):.6g} Hz, dBIC={pds_summary['delta_bic']:.3g}; "
+        f"adaptive_prior={bool(candidate and cfg.get('adaptive_prior', True))}")
 
     def loglike_null(p):
         amp, alpha = 10 ** p[0], p[1]
@@ -57,22 +84,33 @@ def run(lc, meta, cfg, warnings):
     def ptform_null(u):
         return [(-6 + 9 * u[0]), 4.0 * u[1]]
 
+    import math as _math
+
     def ptform_qpo(u):
         # log-uniform rms prior: a scale parameter should not be uniform over
         # three decades, which biases the posterior high.
         return [(-6 + 9 * u[0]), 4.0 * u[1],
-                fmin + (fmax - fmin) * u[2],
-                2.0 * u[3], 10 ** (-3.0 + 3.0 * u[4])]
+                f_lo_prior + (f_hi_prior - f_lo_prior) * u[2],
+                _math.log10(q_lo) + (_math.log10(q_hi) - _math.log10(q_lo)) * u[3],
+                10 ** (-3.0 + 3.0 * u[4])]
 
     results = {}
     for name, logl, ptf, ndim in (("null", loglike_null, ptform_null, 2),
                                   ("qpo", loglike_qpo, ptform_qpo, 5)):
-        sampler = dynesty.NestedSampler(logl, ptf, ndim, nlive=nlive, rstate=np.random.default_rng(seed))
-        sampler.run_nested(dlogz=dlogz, print_progress=False)
+        sampler = dynesty.NestedSampler(logl, ptf, ndim, nlive=nlive,
+                                        sample=cfg.get("sample", "auto"),
+                                        bound=cfg.get("bound", "multi"),
+                                        rstate=np.random.default_rng(seed))
+        sampler.run_nested(dlogz=dlogz, maxiter=maxiter, print_progress=False)
         res = sampler.results
+        converged = bool(getattr(res, "niter", 0) < maxiter - 1)
         results[name] = {"logz": float(res.logz[-1]), "logzerr": float(res.logzerr[-1]),
-                         "samples": res.samples, "logwt": res.logwt}
-        warnings.append(f"{name} evidence: logZ={res.logz[-1]:.2f} +/- {res.logzerr[-1]:.2f}")
+                         "samples": res.samples, "logwt": res.logwt,
+                         "niter": int(getattr(res, "niter", 0)), "converged": converged}
+        warnings.append(
+            f"{name} evidence: logZ={res.logz[-1]:.2f} +/- {res.logzerr[-1]:.2f} "
+            f"({results[name]['niter']} iterations"
+            f"{', maxiter reached' if not converged else ''})")
 
     logbf = results["qpo"]["logz"] - results["null"]["logz"]
     if logbf > 5:
@@ -83,7 +121,7 @@ def run(lc, meta, cfg, warnings):
         verdict = "moderate"
     else:
         verdict = "inconclusive"
-    detected = bool(logbf > 2.5)
+    detected = bool(logbf > 5.0)
 
     # Posterior summary for the QPO parameters (importance weights).
     samp = results["qpo"]["samples"]
@@ -98,7 +136,7 @@ def run(lc, meta, cfg, warnings):
     rms = 10 ** (-3.0 + 3.0 * wquant(samp[:, 4]))
     rms_lo = 10 ** (-3.0 + 3.0 * wquant(samp[:, 4], 0.16))
     rms_hi = 10 ** (-3.0 + 3.0 * wquant(samp[:, 4], 0.84))
-    f_lo, f_hi = wquant(samp[:, 2], 0.16), wquant(samp[:, 2], 0.84)
+    f_q16, f_q84 = wquant(samp[:, 2], 0.16), wquant(samp[:, 2], 0.84)
 
     out = Path(cfg["_out"])
     np.savez(out / "posterior.npz", samples=samp, weights=wt)
@@ -123,9 +161,15 @@ def run(lc, meta, cfg, warnings):
         "method": {"name": "dynesty nested sampling on the fractional PDS",
                    "n_segments": nseg, "n_bins_used": int(freq_d.size),
                    "effective_m": int(m_d), "nlive": nlive, "dlogz": dlogz,
-                   "significance": "Bayes factor (evidence difference)"},
+                   "significance": "Bayes factor (evidence difference)",
+                   "prior": {"f_min_hz": f_lo_prior, "f_max_hz": f_hi_prior,
+                             "q_range": [q_lo, q_hi],
+                             "conditional_on_pds": bool(candidate)},
+                   "pds_prefit": {"detected": pds_summary["detected"],
+                                  "frequency_hz": pds_qpo.params.get("f0"),
+                                  "delta_bic": pds_summary["delta_bic"]}},
         "qpo": {"detected": detected, "n_candidates": 1,
-                "best": {"frequency_hz": f0, "frequency_err_hz": (f_hi - f_lo) / 2,
+                "best": {"frequency_hz": f0, "frequency_err_hz": (f_q84 - f_q16) / 2,
                          "period_s": float(1 / f0) if f0 else None,
                          "quality_factor": q, "rms_fraction": rms,
                          "rms_err": (rms_hi - rms_lo) / 2.0,
@@ -136,8 +180,10 @@ def run(lc, meta, cfg, warnings):
                          "bayes_verdict": verdict,
                          "delta_bic": None, "detected": detected},
                 "candidates": [{"frequency_hz": f0, "log_bayes_factor": float(logbf)}]},
-        "model": {"null": {"logz": results["null"]["logz"], "logzerr": results["null"]["logzerr"]},
-                  "alternative": {"logz": results["qpo"]["logz"], "logzerr": results["qpo"]["logzerr"]},
+        "model": {"null": {"logz": results["null"]["logz"], "logzerr": results["null"]["logzerr"],
+                            "niter": results["null"]["niter"], "converged": results["null"]["converged"]},
+                  "alternative": {"logz": results["qpo"]["logz"], "logzerr": results["qpo"]["logzerr"],
+                                  "niter": results["qpo"]["niter"], "converged": results["qpo"]["converged"]},
                   "comparison": {"log_bayes_factor": float(logbf), "verdict": verdict}},
         "artifacts": art, "warnings": warnings,
     }

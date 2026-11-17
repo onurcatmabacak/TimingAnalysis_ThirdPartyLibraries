@@ -5,15 +5,15 @@
 - **data**: 200000 points, 2e+04 s, regular=True
 - **frequency resolution 1/T**: 5e-05 Hz
 - **tools**: 13, **detected**: 9 (69%)
-- **consensus**: YES — weighted mean 1.54704 Hz, spread 0.102 Hz, from 5 independent families (bayes, fourier, gp, periodogram, wavelet)
-- **best fit**: 1.49803 Hz from **bayes_lorentz** (highest evidence in the cluster)
+- **consensus**: YES — weighted mean 1.53777 Hz, spread 0.102 Hz, from 5 independent families (bayes, fourier, gp, periodogram, wavelet)
+- **best fit**: 1.50625 Hz from **bayes_lorentz** (highest evidence in the cluster)
 - **injected truth**: 1.5 Hz, rms=0.15, Q=8
 
 ## Tool comparison
 
 | rank | tool | family | detected | f [Hz] | sigma | ΔBIC | time [s] |
 |---|---|---|---|---|---|---|---|
-| 1 | bayes_lorentz | bayes | yes | 1.49803 | 1.1e+02 | — | 6e+01 |
+| 1 | bayes_lorentz | bayes | yes | 1.50625 | 1.1e+02 | — | 3e+01 |
 | 2 | stingray_pds | fourier | yes | 1.49837 | 37 | 1e+04 | 4 |
 | 3 | pds_lorentz | fourier | yes | 1.49837 | 37 | 1e+04 | 4 |
 | 4 | hendrics_pds | fourier | yes | 1.49824 | 37 | 1e+04 | 8 |
@@ -34,8 +34,8 @@
 | 1 | stingray_pds | yes | 1.49837 | 33 | 0.0177 | 4 |
 | 2 | pds_lorentz | yes | 1.49837 | 33 | 0.0177 | 4 |
 | 3 | hendrics_pds | yes | 1.49824 | 35 | 0.0177 | 8 |
-| 4 | bayes_lorentz | yes | 1.49803 | 39 | 0.105 | 6e+01 |
-| 5 | gp_celerite | yes | 1.49467 | 1.1e+02 | 0.0313 | 1e+01 |
+| 4 | gp_celerite | yes | 1.49467 | 1.1e+02 | 0.0313 | 1e+01 |
+| 5 | bayes_lorentz | yes | 1.50625 | 1.3e+02 | 0.0844 | 3e+01 |
 | 6 | stingray_dynamical | yes | 1.51002 | 2e+02 | — | 4 |
 | 7 | wwz_libwwz | yes | 1.48245 | 3.5e+02 | — | 8e+01 |
 | 8 | astropy_lsp | yes | 1.45823 | 8.4e+02 | 0.14 | 5e+01 |

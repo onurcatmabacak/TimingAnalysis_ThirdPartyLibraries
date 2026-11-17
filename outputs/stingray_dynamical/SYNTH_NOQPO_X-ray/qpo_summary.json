@@ -1,0 +1,104 @@
+{
+  "artifacts": {
+    "figure": "dynamical.png",
+    "matrix": "dynamical.npz"
+  },
+  "config": {
+    "_out": "outputs/stingray_dynamical/SYNTH_NOQPO_X-ray",
+    "f_max_hz": null,
+    "f_min_hz": null,
+    "figure": true,
+    "sample_time_s": null,
+    "segment_size_s": null
+  },
+  "environment": {
+    "host": "a61f21e1b8e6",
+    "numpy": "1.26.4",
+    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
+    "python": "3.12.16"
+  },
+  "method": {
+    "n_freq_bins": 8332,
+    "n_time_bins": 12,
+    "name": "Stingray DynamicalPowerspectrum",
+    "normalization": "fractional rms",
+    "sample_time_s": 416.6645833333334,
+    "segment_size_s": 1666.6583333333335
+  },
+  "model": {
+    "alternative": {
+      "name": "transient Lorentzian"
+    },
+    "comparison": {
+      "delta_bic": null,
+      "note": "dynamical PDS is a diagnostic, not a significance test"
+    },
+    "null": {
+      "median_power": 0.01388151069665894,
+      "name": "stationary red noise"
+    }
+  },
+  "performance": {
+    "cpu_time_s": 4.4004,
+    "intra_object_parallel": false,
+    "max_rss_mb": 171.7,
+    "threads": 1,
+    "wall_time_s": 4.4076
+  },
+  "qpo": {
+    "best": {
+      "coherent_fraction": 1.0,
+      "delta_bic": null,
+      "detected": true,
+      "frequency_err_hz": null,
+      "frequency_hz": 2.667514178680678,
+      "log10_fap": null,
+      "period_s": 0.37488085648886355,
+      "quality_factor": null,
+      "rms_fraction": null,
+      "significance_method": "cell z-score vs median/MAD (descriptive)",
+      "significance_sigma": 5.250026589404045,
+      "time_of_max_s": 12499.8875
+    },
+    "candidates": [
+      {
+        "frequency_hz": 2.6479059162270167,
+        "power": 0.23821092832396912,
+        "time_s": 12499.8875
+      }
+    ],
+    "detected": true,
+    "n_candidates": 1
+  },
+  "schema_version": "1.0",
+  "source": {
+    "band": "X-ray",
+    "barycentric": false,
+    "baseline_s": 19999.9,
+    "class": "bh_lmxb",
+    "duration_s": 19999.9,
+    "energy_range_kev": null,
+    "expected_qpo_hz": null,
+    "gap_fraction": 0.0,
+    "instrument": "synthetic",
+    "key": "SYNTH_NOQPO_X-ray",
+    "n_points": 200000,
+    "name": "SYNTH_NOQPO_X-ray",
+    "obs_id": null,
+    "reference": "pipeline/simulate.py",
+    "regular_sampling": true,
+    "sampling_s": 0.1000000000003638,
+    "subclass": null
+  },
+  "status": "ok",
+  "tool": {
+    "family": "fourier",
+    "licence": "MIT",
+    "name": "stingray_dynamical",
+    "source_url": "https://github.com/StingraySoftware/stingray",
+    "status": "local",
+    "third_party": true,
+    "version": "2.3.2"
+  },
+  "warnings": []
+}

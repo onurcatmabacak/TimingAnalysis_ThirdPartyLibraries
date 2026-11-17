@@ -1,0 +1,21 @@
+{
+  "tool": "pdm_phase",
+  "source": "SYNTH_NOQPO_X-ray",
+  "runner": "python -m Tools.pdm_phase.run",
+  "status": "reference",
+  "licence": "BSD-3-Clause (this repository)",
+  "started": 1794944631.4850805,
+  "output": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/pdm_phase/SYNTH_NOQPO_X-ray",
+  "input": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/work/prepared/SYNTH_NOQPO_X-ray/lightcurve.fits",
+  "input_sha256": "35ab2db8a08181cfb8ead63bef592eb25ce3d417d1683ec04d8f9ad417ed939c",
+  "image": "qpo/pdm_phase:latest",
+  "image_id": "sha256:b349da1aa32f8a222e5f46cb01e956e2f36f5aba79ad0207b7366623da47c924",
+  "command": "docker run --rm --pull never --network none --name qpo-pdm_phase-485974b6 --user 1000:1000 -e HOME=/tmp -e MPLCONFIGDIR=/tmp/mpl -e XDG_CACHE_HOME=/tmp/.cache -e QPO_IN_CONTAINER=1 -e OMP_NUM_THREADS=4 -v /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries:/work -w /work qpo/pdm_phase:latest --lc work/prepared/SYNTH_NOQPO_X-ray/lightcurve.fits --product work/prepared/SYNTH_NOQPO_X-ray/product.json --out outputs/pdm_phase/SYNTH_NOQPO_X-ray --config configs/pdm_phase/default.json",
+  "kind": "docker",
+  "exit_code": 0,
+  "finished": 1794944715.5651445,
+  "wall_time_s": 84.08,
+  "log": "work/logs/SYNTH_NOQPO_X-ray/pdm_phase.log",
+  "summary": "outputs/pdm_phase/SYNTH_NOQPO_X-ray/qpo_summary.json",
+  "ok": true
+}

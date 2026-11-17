@@ -151,8 +151,9 @@ The comparator does not average tool outputs into a false precision.  It:
 5. lists every tool that disagrees, with its frequency and method family.
 
 For the demo source, the injected QPO is at **1.500 Hz**.  Nine of thirteen
-tools detect it; the consensus is **1.547 ± 0.051 Hz** (spread 0.102 Hz, five
-families), and the best fit is **1.4980 Hz** from the nested-sampling PDS fit.
+tools detect it; the consensus is **1.5378 ± 0.051 Hz** (spread 0.102 Hz, five
+families), and the best fit is **1.50625 Hz** from the nested-sampling PDS fit;
+the independent Stingray and HENDRICS PDS runs give 1.49837 and 1.49824 Hz.
 The spread is not a bug: the injected line has FWHM 0.19 Hz, so different
 methods peak at different places inside a broad line.  HENDRICS (a real
 third-party container) recovers 1.49824 Hz with ΔBIC ≈ 1.0×10⁴.

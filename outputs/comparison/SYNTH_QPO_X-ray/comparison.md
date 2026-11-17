@@ -1,13 +1,13 @@
 # Cross-tool QPO comparison: SYNTH_QPO_X-ray
 
 - tools: **13**, detected: **9** (69%)
-- consensus: **True** at **1.54704 Hz** (5 families, 9 tools)
+- consensus: **True** at **1.53777 Hz** (5 families, 9 tools)
 - frequency resolution 1/T: 0.0 Hz
 - injected truth: **1.5 Hz**
 
 | rank | tool | family | detected | f [Hz] | sigma | dBIC | time [s] |
 |---:|---|---|:--:|---:|---:|---:|---:|
-| 1 | bayes_lorentz | bayes | yes | 1.498034 | 114.23 | - | 58.4 |
+| 1 | bayes_lorentz | bayes | yes | 1.50625 | 113.17 | - | 28.8 |
 | 2 | stingray_pds | fourier | yes | 1.498366 | 37.07 | 10174.7 | 4.4 |
 | 3 | pds_lorentz | fourier | yes | 1.498366 | 37.07 | 10174.6 | 4.1 |
 | 4 | hendrics_pds | fourier | yes | 1.498243 | 37.07 | 10129.3 | 8.4 |

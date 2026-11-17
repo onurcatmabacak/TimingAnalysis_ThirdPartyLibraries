@@ -29,7 +29,7 @@ tool removes.
 |---|---|---|---|
 | `pds_lorentz` | container | requires regular sampling; 16 averaged segments is a default, not a universal choice; a steep red-noise continuum can bias the Lorentzian width | medium |
 | `stingray_pds` | container | same sampling requirement; the adapter freezes the continuum before the line fit (profile likelihood); `norm='frac'` needs a correct mean rate | medium |
-| `stingray_dynamical` | container | the cell z-score is **descriptive**, not a calibrated significance; segment/sample choice changes the map | high |
+| `stingray_dynamical` | container | the cell z-score is **descriptive**, not a calibrated significance; it fires at 5.2σ on the pure-noise control; segment/sample choice changes the map | high |
 | `astropy_lsp` | container | white-noise null; Baluev FAP assumes independent frequencies; a broad QPO is not a sinusoid | high |
 | `pyastronomy_glsp` | container | same white-noise null; O(N·N_f) cost forces a frequency-grid cap; the `freq=` API has a different normalisation from `fbeg/fend` | high |
 | `wwz_libwwz` | container | trial factor over time and frequency; decay constant sets the time–frequency trade-off; the χ² null is approximate | medium |
@@ -58,7 +58,7 @@ tool removes.
 | “All tools agree on 1.5 Hz” | no | 9/13 detected; the spread is 0.10 Hz |
 | “The best fit is 1.498 Hz” | yes, with context | highest-evidence member; the QPO is broad (Q≈8–16) |
 | “Tool X is the best QPO finder” | no | it depends on band, sampling, rms, red noise, runtime and the control |
-| “The noise control produced no detection” | no | one of five tools produced a 3.4σ peak; the **consensus** produced none |
+| “The noise control produced no detection” | no | three of thirteen tools produced 3.3–5.3σ candidates at different frequencies; the **consensus** produced none |
 | “This method is significant at 5σ” | only with a null | name the null and the trials penalty |
 | “This is a new astrophysical QPO” | not from this repository alone | needs real data, repetition, independent bands and a physical model |
 

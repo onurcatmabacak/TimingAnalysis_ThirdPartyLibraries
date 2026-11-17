@@ -1,0 +1,21 @@
+{
+  "tool": "wwz_libwwz",
+  "source": "SYNTH_NOQPO_X-ray",
+  "runner": "python -m Tools.wwz_libwwz.run",
+  "status": "local",
+  "licence": "Apache-2.0",
+  "started": 1794944589.0719447,
+  "output": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/wwz_libwwz/SYNTH_NOQPO_X-ray",
+  "input": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/work/prepared/SYNTH_NOQPO_X-ray/lightcurve.fits",
+  "input_sha256": "35ab2db8a08181cfb8ead63bef592eb25ce3d417d1683ec04d8f9ad417ed939c",
+  "image": "qpo/wwz_libwwz:latest",
+  "image_id": "sha256:392fe3e192af5dfe3f1d6d93bdd84f2da1d9085ae8ac14f0b4c57655583c1ecd",
+  "command": "docker run --rm --pull never --network none --name qpo-wwz_libwwz-7670e0a2 --user 1000:1000 -e HOME=/tmp -e MPLCONFIGDIR=/tmp/mpl -e XDG_CACHE_HOME=/tmp/.cache -e QPO_IN_CONTAINER=1 -e OMP_NUM_THREADS=4 -v /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries:/work -w /work qpo/wwz_libwwz:latest --lc work/prepared/SYNTH_NOQPO_X-ray/lightcurve.fits --product work/prepared/SYNTH_NOQPO_X-ray/product.json --out outputs/wwz_libwwz/SYNTH_NOQPO_X-ray --config configs/wwz_libwwz/default.json",
+  "kind": "docker",
+  "exit_code": 0,
+  "finished": 1794944669.125424,
+  "wall_time_s": 80.05,
+  "log": "work/logs/SYNTH_NOQPO_X-ray/wwz_libwwz.log",
+  "summary": "outputs/wwz_libwwz/SYNTH_NOQPO_X-ray/qpo_summary.json",
+  "ok": true
+}

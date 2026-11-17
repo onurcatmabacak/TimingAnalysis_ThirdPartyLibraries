@@ -19,7 +19,7 @@ tested method limitation, not a container bug).
 | U8 | `wavelet_morlet` does not detect the stationary broad QPO | one family missing from consensus | **caveated** |
 | U9 | `emd_hht`, `vmd_qpo`, `pdm_phase` fail on the broad QPO | three non-detections | **caveated** |
 | U10 | `gp_celerite` peaks 0.005 Hz off; kernel-dependent rms | GP numbers need a caveat | **caveated** |
-| U11 | `bayes_lorentz` rms posterior (0.045) is below the injected 0.15 | amplitude is not validated | **caveated** |
+| U11 | `bayes_lorentz` rms posterior (0.066) is below the injected 0.15 | amplitude is not validated | **caveated** |
 | U12 | No 90% upper-limit product for non-detections | sparse AGN/HLX/ULX results incomplete | open |
 | U13 | PI→energy conversion skipped without `EBOUNDS` | event-list energy selection unreliable | open |
 | U14 | Archive downloads are recipes, not queries | no one-command real dataset | open |
@@ -91,8 +91,10 @@ These are scientific limitations, not container bugs:
   0.5 Hz.
 - `pdm_phase`: phase folding over 20 ks destroys a Q≈8 signal.
 - `gp_celerite`: 1.4947 Hz, ΔBIC 1140; within the line width.
-- `bayes_lorentz`: frequency 1.4980 Hz, Q 7.84 (truth 8), rms posterior 0.045
-  (truth 0.15).  The rms is reported with an interval and a caveat.
+- `bayes_lorentz`: frequency 1.50625 Hz (0.06 FWHM above the PDS value),
+  Q 7.8 (truth 8), rms posterior 0.066 (truth 0.15).  The adaptive prior is
+  conditional on the PDS candidate; the rms is reported with an interval and a
+  caveat.
 - `stingray_pds` and `pds_lorentz` use the same fitting module; they are not
   independent likelihood implementations, only independent PDS front ends.
 
@@ -114,5 +116,6 @@ bash pipeline/runners/record_image_digests.sh
 ```
 
 Current result: all six commands succeed; 13/13 strong-source containers run,
-9/13 detect, consensus is stable at 1.547 Hz with a 0.102 Hz spread, and the
-5-tool noise control produces no consensus.
+9/13 detect, consensus is stable at 1.5378 Hz with a 0.102 Hz spread, and the
+13-tool noise control produces three individual false positives but no
+consensus.

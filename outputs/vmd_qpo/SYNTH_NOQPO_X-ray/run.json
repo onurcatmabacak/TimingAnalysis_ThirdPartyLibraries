@@ -1,0 +1,21 @@
+{
+  "tool": "vmd_qpo",
+  "source": "SYNTH_NOQPO_X-ray",
+  "runner": "python -m Tools.vmd_qpo.run",
+  "status": "reference",
+  "licence": "BSD-3-Clause (this repository; method: Dragomiretskiy & Zosso 2014)",
+  "started": 1794944694.1422436,
+  "output": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/vmd_qpo/SYNTH_NOQPO_X-ray",
+  "input": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/work/prepared/SYNTH_NOQPO_X-ray/lightcurve.fits",
+  "input_sha256": "35ab2db8a08181cfb8ead63bef592eb25ce3d417d1683ec04d8f9ad417ed939c",
+  "image": "qpo/vmd_qpo:latest",
+  "image_id": "sha256:b0a7d169e7c15371561ee43dd84b3425e1f0c824c6312d037b747b3d176c6dc8",
+  "command": "docker run --rm --pull never --network none --name qpo-vmd_qpo-5e1eb9ea --user 1000:1000 -e HOME=/tmp -e MPLCONFIGDIR=/tmp/mpl -e XDG_CACHE_HOME=/tmp/.cache -e QPO_IN_CONTAINER=1 -e OMP_NUM_THREADS=1 -v /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries:/work -w /work qpo/vmd_qpo:latest --lc work/prepared/SYNTH_NOQPO_X-ray/lightcurve.fits --product work/prepared/SYNTH_NOQPO_X-ray/product.json --out outputs/vmd_qpo/SYNTH_NOQPO_X-ray --config configs/vmd_qpo/default.json",
+  "kind": "docker",
+  "exit_code": 0,
+  "finished": 1794944747.2692282,
+  "wall_time_s": 53.13,
+  "log": "work/logs/SYNTH_NOQPO_X-ray/vmd_qpo.log",
+  "summary": "outputs/vmd_qpo/SYNTH_NOQPO_X-ray/qpo_summary.json",
+  "ok": true
+}

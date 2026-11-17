@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from pipeline import io_layout, statistics
 
 SIGMA_THRESHOLD = 3.0
-LOG_BF_THRESHOLD = 2.5
+LOG_BF_THRESHOLD = 5.0
 
 
 def _load(source_key: str) -> tuple[list[dict], dict]:

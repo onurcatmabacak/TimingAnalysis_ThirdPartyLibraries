@@ -179,9 +179,9 @@ systematic.
 ```json
 {
   "summary": {"n_tools": 12, "n_detected": 8, "consensus": true,
-              "consensus_frequency_hz": 1.547, "consensus_spread_hz": 0.102,
-              "reference_frequency_hz": 1.498, "reference_tool": "bayes_lorentz"},
-  "best_fit": {"frequency_hz": 1.498, "reference_tool": "bayes_lorentz",
+              "consensus_frequency_hz": 1.5378, "consensus_spread_hz": 0.102,
+              "reference_frequency_hz": 1.50625, "reference_tool": "bayes_lorentz"},
+  "best_fit": {"frequency_hz": 1.50625, "reference_tool": "bayes_lorentz",
                "independent_method_families": 5, "status": "consensus"},
   "clusters": [...],
   "disagreements": [...],

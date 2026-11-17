@@ -124,7 +124,15 @@ def run_one(source_key: str, tool: str, *, force=False, dry_run=False, timeout=3
     record["log"] = str(log_path.relative_to(io_layout.ROOT))
     summary = out_dir / "qpo_summary.json"
     record["summary"] = str(summary.relative_to(io_layout.ROOT)) if summary.exists() else None
-    record["ok"] = bool(summary.exists() and record.get("exit_code", 1) == 0)
+    envelope_status = None
+    if summary.exists():
+        try:
+            envelope_status = json.loads(summary.read_text()).get("status")
+        except Exception:
+            envelope_status = "unreadable"
+    record["envelope_status"] = envelope_status
+    record["ok"] = bool(summary.exists() and record.get("exit_code", 1) == 0
+                        and envelope_status != "error")
     (out_dir / "run.json").write_text(json.dumps(record, indent=2) + "\n")
     if not quiet:
         flag = "ok" if record["ok"] else "FAIL"

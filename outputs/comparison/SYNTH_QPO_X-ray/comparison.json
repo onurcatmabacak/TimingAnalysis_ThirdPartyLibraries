@@ -28,7 +28,7 @@
   },
   "thresholds": {
     "significance_sigma": 3.0,
-    "log_bayes_factor": 2.5
+    "log_bayes_factor": 5.0
   },
   "summary": {
     "n_tools": 13,
@@ -36,32 +36,32 @@
     "detection_fraction": 0.6923076923076923,
     "n_families": 6,
     "consensus": true,
-    "consensus_frequency_hz": 1.5470384744448633,
+    "consensus_frequency_hz": 1.5377741125843034,
     "consensus_frequency_err_hz": 0.05097036738630634,
     "consensus_spread_hz": 0.10194073477261267,
-    "reference_frequency_hz": 1.4980338030448805,
+    "reference_frequency_hz": 1.506250332442851,
     "reference_tool": "bayes_lorentz",
     "consensus_n_families": 5,
     "consensus_n_members": 9,
     "consensus_spread_resolution": 2038.8045013787764
   },
   "best_fit": {
-    "frequency_hz": 1.4980338030448805,
-    "frequency_err_hz": 0.0019814018127554123,
-    "reference_frequency_hz": 1.4980338030448805,
+    "frequency_hz": 1.506250332442851,
+    "frequency_err_hz": 4.122374860893174e-05,
+    "reference_frequency_hz": 1.506250332442851,
     "reference_tool": "bayes_lorentz",
     "frequency_spread_hz": 0.10194073477261267,
-    "consensus_weighted_mean_hz": 1.5470384744448633,
+    "consensus_weighted_mean_hz": 1.5377741125843034,
     "method": "highest-evidence member of the consensus cluster",
-    "period_s": 0.6463963350095985,
+    "period_s": 0.6502905672663795,
     "supported_by": [
       "astropy_lsp",
       "wwz_libwwz",
       "gp_celerite",
-      "bayes_lorentz",
       "hendrics_pds",
       "pds_lorentz",
       "stingray_pds",
+      "bayes_lorentz",
       "stingray_dynamical",
       "pyastronomy_glsp"
     ],
@@ -73,15 +73,15 @@
       "wavelet"
     ],
     "independent_method_families": 5,
-    "evidence": 6524.054395365706,
+    "evidence": 6403.1996502920465,
     "status": "consensus"
   },
   "clusters": [
     {
-      "frequency_hz": 1.5470384744448633,
-      "reference_frequency_hz": 1.4980338030448805,
+      "frequency_hz": 1.5377741125843034,
+      "reference_frequency_hz": 1.506250332442851,
       "reference_tool": "bayes_lorentz",
-      "frequency_err_hz": 2.2353967626294704e-05,
+      "frequency_err_hz": 1.9651750139488654e-05,
       "n_members": 9,
       "n_families": 5,
       "families": [
@@ -95,16 +95,16 @@
         "astropy_lsp",
         "wwz_libwwz",
         "gp_celerite",
-        "bayes_lorentz",
         "hendrics_pds",
         "pds_lorentz",
         "stingray_pds",
+        "bayes_lorentz",
         "stingray_dynamical",
         "pyastronomy_glsp"
       ],
       "spread_hz": 0.10194073477261267,
       "spread_resolution": 2038.8045013787764,
-      "max_evidence": 6524.054395365706,
+      "max_evidence": 6403.1996502920465,
       "median_sigma": 34.01017545562968,
       "independent": true
     }
@@ -116,22 +116,23 @@
       "family": "bayes",
       "status": "local",
       "detected": true,
-      "frequency_hz": 1.4980338030448805,
-      "frequency_err_hz": 0.0019814018127554123,
-      "period_s": 0.6675416789443706,
-      "rms_fraction": 0.045346894901893774,
-      "quality_factor": 7.843428479625625,
-      "significance_sigma": 114.228318689944,
+      "frequency_hz": 1.506250332442851,
+      "frequency_err_hz": 4.122374860893174e-05,
+      "period_s": 0.6639002684090304,
+      "rms_fraction": 0.06560493896629932,
+      "quality_factor": 8.111917437102704,
+      "significance_sigma": 113.16536263620637,
       "log10_fap": null,
       "delta_bic": null,
-      "log_bayes_factor": 6524.054395365706,
-      "evidence": 6524.054395365706,
-      "wall_time_s": 58.379,
+      "log_bayes_factor": 6403.1996502920465,
+      "evidence": 6403.1996502920465,
+      "wall_time_s": 28.8085,
       "warnings": [
-        "null evidence: logZ=-5358.25 +/- 0.25",
-        "qpo evidence: logZ=1165.81 +/- 0.38"
+        "PDS prefit: detected=True, f0=1.49862 Hz, dBIC=9.97e+03; adaptive_prior=True",
+        "null evidence: logZ=-5635.66 +/- 0.23 (3001 iterations, maxiter reached)",
+        "qpo evidence: logZ=767.54 +/- 1.01 (3001 iterations, maxiter reached)"
       ],
-      "offset_resolution": 980.0885275325154,
+      "offset_resolution": 630.4724504510363,
       "rank": 1
     },
     {
@@ -151,7 +152,7 @@
       "evidence": 100.86994155238993,
       "wall_time_s": 4.3554,
       "warnings": [],
-      "offset_resolution": 973.439331899932,
+      "offset_resolution": 788.15302112492,
       "rank": 2
     },
     {
@@ -171,7 +172,7 @@
       "evidence": 100.86930861201004,
       "wall_time_s": 4.1019,
       "warnings": [],
-      "offset_resolution": 973.448109881979,
+      "offset_resolution": 788.1617991069671,
       "rank": 3
     },
     {
@@ -191,7 +192,7 @@
       "evidence": 100.6444275025296,
       "wall_time_s": 8.4033,
       "warnings": [],
-      "offset_resolution": 975.9096009833103,
+      "offset_resolution": 790.6232902082983,
       "rank": 4
     },
     {
@@ -211,7 +212,7 @@
       "evidence": 33.75968452725007,
       "wall_time_s": 11.1391,
       "warnings": [],
-      "offset_resolution": 1047.4346315951136,
+      "offset_resolution": 862.1483208201016,
       "rank": 5
     },
     {
@@ -231,7 +232,7 @@
       "evidence": 8.975569937561461,
       "wall_time_s": 4.0994,
       "warnings": [],
-      "offset_resolution": 740.4005887239285,
+      "offset_resolution": 555.1142779489167,
       "rank": 6
     },
     {
@@ -251,7 +252,7 @@
       "evidence": 6.560830901769959,
       "wall_time_s": 49.9582,
       "warnings": [],
-      "offset_resolution": 1776.2007698038333,
+      "offset_resolution": 1590.9144590288213,
       "rank": 7
     },
     {
@@ -271,7 +272,7 @@
       "evidence": 5.672910438136429,
       "wall_time_s": 17.0621,
       "warnings": [],
-      "offset_resolution": 262.60373157494297,
+      "offset_resolution": 447.89004234995497,
       "rank": 8
     },
     {
@@ -291,7 +292,7 @@
       "evidence": 3.5100922680723348,
       "wall_time_s": 75.2522,
       "warnings": [],
-      "offset_resolution": 1291.8183027456241,
+      "offset_resolution": 1106.5319919706121,
       "rank": 9
     },
     {
@@ -313,7 +314,7 @@
       "warnings": [
         "VMD used a 20000-point segment of 200000"
       ],
-      "offset_resolution": 27981.43460178019,
+      "offset_resolution": 27796.148291005175,
       "rank": 10
     },
     {
@@ -335,7 +336,7 @@
       "warnings": [
         "PDM decimated by 7 for speed"
       ],
-      "offset_resolution": 39740.557748005085,
+      "offset_resolution": 39925.844058780094,
       "rank": 11
     },
     {
@@ -355,7 +356,7 @@
       "evidence": 0.7588720316840788,
       "wall_time_s": 55.6587,
       "warnings": [],
-      "offset_resolution": 1712.4550247101263,
+      "offset_resolution": 1897.7413354851383,
       "rank": 12
     },
     {
@@ -377,7 +378,7 @@
       "warnings": [
         "EEMD used a 4000-point segment of 200000"
       ],
-      "offset_resolution": 37482.70427806437,
+      "offset_resolution": 37667.99058883938,
       "rank": 13
     }
   ]

@@ -1,0 +1,21 @@
+{
+  "tool": "emd_hht",
+  "source": "SYNTH_NOQPO_X-ray",
+  "runner": "python -m Tools.emd_hht.run",
+  "status": "local",
+  "licence": "Apache-2.0",
+  "started": 1794944673.3844683,
+  "output": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/emd_hht/SYNTH_NOQPO_X-ray",
+  "input": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/work/prepared/SYNTH_NOQPO_X-ray/lightcurve.fits",
+  "input_sha256": "35ab2db8a08181cfb8ead63bef592eb25ce3d417d1683ec04d8f9ad417ed939c",
+  "image": "qpo/emd_hht:latest",
+  "image_id": "sha256:8e7685b517c39d0abc83899642240e8e78f64de94abc7d3cdeacdf8e850c7843",
+  "command": "docker run --rm --pull never --network none --name qpo-emd_hht-1d38825e --user 1000:1000 -e HOME=/tmp -e MPLCONFIGDIR=/tmp/mpl -e XDG_CACHE_HOME=/tmp/.cache -e QPO_IN_CONTAINER=1 -e OMP_NUM_THREADS=2 -v /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries:/work -w /work qpo/emd_hht:latest --lc work/prepared/SYNTH_NOQPO_X-ray/lightcurve.fits --product work/prepared/SYNTH_NOQPO_X-ray/product.json --out outputs/emd_hht/SYNTH_NOQPO_X-ray --config configs/emd_hht/default.json",
+  "kind": "docker",
+  "exit_code": 0,
+  "finished": 1794944694.140645,
+  "wall_time_s": 20.76,
+  "log": "work/logs/SYNTH_NOQPO_X-ray/emd_hht.log",
+  "summary": "outputs/emd_hht/SYNTH_NOQPO_X-ray/qpo_summary.json",
+  "ok": true
+}
