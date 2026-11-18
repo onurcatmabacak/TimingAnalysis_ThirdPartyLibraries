@@ -10,8 +10,8 @@ them.  Titles and years are from the API; no citation is invented.
 | family | representative recent work | status here |
 |---|---|---|
 | Periodogram pitfalls | “Pitfalls of periodograms: The non-stationarity bias in the analysis of quasi-periodic oscillations” (2021) | **window test + stationarity caveat** in `astropy_lsp`; drifting-QPO tests are in the roadmap |
-| Gaussian-process QPO search | “Searching for quasi-periodic oscillations in astrophysical transients using Gaussian processes” (2022); “Search for X-ray Quasi-periodicity of six AGNs using Gaussian Process method” (2023); “Modelling stochastic and quasi-periodic behaviour … GP regression versus PSD” (2024) | `gp_celerite` (DRW vs QPO kernel) is containerised; QPOEstimation removed (no licence) |
-| Machine learning | “QPOML: A Machine Learning Approach to Detect and Characterize QPOs in X-ray Binaries” (2023) | **removed**: no licence and no published weights; not reproducible |
+| Gaussian-process QPO search | “Searching for quasi-periodic oscillations in astrophysical transients using Gaussian processes” (2022); “Search for X-ray Quasi-periodicity of six AGNs using Gaussian Process method” (2023); “Modelling stochastic and quasi-periodic behaviour … GP regression versus PSD” (2024) | `gp_celerite` (DRW vs QPO kernel) and **QPOEstimation** (Whittle/bilby evidence) are containerised |
+| Machine learning | “QPOML: A Machine Learning Approach to Detect and Characterize QPOs in X-ray Binaries” (2023) | **containerised**: upstream framework; adapter trains on synthetic injection features, reports CV/AUC/probability (no upstream weights) |
 | Wavelets | “Applying wavelet analysis to the X-ray light curves of AGN and quasi-periodic eruptions” (2023); blazar TESS QPO papers (2023–2024) | `wwz_libwwz`, `wavelet_morlet`; QhX removed (heavy dependencies) |
 | HHT / VMD | “Hilbert–Huang Transform analysis of QPOs in MAXI J1820+070” (2023); “Recovery of high-energy low-frequency QPOs from MAXI J1535-571” (2024); “Phase-resolved QPO Analysis of GX 339-4” (2026, improved VMD) | `emd_hht`, `vmd_qpo`; **`vmd4qpo` upstream containerised** (GPL, pinned commit) |
 | Bayesian PSD | QPO evidence papers 2021–2026 | `bayes_lorentz` (dynesty); BayesPSD removed (older API) |
@@ -37,9 +37,8 @@ them.  Titles and years are from the API; no citation is invented.
 
 ## Gaps that remain
 
-- MaLTPyNT (NuSTAR CALDB/event data) and XSPEC (HEASoft PHA path) remain
-  external; GHATS, QhX, QPOEstimation, BayesPSD and QPOML were removed (see
-  `UNRESOLVED_ITEMS.md`).
+- MaLTPyNT (NuSTAR CALDB/event adapter) and XSPEC (HEASoft PHA path) remain
+  external; GHATS, QhX and BayesPSD were removed (see `UNRESOLVED_ITEMS.md`).
 - No transient/GRB-specific container yet.
 - No full spectral-timing layer (covariance/rms spectra, energy-dependent lags
   beyond two bands).

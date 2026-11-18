@@ -1,2 +1,0 @@
-rank,tool,family,matched,detected,frequency_hz,abs_df_resolution,abs_rms_error,significance_sigma,delta_bic,log_bayes_factor,wall_time_s
-1,hendrics_pds,fourier,True,True,1.5000189931492396,0.01899124992466388,0.09672898810238853,37.06578788077213,1882.3646837842825,,16.4237

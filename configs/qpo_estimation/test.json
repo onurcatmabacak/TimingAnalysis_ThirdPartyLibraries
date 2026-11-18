@@ -1,0 +1,1 @@
+{"max_bins": 500, "nlive": 80, "sampler": "dynesty", "f_min_hz": null, "f_max_hz": null}

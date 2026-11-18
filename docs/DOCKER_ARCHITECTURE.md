@@ -3,7 +3,7 @@
 ## Why one base image?
 
 The code is identical for every tool: `Tools/`, `pipeline/`, `configs/`,
-`schemas/`.  Copying it into 18 child images would duplicate layers and force a
+`schemas/`.  Copying it into 20 child images would duplicate layers and force a
 full rebuild for every source change.  The layout is therefore:
 
 ```text
@@ -66,6 +66,7 @@ the reproducible contract.
 ## Image policy
 
 - Images are local (`qpo/*:latest`); no registry push.
-- `docs/image_digests.json` records image IDs for the committed run.
+- Image IDs are recorded locally by `pipeline/runners/record_image_digests.sh`;
+  they are generated artefacts and are not committed.
 - The base tag is not digest-pinned (accepted limitation).
 - Runtime is `--network none`; builds need network for pip/git.

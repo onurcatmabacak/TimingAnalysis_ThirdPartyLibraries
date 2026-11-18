@@ -1,9 +1,0 @@
-tool,frequency_hz,rms_fraction_90,rms_fraction_50,fwhm_hz,quality_factor,n_bins,detected,method,error
-astropy_lsp,1.5,0.0027660366755790783,0.0015805977755599483,,,,True,linear sinusoid covariance at fixed frequency (90% one-sided),
-bayes_lorentz,1.506250332442851,0.0656168062366917,,,8.111917437102704,,True,posterior 90% quantile,
-gp_celerite,1.4946664810051404,0.18762678288750334,,,,,True,GP covariance (90% one-sided),
-hendrics_pds,1.5,0.12866843449025733,0.12821839050404302,0.12991688903042212,11.545842970799209,199,True,analytic integrated-excess limit,
-pds_lorentz,1.5,0.12890598250870425,0.12846084314049236,0.1295590065501285,11.577736198676588,485,True,analytic integrated-excess limit,
-pyastronomy_glsp,1.5,0.0027660366755790783,0.0015805977755599483,,,,True,linear sinusoid covariance at fixed frequency (90% one-sided),
-stingray_pds,1.5,0.12891647902526535,0.1284715455225093,0.12955203545845578,11.578359187424839,485,True,analytic integrated-excess limit,
-wwz_libwwz,1.4824472363513916,0.14872460033685114,,,,,True,WWZ amplitude 90th percentile over time,

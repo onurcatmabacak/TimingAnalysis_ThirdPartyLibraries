@@ -11,7 +11,7 @@ one raw FITS product in, many independent methods out, one auditable comparison.
 
 ## What this repository is
 
-- **A containerised tool matrix, not a single pipeline.** 14 detectors run in
+- **A containerised tool matrix, not a single pipeline.** 16 detectors run in
   Docker images today: FFT power spectra (reference implementation + Stingray),
   HENDRICS, Lomb-Scargle (astropy + PyAstronomy), WWZ (libwwz), Morlet wavelets,
   phase-dispersion minimisation, Gaussian processes (celerite2),
@@ -38,8 +38,9 @@ one raw FITS product in, many independent methods out, one auditable comparison.
 - **An injection/recovery benchmark.** Synthetic light curves with a known QPO
   (and a pure-noise control) are first-class sources: "best fit" is measured
   against truth, and false positives are counted.
-- **A results record.** [`docs/RESULTS.md`](docs/RESULTS.md) holds the committed
-  demo numbers, including where methods disagree.
+- **Generated results, not a results archive.** The repository carries the
+  code, manifests, configs and tests; `make demo`/`make control` write the
+  reports under `outputs/`, which is git-ignored.
 
 It is **not** a claim that every QPO candidate is real, an automatic
 discovery engine, or a substitute for a publication-grade timing analysis.
@@ -54,7 +55,7 @@ cd TimingAnalysis_ThirdPartyLibraries
 uv venv .venv
 uv pip install --python .venv/bin/python -r requirements.txt
 
-# 0. build the container images (base + 18 tool images)
+# 0. build the container images (base + 20 tool images)
 make images
 
 # 1. simulate a 20 ks X-ray light curve with a 1.5 Hz QPO (rms 15%, Q=8)
@@ -173,13 +174,10 @@ The comparator does not average tool outputs into a false precision.  It:
    the spread across tools as a systematic uncertainty;
 5. lists every tool that disagrees, with its frequency and method family.
 
-For the demo source, the injected QPO is at **1.500 Hz**.  Nine of fourteen
-tools detect it; the consensus is **1.5378 ± 0.051 Hz** (spread 0.102 Hz, five
-families), and the best fit is **1.50625 Hz** from the nested-sampling PDS fit;
-the independent Stingray and HENDRICS PDS runs give 1.49837 and 1.49824 Hz.
-The spread is not a bug: the injected line has FWHM 0.19 Hz, so different
-methods peak at different places inside a broad line.  HENDRICS (a real
-third-party container) recovers 1.49824 Hz with ΔBIC ≈ 1.0×10⁴.
+The demo injects a 1.500 Hz QPO and compares all valid methods; run
+`make demo` to generate the report and `make control` for the pure-noise
+control.  Results are generated locally and are not committed to the
+repository.
 
 ## Supported bands and objects
 
@@ -227,7 +225,6 @@ from `pipeline/simulate.py` with a fixed seed.
 | [`REPO_LAYOUT.md`](docs/REPO_LAYOUT.md) | directories and file roles |
 | [`CAVEAT_MATRIX.md`](docs/CAVEAT_MATRIX.md) | per-tool and global limitations |
 | [`LITERATURE_COVERAGE.md`](docs/LITERATURE_COVERAGE.md) | what is covered, what is missing |
-| [`RESULTS.md`](docs/RESULTS.md) | committed demo and control results |
 | [`HEAVY_TOOLS.md`](docs/HEAVY_TOOLS.md) | HENDRICS/XSPEC/MaLTPyNT recipes and removed codes |
 | [`UPPER_LIMITS.md`](docs/UPPER_LIMITS.md) | 90% limits for non-detections |
 | [`ENERGY_CALIBRATION.md`](docs/ENERGY_CALIBRATION.md) | PI→keV, time units, GTIs |

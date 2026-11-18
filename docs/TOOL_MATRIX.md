@@ -27,6 +27,8 @@ Status legend:
 | `pdm_phase` | PDM | optical/radio/X-ray | uneven | shuffle bootstrap | threads | BSD-3 (this repo) | Stellingwerf 1978 |
 | `gp_celerite` | Gaussian process | all | uneven | ΔlnL + ΔBIC | threads | MIT | [celerite2 0.3.3](https://github.com/exoplanet-dev/celerite2) |
 | `bayes_lorentz` | nested sampling | X-ray/γ/optical | regular | Bayes factor | multiprocessing | MIT | [dynesty 3.2](https://github.com/joshspeagle/dynesty) |
+| `qpo_estimation` | Whittle + bilby | all | regular/events | nested-sampling Bayes factor | multiprocessing | MIT (setup.py) | [QPOEstimation](https://github.com/MoritzThomasHuebner/QPOEstimation) |
+| `qpoml` | ML classifier | X-ray | regular/events | cross-validated probability/AUC | none | not declared | [QPOML](https://github.com/thissop/QPOML) |
 | `emd_hht` | EMD/HHT | all | both | Monte Carlo IMF variance | threads | Apache-2.0 | [PyEMD 1.10](https://github.com/laszukdawid/PyEMD) |
 | `vmd_qpo` | VMD | X-ray/γ/optical | both | Monte Carlo mode proximity | none | BSD-3 (this repo) | Dragomiretskiy & Zosso 2014 |
 | `vmd4qpo` | improved VMD | X-ray/γ/optical | both | PDS prefit + IMF-variance Monte Carlo | none | GPL-3.0 upstream | [vmd4qpo](https://github.com/ChynJin/vmd4qpo) (Qin et al. 2026) |
@@ -51,7 +53,7 @@ they ran.  GHATS, QhX, QPOEstimation, BayesPSD and QPOML were removed; EzTao,
 REDFIT and pyLag are literature-only entries and are not in the registry.  Every
 tool in section 1 is built by `pipeline/runners/build_images.sh` and executed by
 `docker run --network none`; the host venv has no analysis dependencies.  The
-build produces 18 tool images, including `qpo/hendrics_pds`,
+build produces 20 tool images, including `qpo/hendrics_pds`,
 `qpo/vmd4qpo`, `qpo/phase_resolved`, `qpo/multiband_timing` and
 `qpo/spectral_timing`.
 
@@ -112,6 +114,8 @@ runtime comparison is not confounded by a hidden thread budget.
 The metadata below was read from PyPI's JSON API and the GitHub repository
 pages, not from memory:
 
+- **QPOEstimation** pinned commit `ba3a75f`, MIT declared in `setup.py`.
+- **QPOML** pinned commit `9331c5c`, no licence file; image is local research use.
 - **Stingray** 2.3.2, MIT, `pip install stingray`, repository
   `StingraySoftware/stingray`.
 - **HENDRICS** 8.5.1, BSD-3, `pip install hendrics`.

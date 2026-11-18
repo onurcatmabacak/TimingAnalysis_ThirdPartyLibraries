@@ -1,0 +1,2 @@
+{"n_train": 30, "folds": 5, "repetitions": 1, "seed": 42, "figure": true,
+ "gridsearch": {"n_estimators": [50, 100], "max_depth": [3, 5]}}

@@ -38,3 +38,6 @@ outputs/report/SMOKE_*
 
 outputs/*/*/window.csv
 outputs/*/*/vmd4qpo_mode.csv
+
+outputs/*
+!outputs/README.md

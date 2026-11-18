@@ -20,7 +20,7 @@ tool removes.
 | G10 | **One epoch is not a periodicity** | high | A QPO claim needs repetition or an independent band/method. |
 | G11 | **Simulation ≠ data** | medium | Injection/recovery calibrates the method, not the astrophysics.  A recovered synthetic QPO does not validate a real detection. |
 | G12 | **Licences and versions** | low | Third-party codes change; pin versions and check licences before redistribution. |
-| G13 | **Image drift** | medium | `qpo/*:latest` is a local tag.  The image IDs in `docs/image_digests.json` are the provenance; a rebuild can change them. |
+| G13 | **Image drift** | medium | `qpo/*:latest` is a local tag.  Image IDs are generated locally; a rebuild can change them. |
 | G14 | **Container-only execution** | low | Runtime is `--network none`; a tool that needs a download at analysis time will fail rather than silently fetch data. |
 | G15 | **Real-data systematics** | high | TESS gaps/window and XMM GTIs are not astrophysical QPOs; the window test and GTI-aware PDS are necessary but not sufficient. |
 
@@ -40,14 +40,18 @@ tool removes.
 | `bayes_lorentz` | container | prior-sensitive evidence; PDS decimation for speed; a large Bayes factor is not an astrophysical proof | medium |
 | `emd_hht` | container | mode mixing; EEMD noise realisations; the Monte Carlo null is expensive and coarse | high |
 | `vmd_qpo` | container | `K` and `alpha` must be chosen; low-frequency trends dominate the energy ranking; the centre frequency is not a detection | high |
+| `qpo_estimation` | container | Whittle likelihood on a subsampled PDS; amplitude is in PSD units, not calibrated rms; nested sampling can take minutes | medium |
+| `qpoml` | container | upstream has no weights; adapter trains on synthetic injections at runtime and reports a supporting probability, not a detection | high |
 | `vmd4qpo` | container | needs a PDS target; the IMF-variance Monte Carlo is only 2.1σ on the strong QPO; it is a decomposition, not an independent detection | high |
 | `hendrics_pds` | container | light-curve and event-list paths; event path uses HENreadevents→HENlcurve→HENfspec; CALDB must be mounted via `QPO_CALDB`; serial, despite upstream MPI support | medium |
 | `maltpynt_pds` | external | NuSTAR-specific; CALDB and mission event files required; `--nproc` is batch, not intra-object | medium |
 | `xspec_powspec` | external | large HEASoft install; needs a PHA/response; XSPEC's `powspec` is not a general periodogram | medium |
+| `qpo_estimation` | container | Whittle likelihood on a subsampled PDS; amplitude is in PSD units, not calibrated rms; nested sampling can take minutes | medium |
+| `qpoml` | container | upstream has no weights; adapter trains on synthetic injections at runtime and reports a supporting probability, not a detection | high |
 | `vmd4qpo` | container | GPL-3.0 upstream cloned at a pinned commit; not vendored; the local `vmd_qpo` is an independent implementation | medium |
 | `pylcsim` | container | simulation only; never a detector in the comparison table | low |
 
-GHATS, QhX, QPOEstimation, BayesPSD and QPOML were removed from the runnable
+GHATS, QhX, BayesPSD were removed from the runnable
 matrix; see `docs/UNRESOLVED_ITEMS.md` for the legal/technical reasons.
 | `phase_resolved` | container | needs an event list and a known frequency; phase-bin exposure is approximated; a drifting QPO smears the curve | medium |
 | `multiband_timing` | container | coherence is not a detection; interpolation can create high-frequency coherence; real simultaneous data are required for a physical lag | medium |

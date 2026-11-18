@@ -48,17 +48,19 @@ limitation, not a container bug).
 - `pipeline/run_tools.py` invokes only
   `docker run --rm --pull never --network none --user UID:GID -v ROOT:/work`.
 - `Tools.common.run_main` refuses to start without `QPO_IN_CONTAINER=1`.
-- 19 images: `qpo/base` + 18 tool images (14 detectors, simulator, phase,
-  multiband, spectral timing, HENDRICS, vmd4qpo).
+- 21 images: `qpo/base` + 20 tool images (16 detectors, simulator, phase,
+  multiband, spectral timing, HENDRICS, vmd4qpo, QPOEstimation, QPOML).
 - `pipeline/plan_analysis.py` checks `docker image inspect`.
 - Every `run.json` records `kind`, `image`, `image_id`, command, input SHA-256.
-- `docs/image_digests.json` records the image IDs.
+- Image IDs are generated locally by `record_image_digests.sh`; results and
+session records are not committed.
 - `run_tool_docker.sh` rejects absolute `--config`; `load_config` raises.
 
 ## U4 — external and removed codes
 
-Containerised: **HENDRICS** (light curve + event path) and **vmd4qpo** (GPL
-upstream, pinned commit).  Only two registered tools remain external:
+Containerised: **HENDRICS** (light curve + event path), **vmd4qpo** (GPL
+upstream, pinned commit), **QPOEstimation** (Whittle/bilby evidence) and
+**QPOML** (classifier framework).  Only two registered tools remain external:
 
 | tool | concrete blocker |
 |---|---|
@@ -74,11 +76,9 @@ These were reviewed and deliberately removed rather than left as
 |---|---|
 | GHATS | ESA registration, non-redistributable source; cannot be built reproducibly |
 | QhX | heavy dashboard dependencies (panel/dask/hvplot); no stable single-light-curve API in the snapshot |
-| QPOEstimation | no upstream licence file; not redistributable, not proprietary |
 | BayesPSD | Python-2-era API; superseded by the tested `bayes_lorentz` |
-| QPOML | no licence and no published model weights; classifier not reproducible |
 
-The registry now has 20 tools: 14 detectors + simulator + phase + multiband +
+The registry now has 22 tools: 16 detectors + simulator + phase + multiband +
 two external (MaLTPyNT, XSPEC).  `plan_analysis` never recommends an external
 tool.
 
@@ -171,9 +171,9 @@ rate, no QPO).  A multi-instrument simultaneous dataset remains open.
 
 ## U24, U27 — images
 
-Images are local only (`qpo/*:latest`, 1.1–1.3 GB).  `docs/image_digests.json`
-records IDs; the base tag is `python:3.12-slim-bookworm`, not a digest.  A
-registry push and digest pinning are open.
+Images are local only (`qpo/*:latest`, 1.1–1.3 GB).  `record_image_digests.sh`
+writes IDs locally; the base tag is `python:3.12-slim-bookworm`, not a digest.
+A registry push and digest pinning are open (accepted).
 
 ## Verification loop
 

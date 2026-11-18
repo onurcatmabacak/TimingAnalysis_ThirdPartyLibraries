@@ -11,7 +11,7 @@ cd "$ROOT"
 TOOLS=(
   pds_lorentz stingray_pds stingray_dynamical astropy_lsp pyastronomy_glsp
   wwz_libwwz wavelet_morlet pdm_phase gp_celerite bayes_lorentz emd_hht
-  vmd_qpo pylcsim hendrics_pds phase_resolved multiband_timing spectral_timing vmd4qpo
+  vmd_qpo pylcsim hendrics_pds phase_resolved multiband_timing spectral_timing vmd4qpo qpo_estimation qpoml
 )
 EXTRA_ARGS=()
 if [[ "${FORCE:-0}" == "1" ]]; then EXTRA_ARGS+=(--no-cache); fi

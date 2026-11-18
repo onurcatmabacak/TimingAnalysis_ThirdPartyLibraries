@@ -95,13 +95,27 @@ The adapter should write the PDS, the best-fit parameters and the Δχ² of the
 Lorentzian into the envelope.  XSPEC is not a general periodogram; it is the
 reference for X-ray PDS fitting.
 
+## QPOEstimation
+
+**Containerised:** `qpo/qpo_estimation` (pinned `ba3a75f`).  It uses the
+upstream Whittle likelihood and priors with bilby nested sampling, comparing
+red noise vs red noise + Lorentzian.  `setup.py` declares MIT.  The adapter
+subsamples the PDS to `max_bins`; the amplitude is in QPOEstimation PSD units,
+not a calibrated rms.
+
+## QPOML
+
+**Containerised:** `qpo/qpoml` (pinned `9331c5c`).  Upstream is a
+training/evaluation framework with no published weights.  The adapter trains a
+RandomForest on synthetic injection features and reports QPOML cross-validation,
+ROC/AUC and a target probability.  The probability is supporting evidence, not
+a detection.
+
 ## Removed codes
 
-GHATS, QhX, QPOEstimation, BayesPSD and QPOML were removed from the runnable
-matrix: ESA registration/non-redistributable source, heavy dashboard
-dependencies with no stable single-LC API, no upstream licence, a Python-2-era
-API, and no licence/model weights respectively.  They are not downloaded or
-built.  See `docs/UNRESOLVED_ITEMS.md`.
+GHATS (ESA/non-redistributable), QhX (heavy dashboard dependencies, no stable
+API) and BayesPSD (Python-2-era API) were removed.  See
+`docs/UNRESOLVED_ITEMS.md`.
 
 ## vmd4qpo
 

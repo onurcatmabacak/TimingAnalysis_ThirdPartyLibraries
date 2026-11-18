@@ -1,9 +1,0 @@
-{
-  "kind": "docker",
-  "image": "qpo/multiband_timing:latest",
-  "image_id": "sha256:f7612ed2f28afb6b7f1af4e53552fc0556adb37fb0a335dce98b88bd075fd856",
-  "command": "docker run --rm --pull never --network none --name qpo-multiband-a84b8997 --user 1000:1000 -e HOME=/tmp -e MPLCONFIGDIR=/tmp/mpl -e XDG_CACHE_HOME=/tmp/.cache -e QPO_IN_CONTAINER=1 -v /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries:/work -w /work qpo/multiband_timing:latest --lc1 work/prepared/REJ1034_soft/lightcurve.fits --product1 work/prepared/REJ1034_soft/product.json --lc2 work/prepared/REJ1034_hard/lightcurve.fits --product2 work/prepared/REJ1034_hard/product.json --out outputs/multiband/REJ1034_soft__REJ1034_hard --config configs/multiband_timing/default.json",
-  "source_1": "REJ1034_soft",
-  "source_2": "REJ1034_hard",
-  "output": "outputs/multiband/REJ1034_soft__REJ1034_hard"
-}
