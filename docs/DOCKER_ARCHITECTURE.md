@@ -30,6 +30,11 @@ RUN pip install --no-cache-dir <tool dependency>
 ENTRYPOINT ["python", "-m", "Tools.<tool>.run"]
 ```
 
+`MaLTPyNT is the one deliberate exception`: its pinned 2.0.1 release cannot
+build on Python 3.12, so `Tools/maltpynt_pds/Dockerfile` uses Python 3.11 and
+installs the upstream package directly; it is event-only and is not part of the
+regular light-curve orchestrator.
+
 `pipeline/runners/build_images.sh` builds base first, then every child.  The
 common code lives in one shared layer; a code change rebuilds base once, and the
 children only re-use it.
