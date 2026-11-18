@@ -1,8 +1,7 @@
 {
-  "energy_range_kev": [
-    3,
-    79
-  ],
-  "segment_size_s": 256,
-  "nproc": 4
+  "dt_s": 0.1,
+  "energy_kev": [3.0, 79.0],
+  "fft_length_s": 1024.0,
+  "null_model": "auto",
+  "rmf": null
 }

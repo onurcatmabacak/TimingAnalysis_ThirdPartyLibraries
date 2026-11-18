@@ -3,7 +3,7 @@
 ## Why one base image?
 
 The code is identical for every tool: `Tools/`, `pipeline/`, `configs/`,
-`schemas/`.  Copying it into 20 child images would duplicate layers and force a
+`schemas/`.  Copying it into 21 child images would duplicate layers and force a
 full rebuild for every source change.  The layout is therefore:
 
 ```text

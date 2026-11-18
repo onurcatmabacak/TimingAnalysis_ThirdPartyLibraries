@@ -66,9 +66,25 @@ bash pipeline/runners/fetch_caldb.sh /data/caldb
 export QPO_CALDB=/data/caldb
 ```
 
-The remaining work is a tested NuSTAR `MPreadevents`/`MPfspec` adapter, not
-data discovery.  `--nproc` parallelises **multiple files**, not one observation; do not
-claim intra-object speed-up.
+**Tested adapter.**  `qpo/maltpynt_pds` is a Python 3.11 image (the pinned
+2.0.1 release predates Python 3.12).  It runs
+`MPreadevents -> MPcalibrate -> MPlcurve -> MPfspec` on a writable copy and
+selects the NuSTAR RMF from CALDB.  On the public NuSTAR observation
+60002046002 (FPMB) it returns 5.0 Hz, Delta BIC 459 and 21.8 sigma; the
+Lorentzian sits on the Q=1 boundary, so this is a candidate to confirm with the
+PDS/Bayes tools, not a standalone claim.  Run it with:
+
+```bash
+QPO_CALDB=/path/to/caldb \
+  bash pipeline/runners/run_maltpynt_event_docker.sh \
+  /path/to/nu60002046002B01_cl.evt --caldb /caldb \
+  --out outputs/maltpynt_pds/60002046002
+```
+
+The adapter is event-only: MaLTPyNT 2.0.1's `MPfspec` does not accept the
+canonical regular FITS light curve, so the normal `run_tools.py --lc` path
+continues to use the other detectors.  `--nproc` parallelises **multiple files**,
+not one observation; do not claim intra-object speed-up.
 
 ## XSPEC / HEASoft
 

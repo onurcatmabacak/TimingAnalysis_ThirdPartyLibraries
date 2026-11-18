@@ -48,7 +48,7 @@ limitation, not a container bug).
 - `pipeline/run_tools.py` invokes only
   `docker run --rm --pull never --network none --user UID:GID -v ROOT:/work`.
 - `Tools.common.run_main` refuses to start without `QPO_IN_CONTAINER=1`.
-- 21 images: `qpo/base` + 20 tool images (16 detectors, simulator, phase,
+- 22 images: `qpo/base` + 20 tool images (16 detectors, simulator, phase,
   multiband, spectral timing, HENDRICS, vmd4qpo, QPOEstimation, QPOML).
 - `pipeline/plan_analysis.py` checks `docker image inspect`.
 - Every `run.json` records `kind`, `image`, `image_id`, command, input SHA-256.
@@ -60,11 +60,11 @@ session records are not committed.
 
 Containerised: **HENDRICS** (light curve + event path), **vmd4qpo** (GPL
 upstream, pinned commit), **QPOEstimation** (Whittle/bilby evidence) and
-**QPOML** (classifier framework).  Only two registered tools remain external:
+**QPOML** (classifier framework).  Only XSPEC remains a blocked registered tool.  MaLTPyNT now has a tested event adapter (image `qpo/maltpynt_pds`), but it is intentionally outside the regular-light-curve orchestrator:
 
 | tool | concrete blocker |
 |---|---|
-| MaLTPyNT | event data and CALDB are now fetchable (`fetch_data.py --provider heasarc`, `fetch_caldb.sh`), but a tested NuSTAR `MPreadevents`/`MPfspec` adapter is still missing |
+| MaLTPyNT | event adapter **tested** on NuSTAR 60002046002 (5.0 Hz, Delta BIC 459); needs a CALDB mount and an event file, not a regular FITS light curve |
 | XSPEC | the available HEASoft PyXspec has no `Powerspectrum` class; the CLI `powspec` path needs a validated PHA spectrum plus response (PHA is a FITS spectrum, not a login) |
 
 ### Removed from the runnable matrix
@@ -79,7 +79,7 @@ These were reviewed and deliberately removed rather than left as
 | BayesPSD | Python-2-era API; superseded by the tested `bayes_lorentz` |
 
 The registry now has 22 tools: 16 detectors + simulator + phase + multiband +
-two external (MaLTPyNT, XSPEC).  `plan_analysis` never recommends an external
+one registered external tool (XSPEC), plus the tested MaLTPyNT event adapter.  `plan_analysis` never recommends an external
 tool.
 
 ## U8–U11, U18, U22, U30 — method caveats
