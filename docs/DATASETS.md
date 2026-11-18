@@ -187,7 +187,31 @@ blind downloader.
 Only the columns the adapter uses are kept.  `make verify-badmet` runs the
 estimator over all 1000 mock rows and writes the bias/scatter report.
 
-## 7. Data policy
+## 7. Simultaneous XMM-Newton PN + OM-fast datasets
+
+Three public AGN observations provide simultaneous X-ray and UV/optical fast
+photometry.  The ODF OM event lists are not in the PPS, so use:
+
+```bash
+python pipeline/fetch_xmm_multiband.py --obsid 0304030101 --name "Mrk 766" \
+  --class agn --subclass NLS1 --filter U --key-prefix MKN766
+python pipeline/fetch_xmm_multiband.py --obsid 0152840101 --name "3C 120" \
+  --class agn --subclass Seyfert1 --filter UVW1 --key-prefix 3C120
+python pipeline/fetch_xmm_multiband.py --obsid 0303720201 --name "1ES 1028+511" \
+  --class agn --subclass "BL Lac" --filter U --key-prefix 1ES1028
+python pipeline/verify_multiband.py
+```
+
+| key | PN | OM fast | exposures | segments |
+|---|---|---|---:|---:|
+| `MKN766_X-ray` / `MKN766_optical` | 95 ks | 5 x 4.0 ks | 5 | 34 |
+| `3C120_X-ray` / `3C120_optical` | 128 ks | 27 x 4.4 ks | 27 | 211 |
+| `1ES1028_X-ray` / `1ES1028_optical` | 91 ks | 19 x 4.4 ks | 19 | 151 |
+
+The raw products are git-ignored; the manifests and the fetch command are
+tracked.
+
+## 8. Data policy
 
 - `inputs/*/raw/` and `work/` are git-ignored.
 - `outputs/` keeps envelopes and small tables; large FITS/PNG/NPZ products are

@@ -1,0 +1,10 @@
+{
+  "frequency_hz": null,
+  "f_min_hz": 0.0005,
+  "f_max_hz": 0.1,
+  "nperseg": 512,
+  "detrend": "linear",
+  "n_shift": 200,
+  "seed": 42,
+  "figure": true
+}

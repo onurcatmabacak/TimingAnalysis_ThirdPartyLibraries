@@ -94,6 +94,9 @@ limits:
 fixed-limits:
 	$(PYTHON) pipeline/run_fixed_limits.py --source $(DEMO) --frequency 1.5
 
+verify-multiband: images
+	$(PYTHON) pipeline/verify_multiband.py
+
 multiband: images
 	$(PYTHON) pipeline/simulate.py --key SYNTH_MB_X-ray --duration 2000 --dt 0.1 --qpo-freq 0.5 --qpo-rms 0.1 --qpo-q 20 --red-rms 0.0 --seed 5 --noise-seed 51 --class bh_lmxb --band X-ray
 	$(PYTHON) pipeline/simulate.py --key SYNTH_MB_optical --duration 2000 --dt 0.1 --qpo-freq 0.5 --qpo-rms 0.1 --qpo-q 20 --red-rms 0.0 --seed 5 --noise-seed 52 --class agn --band optical

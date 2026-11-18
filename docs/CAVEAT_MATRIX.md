@@ -49,7 +49,7 @@ tool removes.
 | `spectral_fit` | container | a synthetic diagonal response validates the machinery, not the instrument; real science needs the mission RMF/ARF and a physical continuum; phase bins need enough counts | medium |
 | `badmet` | container | a mass estimator, not a QPO detector; the NXV relation is XMM-calibrated and the timescale relation can be prior-dominated | medium |
 | `phase_resolved` | container | needs an event list and a known frequency; per-bin exposure now comes from the GTI overlap, not GTI/n_bins; a drifting QPO smears the curve | medium |
-| `multiband_timing` | container | coherence is not a detection; interpolation can create high-frequency coherence; overlapping segments and a time-shift null reduce, but do not remove, that risk | medium |
+| `multiband_timing` | container | coherence is not a detection; gapped-segmented mode removes interpolation and uses phase-randomised surrogates. Three real PN+OM-fast pairs give nulls; RE J1034 is only a 99% candidate | medium |
 | `spectral_timing` | container | diagnostic, not a detection; PHA files need an RMF/ARF; per-phase exposure is GTI-aware | medium |
 | `pylcsim` | container | simulation only; never a detector in the comparison table | low |
 

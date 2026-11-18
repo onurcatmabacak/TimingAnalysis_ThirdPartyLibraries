@@ -1,0 +1,20 @@
+{
+  "band": "X-ray",
+  "class": "agn",
+  "files": {
+    "lightcurve": "raw/pn_lc.fits"
+  },
+  "ingest": {
+    "error_column": "ERROR",
+    "kind": "lightcurve",
+    "lightcurve_hdu": "RATE",
+    "rate_column": "RATE",
+    "time_unit_seconds": true
+  },
+  "instrument": "XMM-Newton EPIC-pn (0.2-0.5 keV)",
+  "key": "MKN766_X-ray",
+  "name": "Mrk 766",
+  "obs_id": "0304030101",
+  "reference": "XMM-Newton PPS source time series, simultaneous with OM fast mode",
+  "subclass": "NLS1"
+}

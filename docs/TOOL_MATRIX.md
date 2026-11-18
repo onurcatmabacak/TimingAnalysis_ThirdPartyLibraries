@@ -33,7 +33,7 @@ Status legend:
 | `vmd_qpo` | VMD | X-ray/γ/optical | both | Monte Carlo mode proximity | none | BSD-3 (this repo) | Dragomiretskiy & Zosso 2014 |
 | `vmd4qpo` | improved VMD | X-ray/γ/optical | both | PDS prefit + IMF-variance Monte Carlo | none | GPL-3.0 upstream | [vmd4qpo](https://github.com/ChynJin/vmd4qpo) (Qin et al. 2026) |
 | `phase_resolved` | phase-resolved | X-ray/γ | events | χ² sinusoid vs constant | threads | BSD-3 (this repo) | local phase folding |
-| `multiband_timing` | coherence/lag | multi | both | Welch coherence | threads | BSD-3 (this repo) | local Welch CSD/coherence |
+| `multiband_timing` | coherence/lag | multi | both | Welch/gapped coherence + phase-randomised null | threads | BSD-3 (this repo) | local Welch CSD/coherence |
 | `spectral_timing` | rms/covariance/lag | X-ray/γ | events | diagnostic | threads | BSD-3 (this repo) | local spectral timing |
 | `spectral_fit` | RMF/ARF forward fit | X-ray/γ | events | phase-curve χ² | none | BSD-3 (this repo) | OGIP RMF/ARF + Cash 1979 |
 | `badmet` | black-hole mass | X-ray/optical/UV/radio | both | MCMC posterior | none | MIT (upstream) | [BADMET v1.0.0](https://github.com/xiaris/BADMET) |

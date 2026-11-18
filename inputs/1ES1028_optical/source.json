@@ -1,0 +1,20 @@
+{
+  "band": "optical",
+  "class": "agn",
+  "files": {
+    "lightcurve": "raw/om_lc.fits"
+  },
+  "ingest": {
+    "error_column": "ERROR",
+    "kind": "lightcurve",
+    "lightcurve_hdu": "RATE",
+    "rate_column": "RATE",
+    "time_unit_seconds": true
+  },
+  "instrument": "XMM-Newton Optical Monitor (fast mode, U)",
+  "key": "1ES1028_optical",
+  "name": "1ES 1028+511 (XMM OM fast U)",
+  "obs_id": "0303720201",
+  "reference": "XMM ODF OM fast event lists, multiple exposures over the PN observation",
+  "subclass": "BL Lac"
+}

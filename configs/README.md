@@ -21,3 +21,6 @@ Tool-specific blocks:
   `log_luminosity_erg_s`, `fit_drw_tau`.
 * `spectral_fit`: `phase_spectra_dir` (or `phase_spectra_glob`), `rmf`, `arf`,
   `break_kev`, `n_channels`, `area_cm2`.
+
+* `multiband_timing`: `nperseg`, `detrend`, `n_shift`; use `gapped.json` for
+  observations with gaps (512 s chunks, 200 phase-randomised surrogates).

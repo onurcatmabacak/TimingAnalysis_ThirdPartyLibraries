@@ -41,7 +41,7 @@ limitation, not a container bug), **blocked** (upstream or access).
 | U30 | `vmd4qpo` is a decomposition, not an independent detection | cannot create consensus alone | **caveated** |
 | U31 | Phase-bin exposure approximated as GTI/n_bins | biased phase rates for short/gappy data | **fixed** |
 | U32 | Fixed-frequency upper limits for WWZ/GP | TESS/radio non-detections lack a fixed-frequency line limit | **fixed** (`pipeline/run_fixed_limits.py`; docs updated) |
-| U33 | Multiband real test is same-instrument soft/hard | no multi-instrument simultaneous lag | **partially fixed** (PN+OM with overlap + shift null; 4.4 ks is still short) |
+| U33 | Multiband real test is same-instrument soft/hard | no multi-instrument simultaneous lag | **fixed as a capability**: gapped PN+OM-fast analysis of Mrk 766, 3C 120 and 1ES 1028+511 (34/211/151 segments) gives null results; RE J1034 is a labelled 99% candidate |
 | U34 | XSPEC `powspec` unavailable in HEASoft/XSPEC 13.0.0 | no XSPEC-native response fit | **blocked** (replaced by `spectral_fit`) |
 | U35 | BADMET had no timing-pipeline integration | AGN mass not available | **fixed** (`qpo/badmet` + 1000-row mock calibration) |
 
@@ -120,22 +120,25 @@ headline number.
 
 ## U20 / U33 — multiband
 
-`multiband_timing` now bin-averages (instead of interpolating) the 0.12 s PN
-curve onto the 10 s OM grid, uses non-overlapping segments, linear detrending
-and a time-shift null.  On the real XMM-Newton EPIC-pn + Optical Monitor pair
-(obs 0865010101, 4.39 ks overlap, 439 samples):
+`multiband_timing` now bin-averages (instead of interpolating) the PN curve onto
+the OM grid, uses non-overlapping contiguous chunks, linear detrending and a
+phase-randomised/shift null.  It has a gapped-segmented mode for data with
+observing gaps.
 
-* coherence **0.909** at 0.0486 Hz, 3 independent segments, 99.9% threshold
-  **0.968**, Beta p **0.0084**, shift-null p **0.005**;
-* the earlier 0.932 came partly from interpolation and a shared slow trend:
-  bin-averaging and linear detrending lower it to 0.91;
-* it is still **not** a 99.9% detection.
+Real simultaneous datasets:
 
-To close U33 we need a longer simultaneous dataset with at least 5-6
-independent segments (roughly 7-10 ks of simultaneous OM coverage at 10 s, or
-a different instrument pair with comparable sampling).  With 3 segments the
-99.9% threshold for coherence is 0.968, so no amount of re-analysis of this
-4.4 ks pair can turn 0.91 into a 99.9% claim.
+| target | OM fast coverage | segments | max coherence | 99.9% threshold | claim |
+|---|---|---:|---:|---:|---|
+| Mrk 766 | 5 x 4.0 ks | 34 | 0.088 | 0.189 | null |
+| 3C 120 | 27 x 4.4 ks | 211 | 0.026 | 0.032 | null |
+| 1ES 1028+511 | 19 x 4.4 ks | 151 | 0.022 | 0.045 | null |
+| RE J1034+396 | 4.4 ks (OM image) | 3 | 0.909 | 0.968 | **99% candidate** |
+
+The first three are production-grade null results with many independent
+segments; RE J1034 is explicitly labelled `candidate_99pct` (coherence 0.909,
+99% threshold 0.900, shift-null p 0.005), never a detection.  No multi-instrument
+lag detection is claimed from these data; a brighter/longer campaign is still
+needed for that astrophysical measurement.
 
 ## U24 / U27 — images
 
@@ -174,6 +177,6 @@ python pipeline/audit_repo.py
 
 Current result: the strong-source demo runs all 16 detectors, the noise control
 has no consensus, phase and spectral-timing rms/lags are recovered, the
-RMF/ARF fit recovers 0.318/0.099, synthetic multiband coherence is 0.87, the
+RMF/ARF fit recovers 0.318/0.099, synthetic multiband coherence is 0.92, the
 real PN/OM pair is not significant at 99.9%, BADMET reproduces the paper, and
 the smoke test passes.
