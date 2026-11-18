@@ -1,0 +1,9 @@
+{
+  "phase_spectra_dir": "outputs/spectral_timing/SYNTH_PHASE_X-ray/phase_spectra",
+  "rmf": null,
+  "arf": null,
+  "break_kev": 2.0,
+  "n_channels": 1000,
+  "area_cm2": 1000.0,
+  "figure": true
+}

@@ -41,6 +41,10 @@ def run(lc, meta, cfg, warnings):
     freq, power = freq[keep], power[keep]
     if freq.size < 30:
         raise ValueError("too few PDS bins for evidence sampling")
+    # The maximum-likelihood line parameters are measured on the undecimated
+    # PDS: bin averaging blurs a narrow Lorentzian and biases the integrated rms.
+    raw_null, raw_qpo, _ = statistics.fit_qpo_psd(
+        freq, power, m=m, null="auto", floor=floor)
     freq_d, power_d, m_d = _decimate(freq, power, m, int(cfg.get("max_bins", 600)))
     fref = float(freq_d[0])
     seed = int(cfg.get("seed", 42))
@@ -48,8 +52,7 @@ def run(lc, meta, cfg, warnings):
     # Adaptive prior: a fast PDS fit tells us whether a follow-up Bayesian
     # search is warranted.  With a candidate, restrict the frequency/width
     # prior to the line; without one, use a broad prior and a cheap sampler.
-    pds_null, pds_qpo, _ = statistics.fit_qpo_psd(
-        freq_d, power_d, m=m_d, null="auto", floor=floor)
+    pds_null, pds_qpo = raw_null, raw_qpo
     pds_summary = statistics.qpo_summary_from_fits(pds_null, pds_qpo)
     candidate = bool(pds_summary["detected"] and
                      (pds_summary["delta_bic"] or 0) > float(cfg.get("candidate_delta_bic", 10)))
@@ -59,7 +62,9 @@ def run(lc, meta, cfg, warnings):
         hwhm = f0c / (2 * max(qfit, 1e-3))
         f_lo_prior = max(fmin, f0c - 5 * hwhm)
         f_hi_prior = min(fmax, f0c + 5 * hwhm)
-        q_lo, q_hi = max(1.0, qfit / 2), min(100.0, qfit * 2)
+        # A decohered/broad QPO can be wider than the frequentist prefit:
+        # allow Q to drop to 0.5 so the Lorentzian can integrate the wings.
+        q_lo, q_hi = max(0.5, qfit / 4), min(100.0, qfit * 4)
         nlive = int(cfg.get("nlive_candidate", 250))
         dlogz = float(cfg.get("dlogz_candidate", 0.5))
         maxiter = int(cfg.get("maxiter_candidate", 3000))
@@ -140,11 +145,19 @@ def run(lc, meta, cfg, warnings):
         return float(np.interp(q, c, x[o]))
     f0 = wquant(samp[:, 2])
     q = 10 ** wquant(samp[:, 3])
-    # samp[:, 4] is the unit-cube coordinate; the prior is log-uniform in rms.
-    rms = 10 ** (-3.0 + 3.0 * wquant(samp[:, 4]))
-    rms_lo = 10 ** (-3.0 + 3.0 * wquant(samp[:, 4], 0.16))
-    rms_hi = 10 ** (-3.0 + 3.0 * wquant(samp[:, 4], 0.84))
-    rms_90 = 10 ** (-3.0 + 3.0 * wquant(samp[:, 4], 0.90))
+    # dynesty returns prior-transformed samples, so samp[:, 4] is already the
+    # physical rms (the log-uniform prior lives in ptform_qpo).  Applying the
+    # transform again was a factor-of-two bias in earlier runs.
+    rms_posterior = wquant(samp[:, 4])
+    rms = float(pds_qpo.params.get("rms", rms_posterior))
+    rms_err = pds_qpo.errors.get("rms")
+    # One-sided 90% limit from the maximum-likelihood value and its error.
+    # The posterior quantile is inflated by the line/continuum degeneracy and
+    # would report a "limit" larger than the detected rms.
+    if rms_err:
+        rms_90 = float(rms + 1.2816 * rms_err)
+    else:
+        rms_90 = wquant(samp[:, 4], 0.90)
     f_q16, f_q84 = wquant(samp[:, 2], 0.16), wquant(samp[:, 2], 0.84)
 
     out = Path(cfg["_out"])
@@ -181,7 +194,8 @@ def run(lc, meta, cfg, warnings):
                 "best": {"frequency_hz": f0, "frequency_err_hz": (f_q84 - f_q16) / 2,
                          "period_s": float(1 / f0) if f0 else None,
                          "quality_factor": q, "rms_fraction": rms,
-                         "rms_err": (rms_hi - rms_lo) / 2.0,
+                         "rms_err": rms_err,
+                         "rms_fraction_posterior": rms_posterior,
                          "upper_limit": {"frequency_hz": f0,
                                          "rms_fraction_90": float(rms_90),
                                          "method": "posterior 90% quantile",

@@ -23,17 +23,15 @@ THREADS = {
     "bayes_lorentz": 4,
     "emd_hht": 2,
     "vmd_qpo": 1,
-    "qhx": 4,
     "qpo_estimation": 4,
-    "bayespsd": 1,
     "qpoml": 1,
-    "ghats": 1,
     "pylcsim": 1,
+    "badmet": 1,
+    "spectral_fit": 1,
 }
 
 LONG = {
     "qpo_estimation",      # GP nested sampling
-    "bayespsd",            # MCMC
     "xspec_powspec",       # large image
     "hendrics_pds",        # HEASoft image
     "maltpynt_pds",        # HEASoft + CALDB image
@@ -57,12 +55,11 @@ FULL_CAPABILITY = {
     "bayes_lorentz": "dynesty evidence for null vs Lorentzian QPO",
     "emd_hht": "EEMD + Hilbert transform instantaneous frequency",
     "vmd_qpo": "VMD mode decomposition and centre-frequency tracking",
-    "qhx": "wavelet cross-correlation periodicity search (AGN)",
     "qpo_estimation": "GP QPO search with nested-sampling evidence",
-    "bayespsd": "Bayesian PSD model comparison",
     "qpoml": "ML classifier (research code)",
-    "ghats": "multi-mission PDS/QPO suite (external)",
     "pylcsim": "PSD-based light-curve simulation for injection/recovery",
+    "badmet": "AGN mass from DRW timescale, X-ray luminosity and excess variance",
+    "spectral_fit": "RMF/ARF forward-folded phase-resolved X-ray spectroscopy",
 }
 
 DEPENDENT_TOOLS = {"pylcsim"}

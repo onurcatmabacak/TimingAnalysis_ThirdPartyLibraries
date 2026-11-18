@@ -13,7 +13,7 @@ from pipeline import io_layout, upper_limits
 IMAGES = ["qpo/base:latest", "qpo/pds_lorentz:latest", "qpo/astropy_lsp:latest",
           "qpo/gp_celerite:latest", "qpo/hendrics_pds:latest",
           "qpo/phase_resolved:latest", "qpo/multiband_timing:latest",
-          "qpo/vmd4qpo:latest"]
+          "qpo/vmd4qpo:latest", "qpo/badmet:latest", "qpo/spectral_fit:latest"]
 
 
 def _check_images():
@@ -55,6 +55,21 @@ def main():
     if not any(r.get("rms_fraction_90") for r in lim["results"]):
         raise SystemExit("smoke: no upper-limit product")
     _run([py, "pipeline/validate_outputs.py"])
+
+    # BADMET: bounded-time catalogue run, then a structural check of the mass.
+    out = io_layout.WORK_ROOT / "smoke_badmet"
+    _run(["docker", "run", "--rm", "--pull", "never", "--network", "none",
+          "--user", f"{__import__('os').getuid()}:{__import__('os').getgid()}",
+          "-e", "HOME=/tmp", "-e", "QPO_IN_CONTAINER=1",
+          "-v", f"{io_layout.ROOT}:/work", "-w", "/work",
+          "qpo/badmet:latest", "--out", str(out.relative_to(io_layout.ROOT)),
+          "--config", "configs/badmet/default.json"])
+    bad = json.loads((out / "qpo_summary.json").read_text())
+    est = (bad.get("model") or {}).get("mass_estimates") or {}
+    if bad.get("status") != "ok" or not est.get("mass_estimates"):
+        raise SystemExit("smoke: BADMET did not produce a mass posterior")
+    print("BADMET OK:", est["best"]["median"], "dex")
+
     print("SMOKE OK: consensus", comp["summary"]["consensus_frequency_hz"],
           "Hz, families", comp["summary"]["consensus_n_families"])
     return 0

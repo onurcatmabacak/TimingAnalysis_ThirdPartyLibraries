@@ -86,7 +86,16 @@ canonical regular FITS light curve, so the normal `run_tools.py --lc` path
 continues to use the other detectors.  `--nproc` parallelises **multiple files**,
 not one observation; do not claim intra-object speed-up.
 
-## XSPEC / HEASoft
+## XSPEC (blocked; response-aware alternative available)
+
+The HEASoft/XSPEC 13.0.0 build available here has no `powspec` help topic, no
+`powspec` executable and no `Powerspectrum` class in PyXspec.  `xspec_powspec`
+therefore remains `external`/blocked.  The scientific capability is provided by
+`qpo/spectral_fit`, an OGIP RMF/ARF forward-folding Poisson fit that recovers
+the phase-resolved soft/hard rms and lag without HEASoft.  See
+`Tools/spectral_fit/README.md`.
+
+## XSPEC (legacy recipe) / HEASoft
 
 A **PHA** is a FITS spectrum (Pulse Height Analyser): `CHANNEL`,
 `COUNTS`/`RATE`, `STAT_ERR`, `EXPOSURE`, plus an RMF/ARF response.  It is not a

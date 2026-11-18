@@ -9,7 +9,7 @@ runs in its own image; the host venv only orchestrates.
 ```bash
 uv venv .venv
 uv pip install --python .venv/bin/python -r requirements.txt
-make images        # qpo/base + 20 tool images; first build downloads packages
+make images        # qpo/base + 22 tool images; first build downloads packages
 ```
 
 Python 3.12 and Docker are required.  The host environment has no Stingray,

@@ -1,0 +1,11 @@
+{
+  "mode": "catalog",
+  "catalog": "real",
+  "catalog_source": "IRAS 11119+3257",
+  "catalog_obsid": "0881350101",
+  "methods": ["Timescale", "X-ray luminosity", "Excess variance", "Combination"],
+  "nwalkers": 24,
+  "nsteps": 1200,
+  "seed": 42,
+  "figure": true
+}

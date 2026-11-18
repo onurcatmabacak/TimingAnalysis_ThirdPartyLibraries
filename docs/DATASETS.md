@@ -174,7 +174,20 @@ Generic HEASARC catalogue queries still return observation directories rather
 than per-file FITS links for several tables; that remains a recipe rather than a
 blind downloader.
 
-## 6. Data policy
+## 6. BADMET calibration data
+
+`Tools/badmet/data/` contains two tables derived from BADMET v1.0.0
+(`Paper/data/*.pkl`, commit `acb7c32`, MIT):
+
+| file | rows | content |
+|---|---:|---|
+| `badmet_real.csv` | 399 | real XMM/EPIC sources with timescale, Lx, NXV and the paper's reference mass |
+| `badmet_mock1000.csv` | 1000 | mock catalogue with the true mass and the three measured indicators |
+
+Only the columns the adapter uses are kept.  `make verify-badmet` runs the
+estimator over all 1000 mock rows and writes the bias/scatter report.
+
+## 7. Data policy
 
 - `inputs/*/raw/` and `work/` are git-ignored.
 - `outputs/` keeps envelopes and small tables; large FITS/PNG/NPZ products are

@@ -181,9 +181,19 @@ def sha256_file(path: str | Path) -> str:
     return h.hexdigest()
 
 
-def source_block(lc: LightCurve, meta: dict) -> dict:
+def source_block(lc: LightCurve | None, meta: dict) -> dict:
+    if lc is None:
+        lc_duration = float(meta.get("duration_s") or 0.0)
+        lc_n = int(meta.get("n_points") or 0)
+        lc_dt = float(meta.get("sampling_s") or 0.0)
+        lc_regular = bool(meta.get("regular_sampling", False))
+    else:
+        lc_duration = float(lc.duration)
+        lc_n = int(len(lc))
+        lc_dt = float(np.median(np.diff(lc.time))) if len(lc) > 1 else 0.0
+        lc_regular = bool(lc.regular)
     return {
-        "key": meta.get("key", lc.source_key),
+        "key": meta.get("key", lc.source_key if lc is not None else "unknown"),
         "name": meta.get("name"),
         "class": meta.get("class"),
         "subclass": meta.get("subclass"),
@@ -191,11 +201,11 @@ def source_block(lc: LightCurve, meta: dict) -> dict:
         "instrument": meta.get("instrument"),
         "obs_id": meta.get("obs_id"),
         "energy_range_kev": meta.get("energy_range_kev"),
-        "duration_s": float(lc.duration),
-        "baseline_s": float(lc.duration),
-        "n_points": int(len(lc)),
-        "sampling_s": float(np.median(np.diff(lc.time))),
-        "regular_sampling": bool(lc.regular),
+        "duration_s": lc_duration,
+        "baseline_s": float(meta.get("baseline_s") or lc_duration),
+        "n_points": lc_n,
+        "sampling_s": lc_dt,
+        "regular_sampling": lc_regular,
         "gapped_regular": bool(meta.get("gapped_regular", False)),
         "n_gti": meta.get("n_gti"),
         "gap_fraction": meta.get("gap_fraction"),
@@ -312,9 +322,10 @@ def plot_periodogram(out_dir: Path, freq, power, best_freq=None, *, name="period
 
 
 # ---------------------------------------------------------------------- CLI
-def cli(description: str) -> argparse.Namespace:
+def cli(description: str, require_lc: bool = True) -> argparse.Namespace:
     p = argparse.ArgumentParser(description=description)
-    p.add_argument("--lc", required=True, help="prepared light curve (FITS)")
+    p.add_argument("--lc", required=require_lc, default=None,
+                   help="prepared light curve (FITS)")
     p.add_argument("--product", default=None, help="prepared product.json")
     p.add_argument("--out", required=True, help="output directory")
     p.add_argument("--config", default=None, help="JSON config for this tool")
@@ -333,7 +344,8 @@ def load_config(path: str | None) -> dict:
     return json.loads(p.read_text())
 
 
-def run_main(tool_name: str, main_fn, *, description: str, version: str | None = None):
+def run_main(tool_name: str, main_fn, *, description: str, version: str | None = None,
+             require_lc: bool = True):
     """Standard entry point: run, time, envelope, and never lose a failure.
 
     Analysis tools are container-only.  The orchestrator sets
@@ -345,7 +357,7 @@ def run_main(tool_name: str, main_fn, *, description: str, version: str | None =
             "Refusing to run an analysis tool on the host. "
             "Use: python pipeline/run_tools.py --source KEY --tools "
             f"{tool_name}  (Docker-only).")
-    args = cli(description)
+    args = cli(description, require_lc=require_lc)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     cfg = load_config(args.config)
@@ -356,7 +368,11 @@ def run_main(tool_name: str, main_fn, *, description: str, version: str | None =
 
     entry = BY_NAME.get(tool_name)
     try:
-        lc, meta = load_inputs(args.lc, args.product)
+        if args.lc:
+            lc, meta = load_inputs(args.lc, args.product)
+        else:
+            lc = None
+            meta = read_product(args.product) if args.product and Path(args.product).exists() else {}
         payload = main_fn(lc, meta, cfg, warnings)
         result = make_result(
             tool=tool_name, lc=lc, meta=meta, registry_entry=entry, version=version,
@@ -371,6 +387,8 @@ def run_main(tool_name: str, main_fn, *, description: str, version: str | None =
         traceback.print_exc()
         try:
             from astropy.table import Table
+            if not args.lc:
+                raise FileNotFoundError("no light curve supplied")
             tbl = Table.read(args.lc)
             t = np.asarray(tbl["TIME"], float)
             r = np.asarray(tbl["RATE"], float)

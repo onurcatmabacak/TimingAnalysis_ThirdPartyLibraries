@@ -1,4 +1,9 @@
 {
+  "analysis": {
+    "badmet": {
+      "config": "configs/badmet/lightcurve.json"
+    }
+  },
   "band": "optical",
   "class": "agn",
   "files": {

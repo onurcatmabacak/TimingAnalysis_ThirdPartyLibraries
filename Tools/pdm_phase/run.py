@@ -77,8 +77,46 @@ def run(lc, meta, cfg, warnings):
     for _ in range(n_boot):
         yb = rng.permutation(ys)
         minima.append(float(np.min([_theta(ts, yb, 1.0 / f, nbins) for f in freqs[::max(1, n_freq // 200)]])))
-    fap = (1 + np.sum(np.asarray(minima) <= theta_best)) / (len(minima) + 1)
-    sigma = float(stats.norm.isf(max(fap, 1e-300) / 2.0)) if fap < 1 else 0.0
+    fap_mc = (1 + np.sum(np.asarray(minima) <= theta_best)) / (len(minima) + 1)
+
+    # A broad QPO makes a shallow, wide dip in Theta(f); the single-bin minimum
+    # is noisy and the shuffle FAP saturates.  Fit a quadratic continuum minus a
+    # Gaussian dip and use the Delta-chi2 of the three extra parameters.
+    from scipy import optimize
+    band = (freqs >= max(fmin, 0.33 * f_best)) & (freqs <= min(fmax, 3.0 * f_best))
+    if band.sum() >= 8:
+        fb, tb = freqs[band], theta[band]
+        peak_i = int(np.argmin(tb))
+
+        def model(xx, a, b, c, amp, mu, sig):
+            return a + b * xx + c * xx ** 2 - amp * np.exp(-0.5 * ((xx - mu) / sig) ** 2)
+
+        def cont(xx, a, b, c):
+            return a + b * xx + c * xx ** 2
+
+        p0 = [float(np.median(tb)), 0.0, 0.0,
+              max(float(np.median(tb) - tb[peak_i]), 1e-8), float(fb[peak_i]), 0.1]
+        span = max(float(fb.max() - fb.min()), 0.1)
+        bounds = ([0.0, -10.0 / span, -10.0 / span ** 2, 0.0,
+                   max(fb[0], fb[peak_i] - 0.5), 0.005],
+                  [10.0, 10.0 / span, 10.0 / span ** 2, 10.0,
+                   min(fb[-1], fb[peak_i] + 0.5), span])
+        try:
+            popt, _ = optimize.curve_fit(model, fb, tb, p0=p0, bounds=bounds, maxfev=40000)
+            resid0 = tb - cont(fb, *popt[:3])
+            resid1 = tb - model(fb, *popt)
+            dchi2 = max(float(np.sum(resid0 ** 2) - np.sum(resid1 ** 2)), 0.0)
+            p_line = float(stats.chi2.sf(dchi2, 3))
+            sigma = float(stats.norm.isf(max(p_line, 1e-300) / 2.0)) if p_line < 1 else 0.0
+            f_best = float(popt[4])
+            theta_best = float(model(f_best, *popt))
+            fap = p_line
+            delta_bic = float(dchi2 - 3.0 * np.log(max(fb.size, 2)))
+        except Exception as exc:
+            warnings.append(f"PDM dip fit failed: {exc}")
+            fap, sigma, delta_bic = fap_mc, 0.0, None
+    else:
+        fap, sigma, delta_bic = fap_mc, 0.0, None
     detected = bool(sigma >= 3.0)
 
     out = Path(cfg["_out"])
@@ -91,18 +129,19 @@ def run(lc, meta, cfg, warnings):
         "method": {"name": "Phase Dispersion Minimization (Stellingwerf 1978)",
                    "n_bins": nbins,
                    "frequency_grid": {"f_min_hz": fmin, "f_max_hz": fmax, "n": n_freq},
-                   "significance": "bootstrap (shuffle) FAP"},
+                   "significance": "Gaussian dip in Theta(f) (Delta-chi2, 3 dof); shuffle FAP as diagnostic"},
         "qpo": {"detected": detected, "n_candidates": 1,
                 "best": {"frequency_hz": f_best, "frequency_err_hz": None,
                          "period_s": float(1 / f_best), "power": -theta_best,
                          "significance_sigma": sigma,
                          "log10_fap": float(np.log10(max(fap, 1e-300))),
-                         "significance_method": "shuffle bootstrap",
-                         "delta_bic": None, "detected": detected,
+                         "significance_method": "Theta(f) dip fit (Delta-chi2)",
+                         "delta_bic": delta_bic, "detected": detected,
                          "quality_factor": None, "rms_fraction": None},
                 "candidates": [{"frequency_hz": f_best, "theta": theta_best}]},
         "model": {"null": {"name": "no phase coherence"}, "alternative": {"name": "periodic profile"},
-                  "comparison": {"fap": fap, "delta_bic": None}},
+                  "comparison": {"fap": fap, "fap_mc": fap_mc,
+                                 "delta_bic": delta_bic}},
         "artifacts": art, "warnings": warnings,
     }
 

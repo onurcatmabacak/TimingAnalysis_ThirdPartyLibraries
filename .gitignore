@@ -43,3 +43,5 @@ outputs/*
 !outputs/README.md
 
 configs/*/_fixed_auto.json
+
+docs/image_digests.json

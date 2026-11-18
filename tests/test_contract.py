@@ -17,7 +17,7 @@ def test_every_runnable_tool_has_contract_files():
 
 
 def test_tool_counts_and_detector_families():
-    assert len(TOOLS) == 22
+    assert len(TOOLS) == 24
     assert len(DETECTORS) == 16
     families = {t.family for t in DETECTORS}
-    assert not ({"phase", "multiband", "spectral_timing", "simulation"} & families)
+    assert not ({"phase", "multiband", "spectral_timing", "spectral_fit", "mass", "simulation"} & families)

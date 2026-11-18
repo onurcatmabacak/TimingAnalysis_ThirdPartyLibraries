@@ -61,12 +61,14 @@ Each non-PDS tool now writes `qpo.best.upper_limit`:
   noise candidate at 3.94 Hz: 0.131).
 - **GP**: Gaussian covariance of the QPO kernel amplitude, 90% one-sided
   (strong: 0.188; noise candidate: 0.171).
-- **Bayes**: posterior 90% quantile of the QPO rms (strong: 0.066; noise: 0.0017).
+- **Bayes**: one-sided 90% limit from the maximum-likelihood rms and its error
+  (strong: 0.134; the posterior quantile is kept as a diagnostic).
 
 The aggregate `pipeline/upper_limits.py` reports tool-level limits at their
 candidate frequency and computes fixed-frequency LSP/PDS limits when
-`--frequencies` is supplied.  Fixed-frequency WWZ/GP limits remain open because
-those fits are not yet re-run with a frozen frequency.
+`--frequencies` is supplied.  Fixed-frequency WWZ/GP limits are produced by
+`pipeline/run_fixed_limits.py`, which re-runs both tools with a frozen
+`frequency_hz` (noise control: WWZ 0.077, GP 0.089 at 1.5 Hz).
 
 ## Caveats
 

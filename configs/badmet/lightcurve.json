@@ -1,0 +1,12 @@
+{
+  "mode": "lightcurve",
+  "methods": ["Excess variance"],
+  "fit_drw_tau": false,
+  "redshift": null,
+  "log_luminosity_erg_s": null,
+  "log_luminosity_err": null,
+  "nwalkers": 24,
+  "nsteps": 1200,
+  "seed": 42,
+  "figure": true
+}

@@ -16,13 +16,15 @@ one raw FITS product in, many independent methods out, one auditable comparison.
   HENDRICS, Lomb-Scargle (astropy + PyAstronomy), WWZ (libwwz), Morlet wavelets,
   phase-dispersion minimisation, Gaussian processes (celerite2),
   nested-sampling evidence (dynesty), EMD/HHT (PyEMD), VMD and the upstream
-  vmd4qpo implementation (Qin et al. 2026).  A phase-resolved spectral-timing
-  layer and a cross-band coherence/lag layer are also containers.  The host
-  Python environment only orchestrates; no analysis tool runs on the host.
-  2 more third-party codes are documented as external (MaLTPyNT, XSPEC)
-  because they need NuSTAR CALDB/event data or a validated HEASoft PHA path.
-  Five codes (GHATS, QhX, QPOEstimation, BayesPSD, QPOML) were removed after
-  review: unavailable, unlicensed/unmaintained, or not a stable single-LC API.
+  vmd4qpo implementation (Qin et al. 2026), QPOEstimation and QPOML.  A
+  phase-resolved spectral-timing layer, an RMF/ARF-aware phase-spectrum fit and
+  a cross-band coherence/lag layer are also containers, and `badmet` estimates
+  black-hole masses from variability indicators.  The host Python environment
+  only orchestrates; no analysis tool runs on the host.  Three codes (GHATS,
+  QhX, BayesPSD) were deliberately removed after review: unavailable,
+  unlicensed/unmaintained, or not a stable single-light-curve API.  Two more
+  (MaLTPyNT, XSPEC) are documented as external because they need NuSTAR
+  CALDB/event data or a HEASoft build with a usable `powspec`.
 - **A data-aware planner.** It refuses Fourier methods on unevenly sampled
   data, refuses Bayesian evidence on 200 bins, handles gapped regular X-ray
   light curves through GTIs, and reports every exclusion with a reason.
@@ -55,7 +57,7 @@ cd TimingAnalysis_ThirdPartyLibraries
 uv venv .venv
 uv pip install --python .venv/bin/python -r requirements.txt
 
-# 0. build the container images (base + 21 tool images)
+# 0. build the container images (base + 22 tool images)
 make images
 
 # 1. simulate a 20 ks X-ray light curve with a 1.5 Hz QPO (rms 15%, Q=8)
@@ -151,12 +153,19 @@ outputs/report/<source_key>/        # HTML + Markdown report
 | `vmd_qpo` | VMD | X-ray/γ/optical | both | Monte Carlo mode proximity | BSD-3 (this repo) |
 | `vmd4qpo` | improved VMD | X-ray/γ/optical | both | PDS-prefit + IMF variance | GPL-3.0 upstream |
 | `phase_resolved` | phase-resolved | X-ray/γ | events | χ² sinusoid vs constant | BSD-3 (this repo) |
-| `multiband_timing` | coherence/lag | multi | both | Welch coherence | BSD-3 (this repo) |
+| `multiband_timing` | coherence/lag | multi | both | Welch coherence + shift null | BSD-3 (this repo) |
+| `spectral_timing` | rms/covariance/lag | X-ray/γ | events | diagnostic | BSD-3 (this repo) |
+| `spectral_fit` | RMF/ARF forward fit | X-ray/γ | events | phase-curve χ² | BSD-3 (this repo) |
+| `badmet` | black-hole mass | X-ray/optical/radio | both | MCMC posterior | MIT (upstream) |
+| `qpo_estimation` | Whittle + bilby | all | regular/events | Bayes factor | MIT |
+| `qpoml` | ML classifier | X-ray | regular/events | classifier probability | not declared |
+| `pylcsim` | simulation | X-ray | regular/events | n/a | MIT |
 
 ### Documented and wired, not shipped as images
 
-`maltpynt_pds` (MaLTPyNT 2.0.1),
-`xspec_powspec` (HEASoft/XSPEC) and `maltpynt_pds` (NuSTAR).  Removed codes are
+`maltpynt_pds` (MaLTPyNT 2.0.1, NuSTAR CALDB) and `xspec_powspec`
+(HEASoft/XSPEC; the response-aware alternative is the `spectral_fit` image).
+Removed codes are
 listed in [`docs/UNRESOLVED_ITEMS.md`](docs/UNRESOLVED_ITEMS.md).  See
 [`docs/TOOL_MATRIX.md`](docs/TOOL_MATRIX.md) and
 [`docs/HEAVY_TOOLS.md`](docs/HEAVY_TOOLS.md).

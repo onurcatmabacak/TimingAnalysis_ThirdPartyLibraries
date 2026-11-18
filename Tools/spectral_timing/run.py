@@ -16,7 +16,7 @@ from astropy.io import fits
 from scipy import signal
 
 from Tools import common
-from Tools.phase_resolved.run import _read_events
+from Tools.phase_resolved.run import _read_events, phase_bin_exposure
 from pipeline import missions
 
 
@@ -33,7 +33,17 @@ def _pha(path: Path, channel, counts, exposure, telescope, instrument):
     h["INSTRUME"] = instrument
     h["HDUCLASS"] = "OGIP"
     h["HDUCLAS1"] = "SPECTRUM"
+    h["HDUCLAS2"] = "TOTAL"
     h["HDUVERS"] = "1.2.1"
+    h["DETCHANS"] = len(channel)
+    h["CHANTYPE"] = "PI"
+    h["EXPOSURE"] = float(exposure)
+    h["AREASCAL"] = 1.0
+    h["BACKSCAL"] = 1.0
+    h["POISSERR"] = True
+    h["BACKFILE"] = "none"
+    h["RESPFILE"] = "none"
+    h["ANCRFILE"] = "none"
     fits.HDUList([fits.PrimaryHDU(), pha]).writeto(path, overwrite=True)
 
 
@@ -94,15 +104,18 @@ def run(lc, meta, cfg, warnings):
     phase = ((time - t0) * f0) % 1.0
     pidx = np.clip((phase * n_phase).astype(int), 0, n_phase - 1)
     channels = np.arange(1, int(max(pi)) + 1)
+    bin_exposure = phase_bin_exposure(gtis, f0, n_phase, t0) if gtis else np.full(n_phase, exposure / n_phase)
+    bin_exposure = np.maximum(bin_exposure, 1e-9)
     for b in range(n_phase):
         sel = pidx == b
         counts = np.bincount(pi[sel].astype(int), minlength=channels.size)[:channels.size]
         _pha(pha_dir / f"phase_{b:02d}.pha", channels, counts,
-             exposure / n_phase, str(meta.get("mission") or "SYNTH"),
+             float(bin_exposure[b]), str(meta.get("mission") or "SYNTH"),
              str(meta.get("instrument") or "SYNTH"))
     payload = {"frequency_hz": f0, "dt_s": dt, "bands_kev": bands,
                "reference_band": ref, "rms_fraction": rmss,
                "phase_spectra": f"{n_phase} PHA files in phase_spectra/",
+               "exposure_per_phase_bin_s": bin_exposure.tolist(),
                "relative": rows}
     (out / "spectral_timing.json").write_text(json.dumps(payload, indent=2) + "\n")
     art = {"spectral_timing": "spectral_timing.json", "phase_spectra": "phase_spectra"}

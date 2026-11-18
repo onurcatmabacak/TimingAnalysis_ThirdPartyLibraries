@@ -1,4 +1,9 @@
 {
+  "analysis": {
+    "spectral_fit": {
+      "config": "configs/spectral_fit/default.json"
+    }
+  },
   "band": "X-ray",
   "class": "bh_lmxb",
   "expected_qpo_hz": 1.5,

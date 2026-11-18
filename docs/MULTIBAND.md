@@ -10,10 +10,15 @@ evidence than a single-band peak.
 1. Resample both light curves onto a common grid with
    `dt = max(dt1, dt2)` over the overlapping time range.
 2. Subtract the mean; compute `scipy.signal.coherence` and `csd` with
-   `nperseg` (default 2048).
+   overlapping segments (`nperseg` adapts to the aligned length, 50% overlap).
 3. Find the peak coherence in the search band, or evaluate a specified
    frequency.
-4. Report coherence, lag in seconds/degrees, grid size and bandwidth.
+4. Shift one series by random fractions of a segment and recompute the
+   coherence at the same frequency: the empirical shift-null p-value checks
+   whether zero-lag coherence is special (interpolation and slow trends survive
+   a shift, so this is conservative).
+5. Report coherence, lag in seconds/degrees, segment count, both p-values,
+   grid size and bandwidth.
 
 The lag sign follows the CSD convention: positive means source 2 lags source 1.
 
@@ -43,8 +48,26 @@ The XMM-Newton PN light curve of RE J1034+396 has energy-resolved
 
 The reason is physical/instrumental: this 2010 PN light curve has ~6 count s⁻¹
 and no strong QPO; the soft/hard bands are Poisson-dominated.  The tool
-correctly refuses to claim coherence.  This is a real same-observation test; a
-multi-instrument (X-ray + optical) simultaneous dataset is still open.
+correctly refuses to claim coherence.
+
+### Real XMM-Newton EPIC-pn + Optical Monitor (obs 0865010101)
+
+The 10 s OM time series overlaps the PN light curve for 4.39 ks (439 aligned
+samples).  With 50% overlapping segments this gives 3 independent segments:
+
+| quantity | value |
+|---|---:|
+| peak coherence | 0.932 |
+| 99.9% threshold (3 segments) | 0.968 |
+| Beta p-value | 0.0047 |
+| shift-null p-value | 0.0050 |
+| shift-null median coherence | 0.414 |
+| detected | **no** (below 99.9%) |
+
+Zero-lag coherence is special compared with random time shifts, but with only
+4.4 ks of simultaneous OM data and 3 segments it is not a 99.9% detection, and
+interpolation can still create coherence.  A longer multi-instrument campaign
+remains open (U33).
 
 ## Run
 

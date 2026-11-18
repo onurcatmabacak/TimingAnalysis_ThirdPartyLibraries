@@ -13,3 +13,11 @@ One directory per tool, with `default.json`.  Keys use units in their names:
 
 A config is passed with `--config configs/<tool>/default.json`.  Missing keys
 fall back to the defaults in the adapter.
+
+Tool-specific blocks:
+
+* `badmet`: `mode` (`catalog` or `lightcurve`), `catalog_source`,
+  `catalog_obsid`, `methods`, `nwalkers`, `nsteps`, `redshift`,
+  `log_luminosity_erg_s`, `fit_drw_tau`.
+* `spectral_fit`: `phase_spectra_dir` (or `phase_spectra_glob`), `rmf`, `arf`,
+  `break_kev`, `n_channels`, `area_cm2`.

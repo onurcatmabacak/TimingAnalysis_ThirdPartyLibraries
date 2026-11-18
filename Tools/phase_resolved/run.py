@@ -36,6 +36,36 @@ def _read_events(path: Path):
     return time, pi, gtis
 
 
+def phase_bin_exposure(gtis, f0, n_bins, t0):
+    """Exposure per phase bin from the GTI overlap, not ``GTI / n_bins``.
+
+    A phase bin can be partially covered by a GTI; for short or gappy
+    observations the difference biases the phase-resolved rates.
+    """
+    exposure = np.zeros(int(n_bins), float)
+    if not gtis:
+        return exposure
+    period = 1.0 / float(f0)
+    for a, b in gtis:
+        if b <= a:
+            continue
+        k0 = int(np.floor((a - t0) / period))
+        k1 = int(np.ceil((b - t0) / period))
+        for k in range(k0, k1 + 1):
+            seg_a = max(a, t0 + k * period)
+            seg_b = min(b, t0 + (k + 1) * period)
+            if seg_b <= seg_a:
+                continue
+            p_a = (seg_a - (t0 + k * period)) / period * n_bins
+            p_b = (seg_b - (t0 + k * period)) / period * n_bins
+            lo, hi = int(np.floor(p_a)), int(np.ceil(p_b))
+            for j in range(lo, hi):
+                overlap = min(p_b, j + 1.0) - max(p_a, float(j))
+                if overlap > 0:
+                    exposure[j % int(n_bins)] += overlap * period / n_bins
+    return exposure
+
+
 def _fit_phase(phase, values, errors):
     X = np.column_stack([np.ones_like(phase), np.cos(2 * np.pi * phase), np.sin(2 * np.pi * phase)])
     w = 1.0 / np.maximum(errors, 1e-12) ** 2
@@ -75,7 +105,8 @@ def run(lc, meta, cfg, warnings):
     phase = ((time - t0) * f0) % 1.0
     bin_idx = np.clip((phase * n_bins).astype(int), 0, n_bins - 1)
     centers = (np.arange(n_bins) + 0.5) / n_bins
-    dt_bin = exposure / n_bins
+    dt_bin = phase_bin_exposure(gtis, f0, n_bins, t0) if gtis else np.full(n_bins, exposure / n_bins)
+    dt_bin = np.maximum(dt_bin, 1e-9)
     soft_lo, soft_hi = cfg.get("soft_kev", [0.5, 2.0])
     hard_lo, hard_hi = cfg.get("hard_kev", [2.0, 10.0])
     soft = (energy >= soft_lo) & (energy <= soft_hi)
@@ -102,7 +133,9 @@ def run(lc, meta, cfg, warnings):
     sigma = float(stats.norm.isf(max(p, 1e-300) / 2.0)) if p < 1 else 0.0
     soft_rms = float(soft_fit["amplitude"] / (np.sqrt(2) * max(np.mean(soft_rate), 1e-12)))
     hard_rms = float(hard_fit["amplitude"] / (np.sqrt(2) * max(np.mean(hard_rate), 1e-12)))
-    lag_rad = float(np.angle(np.exp(1j * (hard_fit["phase_rad"] - soft_fit["phase_rad"]))))
+    # phase_rad is the negative of the peak phase (see _fit_phase), so flip it:
+    # positive lag means the hard band peaks after the soft band.
+    lag_rad = float(-np.angle(np.exp(1j * (hard_fit["phase_rad"] - soft_fit["phase_rad"]))))
     lag_cycles = lag_rad / (2 * np.pi)
     hardness = (hard_rate - soft_rate) / np.maximum(hard_rate + soft_rate, 1e-12)
     hardness_err = np.sqrt(
@@ -114,7 +147,7 @@ def run(lc, meta, cfg, warnings):
     payload = {
         "frequency_hz": f0, "n_bins": n_bins, "exposure_s": exposure,
         "soft_kev": [soft_lo, soft_hi], "hard_kev": [hard_lo, hard_hi],
-        "phase": centers.tolist(),
+        "phase": centers.tolist(), "exposure_per_bin_s": dt_bin.tolist(),
         "soft_counts": counts_s.tolist(), "soft_rate": soft_rate.tolist(),
         "soft_err": soft_err.tolist(), "hard_counts": counts_h.tolist(),
         "hard_rate": hard_rate.tolist(), "hard_err": hard_err.tolist(),

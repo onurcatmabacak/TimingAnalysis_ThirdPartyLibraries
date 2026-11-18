@@ -1,9 +1,10 @@
 # Roadmap
 
-The current release is a working vertical slice: 12 local methods, a canonical
-data contract, a planner, a comparator with a consensus rule, injection/recovery
-scoring and a report.  The next work is ordered by scientific value, not by
-tool count.
+The current release is a working vertical slice: 16 containerised detectors, a
+canonical data contract, a planner, a comparator with a consensus rule,
+injection/recovery scoring, phase-resolved spectral timing, an RMF/ARF-aware
+spectral fit and a BADMET mass estimator.  The next work is ordered by
+scientific value, not by tool count.
 
 ## v1.1 — real data and the missing X-ray stack
 
@@ -11,23 +12,21 @@ tool count.
    `nicermastr`, `xmmmaster`, `numaster`, `xtemaster` and `swiftxrt`, with
    product selection and SHA-256 provenance.  The current `fetch_data.py`
    deliberately refuses to guess URLs.
-2. **XSPEC adapter.** A Docker image built on HEASoft 6.36 with a thin
-   `Tools/xspec_powspec/run.py` that writes the standard envelope from
-   `powspec` + Lorentzian fits.  This is the reference the Fourier branch should
-   be checked against.
+2. **XSPEC adapter (blocked).** HEASoft/XSPEC 13.0.0 has no `powspec`; a newer
+   HEASoft build is required.  The capability is covered by `spectral_fit`
+   (OGIP RMF/ARF forward folding), which does not need XSPEC.
 3. **HENDRICS adapter.** `HENfspec` on an event list, parsed into the envelope;
    MPI segment parallelisation measured, not assumed.
 4. **MaLTPyNT adapter.** NuSTAR cross-PDS with CALDB; the dead-time correction
    is the reason to include it.
-5. **Upper limits.** For non-detections, report a 90% rms upper limit at the
-   search frequency instead of only `detected: false`.  This is essential for
-   HLX/ULX and sparse AGN data.
+5. **Upper limits (done).** 90% rms limits at the search frequency, including
+   fixed-frequency WWZ/GP via `pipeline/run_fixed_limits.py`.
 
 ## v1.2 — time-dependent and phase-resolved QPOs
 
-6. **Phase-resolved spectroscopy.** Select events on QPO phase (Stingray),
-   extract spectra, fit with XSPEC, and store the phase-resolved parameters in
-   the envelope.
+6. **Phase-resolved spectroscopy (done).** `phase_resolved` +
+   `spectral_timing` + `spectral_fit` recover soft/hard rms and the lag through
+   a real RMF/ARF.
 7. **Spectral timing.** Covariance spectra, energy-dependent lags and rms
    spectra; `stingray`/`pylag` adapters.
 8. **Dynamical PDS significance.** Replace the descriptive cell z-score with a
@@ -37,8 +36,9 @@ tool count.
 
 ## v1.3 — AGN and multi-band
 
-10. **EzTao adapter** for CARMA/DRW model comparison.  QhX/QPOEstimation/
-    BayesPSD/QPOML were removed from the runnable matrix (licence/API/weights).
+10. **EzTao adapter** for CARMA/DRW model comparison.  QhX and BayesPSD were
+    removed; QPOEstimation and QPOML are containerised.  BADMET now provides
+    the AGN mass layer.
 11. **Fermi-LAT ingestion.** Aperture photometry or FSSC light-curve ingestion,
     with exposure and background columns.
 12. **TESS ingestion.** `lightkurve` search/download, SAP/PDCSAP selection,

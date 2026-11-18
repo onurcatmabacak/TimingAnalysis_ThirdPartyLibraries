@@ -38,6 +38,9 @@ images:
 digests:
 	bash pipeline/runners/record_image_digests.sh
 
+push-images:
+	bash pipeline/runners/push_images.sh
+
 plan:
 	$(PYTHON) pipeline/plan_analysis.py --source $(DEMO)
 
@@ -91,6 +94,19 @@ multiband: images
 	$(PYTHON) pipeline/prepare_inputs.py --source SYNTH_MB_X-ray --force
 	$(PYTHON) pipeline/prepare_inputs.py --source SYNTH_MB_optical --force
 	$(PYTHON) pipeline/run_multiband.py --source1 SYNTH_MB_X-ray --source2 SYNTH_MB_optical
+
+badmet: images
+	$(PYTHON) pipeline/run_tools.py --source SYNTH_QPO_X-ray --tools badmet \
+		--config configs/badmet/default.json --force --timeout 1800
+
+verify-badmet: images
+	docker run --rm --network none --user $$(id -u):$$(id -g) -e HOME=/tmp \
+		-e QPO_IN_CONTAINER=1 -v "$(CURDIR):/work" -w /work \
+		--entrypoint python qpo/badmet:latest -m Tools.badmet.verify \
+		--out outputs/badmet_verification
+
+spectral-fit: images
+	$(PYTHON) pipeline/run_spectral_fit.py --source SYNTH_PHASE_X-ray --force
 
 phase: images
 	$(PYTHON) pipeline/simulate_events.py --key SYNTH_PHASE_X-ray

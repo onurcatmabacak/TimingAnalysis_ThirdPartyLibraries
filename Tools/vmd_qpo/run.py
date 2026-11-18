@@ -69,23 +69,29 @@ def run(lc, meta, cfg, warnings):
     dt_s = dt  # keep the sampling; a segment preserves the Nyquist frequency
     if ys.size < y.size:
         warnings.append(f"VMD used a {ys.size}-point segment of {y.size}")
-    K = int(cfg.get("K", 4))
+    K = int(cfg.get("K", 6))
     modes, omega = vmd(ys - ys.mean(), alpha=float(cfg.get("alpha", 2000.0)),
                        tau=float(cfg.get("tau", 0.0)), K=K, DC=False, init=1,
                        tol=float(cfg.get("tol", 1e-7)), max_iter=int(cfg.get("max_iter", 300)))
     energy = np.var(modes, axis=1)
     concentration = np.zeros_like(energy)
+    band_fraction = np.zeros_like(energy)
+    fmin, fmax = lc.freq_range(cfg.get("f_min_hz"), cfg.get("f_max_hz"))
     for i in range(modes.shape[0]):
         spec = np.abs(np.fft.rfft(modes[i] - modes[i].mean())) ** 2
         concentration[i] = float(spec.max() / max(spec.sum(), 1e-30))
-    fmin, fmax = lc.freq_range(cfg.get("f_min_hz"), cfg.get("f_max_hz"))
+        sf = np.fft.rfftfreq(modes.shape[1], dt_s)
+        b = (sf >= fmin) & (sf <= fmax)
+        band_fraction[i] = float(spec[b].sum() / max(spec.sum(), 1e-30))
+        if b.any():
+            omega[i] = float(sf[b][np.argmax(spec[b])])
     in_band = (omega >= fmin) & (omega <= fmax)
     if not in_band.any():
         warnings.append("no VMD mode falls inside the requested frequency band")
     # A QPO is a narrow-band mode; rank by concentration times amplitude, not
     # by raw energy, which a low-frequency trend otherwise wins.  Prefer a mode
     # near an expected frequency when one is supplied (narrow-QPO follow-up).
-    score = energy * concentration
+    score = band_fraction * concentration
     target = float(cfg.get("frequency_hz") or meta.get("expected_qpo_hz") or 0)
     if target and in_band.any():
         cand = np.where(in_band & (np.abs(omega - target) <= 0.15 * target))[0]
@@ -99,15 +105,20 @@ def run(lc, meta, cfg, warnings):
     rng = np.random.default_rng(int(cfg.get("seed", 42)))
     stats_null = []
     for _ in range(n_boot):
-        yb = statistics.phase_randomize(ys, rng)
-        _, om = vmd(yb - yb.mean(), alpha=float(cfg.get("alpha", 2000.0)),
-                    tau=float(cfg.get("tau", 0.0)), K=K, max_iter=120)
-        ok = (om >= fmin) & (om <= fmax)
-        stats_null.append(float(np.min(np.abs(om[ok] - f0))) if ok.any() else 1.0)
-    # The null statistic is the distance of the nearest mode to f0; a real QPO
-    # has a mode much closer than surrogates do.
-    observed = 0.0
-    p = (1 + np.sum(np.asarray(stats_null) <= observed)) / (len(stats_null) + 1)
+        # Shuffle in time: this removes phase coherence while preserving the
+        # amplitude distribution, unlike phase randomisation which keeps the QPO.
+        yb = rng.permutation(ys)
+        modes_b, _ = vmd(yb - yb.mean(), alpha=float(cfg.get("alpha", 2000.0)),
+                         tau=float(cfg.get("tau", 0.0)), K=K, max_iter=120)
+        spec_b = np.abs(np.fft.rfft(modes_b[np.argmax(
+            [np.var(m) for m in modes_b])] - modes_b.mean())) ** 2
+        sf_b = np.fft.rfftfreq(modes_b.shape[1], dt_s)
+        b = (sf_b >= fmin) & (sf_b <= fmax)
+        stats_null.append(float(spec_b[b].max() / max(spec_b.sum(), 1e-30)) if b.any() else 0.0)
+    # Null statistic: the peak concentration of the dominant mode.  The real
+    # QPO mode is more concentrated than a shuffled surrogate's dominant mode.
+    observed = float(concentration[k_best])
+    p = (1 + np.sum(np.asarray(stats_null) >= observed)) / (len(stats_null) + 1)
     sigma = float(stats.norm.isf(max(p, 1e-300) / 2.0)) if p < 1 else 0.0
     detected = bool(sigma >= 3.0 and in_band.any())
 

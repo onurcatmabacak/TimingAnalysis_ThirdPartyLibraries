@@ -1,14 +1,25 @@
 {
+  "analysis": {
+    "badmet": {
+      "config": "configs/badmet/lightcurve.json"
+    }
+  },
+  "band": "optical",
+  "class": "agn",
+  "files": {
+    "lightcurve": "raw/om_lc.fits"
+  },
+  "ingest": {
+    "error_column": "ERROR",
+    "kind": "lightcurve",
+    "lightcurve_hdu": "RATE",
+    "rate_column": "RATE",
+    "time_unit_seconds": true
+  },
+  "instrument": "XMM-Newton Optical Monitor (V filter)",
   "key": "REJ1034_optical",
   "name": "RE J1034+396 (XMM OM)",
-  "class": "agn",
-  "subclass": "NLS1",
-  "band": "optical",
-  "instrument": "XMM-Newton Optical Monitor (V filter)",
   "obs_id": "0865010101",
   "reference": "XMM-Newton PPS OM time series, simultaneous with EPIC-pn",
-  "files": {"lightcurve": "raw/om_lc.fits"},
-  "ingest": {"kind": "lightcurve", "lightcurve_hdu": "RATE",
-             "rate_column": "RATE", "error_column": "ERROR",
-             "time_unit_seconds": true}
+  "subclass": "NLS1"
 }

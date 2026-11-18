@@ -45,6 +45,8 @@ jobs:
       - run: make PYTHON=python RUFF=ruff demo
       - run: make PYTHON=python RUFF=ruff control
       - run: make PYTHON=python RUFF=ruff phase
+      - run: make PYTHON=python RUFF=ruff spectral-fit
+      - run: make PYTHON=python RUFF=ruff verify-badmet
       - run: make PYTHON=python RUFF=ruff multiband
       - run: python pipeline/validate_outputs.py
       - run: bash pipeline/runners/record_image_digests.sh

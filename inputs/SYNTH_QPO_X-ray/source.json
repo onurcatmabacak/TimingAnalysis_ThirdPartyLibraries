@@ -13,11 +13,12 @@
   "reference": "pipeline/simulate.py",
   "synthetic": true,
   "truth": {
-    "beta": 0.0,
+    "beta": 1.5,
     "dt_s": 0.1,
     "duration_s": 20000.0,
     "injected": true,
     "mean_rate": 100.0,
+    "noise_seed": 7,
     "poisson": true,
     "qpo_freq_hz": 1.5,
     "qpo_fwhm_hz": 0.1875,

@@ -1,5 +1,6 @@
 # syntax=docker/dockerfile:1
-FROM python:3.12-slim-bookworm
+# Pinned by digest (amd64) so a rebuild cannot silently change the base.
+FROM python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
 
 LABEL org.opencontainers.image.title="qpo-base"
 LABEL org.opencontainers.image.description="Pinned Python stack shared by all QPO timing tool images"
@@ -15,7 +16,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     QPO_IN_CONTAINER=1
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends build-essential \
+ && apt-get install -y --no-install-recommends build-essential git curl \
  && rm -rf /var/lib/apt/lists/*
 
 RUN pip install --no-cache-dir \

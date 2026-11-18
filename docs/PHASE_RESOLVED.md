@@ -29,7 +29,7 @@ Container run on `SYNTH_PHASE_X-ray`:
 |---|---:|---:|
 | soft-band rms | 0.30 | **0.289** |
 | hard-band rms | 0.10 | **0.096** |
-| soft/hard lag | 36° (0.10 cycle) | **−31.3°** |
+| soft/hard lag | +36° (0.10 cycle) | **+31.3°** (0.087 cycle) |
 | soft-band significance | — | 37σ |
 
 The lag sign depends on the Fourier convention (which band is taken as
@@ -52,7 +52,8 @@ NuSTAR/Swift) and refuses to guess.
 
 - The phase is computed from the event time modulo `1/f0`; a drifting QPO
   smears the curve.  Use a short segment or a time-dependent frequency.
-- The exposure per phase bin is approximated as `GTI/n_bins`; for very short
-  observations or large gaps, compute the per-bin exposure instead.
+- The exposure per phase bin is computed from the GTI overlap with each phase
+  interval (`phase_bin_exposure`), not `GTI/n_bins`; short or gappy observations
+  no longer bias the phase-resolved rates.
 - The hard-band lag is a phase difference of the fundamental, not a
   reverberation lag; it is a model-independent number only for a single QPO.

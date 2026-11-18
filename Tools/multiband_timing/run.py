@@ -25,11 +25,14 @@ def run(lc1, lc2, cfg):
     grid, x, y, dt = _align(lc1, lc2)
     if grid.size < 256:
         raise ValueError("fewer than 256 aligned samples")
-    nperseg = int(min(cfg.get("nperseg", 2048), grid.size // 2))
+    nperseg = int(min(cfg.get("nperseg") or max(128, grid.size // 8), grid.size // 2))
     nperseg = max(128, nperseg)
+    noverlap = nperseg // 2
     fs = 1.0 / dt
-    f, coh = signal.coherence(x, y, fs=fs, nperseg=nperseg, detrend="constant")
-    _, pxy = signal.csd(x, y, fs=fs, nperseg=nperseg, detrend="constant")
+    f, coh = signal.coherence(x, y, fs=fs, nperseg=nperseg,
+                              noverlap=noverlap, detrend="constant")
+    _, pxy = signal.csd(x, y, fs=fs, nperseg=nperseg,
+                        noverlap=noverlap, detrend="constant")
     fmin = float(cfg.get("f_min_hz") or max(1.0 / (grid[-1] - grid[0]), f[1]))
     fmax = float(cfg.get("f_max_hz") or 0.5 * fs)
     band = (f >= fmin) & (f <= fmax)
@@ -42,11 +45,28 @@ def run(lc1, lc2, cfg):
         sub = np.where(band)[0]
         idx = int(sub[np.argmax(coh[sub])])
     lag_s = float(np.angle(pxy[idx]) / (2 * np.pi * f[idx])) if f[idx] > 0 else float("nan")
-    n_segments = max(2, int(grid.size // nperseg))
+    n_segments = max(2, int(1 + 2 * (grid.size // nperseg - 1)))
     # Under the null, coherence ~ Beta(1, n_seg-1).
     p_value = float(stats.beta.sf(float(coh[idx]), 1, n_segments - 1))
     coh_threshold = float(1.0 - 0.001 ** (1.0 / (n_segments - 1)))
-    detected = bool(coh[idx] >= coh_threshold)
+
+    # Time-shift null: interpolation and slow trends can create coherence at
+    # zero lag.  Shifting one series by a fraction of a segment keeps those
+    # effects but destroys a physical simultaneity, so the empirical p-value is
+    # a conservative check on the Beta approximation.
+    rng = np.random.default_rng(int(cfg.get("seed", 42)))
+    shift_coh = []
+    n_shift = int(cfg.get("n_shift", 200))
+    for _ in range(n_shift):
+        k = int(rng.integers(nperseg // 4, max(nperseg // 4 + 1, grid.size - nperseg // 4)))
+        y_shift = np.roll(y, k)
+        _, c_shift = signal.coherence(x, y_shift, fs=fs, nperseg=nperseg,
+                                      noverlap=noverlap, detrend="constant")
+        j = int(np.argmin(np.abs(f - f[idx])))
+        shift_coh.append(float(c_shift[j]))
+    shift_coh = np.asarray(shift_coh)
+    p_shift = float((1 + np.sum(shift_coh >= coh[idx])) / (n_shift + 1))
+    detected = bool(coh[idx] >= coh_threshold and p_shift < 0.01)
     payload = {
         "source_1": cfg.get("source_1"), "source_2": cfg.get("source_2"),
         "frequency_hz": float(f[idx]),
@@ -56,7 +76,10 @@ def run(lc1, lc2, cfg):
         "n_points": int(grid.size), "dt_s": float(dt),
         "nperseg": nperseg, "n_segments": n_segments,
         "coherence_threshold_99.9": coh_threshold,
-        "coherence_p_value": p_value, "detected": detected,
+        "coherence_p_value": p_value,
+        "coherence_p_value_shift": p_shift,
+        "coherence_shift_median": float(np.median(shift_coh)) if shift_coh.size else None,
+        "detected": detected,
         "band_hz": [fmin, fmax],
         "note": "lag is positive when source_2 lags source_1 under the CSD convention",
     }

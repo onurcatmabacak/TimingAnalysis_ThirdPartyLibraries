@@ -100,7 +100,7 @@ def compare(source_key: str, write=True) -> dict:
     for s in summaries:
         tool = (s.get("tool") or {}).get("name", "?")
         family = (s.get("tool") or {}).get("family", "?")
-        if family in ("multiband", "spectral_timing"):
+        if family in ("multiband", "spectral_timing", "spectral_fit", "mass", "phase", "simulation"):
             continue
         best = (s.get("qpo") or {}).get("best") or {}
         detected = _is_detected(s)

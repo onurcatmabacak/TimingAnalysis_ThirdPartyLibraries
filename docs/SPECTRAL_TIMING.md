@@ -39,9 +39,10 @@ Products: `outputs/spectral_timing/<source>/spectral_timing.json`,
 ## Caveats
 
 - Diagnostic, not a QPO search.
-- The phase-bin exposure is approximated as `GTI/n_phase`; for very short or
-  gappy observations, compute per-bin exposure.
-- PHA model fitting requires an RMF/ARF and an XSPEC/HEASoft container; the
+- The phase-bin exposure comes from the GTI overlap with each phase interval;
+  short or gappy observations no longer use `GTI/n_phase`.
+- PHA model fitting uses `qpo/spectral_fit` (OGIP RMF/ARF forward folding); an
+  XSPEC/HEASoft container is not required.  The
   extraction is implemented, the response-aware fit is the next layer.
 - Bins outside the GTIs are zero-filled for the coherence calculation; a
   GTI-segment version is the next improvement.

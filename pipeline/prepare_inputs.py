@@ -153,6 +153,14 @@ def prepare(key: str, *, raw: str | None = None, kind: str | None = None,
             hdul.append(gti)
 
     product = _stats(lc)
+    # Synthetic manifests record the injected frequency under ``truth``; tools
+    # read ``expected_qpo_hz`` from the product, so propagate it here.
+    truth = src.get("truth") or {}
+    if not product.get("expected_qpo_hz") and truth.get("qpo_freq_hz"):
+        product["expected_qpo_hz"] = float(truth["qpo_freq_hz"])
+    if not product.get("expected_qpo_band") and truth.get("qpo_freq_hz"):
+        product["expected_qpo_band"] = [0.5 * float(truth["qpo_freq_hz"]),
+                                        1.5 * float(truth["qpo_freq_hz"])]
     product["prepared_fits"] = str(lc_fits.relative_to(io_layout.ROOT))
     product["mission"] = lc.meta.get("mission") or cfg.get("mission")
     product["n_gti"] = len(lc.meta.get("gti") or [])

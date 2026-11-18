@@ -35,6 +35,8 @@ Status legend:
 | `phase_resolved` | phase-resolved | X-ray/γ | events | χ² sinusoid vs constant | threads | BSD-3 (this repo) | local phase folding |
 | `multiband_timing` | coherence/lag | multi | both | Welch coherence | threads | BSD-3 (this repo) | local Welch CSD/coherence |
 | `spectral_timing` | rms/covariance/lag | X-ray/γ | events | diagnostic | threads | BSD-3 (this repo) | local spectral timing |
+| `spectral_fit` | RMF/ARF forward fit | X-ray/γ | events | phase-curve χ² | none | BSD-3 (this repo) | OGIP RMF/ARF + Cash 1979 |
+| `badmet` | black-hole mass | X-ray/optical/UV/radio | both | MCMC posterior | none | MIT (upstream) | [BADMET v1.0.0](https://github.com/xiaris/BADMET) |
 | `pylcsim` | simulation | X-ray | regular/events | n/a | none | MIT | [PyLCSIM 0.4.0](https://github.com/pabell/pylcsim) |
 
 ## 2. Documented and wired, not shipped as images
@@ -54,9 +56,14 @@ containerised (section 3), while EzTao,
 REDFIT and pyLag are literature-only entries and are not in the registry.  Every
 tool in section 1 is built by `pipeline/runners/build_images.sh` and executed by
 `docker run --network none`; the host venv has no analysis dependencies.  The
-build produces 20 tool images, including `qpo/hendrics_pds`,
-`qpo/vmd4qpo`, `qpo/phase_resolved`, `qpo/multiband_timing` and
-`qpo/spectral_timing`.
+build produces 22 tool images, including `qpo/hendrics_pds`,
+`qpo/vmd4qpo`, `qpo/phase_resolved`, `qpo/multiband_timing`,
+`qpo/spectral_timing`, `qpo/spectral_fit` and `qpo/badmet`.
+
+XSPEC has no usable `powspec` in the available HEASoft 13.0.0 build.
+`qpo/spectral_fit` supplies the RMF/ARF-aware phase-spectrum fit without
+HEASoft, so the scientific capability is present even though `xspec_powspec`
+itself remains external and blocked.
 
 ## 3. Which tool for which band?
 

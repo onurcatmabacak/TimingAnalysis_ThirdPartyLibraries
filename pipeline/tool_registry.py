@@ -367,6 +367,36 @@ TOOLS: tuple[Tool, ...] = (
         caveat="Upstream ships no weights; the adapter trains at runtime and reports a supporting probability, not a detection test.",
     ),
     Tool(
+        name="badmet",
+        family="mass", wave=("X-ray", "optical", "UV", "radio", "multi"),
+        sampling=("regular", "uneven", "both"), object_classes=("agn",),
+        uncertainty="MCMC posterior (emcee) on log10 M_BH",
+        significance="posterior median with 16/84 percentiles; a mass estimate, not a detection",
+        parallel="none", intra_object_parallel=False,
+        licence="MIT (upstream BADMET v1.0.0)",
+        source_url="https://github.com/xiaris/BADMET",
+        pip=None, status="docker",
+        config="configs/badmet/default.json",
+        runner="python -m Tools.badmet.run",
+        description="BADMET: adaptive multi-relation black-hole mass from the DRW timescale, X-ray luminosity and normalized excess variance",
+        caveat="Requires at least one calibrated mass indicator; the NXV relation assumes 10 s X-ray sampling and an XMM-like excess-variance calibration. Mass, not a QPO detection.",
+    ),
+    Tool(
+        name="spectral_fit",
+        family="spectral_fit", wave=("X-ray", "gamma-ray", "multi"),
+        sampling=("events",), object_classes=("agn", "bh_lmxb", "ns_lmxb", "ulx", "any"),
+        uncertainty="Poisson likelihood covariance; phase-curve weighted least squares",
+        significance="phase-curve chi-square against a constant",
+        parallel="none", intra_object_parallel=False,
+        licence="BSD-3-Clause (this repository)",
+        source_url="local forward-folding implementation (OGIP RMF/ARF; Cash 1979)",
+        pip=None, status="reference",
+        config="configs/spectral_fit/default.json",
+        runner="python -m Tools.spectral_fit.run",
+        description="RMF/ARF-aware forward-folded fit of QPO phase-resolved PHA spectra; recovers soft/hard rms and phase lag",
+        caveat="Needs phase-resolved PHA spectra from spectral_timing and a real RMF/ARF for science; the synthetic path uses an ideal diagonal response.",
+    ),
+    Tool(
         name="pylcsim",
         family="simulation", wave=("X-ray", "multi"), sampling=("regular", "events"), object_classes=("bh_lmxb", "ns_lmxb", "agn", "any"),
         uncertainty="N/A (simulation)",
@@ -387,7 +417,8 @@ BY_NAME = {t.name: t for t in TOOLS}
 FAMILIES = tuple(sorted({t.family for t in TOOLS}))
 WAVES = ("radio", "submm", "IR", "optical", "UV", "X-ray", "gamma-ray", "multi")
 
-DETECTORS = tuple(t for t in TOOLS if t.status != "external" and t.family not in ("simulation", "phase", "multiband", "spectral_timing"))
+NON_DETECTOR_FAMILIES = ("simulation", "phase", "multiband", "spectral_timing", "spectral_fit", "mass")
+DETECTORS = tuple(t for t in TOOLS if t.status != "external" and t.family not in NON_DETECTOR_FAMILIES)
 SIMULATORS = tuple(t for t in TOOLS if t.family == "simulation")
 
 
