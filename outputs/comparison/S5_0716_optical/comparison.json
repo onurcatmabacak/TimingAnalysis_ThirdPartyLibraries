@@ -29,7 +29,10 @@
     "reference_tool": "wwz_libwwz",
     "consensus_n_families": 1,
     "consensus_n_members": 1,
-    "consensus_spread_resolution": 0.0
+    "consensus_spread_resolution": 0.0,
+    "supporting_tools": [
+      "pdm_phase"
+    ]
   },
   "best_fit": {
     "frequency_hz": 4.3978041445433254e-07,
@@ -48,7 +51,10 @@
     ],
     "independent_method_families": 1,
     "evidence": 4.239685324357097,
-    "status": "single-family candidate"
+    "status": "single-family candidate",
+    "supporting_tools": [
+      "pdm_phase"
+    ]
   },
   "clusters": [
     {
@@ -88,9 +94,10 @@
       "delta_bic": null,
       "log_bayes_factor": null,
       "evidence": 4.239685324357097,
-      "wall_time_s": 22.5887,
+      "wall_time_s": 23.1442,
       "warnings": [],
       "offset_resolution": 0.0,
+      "supporting": false,
       "rank": 1
     },
     {
@@ -108,9 +115,10 @@
       "delta_bic": null,
       "log_bayes_factor": null,
       "evidence": 2.3337685748071384,
-      "wall_time_s": 39.9695,
+      "wall_time_s": 39.951,
       "warnings": [],
       "offset_resolution": 0.0,
+      "supporting": true,
       "rank": 2
     },
     {
@@ -128,9 +136,10 @@
       "delta_bic": -9476.450611872773,
       "log_bayes_factor": null,
       "evidence": 0.0,
-      "wall_time_s": 5.9001,
+      "wall_time_s": 6.5534,
       "warnings": [],
       "offset_resolution": 3.14,
+      "supporting": false,
       "rank": 3
     },
     {
@@ -141,18 +150,19 @@
       "frequency_hz": 2.044690388591878e-06,
       "frequency_err_hz": 1.0627773932276349e-07,
       "period_s": 489071.6000717705,
-      "rms_fraction": 0.0006042460500454759,
+      "rms_fraction": 0.0004272664794923419,
       "quality_factor": null,
       "significance_sigma": 0.0,
       "log10_fap": -300.0,
       "delta_bic": null,
       "log_bayes_factor": null,
       "evidence": 0.0,
-      "wall_time_s": 5.4483,
+      "wall_time_s": 5.4808,
       "warnings": [
         "candidate 2.04469e-06 Hz coincides with the spectral window (ratio 439); treat it as sampling structure, not a QPO"
       ],
       "offset_resolution": 3.6493439029768386,
+      "supporting": false,
       "rank": 4
     }
   ]

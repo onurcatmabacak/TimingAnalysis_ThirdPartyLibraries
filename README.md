@@ -19,9 +19,10 @@ one raw FITS product in, many independent methods out, one auditable comparison.
   vmd4qpo implementation (Qin et al. 2026).  A phase-resolved spectral-timing
   layer and a cross-band coherence/lag layer are also containers.  The host
   Python environment only orchestrates; no analysis tool runs on the host.
-  7 more third-party codes are documented as external (MaLTPyNT, XSPEC, GHATS,
-  QhX, QPOEstimation, BayesPSD, QPOML) because they need CALDB, HEASoft or a
-  licence-restricted download.
+  2 more third-party codes are documented as external (MaLTPyNT, XSPEC)
+  because they need NuSTAR CALDB/event data or a validated HEASoft PHA path.
+  Five codes (GHATS, QhX, QPOEstimation, BayesPSD, QPOML) were removed after
+  review: unavailable, unlicensed/unmaintained, or not a stable single-LC API.
 - **A data-aware planner.** It refuses Fourier methods on unevenly sampled
   data, refuses Bayesian evidence on 200 bins, handles gapped regular X-ray
   light curves through GTIs, and reports every exclusion with a reason.
@@ -53,7 +54,7 @@ cd TimingAnalysis_ThirdPartyLibraries
 uv venv .venv
 uv pip install --python .venv/bin/python -r requirements.txt
 
-# 0. build the container images (base + 17 tool images)
+# 0. build the container images (base + 18 tool images)
 make images
 
 # 1. simulate a 20 ks X-ray light curve with a 1.5 Hz QPO (rms 15%, Q=8)
@@ -75,6 +76,18 @@ python pipeline/make_report.py --source SYNTH_QPO_X-ray
 Open `outputs/report/SYNTH_QPO_X-ray/report.html`.
 
 The same sequence is `make images && make demo`.  Docker is required.
+
+## If you only have a FITS file
+
+```bash
+python pipeline/analyze.py --fits /path/to/product.fits --jobs 2
+```
+
+It inspects the file (event list vs light curve, band, mission, time unit),
+writes the source manifest, prepares the canonical product, asks the planner
+which methods are valid, runs them in Docker, compares, computes upper limits
+and writes `outputs/report/<key>/report.html`.  Use `--dry-run` to see the
+inferred manifest without running anything.
 
 ## How it works
 
@@ -142,8 +155,8 @@ outputs/report/<source_key>/        # HTML + Markdown report
 ### Documented and wired, not shipped as images
 
 `maltpynt_pds` (MaLTPyNT 2.0.1),
-`xspec_powspec` (HEASoft/XSPEC), `ghats` (ESA), `qhx` (QhX1),
-`qpo_estimation` (Huebner+2022), `bayespsd` (BayesPSD), `qpoml` (QPOML).  See
+`xspec_powspec` (HEASoft/XSPEC) and `maltpynt_pds` (NuSTAR).  Removed codes are
+listed in [`docs/UNRESOLVED_ITEMS.md`](docs/UNRESOLVED_ITEMS.md).  See
 [`docs/TOOL_MATRIX.md`](docs/TOOL_MATRIX.md) and
 [`docs/HEAVY_TOOLS.md`](docs/HEAVY_TOOLS.md).
 
@@ -215,15 +228,17 @@ from `pipeline/simulate.py` with a fixed seed.
 | [`CAVEAT_MATRIX.md`](docs/CAVEAT_MATRIX.md) | per-tool and global limitations |
 | [`LITERATURE_COVERAGE.md`](docs/LITERATURE_COVERAGE.md) | what is covered, what is missing |
 | [`RESULTS.md`](docs/RESULTS.md) | committed demo and control results |
-| [`HEAVY_TOOLS.md`](docs/HEAVY_TOOLS.md) | HENDRICS/XSPEC/MaLTPyNT/GHATS/QhX/QPOEstimation recipes |
+| [`HEAVY_TOOLS.md`](docs/HEAVY_TOOLS.md) | HENDRICS/XSPEC/MaLTPyNT recipes and removed codes |
 | [`UPPER_LIMITS.md`](docs/UPPER_LIMITS.md) | 90% limits for non-detections |
 | [`ENERGY_CALIBRATION.md`](docs/ENERGY_CALIBRATION.md) | PI→keV, time units, GTIs |
 | [`PHASE_RESOLVED.md`](docs/PHASE_RESOLVED.md) | phase-resolved spectral timing |
 | [`MULTIBAND.md`](docs/MULTIBAND.md) | cross-band coherence and lag |
+| [`SPECTRAL_TIMING.md`](docs/SPECTRAL_TIMING.md) | rms/covariance/lag and phase-resolved PHA |
 | [`LITERATURE_2021_2026.md`](docs/LITERATURE_2021_2026.md) | recent methods and what is implemented |
 | [`BAND_METHODS.md`](docs/BAND_METHODS.md) | Lomb-Scargle vs PDS, window systematics, real TESS cases |
 | [`ROADMAP.md`](docs/ROADMAP.md) | next tools, data and validation work |
-| [`UNRESOLVED_ITEMS.md`](docs/UNRESOLVED_ITEMS.md) | the open problems and the containerisation acceptance test |
+| [`UNRESOLVED_ITEMS.md`](docs/UNRESOLVED_ITEMS.md) | open problems, removed codes, and the container acceptance test |
+| [`DOCKER_ARCHITECTURE.md`](docs/DOCKER_ARCHITECTURE.md) | base image, per-tool layers, PHA/CALDB definitions |
 | [`research/README.md`](research/README.md) | optional physics-intern sidecar for method audits |
 
 ## Tests and validation

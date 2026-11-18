@@ -25,7 +25,7 @@ def run(lc, meta, cfg, warnings):
     res = np.asarray(res, float)
     if res.ndim != 3 or res.shape[0] < 6:
         raise ValueError(f"unexpected WWZ output shape {res.shape}")
-    tau, freq, power = res[0], res[1], res[2]   # each (n_tau, n_freq)
+    tau, freq, power, amp = res[0], res[1], res[2], res[3]   # each (n_tau, n_freq)
     freq_vec = freq[0, :] if freq.ndim == 2 else freq
     global_power = np.nanmax(power, axis=0)     # max over time -> n_freq
     best = int(np.argmax(global_power))
@@ -79,6 +79,13 @@ def run(lc, meta, cfg, warnings):
             warnings.append("WWZ figure could not be rendered")
 
     t_max = float(tau[np.argmax(power[:, best]), best]) if tau.ndim == 2 else float(tau[best])
+    mean_rate = float(np.mean(lc.rate))
+    amp_t = np.asarray(amp[:, best], float) if amp.ndim == 2 else np.asarray(amp, float)
+    rms_t = np.abs(amp_t) / (np.sqrt(2) * max(mean_rate, 1e-12))
+    upper = {"frequency_hz": f_best,
+             "rms_fraction_90": float(np.percentile(rms_t, 90)) if rms_t.size else None,
+             "method": "WWZ amplitude 90th percentile over time",
+             "confidence": 0.90}
     detected = bool(sigma >= 3.0)
     return {
         "method": {"name": "Weighted Wavelet Z-transform (Foster 1996)",
@@ -93,7 +100,8 @@ def run(lc, meta, cfg, warnings):
                      "significance_sigma": sigma, "log10_fap": float(np.log10(max(fap, 1e-300))),
                      "significance_method": "WWZ chi-square + trial factor approximation",
                      "delta_bic": None, "detected": detected, "time_of_max_s": t_max,
-                     "quality_factor": None, "rms_fraction": None},
+                     "quality_factor": None, "rms_fraction": None,
+                     "upper_limit": upper},
             "candidates": [{"frequency_hz": f_best, "power": p_best, "time_s": t_max}],
         },
         "model": {"null": {"name": "white/red noise (WWZ chi-square)"},

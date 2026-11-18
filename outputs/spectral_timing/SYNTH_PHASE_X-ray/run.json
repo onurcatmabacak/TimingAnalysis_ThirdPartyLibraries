@@ -1,0 +1,22 @@
+{
+  "tool": "spectral_timing",
+  "source": "SYNTH_PHASE_X-ray",
+  "runner": "pipeline/runners/run_spectral_timing_docker.sh",
+  "status": "reference",
+  "licence": "BSD-3-Clause (this repository)",
+  "started": 1794960686.2949386,
+  "output": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/outputs/spectral_timing/SYNTH_PHASE_X-ray",
+  "input": "/home/onur/Documents/TimingAnalysis_ThirdPartyLibraries/work/prepared/SYNTH_PHASE_X-ray/lightcurve.fits",
+  "input_sha256": "3770fe32791f55ad8e217c363c9255ab748f5000229efe4040573409c1cc96c3",
+  "image": "qpo/spectral_timing:latest",
+  "image_id": "sha256:4b88f23745bde2e938b8931711808a419ed8389038de91a67b2f6a722b717e18",
+  "command": "docker run --rm --pull never --network none --name qpo-spectral_timing-bf00cb1c --user 1000:1000 -e HOME=/tmp -e MPLCONFIGDIR=/tmp/mpl -e XDG_CACHE_HOME=/tmp/.cache -e QPO_IN_CONTAINER=1 -e OMP_NUM_THREADS=1 -v /home/onur/Documents/TimingAnalysis_ThirdPartyLibraries:/work -w /work qpo/spectral_timing:latest --lc work/prepared/SYNTH_PHASE_X-ray/lightcurve.fits --product work/prepared/SYNTH_PHASE_X-ray/product.json --out outputs/spectral_timing/SYNTH_PHASE_X-ray --config configs/spectral_timing/default.json",
+  "kind": "docker",
+  "exit_code": 0,
+  "finished": 1794960692.5090566,
+  "wall_time_s": 6.21,
+  "log": "work/logs/SYNTH_PHASE_X-ray/spectral_timing.log",
+  "summary": "outputs/spectral_timing/SYNTH_PHASE_X-ray/qpo_summary.json",
+  "envelope_status": "ok",
+  "ok": true
+}

@@ -38,7 +38,7 @@ planner's uneven-data set (LSP, WWZ, GP, PDM):
 | source | bins/baseline | LSP | WWZ | GP | PDM | consensus |
 |---|---|---|---|---|---|---|
 | OJ 287 (sector 44) | 15 279 / 2.08 Ms | **window-contaminated** 3.8 d | 24.1 d, 9.4σ | no | no | none |
-| S5 0716+714 (sector 20) | 17 626 / 2.27 Ms | no | 26.3 d, 4.2σ | no | no | none |
+| S5 0716+714 (sector 20) | 17 626 / 2.27 Ms | **window-contaminated** | 26.3 d, 4.2σ | no | no | none |
 
 The OJ 287 3.8 d LSP peak is a harmonic of the TESS sampling window (7.6 d).
 `astropy_lsp` now computes the window, flags the candidate, sets its

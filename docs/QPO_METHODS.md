@@ -118,7 +118,7 @@ standard for AGN optical variability; model comparison is well defined.
 - The likelihood is sensitive to the error bars and to outliers.
 - A QPO in a non-stationary light curve violates the stationarity assumption.
 
-**Tools:** `gp_celerite`, `eztao`, `qpo_estimation`.
+**Tools:** `gp_celerite` (QPOEstimation removed: no licence).
 
 ### 2.6 Bayesian evidence / nested sampling
 
@@ -135,7 +135,7 @@ it naturally penalizes extra parameters; it gives a posterior on `f0`.
 - A large Bayes factor for “QPO vs red noise” does not prove the QPO is
   astrophysical rather than instrumental.
 
-**Tools:** `bayes_lorentz`, `bayespsd`, `qpo_estimation`.
+**Tools:** `bayes_lorentz` (BayesPSD/QPOEstimation removed: stale/unlicensed).
 
 ### 2.7 Phase dispersion minimization (PDM)
 

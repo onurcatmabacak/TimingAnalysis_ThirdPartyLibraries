@@ -44,15 +44,14 @@ tool removes.
 | `hendrics_pds` | container | light-curve and event-list paths; event path uses HENreadevents→HENlcurve→HENfspec; CALDB must be mounted via `QPO_CALDB`; serial, despite upstream MPI support | medium |
 | `maltpynt_pds` | external | NuSTAR-specific; CALDB and mission event files required; `--nproc` is batch, not intra-object | medium |
 | `xspec_powspec` | external | large HEASoft install; needs a PHA/response; XSPEC's `powspec` is not a general periodogram | medium |
-| `ghats` | external | ESA registration/download; not redistributed | medium |
-| `qhx` | external | research code; long baselines; pin the commit | high |
-| `qpo_estimation` | external | no licence file upstream; nested sampling is slow; GP assumptions apply | high |
-| `bayespsd` | external | older codebase; validate against `bayes_lorentz` on the same PDS | high |
 | `vmd4qpo` | container | GPL-3.0 upstream cloned at a pinned commit; not vendored; the local `vmd_qpo` is an independent implementation | medium |
-| `qpoml` | external | no licence/weights in the snapshot; classifier output is not a physical error | high |
 | `pylcsim` | container | simulation only; never a detector in the comparison table | low |
+
+GHATS, QhX, QPOEstimation, BayesPSD and QPOML were removed from the runnable
+matrix; see `docs/UNRESOLVED_ITEMS.md` for the legal/technical reasons.
 | `phase_resolved` | container | needs an event list and a known frequency; phase-bin exposure is approximated; a drifting QPO smears the curve | medium |
 | `multiband_timing` | container | coherence is not a detection; interpolation can create high-frequency coherence; real simultaneous data are required for a physical lag | medium |
+| `spectral_timing` | container | diagnostic, not a detection; PHA files need an RMF/ARF for an XSPEC fit; phase-bin exposure is approximate | medium |
 
 ## 3. What may be claimed
 

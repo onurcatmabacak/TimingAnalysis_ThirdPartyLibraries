@@ -28,39 +28,10 @@ def _choose_segments(lc, fmin, cfg):
 
 
 def _gapped_pds(lc, cfg):
-    """Average PDS segments inside GTIs; gaps are never filled with zeros."""
-    counts = lc.counts()
-    t = lc.time
-    dt = lc.dt
-    gtis = lc.meta.get("gti") or [(float(t[0]), float(t[-1]))]
-    expected = lc.meta.get("expected_qpo_hz")
-    seg_len = cfg.get("segment_length_s")
-    if not seg_len:
-        seg_len = max(10.0 / float(expected), lc.duration / 8.0) if expected else lc.duration / 8.0
-    longest_gti = max(b - a for a, b in gtis)
-    seg_len = min(float(seg_len), longest_gti)
-    seg_bins = int(max(32, min(seg_len / dt, counts.size // 2)))
-    powers, freq = [], None
-    used_counts = 0.0
-    used_time = 0.0
-    for a, b in gtis:
-        idx = (t >= a) & (t <= b)
-        chunk = counts[idx]
-        n_full = chunk.size // seg_bins
-        for j in range(n_full):
-            f, p, _ = statistics.leahy_pds(chunk[j * seg_bins:(j + 1) * seg_bins], dt)
-            if freq is None:
-                freq = f
-            elif f.size != freq.size:
-                continue
-            powers.append(p)
-            used_counts += float(np.sum(chunk[j * seg_bins:(j + 1) * seg_bins]))
-            used_time += seg_bins * dt
-    if not powers:
-        raise ValueError("no full PDS segment fits inside the GTIs; reduce segment_length_s")
-    m = len(powers)
-    mean_rate = used_counts / max(used_time, 1e-12)
-    return np.asarray(freq), np.mean(powers, axis=0) / mean_rate, m, mean_rate
+    return statistics.gapped_fractional_pds(
+        lc.time, lc.counts(), lc.dt, lc.meta.get("gti") or [(float(lc.time[0]), float(lc.time[-1]))],
+        segment_length_s=cfg.get("segment_length_s"),
+        expected_qpo_hz=lc.meta.get("expected_qpo_hz"))
 
 
 def run(lc, meta, cfg, warnings):

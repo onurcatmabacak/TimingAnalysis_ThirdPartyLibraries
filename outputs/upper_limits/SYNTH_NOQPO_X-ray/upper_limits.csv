@@ -1,4 +1,6 @@
-tool,frequency_hz,rms_fraction_90,rms_fraction_50,fwhm_hz,quality_factor,n_bins,detected,error
-pds_lorentz,1.5,0.008588092400784725,0.005900347347402203,0.015,100.0,57,False,
-stingray_pds,1.5,0.008606542901971128,0.005928701036145778,0.015,100.0,57,False,
-hendrics_pds,1.5,0.012185195587567942,0.0028127007567238316,0.20058967401920816,7.477952229267606,309,False,
+tool,frequency_hz,rms_fraction_90,rms_fraction_50,fwhm_hz,quality_factor,n_bins,detected,method,error
+astropy_lsp,1.5,0.0014735137178204726,0.00026816519331426645,,,,True,linear sinusoid covariance at fixed frequency (90% one-sided),
+hendrics_pds,1.5,0.012185195587567942,0.0028127007567238316,0.20058967401920816,7.477952229267606,309,False,analytic integrated-excess limit,
+pds_lorentz,1.5,0.008588092400784725,0.005900347347402203,0.015,100.0,57,False,analytic integrated-excess limit,
+pyastronomy_glsp,1.5,0.0014735137178204726,0.00026816519331426645,,,,True,linear sinusoid covariance at fixed frequency (90% one-sided),
+stingray_pds,1.5,0.008606542901971128,0.005928701036145778,0.015,100.0,57,False,analytic integrated-excess limit,

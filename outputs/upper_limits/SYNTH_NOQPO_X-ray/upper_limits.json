@@ -1,36 +1,17 @@
 {
   "schema_version": "1.0",
   "source": "SYNTH_NOQPO_X-ray",
-  "method": "analytic integrated-excess limit on a fractional-rms PDS line",
+  "method": "tool-reported limits plus analytic PDS integrated-excess limits",
   "confidence": 0.9,
   "results": [
     {
       "frequency_hz": 1.5,
-      "fwhm_hz": 0.015,
-      "quality_factor": 100.0,
-      "n_bins": 57,
-      "excess_integral": 3.481409881999621e-05,
-      "sigma_integral": 3.0386004989094536e-05,
-      "rms_fraction_90": 0.008588092400784725,
-      "rms_fraction_50": 0.005900347347402203,
+      "rms_fraction_90": 0.0014735137178204726,
+      "rms_fraction_50": 0.00026816519331426645,
+      "method": "linear sinusoid covariance at fixed frequency (90% one-sided)",
       "confidence": 0.9,
-      "model_local": 0.020123623405,
-      "tool": "pds_lorentz",
-      "detected": false
-    },
-    {
-      "frequency_hz": 1.5,
-      "fwhm_hz": 0.015,
-      "quality_factor": 100.0,
-      "n_bins": 57,
-      "excess_integral": 3.514949597599602e-05,
-      "sigma_integral": 3.037184440638023e-05,
-      "rms_fraction_90": 0.008606542901971128,
-      "rms_fraction_50": 0.005928701036145778,
-      "confidence": 0.9,
-      "model_local": 0.020114245330000002,
-      "tool": "stingray_pds",
-      "detected": false
+      "tool": "astropy_lsp",
+      "detected": true
     },
     {
       "frequency_hz": 1.5,
@@ -44,40 +25,59 @@
       "confidence": 0.9,
       "model_local": 0.01995135961,
       "tool": "hendrics_pds",
-      "detected": false
+      "detected": false,
+      "method": "analytic integrated-excess limit"
+    },
+    {
+      "frequency_hz": 1.5,
+      "fwhm_hz": 0.015,
+      "quality_factor": 100.0,
+      "n_bins": 57,
+      "excess_integral": 3.481409881999621e-05,
+      "sigma_integral": 3.0386004989094536e-05,
+      "rms_fraction_90": 0.008588092400784725,
+      "rms_fraction_50": 0.005900347347402203,
+      "confidence": 0.9,
+      "model_local": 0.020123623405,
+      "tool": "pds_lorentz",
+      "detected": false,
+      "method": "analytic integrated-excess limit"
+    },
+    {
+      "frequency_hz": 1.5,
+      "rms_fraction_90": 0.0014735137178204726,
+      "rms_fraction_50": 0.00026816519331426645,
+      "method": "linear sinusoid covariance at fixed frequency (90% one-sided)",
+      "confidence": 0.9,
+      "tool": "pyastronomy_glsp",
+      "detected": true
+    },
+    {
+      "frequency_hz": 1.5,
+      "fwhm_hz": 0.015,
+      "quality_factor": 100.0,
+      "n_bins": 57,
+      "excess_integral": 3.514949597599602e-05,
+      "sigma_integral": 3.037184440638023e-05,
+      "rms_fraction_90": 0.008606542901971128,
+      "rms_fraction_50": 0.005928701036145778,
+      "confidence": 0.9,
+      "model_local": 0.020114245330000002,
+      "tool": "stingray_pds",
+      "detected": false,
+      "method": "analytic integrated-excess limit"
     }
   ],
   "by_tool": {
-    "pds_lorentz": [
+    "astropy_lsp": [
       {
         "frequency_hz": 1.5,
-        "fwhm_hz": 0.015,
-        "quality_factor": 100.0,
-        "n_bins": 57,
-        "excess_integral": 3.481409881999621e-05,
-        "sigma_integral": 3.0386004989094536e-05,
-        "rms_fraction_90": 0.008588092400784725,
-        "rms_fraction_50": 0.005900347347402203,
+        "rms_fraction_90": 0.0014735137178204726,
+        "rms_fraction_50": 0.00026816519331426645,
+        "method": "linear sinusoid covariance at fixed frequency (90% one-sided)",
         "confidence": 0.9,
-        "model_local": 0.020123623405,
-        "tool": "pds_lorentz",
-        "detected": false
-      }
-    ],
-    "stingray_pds": [
-      {
-        "frequency_hz": 1.5,
-        "fwhm_hz": 0.015,
-        "quality_factor": 100.0,
-        "n_bins": 57,
-        "excess_integral": 3.514949597599602e-05,
-        "sigma_integral": 3.037184440638023e-05,
-        "rms_fraction_90": 0.008606542901971128,
-        "rms_fraction_50": 0.005928701036145778,
-        "confidence": 0.9,
-        "model_local": 0.020114245330000002,
-        "tool": "stingray_pds",
-        "detected": false
+        "tool": "astropy_lsp",
+        "detected": true
       }
     ],
     "hendrics_pds": [
@@ -93,7 +93,53 @@
         "confidence": 0.9,
         "model_local": 0.01995135961,
         "tool": "hendrics_pds",
-        "detected": false
+        "detected": false,
+        "method": "analytic integrated-excess limit"
+      }
+    ],
+    "pds_lorentz": [
+      {
+        "frequency_hz": 1.5,
+        "fwhm_hz": 0.015,
+        "quality_factor": 100.0,
+        "n_bins": 57,
+        "excess_integral": 3.481409881999621e-05,
+        "sigma_integral": 3.0386004989094536e-05,
+        "rms_fraction_90": 0.008588092400784725,
+        "rms_fraction_50": 0.005900347347402203,
+        "confidence": 0.9,
+        "model_local": 0.020123623405,
+        "tool": "pds_lorentz",
+        "detected": false,
+        "method": "analytic integrated-excess limit"
+      }
+    ],
+    "pyastronomy_glsp": [
+      {
+        "frequency_hz": 1.5,
+        "rms_fraction_90": 0.0014735137178204726,
+        "rms_fraction_50": 0.00026816519331426645,
+        "method": "linear sinusoid covariance at fixed frequency (90% one-sided)",
+        "confidence": 0.9,
+        "tool": "pyastronomy_glsp",
+        "detected": true
+      }
+    ],
+    "stingray_pds": [
+      {
+        "frequency_hz": 1.5,
+        "fwhm_hz": 0.015,
+        "quality_factor": 100.0,
+        "n_bins": 57,
+        "excess_integral": 3.514949597599602e-05,
+        "sigma_integral": 3.037184440638023e-05,
+        "rms_fraction_90": 0.008606542901971128,
+        "rms_fraction_50": 0.005928701036145778,
+        "confidence": 0.9,
+        "model_local": 0.020114245330000002,
+        "tool": "stingray_pds",
+        "detected": false,
+        "method": "analytic integrated-excess limit"
       }
     ]
   }

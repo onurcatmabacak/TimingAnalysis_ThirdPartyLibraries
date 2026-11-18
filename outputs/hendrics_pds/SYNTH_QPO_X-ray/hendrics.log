@@ -11,4 +11,4 @@ WARNING: hdu= was not specified but multiple tables are present, reading in firs
   warnings.warn("SIMON says: {0}".format(message), **kwargs)
 
 0it [00:00, ?it/s]
-39it [00:00, 4494.89it/s]
+39it [00:00, 5096.04it/s]

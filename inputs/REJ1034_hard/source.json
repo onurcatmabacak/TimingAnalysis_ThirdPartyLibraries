@@ -1,0 +1,18 @@
+{
+  "key": "REJ1034_hard",
+  "name": "RE J1034+396 (hard X-ray)",
+  "class": "agn",
+  "subclass": "NLS1",
+  "band": "X-ray",
+  "instrument": "XMM-Newton EPIC-pn (2.0-4.5 keV)",
+  "obs_id": "0865010101",
+  "reference": "XMM-Newton PPS PN light curve, energy band 2.0-4.5 keV",
+  "files": {"lightcurve": "../REJ1034_X-ray/raw/pn_lc.fits"},
+  "ingest": {
+    "kind": "lightcurve",
+    "lightcurve_hdu": "RATE",
+    "rate_column": "RATE4",
+    "error_column": "RATE4_ERR",
+    "time_unit_seconds": true
+  }
+}

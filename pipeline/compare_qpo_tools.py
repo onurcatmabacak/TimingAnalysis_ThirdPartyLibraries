@@ -100,6 +100,8 @@ def compare(source_key: str, write=True) -> dict:
     for s in summaries:
         tool = (s.get("tool") or {}).get("name", "?")
         family = (s.get("tool") or {}).get("family", "?")
+        if family in ("multiband", "spectral_timing"):
+            continue
         best = (s.get("qpo") or {}).get("best") or {}
         detected = _is_detected(s)
         entries.append({
@@ -177,6 +179,15 @@ def compare(source_key: str, write=True) -> dict:
         e["offset_resolution"] if e["offset_resolution"] is not None else 1e9,
         e["wall_time_s"] if e["wall_time_s"] is not None else 1e9,
     ))
+    supporting = []
+    if best_cluster and f_cons:
+        tol = max(2.0 / duration if duration else 0.0, 0.05 * f_cons)
+        for e in entries:
+            if (not e["detected"]) and e["frequency_hz"] and abs(float(e["frequency_hz"]) - f_cons) <= tol:
+                e["supporting"] = True
+                supporting.append(e["tool"])
+            else:
+                e.setdefault("supporting", False)
     for i, e in enumerate(ranked, 1):
         e["rank"] = i
 
@@ -222,6 +233,7 @@ def compare(source_key: str, write=True) -> dict:
             "consensus_n_families": best_cluster["n_families"] if best_cluster else 0,
             "consensus_n_members": best_cluster["n_members"] if best_cluster else 0,
             "consensus_spread_resolution": best_cluster["spread_resolution"] if best_cluster else None,
+            "supporting_tools": supporting,
         },
         "best_fit": {
             # The best fit is the highest-evidence member of the consensus
@@ -242,6 +254,7 @@ def compare(source_key: str, write=True) -> dict:
             "independent_method_families": best_cluster["n_families"] if best_cluster else 0,
             "evidence": best_cluster["max_evidence"] if best_cluster else None,
             "status": "consensus" if consensus else ("single-family candidate" if best_cluster else "no detection"),
+            "supporting_tools": supporting,
         },
         "clusters": cluster_info,
         "disagreements": disagreements,
@@ -280,6 +293,9 @@ def _markdown(r: dict) -> str:
         lines.append(f"| {e['rank']} | {e['tool']} | {e['family']} | {'yes' if e['detected'] else 'no'} | "
                      f"{_fmt(e['frequency_hz'], 6) or '-'} | {_fmt(e['significance_sigma'], 2) or '-'} | "
                      f"{_fmt(e['delta_bic'], 1) or '-'} | {_fmt(e['wall_time_s'], 1) or '-'} |")
+    if r["summary"].get("supporting_tools"):
+        lines += ["", "Supporting (not counted as independent evidence): "
+                  + ", ".join(f"`{x}`" for x in r["summary"]["supporting_tools"])]
     if r["disagreements"]:
         lines += ["", "## Disagreements", ""]
         for d in r["disagreements"]:

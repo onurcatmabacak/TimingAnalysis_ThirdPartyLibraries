@@ -1,1 +1,15 @@
-{"f_min_hz": 0.0001, "f_max_hz": 0.01, "segment_length_s": 6000.0, "null_model": "auto", "n_starts": 4, "n_candidates": 5, "figure": true}
+{
+  "f_min_hz": 0.0001,
+  "f_max_hz": 0.01,
+  "segment_length_s": 6000.0,
+  "null_model": "auto",
+  "n_starts": 4,
+  "n_candidates": 5,
+  "figure": true,
+  "sample": "unif",
+  "bound": "single",
+  "maxiter": 1500,
+  "nlive": 150,
+  "dlogz": 2.0,
+  "adaptive_prior": false
+}

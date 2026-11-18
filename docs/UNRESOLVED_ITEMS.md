@@ -20,15 +20,15 @@ limitation, not a container bug).
 | U9 | `emd_hht`, `vmd_qpo`, `pdm_phase` fail on the broad QPO | three non-detections | **caveated** |
 | U10 | `gp_celerite` peaks 0.005 Hz off | GP numbers caveated | **caveated** |
 | U11 | `bayes_lorentz` rms posterior 0.066 vs injected 0.15 | amplitude not validated | **caveated** |
-| U12 | No upper limits | sparse-source results incomplete | **fixed for PDS; LSP/WWZ open** |
+| U12 | No upper limits | sparse-source results incomplete | **fixed for PDS/LSP/WWZ/GP; fixed-frequency WWZ/GP open** |
 | U13 | PI→energy skipped without `EBOUNDS` | wrong photon selection | **fixed** |
 | U14 | Archive downloads were recipes | no one-command real dataset | **fixed for TESS/XMM; HEASARC generic open** |
 | U15 | No CI builds/smoke tests | Docker regressions | **fixed** (`.github/workflows/ci.yml`) |
 | U16 | No shared harness for external tools | adapters can drift | open |
 | U17 | Mixed host/container products | provenance ambiguous | **fixed** |
 | U18 | Consensus mean vs reference frequency | can quote the wrong one | **caveated** |
-| U19 | No phase-resolved/spectral timing | QPO physics stops at frequency | **fixed (phase layer); full spectral timing open** |
-| U20 | No multi-band layer | cross-band claims unsupported | **fixed (coherence/lag); real simultaneous data open** |
+| U19 | No phase-resolved/spectral timing | QPO physics stops at frequency | **fixed (phase + spectral timing); XSPEC response fit open** |
+| U20 | No multi-band layer | cross-band claims unsupported | **fixed (coherence/lag + real soft/hard test); multi-instrument open** |
 | U21 | Build needs network, runtime `--network none` | build/run differ | **fixed** (documented) |
 | U22 | `stingray_pds`/`pds_lorentz` share fitting code | not fully independent | **caveated** |
 | U23 | HENDRICS adapter only used the light-curve path | event-list/CALDB reductions missing | **fixed (event path); CALDB mount supported, not shipped** |
@@ -37,41 +37,50 @@ limitation, not a container bug).
 | U26 | HENDRICS uses pickle (no NetCDF) | product format differs | caveated |
 | U27 | Base tag not digest-pinned | rebuild drift | open |
 | U28 | TESS window/systematics mimic QPOs | false positives | **partially fixed** (window flag) |
-| U29 | `bayes_lorentz` does not support gapped PDS | X-ray gapped evidence missing | open |
+| U29 | `bayes_lorentz` does not support gapped PDS | X-ray gapped evidence missing | **fixed** |
 | U30 | `vmd4qpo` is a decomposition, not an independent detection | cannot create consensus alone | **caveated** |
 | U31 | Phase-bin exposure approximated as GTI/n_bins | biased phase rates for short/gappy data | open |
-| U32 | No upper limits for uneven-data periodograms | TESS/radio non-detections lack limits | open |
-| U33 | Multiband validation is synthetic only | no real simultaneous lag | open |
+| U32 | Fixed-frequency upper limits for WWZ/GP | TESS/radio non-detections lack a fixed-frequency line limit | open |
+| U33 | Multiband real test is same-instrument soft/hard | no multi-instrument simultaneous lag | open |
 
 ## U1, U2, U3, U5, U6, U17, U21, U25 — fixed
 
 - `pipeline/run_tools.py` invokes only
   `docker run --rm --pull never --network none --user UID:GID -v ROOT:/work`.
 - `Tools.common.run_main` refuses to start without `QPO_IN_CONTAINER=1`.
-- 18 images: `qpo/base` + 17 tool images (14 detectors, simulator, phase,
-  multiband, HENDRICS, vmd4qpo).
+- 19 images: `qpo/base` + 18 tool images (14 detectors, simulator, phase,
+  multiband, spectral timing, HENDRICS, vmd4qpo).
 - `pipeline/plan_analysis.py` checks `docker image inspect`.
 - Every `run.json` records `kind`, `image`, `image_id`, command, input SHA-256.
 - `docs/image_digests.json` records the image IDs.
 - `run_tool_docker.sh` rejects absolute `--config`; `load_config` raises.
 
-## U4 — external codes
+## U4 — external and removed codes
 
-Containerised this iteration: **HENDRICS** (light curve + event path) and
-**vmd4qpo** (GPL upstream, pinned commit).  Still external:
+Containerised: **HENDRICS** (light curve + event path) and **vmd4qpo** (GPL
+upstream, pinned commit).  Only two registered tools remain external:
 
 | tool | concrete blocker |
 |---|---|
-| MaLTPyNT | needs NuSTAR CALDB and mission event files; not a generic light-curve tool |
-| XSPEC | PyXspec in the available HEASoft image has no `Powerspectrum` class; the CLI `powspec` path needs a validated PHA/response |
-| GHATS | ESA registration/download; source is not redistributable |
-| QhX | heavy dashboard dependencies (panel/dask/hvplot); no stable single-light-curve API in the snapshot |
-| QPOEstimation | no upstream licence file |
-| BayesPSD | Python-2-era API; not validated against `bayes_lorentz` |
-| QPOML | no licence and no published model weights |
+| MaLTPyNT | event data and CALDB are now fetchable (`fetch_data.py --provider heasarc`, `fetch_caldb.sh`), but a tested NuSTAR `MPreadevents`/`MPfspec` adapter is still missing |
+| XSPEC | the available HEASoft PyXspec has no `Powerspectrum` class; the CLI `powspec` path needs a validated PHA spectrum plus response (PHA is a FITS spectrum, not a login) |
 
-**Acceptance:** each row either gets a tested image with a compatible licence,
-or stays `external` with the blocker above.  The planner excludes them.
+### Removed from the runnable matrix
+
+These were reviewed and deliberately removed rather than left as
+"external" placeholders:
+
+| code | reason |
+|---|---|
+| GHATS | ESA registration, non-redistributable source; cannot be built reproducibly |
+| QhX | heavy dashboard dependencies (panel/dask/hvplot); no stable single-light-curve API in the snapshot |
+| QPOEstimation | no upstream licence file; not redistributable, not proprietary |
+| BayesPSD | Python-2-era API; superseded by the tested `bayes_lorentz` |
+| QPOML | no licence and no published model weights; classifier not reproducible |
+
+The registry now has 20 tools: 14 detectors + simulator + phase + multiband +
+two external (MaLTPyNT, XSPEC).  `plan_analysis` never recommends an external
+tool.
 
 ## U8–U11, U18, U22, U30 — method caveats
 
@@ -90,9 +99,18 @@ Measured in the committed run:
 
 ## U12 — upper limits
 
-Fixed for PDS tools (`pipeline/upper_limits.py`): analytic integrated-excess
-limit, tested on strong, noise and real XMM data.  Still open for LSP/WWZ/GP;
-those require an amplitude-calibrated periodogram limit or injection-recovery.
+Fixed for:
+
+- PDS tools: analytic integrated-excess limit, tested on strong, noise and real
+  XMM data;
+- LSP: weighted sinusoidal covariance at a fixed frequency (a coherent-sinusoid
+  limit, not a broad-line limit);
+- WWZ: 90th percentile of the WWZ amplitude over time;
+- GP: Gaussian covariance of the QPO-kernel amplitude;
+- Bayes: posterior 90% quantile.
+
+Open: fixed-frequency WWZ/GP limits require re-running those fits with a frozen
+frequency; the current tool limits are at their candidate frequency.
 
 ## U13 — energy calibration
 
@@ -121,11 +139,14 @@ returns observation directories for several tables, not per-file FITS links.
 
 `.github/workflows/ci.yml`:
 
-- unit job: pytest, audit, schema validation;
-- docker job: `make images` + `pipeline/smoke_test.py` (four families,
-  consensus assertion, upper-limit assertion, validation).
+- `quality`: ruff error checks, compileall, pytest with coverage upload,
+  audit, registry/docs consistency, schema validation;
+- `docker`: builds all images, runs `smoke_test.py`, `make demo`,
+  `make control`, `make phase`, `make multiband`, validation, and records image
+  digests.
 
-`make smoke-test` runs the same test locally.  Images are not pushed.
+`make smoke-test`, `make lint`, `make test-cov` and `make check-docs` run the
+same checks locally.  Images are not pushed.
 
 ## U19 / U23 — phase-resolved and HENDRICS event path
 
@@ -136,14 +157,17 @@ returns observation directories for several tables, not per-file FITS links.
 - HENDRICS event path: `HENreadevents --ignore-detectors -> HENlcurve -> HENfspec`
   works and recovers 1.500019 Hz.  CALDB can be mounted with
   `QPO_CALDB=/path`; CALDB itself is not shipped.
-- Not yet full spectral timing: covariance spectra, rms spectra, energy-
-  dependent lags beyond two bands, phase-resolved spectroscopy with XSPEC.
+- `spectral_timing` container now computes rms spectra, covariance spectra and
+  energy-dependent lags in four bands, and writes phase-resolved PHA spectra.
+  Remaining: an RMF/ARF-aware XSPEC fit of those phase spectra.
 
 ## U20 — multiband
 
 `multiband_timing` container computes Welch coherence/CSD on a common grid.
-Synthetic shared 0.5 Hz QPO: coherence **0.867**, lag **−4.3°**.  No real
-simultaneous multi-band dataset has been analysed yet.
+Synthetic shared 0.5 Hz QPO: coherence **0.867**, lag **−4.3°**.  A real
+same-observation test used the XMM PN soft/hard bands of RE J1034+396:
+coherence **0.0148**, threshold 0.0192, no significant coherence (low count
+rate, no QPO).  A multi-instrument simultaneous dataset remains open.
 
 ## U24, U27 — images
 
@@ -165,5 +189,6 @@ python pipeline/validate_outputs.py
 
 Current result: all commands succeed; 14/14 strong-source containers run,
 9/14 detect, consensus 1.5378 Hz (spread 0.102), the 14-tool noise control has
-three individual false positives but no consensus, phase rms/lag are recovered,
-multiband coherence is 0.87, and the smoke test passes.
+three individual false positives but no consensus, phase and spectral-timing
+rms/lags are recovered, synthetic multiband coherence is 0.87, real soft/hard
+XMM coherence is not significant, and the smoke test passes.

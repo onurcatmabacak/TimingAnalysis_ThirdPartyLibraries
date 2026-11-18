@@ -11,7 +11,7 @@ cd "$ROOT"
 TOOLS=(
   pds_lorentz stingray_pds stingray_dynamical astropy_lsp pyastronomy_glsp
   wwz_libwwz wavelet_morlet pdm_phase gp_celerite bayes_lorentz emd_hht
-  vmd_qpo pylcsim hendrics_pds phase_resolved multiband_timing vmd4qpo
+  vmd_qpo pylcsim hendrics_pds phase_resolved multiband_timing spectral_timing vmd4qpo
 )
 EXTRA_ARGS=()
 if [[ "${FORCE:-0}" == "1" ]]; then EXTRA_ARGS+=(--no-cache); fi
@@ -22,7 +22,9 @@ build_base() {
 }
 build_tool() {
   local tool="$1"
-  if ! docker image inspect qpo/base:latest >/dev/null 2>&1; then build_base; fi
+  # The base image carries the shared Tools/pipeline/configs code, so it must
+  # be rebuilt before a child can pick up a tool-code change.
+  build_base
   echo "==> qpo/${tool}"
   docker build "${EXTRA_ARGS[@]}" -f "Tools/${tool}/Dockerfile" -t "qpo/${tool}:latest" .
 }

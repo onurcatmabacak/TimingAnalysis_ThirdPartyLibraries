@@ -8,6 +8,10 @@
   "n_points": 19999,
   "dt_s": 0.10000000000000853,
   "nperseg": 2048,
+  "n_segments": 9,
+  "coherence_threshold_99.9": 0.5783034965714178,
+  "coherence_p_value": 9.92020696308708e-08,
+  "detected": true,
   "band_hz": [
     0.004882812499999584,
     4.999999999999574

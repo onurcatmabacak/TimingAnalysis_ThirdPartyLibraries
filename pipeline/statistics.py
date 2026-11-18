@@ -64,6 +64,44 @@ def averaged_leahy_pds(counts, dt: float, n_segments: int) -> tuple[np.ndarray, 
     return freq, np.mean(powers, axis=0), int(n_segments)
 
 
+def gapped_fractional_pds(time, counts, dt, gti, segment_length_s=None,
+                          expected_qpo_hz=None):
+    """Fractional PDS averaged inside GTIs (no zero filling).
+
+    Segments never cross a gap.  The segment length defaults to ten cycles of
+    the expected QPO (or 1/8 of the baseline) and is capped by the longest GTI.
+    """
+    time = np.asarray(time, float)
+    counts = np.asarray(counts, float)
+    gtis = list(gti) if gti else [(float(time[0]), float(time[-1]))]
+    if segment_length_s is None:
+        segment_length_s = (max(10.0 / float(expected_qpo_hz), (time[-1] - time[0]) / 8.0)
+                            if expected_qpo_hz else (time[-1] - time[0]) / 8.0)
+    longest = max(b - a for a, b in gtis)
+    segment_length_s = min(float(segment_length_s), longest)
+    seg_bins = int(max(32, min(segment_length_s / dt, counts.size // 2)))
+    powers, freq = [], None
+    used_counts, used_time = 0.0, 0.0
+    for a, b in gtis:
+        idx = (time >= a) & (time <= b)
+        chunk = counts[idx]
+        n_full = chunk.size // seg_bins
+        for j in range(n_full):
+            f, p, _ = leahy_pds(chunk[j * seg_bins:(j + 1) * seg_bins], dt)
+            if freq is None:
+                freq = f
+            elif f.size != freq.size:
+                continue
+            powers.append(p)
+            used_counts += float(np.sum(chunk[j * seg_bins:(j + 1) * seg_bins]))
+            used_time += seg_bins * dt
+    if not powers:
+        raise ValueError("no full PDS segment fits inside the GTIs; reduce segment_length_s")
+    m = len(powers)
+    mean_rate = used_counts / max(used_time, 1e-12)
+    return np.asarray(freq), np.mean(powers, axis=0) / mean_rate, m, mean_rate
+
+
 def averaged_fractional_pds(counts, dt: float, n_segments: int):
     """Fractional-rms PDS (Poisson floor ``2/mean_rate``), averaged over segments."""
     x = np.asarray(counts, dtype=float)

@@ -37,8 +37,8 @@ tool count.
 
 ## v1.3 — AGN and multi-band
 
-10. **QhX adapter** for long optical/radio baselines; **EzTao** for CARMA/DRW
-    model comparison.
+10. **EzTao adapter** for CARMA/DRW model comparison.  QhX/QPOEstimation/
+    BayesPSD/QPOML were removed from the runnable matrix (licence/API/weights).
 11. **Fermi-LAT ingestion.** Aperture photometry or FSSC light-curve ingestion,
     with exposure and background columns.
 12. **TESS ingestion.** `lightkurve` search/download, SAP/PDCSAP selection,
@@ -51,8 +51,8 @@ tool count.
 
 14. **Population mode.** Run the planner over the 30-source catalogue, store
     per-source envelopes, and produce a detection-rate/upper-limit table.
-15. **ML baseline.** QPOML or a small reproducible classifier, trained on
-    injections, evaluated on the noise control.  Never as the only evidence.
+15. **ML baseline.** A small reproducible classifier trained on injections
+    and evaluated on the noise control.  QPOML is not used (no licence/weights).
 16. **GPU path.** Stingray's CUDA histogram for >10⁸ counts; a GPU Lomb-Scargle
     for long TESS baselines.
 17. **Container registry.** Publish the heavy images with digests and SBOMs;

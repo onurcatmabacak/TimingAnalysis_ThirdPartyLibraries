@@ -7,4 +7,4 @@
 
 | rank | tool | family | detected | f [Hz] | sigma | dBIC | time [s] |
 |---:|---|---|:--:|---:|---:|---:|---:|
-| 1 | hendrics_pds | fourier | yes | 1.500019 | 37.07 | 1882.4 | 16.5 |
+| 1 | hendrics_pds | fourier | yes | 1.500019 | 37.07 | 1882.4 | 16.4 |

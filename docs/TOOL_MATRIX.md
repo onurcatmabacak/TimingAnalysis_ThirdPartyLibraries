@@ -32,6 +32,7 @@ Status legend:
 | `vmd4qpo` | improved VMD | X-ray/γ/optical | both | PDS prefit + IMF-variance Monte Carlo | none | GPL-3.0 upstream | [vmd4qpo](https://github.com/ChynJin/vmd4qpo) (Qin et al. 2026) |
 | `phase_resolved` | phase-resolved | X-ray/γ | events | χ² sinusoid vs constant | threads | BSD-3 (this repo) | local phase folding |
 | `multiband_timing` | coherence/lag | multi | both | Welch coherence | threads | BSD-3 (this repo) | local Welch CSD/coherence |
+| `spectral_timing` | rms/covariance/lag | X-ray/γ | events | diagnostic | threads | BSD-3 (this repo) | local spectral timing |
 | `pylcsim` | simulation | X-ray | regular/events | n/a | none | MIT | [PyLCSIM 0.4.0](https://github.com/pabell/pylcsim) |
 
 ## 2. Documented and wired, not shipped as images
@@ -40,23 +41,19 @@ Status legend:
 |---|---|---|---|---|---|
 | `maltpynt_pds` | Fourier cross-PDS | X-ray (NuSTAR) | dead-time-corrected CPDS | `pip install maltpynt` (2.0.1) + CALDB | BSD-3 |
 | `xspec_powspec` | PDS fitting | X-ray | the long-standing reference (`powspec` + Lorentzians) | HEASoft 6.36 | NASA/HEASoft |
-| `ghats` | multi-mission PDS | X-ray | aperiodic timing suite | ESA download | ESA |
-| `qhx` | wavelet cross-correlation | AGN optical/radio | long-baseline periodicity search | [QhX1](https://github.com/lionandjelka/QhX1) | MIT |
-| `qpo_estimation` | GP + nested sampling | X-ray/γ/optical | Huebner+2022 QPO evidence | [QPOEstimation](https://github.com/MoritzThomasHuebner/QPOEstimation) | not declared |
-| `bayespsd` | Bayesian PDS | X-ray/γ | parametric PSD evidence | [BayesPSD](https://github.com/dhuppenkothen/BayesPSD) | BSD-2 |
-| `qpoml` | ML classifier | X-ray binaries | learned QPO detection | [QPOML](https://github.com/thissop/QPOML) | not declared |
 | `eztao` | GP/DRW | optical/radio | AGN DRW + CARMA | `pip install eztao` (0.5.1) | MIT |
 | `redfit` | bias-corrected PDS | radio/γ | uneven-sampling PDS | Fortran source | unclear |
 | `pylag` | spectral timing | γ/X-ray | lags and covariance spectra | literature code | varies |
 
-The install recipes are in [`HEAVY_TOOLS.md`](HEAVY_TOOLS.md).  The registry
-keeps the first seven at status `external`, so the planner never pretends they
-ran; EzTao, REDFIT and pyLag are literature-only entries and are not in the
-runnable registry.  Every
+The install recipes are in [`HEAVY_TOOLS.md`](HEAVY_TOOLS.md).  MaLTPyNT and
+XSPEC are the only registered `external` codes, so the planner never pretends
+they ran.  GHATS, QhX, QPOEstimation, BayesPSD and QPOML were removed; EzTao,
+REDFIT and pyLag are literature-only entries and are not in the registry.  Every
 tool in section 1 is built by `pipeline/runners/build_images.sh` and executed by
 `docker run --network none`; the host venv has no analysis dependencies.  The
-build produces 17 tool images, including `qpo/hendrics_pds`,
-`qpo/vmd4qpo`, `qpo/phase_resolved` and `qpo/multiband_timing`.
+build produces 18 tool images, including `qpo/hendrics_pds`,
+`qpo/vmd4qpo`, `qpo/phase_resolved`, `qpo/multiband_timing` and
+`qpo/spectral_timing`.
 
 ## 3. Which tool for which band?
 
@@ -99,11 +96,10 @@ benchmarks:
 | `maltpynt_pds` | no for one observation | `--nproc` is batch across files | external |
 | `xspec_powspec` | partial | parallel `error`/`steppar`/`goodness` | external |
 | `wwz_libwwz` | yes | joblib over time shifts | `parallel: true` |
-| `qhx` | yes | multiprocessing solver | external |
-| `qpo_estimation` | yes | nested-sampling pool | external |
 | `vmd4qpo` | no | PDS prefit + upstream VMD | container |
 | `phase_resolved` | no | two-band phase folding | container |
 | `multiband_timing` | no | Welch coherence | container |
+| `spectral_timing` | no | rms/covariance/lag | container |
 | `libwwz` / `wavelet_morlet` / `pdm_phase` | no/threads | NumPy | the adapter caps threads via `OMP_NUM_THREADS` |
 | `gp_celerite` | no | celerite2 O(N) solver | no multi-core path in the adapter |
 | `vmd_qpo` | no | NumPy ADMM | K modes, serial |
@@ -128,14 +124,8 @@ pages, not from memory:
 - **PyEMD (EMD-signal)** 1.10.0, Apache-2.0.
 - **PyWavelets** 1.10.0, MIT.
 - **PyLCSIM** 0.4.0, MIT.
-- **QhX1** MIT, `lionandjelka/QhX1`.
-- **QPOEstimation** `MoritzThomasHuebner/QPOEstimation`, no licence file in the
-  snapshot → external, not redistributed.
-- **BayesPSD** BSD-2, `dhuppenkothen/BayesPSD`.
 - **vmd4qpo** GPL-3.0, `ChynJin/vmd4qpo`; the local `vmd_qpo` is an independent
   BSD implementation of the published algorithm, not a copy.
-- **QPOML** `thissop/QPOML`, no licence declared → external.
-- **GHATS** ESA download, not on PyPI.
 - **XSPEC** HEASoft 6.36, NASA.
 
 If a URL or version moves, update this table and the registry together.

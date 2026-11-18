@@ -6,16 +6,22 @@
   },
   "config": {
     "_out": "outputs/pds_lorentz/REJ1034_X-ray",
+    "adaptive_prior": false,
+    "bound": "single",
+    "dlogz": 2.0,
     "f_max_hz": 0.01,
     "f_min_hz": 0.0001,
     "figure": true,
+    "maxiter": 1500,
     "n_candidates": 5,
     "n_starts": 4,
+    "nlive": 150,
     "null_model": "auto",
+    "sample": "unif",
     "segment_length_s": 6000.0
   },
   "environment": {
-    "host": "de6a1aca852c",
+    "host": "63883e34139f",
     "numpy": "1.26.4",
     "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
     "python": "3.12.16"
@@ -82,11 +88,11 @@
     }
   },
   "performance": {
-    "cpu_time_s": 5.381,
+    "cpu_time_s": 5.985,
     "intra_object_parallel": false,
-    "max_rss_mb": 178.0,
+    "max_rss_mb": 177.6,
     "threads": 4,
-    "wall_time_s": 2.8324
+    "wall_time_s": 2.9358
   },
   "qpo": {
     "best": {

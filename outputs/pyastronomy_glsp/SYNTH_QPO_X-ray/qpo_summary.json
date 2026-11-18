@@ -17,7 +17,7 @@
     "seed": 42
   },
   "environment": {
-    "host": "6b937a408059",
+    "host": "378ba864f963",
     "numpy": "1.26.4",
     "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
     "python": "3.12.16"
@@ -46,11 +46,11 @@
     }
   },
   "performance": {
-    "cpu_time_s": 16.9358,
+    "cpu_time_s": 16.8653,
     "intra_object_parallel": false,
-    "max_rss_mb": 160.8,
+    "max_rss_mb": 161.5,
     "threads": 1,
-    "wall_time_s": 16.9422
+    "wall_time_s": 16.8675
   },
   "qpo": {
     "best": {

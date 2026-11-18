@@ -1,4 +1,4 @@
-.PHONY: help venv images digests plan prepare smoke smoke-test tools compare score limits phase multiband report test validate audit catalog demo control clean
+.PHONY: help venv images digests plan prepare smoke smoke-test tools compare score limits phase multiband report test test-cov lint check-docs validate audit catalog demo control clean
 
 help:
 	@echo "make venv       - create .venv with host orchestration deps"
@@ -19,6 +19,8 @@ help:
 	@echo "make catalog    - SHA-256 catalogue of outputs"
 	@echo "make test       - pytest"
 	@echo "make smoke-test - Docker CI smoke test (images + tools + consensus + limit)"
+	@echo "make lint       - ruff error checks"
+	@echo "make check-docs - registry/docs consistency"
 
 DEMO = SYNTH_QPO_X-ray
 
@@ -93,6 +95,15 @@ report:
 
 test:
 	.venv/bin/python -m pytest -q
+
+test-cov:
+	.venv/bin/python -m pytest --cov=pipeline --cov=Tools --cov-report=term
+
+lint:
+	.venv/bin/ruff check pipeline Tools tests
+
+check-docs:
+	.venv/bin/python pipeline/check_docs.py
 
 smoke-test:
 	.venv/bin/python pipeline/smoke_test.py

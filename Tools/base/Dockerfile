@@ -24,4 +24,10 @@ RUN pip install --no-cache-dir \
     astropy==7.2.3 \
     matplotlib==3.9.2
 
+COPY Tools /work/Tools
+COPY pipeline /work/pipeline
+COPY configs /work/configs
+COPY schemas /work/schemas
+ENV PYTHONPATH=/work
+
 WORKDIR /work

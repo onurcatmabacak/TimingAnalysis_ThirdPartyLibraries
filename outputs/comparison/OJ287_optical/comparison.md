@@ -6,7 +6,7 @@
 
 | rank | tool | family | detected | f [Hz] | sigma | dBIC | time [s] |
 |---:|---|---|:--:|---:|---:|---:|---:|
-| 1 | wwz_libwwz | wavelet | yes | - | 9.44 | - | 21.4 |
+| 1 | wwz_libwwz | wavelet | yes | - | 9.44 | - | 21.6 |
 | 2 | pdm_phase | periodogram | no | 2e-06 | 2.33 | - | 35.2 |
 | 3 | astropy_lsp | periodogram | no | 3e-06 | - | - | 5.2 |
-| 4 | gp_celerite | gp | no | 3e-06 | 0.67 | -28.9 | 10.4 |
+| 4 | gp_celerite | gp | no | 3e-06 | 0.67 | -28.9 | 11.0 |

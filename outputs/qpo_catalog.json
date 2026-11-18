@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "n_rows": 40,
+  "n_rows": 42,
   "rows": [
     {
       "source": "OJ287_optical",
@@ -12,12 +12,12 @@
       "frequency_err_hz": 1.743172255115779e-07,
       "period_s": 328409.98598638416,
       "quality_factor": null,
-      "rms_fraction": 0.051648744161703945,
+      "rms_fraction": 0.036521177236509966,
       "significance_sigma": 0.0,
       "log10_fap": -300.0,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 5.1835,
+      "wall_time_s": 5.1707,
       "n_candidates": 5,
       "warnings": "candidate 3.04497e-06 Hz coincides with the spectral window (ratio 4.52e+04); treat it as sampling structure, not a QPO"
     },
@@ -36,7 +36,7 @@
       "log10_fap": -0.3010299956639812,
       "delta_bic": -28.903745599585818,
       "log_bayes_factor": null,
-      "wall_time_s": 10.3613,
+      "wall_time_s": 11.0453,
       "n_candidates": 1,
       "warnings": ""
     },
@@ -55,7 +55,7 @@
       "log10_fap": -1.7075701760979363,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 35.1542,
+      "wall_time_s": 35.1645,
       "n_candidates": 1,
       "warnings": ""
     },
@@ -74,9 +74,28 @@
       "log10_fap": -20.435252276335117,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 21.4329,
+      "wall_time_s": 21.5926,
       "n_candidates": 1,
       "warnings": ""
+    },
+    {
+      "source": "REJ1034_X-ray",
+      "tool": "bayes_lorentz",
+      "family": "bayes",
+      "status": "local",
+      "detected": false,
+      "frequency_hz": 0.007363672694884799,
+      "frequency_err_hz": 0.001114686320633591,
+      "period_s": 135.80179910693934,
+      "quality_factor": 1.7767210585747462,
+      "rms_fraction": 0.0012443446551881634,
+      "significance_sigma": 1.9281826403381404,
+      "log10_fap": null,
+      "delta_bic": null,
+      "log_bayes_factor": 1.8589441472506811,
+      "wall_time_s": 86.0755,
+      "n_candidates": 1,
+      "warnings": "gapped PDS: segments averaged inside GTIs; no zero filling; PDS prefit: detected=False, f0=0.00702112 Hz, dBIC=-4.57; adaptive_prior=False; null evidence: logZ=4.30 +/- 0.22 (1117 iterations); qpo evidence: logZ=6.16 +/- 0.27 (1501 iterations, maxiter reached)"
     },
     {
       "source": "REJ1034_X-ray",
@@ -93,7 +112,7 @@
       "log10_fap": -1.5722838697627162,
       "delta_bic": -4.5710081172687715,
       "log_bayes_factor": null,
-      "wall_time_s": 2.8324,
+      "wall_time_s": 2.9358,
       "n_candidates": 5,
       "warnings": "gapped light curve: PDS averaged inside GTIs; no zero filling"
     },
@@ -112,7 +131,7 @@
       "log10_fap": -1.957309700053009,
       "delta_bic": -2.399755959512497,
       "log_bayes_factor": null,
-      "wall_time_s": 2.9729,
+      "wall_time_s": 3.0423,
       "n_candidates": 5,
       "warnings": ""
     },
@@ -126,12 +145,12 @@
       "frequency_err_hz": 1.0627773932276349e-07,
       "period_s": 489071.6000717705,
       "quality_factor": null,
-      "rms_fraction": 0.0006042460500454759,
+      "rms_fraction": 0.0004272664794923419,
       "significance_sigma": 0.0,
       "log10_fap": -300.0,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 5.4483,
+      "wall_time_s": 5.4808,
       "n_candidates": 5,
       "warnings": "candidate 2.04469e-06 Hz coincides with the spectral window (ratio 439); treat it as sampling structure, not a QPO"
     },
@@ -150,7 +169,7 @@
       "log10_fap": -0.3010299956639812,
       "delta_bic": -9476.450611872773,
       "log_bayes_factor": null,
-      "wall_time_s": 5.9001,
+      "wall_time_s": 6.5534,
       "n_candidates": 1,
       "warnings": ""
     },
@@ -169,7 +188,7 @@
       "log10_fap": -1.7075701760979363,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 39.9695,
+      "wall_time_s": 39.951,
       "n_candidates": 1,
       "warnings": ""
     },
@@ -188,7 +207,7 @@
       "log10_fap": -4.65007523144314,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 22.5887,
+      "wall_time_s": 23.1442,
       "n_candidates": 1,
       "warnings": ""
     },
@@ -207,7 +226,7 @@
       "log10_fap": -300.0,
       "delta_bic": 1882.3646837842825,
       "log_bayes_factor": null,
-      "wall_time_s": 16.4742,
+      "wall_time_s": 16.4237,
       "n_candidates": 5,
       "warnings": ""
     },
@@ -221,12 +240,12 @@
       "frequency_err_hz": 1.3396057131767556,
       "period_s": 0.2280333349775918,
       "quality_factor": null,
-      "rms_fraction": 0.00640706306795897,
+      "rms_fraction": 0.0045304777428436735,
       "significance_sigma": 3.3675502712369454,
       "log10_fap": -3.1201062661058967,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 59.9606,
+      "wall_time_s": 57.4944,
       "n_candidates": 5,
       "warnings": ""
     },
@@ -245,7 +264,7 @@
       "log10_fap": null,
       "delta_bic": null,
       "log_bayes_factor": -0.3463391757567251,
-      "wall_time_s": 50.4954,
+      "wall_time_s": 45.7874,
       "n_candidates": 1,
       "warnings": "PDS prefit: detected=False, f0=4.08712 Hz, dBIC=-3.8; adaptive_prior=False; null evidence: logZ=947.69 +/- 0.30 (2150 iterations); qpo evidence: logZ=947.34 +/- 0.31 (2501 iterations, maxiter reached)"
     },
@@ -264,7 +283,7 @@
       "log10_fap": 0.0,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 17.0465,
+      "wall_time_s": 16.9024,
       "n_candidates": 9,
       "warnings": "EEMD used a 4000-point segment of 200000"
     },
@@ -283,7 +302,7 @@
       "log10_fap": -0.30370205741001066,
       "delta_bic": -29.628097672131844,
       "log_bayes_factor": null,
-      "wall_time_s": 10.8923,
+      "wall_time_s": 11.5959,
       "n_candidates": 1,
       "warnings": ""
     },
@@ -302,7 +321,7 @@
       "log10_fap": -0.7035911263406056,
       "delta_bic": -20.56885547078491,
       "log_bayes_factor": null,
-      "wall_time_s": 8.5252,
+      "wall_time_s": 9.0217,
       "n_candidates": 5,
       "warnings": ""
     },
@@ -321,7 +340,7 @@
       "log10_fap": -0.8044801891059927,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 78.7677,
+      "wall_time_s": 80.0103,
       "n_candidates": 1,
       "warnings": "PDM decimated by 7 for speed"
     },
@@ -340,7 +359,7 @@
       "log10_fap": -2.7398325882451573,
       "delta_bic": -12.702787425943825,
       "log_bayes_factor": null,
-      "wall_time_s": 4.2233,
+      "wall_time_s": 4.434,
       "n_candidates": 5,
       "warnings": ""
     },
@@ -359,7 +378,7 @@
       "log10_fap": -2.9840317175784374,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 17.1176,
+      "wall_time_s": 17.5397,
       "n_candidates": 5,
       "warnings": ""
     },
@@ -378,7 +397,7 @@
       "log10_fap": null,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 4.5785,
+      "wall_time_s": 4.6417,
       "n_candidates": 1,
       "warnings": ""
     },
@@ -397,7 +416,7 @@
       "log10_fap": -2.6607018857314997,
       "delta_bic": -13.092843841062859,
       "log_bayes_factor": null,
-      "wall_time_s": 4.6831,
+      "wall_time_s": 4.2221,
       "n_candidates": 5,
       "warnings": ""
     },
@@ -416,7 +435,7 @@
       "log10_fap": 0.0,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 8.9814,
+      "wall_time_s": 9.8558,
       "n_candidates": 1,
       "warnings": ""
     },
@@ -435,7 +454,7 @@
       "log10_fap": -1.3222192947339193,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 50.6529,
+      "wall_time_s": 51.776,
       "n_candidates": 4,
       "warnings": "VMD used a 20000-point segment of 200000"
     },
@@ -454,7 +473,7 @@
       "log10_fap": 0.0,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 57.7451,
+      "wall_time_s": 55.27,
       "n_candidates": 1,
       "warnings": ""
     },
@@ -473,7 +492,7 @@
       "log10_fap": -1.3841515311361514,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 75.6264,
+      "wall_time_s": 78.5228,
       "n_candidates": 1,
       "warnings": ""
     },
@@ -492,8 +511,27 @@
       "log10_fap": null,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 2.1419,
+      "wall_time_s": 2.1466,
       "n_candidates": 1,
+      "warnings": ""
+    },
+    {
+      "source": "SYNTH_PHASE_X-ray",
+      "tool": "spectral_timing",
+      "family": "spectral_timing",
+      "status": "reference",
+      "detected": false,
+      "frequency_hz": null,
+      "frequency_err_hz": null,
+      "period_s": null,
+      "quality_factor": null,
+      "rms_fraction": null,
+      "significance_sigma": null,
+      "log10_fap": null,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "wall_time_s": 2.33,
+      "n_candidates": 0,
       "warnings": ""
     },
     {
@@ -506,12 +544,12 @@
       "frequency_err_hz": 0.03147304576143418,
       "period_s": 0.6857638212632989,
       "quality_factor": null,
-      "rms_fraction": 0.009585491198016622,
+      "rms_fraction": 0.006777965827121517,
       "significance_sigma": 6.560830901769959,
       "log10_fap": -10.271575008980973,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 57.3596,
+      "wall_time_s": 57.3139,
       "n_candidates": 5,
       "warnings": ""
     },
@@ -530,7 +568,7 @@
       "log10_fap": null,
       "delta_bic": null,
       "log_bayes_factor": 6403.1996502920465,
-      "wall_time_s": 31.3299,
+      "wall_time_s": 28.7349,
       "n_candidates": 1,
       "warnings": "PDS prefit: detected=True, f0=1.49862 Hz, dBIC=9.97e+03; adaptive_prior=True; null evidence: logZ=-5635.66 +/- 0.23 (3001 iterations, maxiter reached); qpo evidence: logZ=767.54 +/- 1.01 (3001 iterations, maxiter reached)"
     },
@@ -549,7 +587,7 @@
       "log10_fap": 0.0,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 16.3659,
+      "wall_time_s": 16.64,
       "n_candidates": 9,
       "warnings": "EEMD used a 4000-point segment of 200000"
     },
@@ -568,7 +606,7 @@
       "log10_fap": -252.802527392711,
       "delta_bic": 1139.7162993794482,
       "log_bayes_factor": null,
-      "wall_time_s": 11.2688,
+      "wall_time_s": 11.3536,
       "n_candidates": 1,
       "warnings": ""
     },
@@ -587,7 +625,7 @@
       "log10_fap": -300.0,
       "delta_bic": 10129.300787311937,
       "log_bayes_factor": null,
-      "wall_time_s": 8.3758,
+      "wall_time_s": 8.3054,
       "n_candidates": 5,
       "warnings": ""
     },
@@ -606,7 +644,7 @@
       "log10_fap": -1.2304489213782739,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 79.9993,
+      "wall_time_s": 79.4941,
       "n_candidates": 1,
       "warnings": "PDM decimated by 7 for speed"
     },
@@ -625,7 +663,7 @@
       "log10_fap": -300.0,
       "delta_bic": 10174.617419864924,
       "log_bayes_factor": null,
-      "wall_time_s": 3.9109,
+      "wall_time_s": 4.4178,
       "n_candidates": 5,
       "warnings": ""
     },
@@ -644,7 +682,7 @@
       "log10_fap": -7.85265876168836,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 16.9422,
+      "wall_time_s": 16.8675,
       "n_candidates": 5,
       "warnings": ""
     },
@@ -663,7 +701,7 @@
       "log10_fap": null,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 4.4428,
+      "wall_time_s": 4.1846,
       "n_candidates": 1,
       "warnings": ""
     },
@@ -682,7 +720,7 @@
       "log10_fap": -300.0,
       "delta_bic": 10174.745108782561,
       "log_bayes_factor": null,
-      "wall_time_s": 4.2491,
+      "wall_time_s": 4.3284,
       "n_candidates": 5,
       "warnings": ""
     },
@@ -701,7 +739,7 @@
       "log10_fap": -1.4913616938342726,
       "delta_bic": 10174.617419864924,
       "log_bayes_factor": null,
-      "wall_time_s": 10.0991,
+      "wall_time_s": 9.9956,
       "n_candidates": 1,
       "warnings": ""
     },
@@ -720,7 +758,7 @@
       "log10_fap": -1.3222192947339193,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 49.8436,
+      "wall_time_s": 49.4733,
       "n_candidates": 4,
       "warnings": "VMD used a 20000-point segment of 200000"
     },
@@ -739,7 +777,7 @@
       "log10_fap": -0.3487907117358203,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 55.3605,
+      "wall_time_s": 55.6027,
       "n_candidates": 1,
       "warnings": ""
     },
@@ -758,7 +796,7 @@
       "log10_fap": -3.348769272010382,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "wall_time_s": 76.7277,
+      "wall_time_s": 75.2867,
       "n_candidates": 1,
       "warnings": ""
     }
@@ -788,7 +826,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "4e8dbcc7de5a",
+          "host": "1b8ce077b60d",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -831,11 +869,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 7.0813,
+          "cpu_time_s": 7.0722,
           "intra_object_parallel": false,
-          "max_rss_mb": 159.8,
+          "max_rss_mb": 160.2,
           "threads": 2,
-          "wall_time_s": 5.1835
+          "wall_time_s": 5.1707
         },
         "qpo": {
           "best": {
@@ -847,9 +885,15 @@
             "period_err_s": 18800.656448647325,
             "period_s": 328409.98598638416,
             "power": 0.2590838736194275,
-            "rms_fraction": 0.051648744161703945,
+            "rms_fraction": 0.036521177236509966,
             "significance_method": "baluev (window-contaminated)",
             "significance_sigma": 0.0,
+            "upper_limit": {
+              "confidence": 0.9,
+              "frequency_hz": 3.0449743998998248e-06,
+              "method": "linear sinusoid covariance (90% one-sided)",
+              "rms_fraction_90": 0.036940036974899615
+            },
             "window_contaminated": true,
             "window_ratio": 45236.37939077667
           },
@@ -949,7 +993,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "7e3ba4af1372",
+          "host": "c7b1f49248b8",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -992,11 +1036,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 7.4772,
+          "cpu_time_s": 7.5378,
           "intra_object_parallel": false,
-          "max_rss_mb": 160.9,
+          "max_rss_mb": 161.0,
           "threads": 2,
-          "wall_time_s": 5.4483
+          "wall_time_s": 5.4808
         },
         "qpo": {
           "best": {
@@ -1008,9 +1052,15 @@
             "period_err_s": 25420.681934339154,
             "period_s": 489071.6000717705,
             "power": 0.2999574662501832,
-            "rms_fraction": 0.0006042460500454759,
+            "rms_fraction": 0.0004272664794923419,
             "significance_method": "baluev (window-contaminated)",
             "significance_sigma": 0.0,
+            "upper_limit": {
+              "confidence": 0.9,
+              "frequency_hz": 2.044690388591878e-06,
+              "method": "linear sinusoid covariance (90% one-sided)",
+              "rms_fraction_90": 0.000432018128298658
+            },
             "window_contaminated": true,
             "window_ratio": 439.0732159371118
           },
@@ -1110,7 +1160,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "bf425c095cc7",
+          "host": "1074730baaa2",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -1153,11 +1203,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 64.0958,
+          "cpu_time_s": 61.643,
           "intra_object_parallel": false,
-          "max_rss_mb": 569.1,
+          "max_rss_mb": 569.3,
           "threads": 2,
-          "wall_time_s": 59.9606
+          "wall_time_s": 57.4944
         },
         "qpo": {
           "best": {
@@ -1169,9 +1219,15 @@
             "period_err_s": 0.06965842789363044,
             "period_s": 0.2280333349775918,
             "power": 0.0002022101308163774,
-            "rms_fraction": 0.00640706306795897,
+            "rms_fraction": 0.0045304777428436735,
             "significance_method": "baluev",
             "significance_sigma": 3.3675502712369454,
+            "upper_limit": {
+              "confidence": 0.9,
+              "frequency_hz": 4.38532375145181,
+              "method": "linear sinusoid covariance (90% one-sided)",
+              "rms_fraction_90": 0.005735834923028136
+            },
             "window_contaminated": false,
             "window_ratio": 0.9611224488576732
           },
@@ -1269,7 +1325,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "03a046fb5a1f",
+          "host": "911b1719873a",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -1312,11 +1368,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 61.508,
+          "cpu_time_s": 61.3448,
           "intra_object_parallel": false,
-          "max_rss_mb": 568.9,
+          "max_rss_mb": 569.5,
           "threads": 2,
-          "wall_time_s": 57.3596
+          "wall_time_s": 57.3139
         },
         "qpo": {
           "best": {
@@ -1328,9 +1384,15 @@
             "period_err_s": 0.014800892760260791,
             "period_s": 0.6857638212632989,
             "power": 0.00036985805625673623,
-            "rms_fraction": 0.009585491198016622,
+            "rms_fraction": 0.006777965827121517,
             "significance_method": "baluev",
             "significance_sigma": 6.560830901769959,
+            "upper_limit": {
+              "confidence": 0.9,
+              "frequency_hz": 1.458227991902259,
+              "method": "linear sinusoid covariance (90% one-sided)",
+              "rms_fraction_90": 0.007963422603812961
+            },
             "window_contaminated": false,
             "window_ratio": 4.841221854456143
           },
@@ -1406,6 +1468,155 @@
     },
     {
       "tool": "bayes_lorentz",
+      "source": "REJ1034_X-ray",
+      "summary": {
+        "artifacts": {
+          "figure": "posterior_frequency.png",
+          "posterior": "posterior.npz"
+        },
+        "config": {
+          "_out": "outputs/bayes_lorentz/REJ1034_X-ray",
+          "adaptive_prior": false,
+          "bound": "single",
+          "dlogz": 2.0,
+          "f_max_hz": 0.01,
+          "f_min_hz": 0.0001,
+          "figure": true,
+          "maxiter": 1500,
+          "n_candidates": 5,
+          "n_starts": 4,
+          "nlive": 150,
+          "null_model": "auto",
+          "sample": "unif",
+          "segment_length_s": 6000.0
+        },
+        "environment": {
+          "host": "639913d8f8c7",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
+          "python": "3.12.16"
+        },
+        "method": {
+          "dlogz": 2.0,
+          "effective_m": 10,
+          "n_bins_used": 59,
+          "n_segments": 10,
+          "name": "dynesty nested sampling on the fractional PDS",
+          "nlive": 150,
+          "pds_prefit": {
+            "delta_bic": -4.5710081172687715,
+            "detected": false,
+            "frequency_hz": 0.007021124613217369
+          },
+          "prior": {
+            "conditional_on_pds": false,
+            "f_max_hz": 0.01,
+            "f_min_hz": 0.0001,
+            "q_range": [
+              1.0,
+              100.0
+            ]
+          },
+          "significance": "Bayes factor (evidence difference)"
+        },
+        "model": {
+          "alternative": {
+            "converged": false,
+            "logz": 6.1614647209748465,
+            "logzerr": 0.26503608388304856,
+            "niter": 1501
+          },
+          "comparison": {
+            "log_bayes_factor": 1.8589441472506811,
+            "verdict": "moderate"
+          },
+          "null": {
+            "converged": true,
+            "logz": 4.302520573724165,
+            "logzerr": 0.21537747688745132,
+            "niter": 1117
+          }
+        },
+        "performance": {
+          "cpu_time_s": 88.9212,
+          "intra_object_parallel": true,
+          "max_rss_mb": 180.1,
+          "threads": 4,
+          "wall_time_s": 86.0755
+        },
+        "qpo": {
+          "best": {
+            "bayes_verdict": "moderate",
+            "delta_bic": null,
+            "detected": false,
+            "frequency_err_hz": 0.001114686320633591,
+            "frequency_hz": 0.007363672694884799,
+            "log10_fap": null,
+            "log_bayes_factor": 1.8589441472506811,
+            "period_s": 135.80179910693934,
+            "quality_factor": 1.7767210585747462,
+            "rms_err": 0.00010744908646903811,
+            "rms_fraction": 0.0012443446551881634,
+            "significance_method": "nested-sampling Bayes factor",
+            "significance_sigma": 1.9281826403381404,
+            "upper_limit": {
+              "confidence": 0.9,
+              "frequency_hz": 0.007363672694884799,
+              "method": "posterior 90% quantile",
+              "rms_fraction_90": 0.0013651834491668997
+            }
+          },
+          "candidates": [
+            {
+              "frequency_hz": 0.007363672694884799,
+              "log_bayes_factor": 1.8589441472506811
+            }
+          ],
+          "detected": false,
+          "n_candidates": 1
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "X-ray",
+          "barycentric": false,
+          "baseline_s": 88140.95999991894,
+          "class": "agn",
+          "duration_s": 88140.95999991894,
+          "energy_range_kev": null,
+          "expected_qpo_hz": 0.00027,
+          "gap_fraction": 1.634781613613079e-05,
+          "gapped_regular": true,
+          "instrument": "XMM-Newton EPIC-pn",
+          "key": "REJ1034_X-ray",
+          "n_gti": 13,
+          "n_points": 734044,
+          "name": "RE J1034+396",
+          "obs_id": "0865010101",
+          "reference": "XMM-Newton PPS source light curve; QPO reported by Gierlinski et al. 2008",
+          "regular_sampling": false,
+          "sampling_s": 0.12000000476837158,
+          "subclass": "NLS1"
+        },
+        "status": "ok",
+        "tool": {
+          "family": "bayes",
+          "licence": "MIT (dynesty) / BSD-3-Clause (this repository)",
+          "name": "bayes_lorentz",
+          "source_url": "https://github.com/joshspeagle/dynesty",
+          "status": "local",
+          "third_party": true,
+          "version": "3.2.0"
+        },
+        "warnings": [
+          "gapped PDS: segments averaged inside GTIs; no zero filling",
+          "PDS prefit: detected=False, f0=0.00702112 Hz, dBIC=-4.57; adaptive_prior=False",
+          "null evidence: logZ=4.30 +/- 0.22 (1117 iterations)",
+          "qpo evidence: logZ=6.16 +/- 0.27 (1501 iterations, maxiter reached)"
+        ]
+      }
+    },
+    {
+      "tool": "bayes_lorentz",
       "source": "SYNTH_NOQPO_X-ray",
       "summary": {
         "artifacts": {
@@ -1432,7 +1643,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "871fe8bd66ee",
+          "host": "7febb0d1673a",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -1479,11 +1690,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 53.4971,
+          "cpu_time_s": 49.15,
           "intra_object_parallel": true,
-          "max_rss_mb": 158.2,
+          "max_rss_mb": 158.4,
           "threads": 4,
-          "wall_time_s": 50.4954
+          "wall_time_s": 45.7874
         },
         "qpo": {
           "best": {
@@ -1499,7 +1710,13 @@
             "rms_err": 0.0002091780820008591,
             "rms_fraction": 0.001072537858629815,
             "significance_method": "nested-sampling Bayes factor",
-            "significance_sigma": 0.0
+            "significance_sigma": 0.0,
+            "upper_limit": {
+              "confidence": 0.9,
+              "frequency_hz": 2.990126446203666,
+              "method": "posterior 90% quantile",
+              "rms_fraction_90": 0.0017249134072095222
+            }
           },
           "candidates": [
             {
@@ -1577,7 +1794,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "e32356b7c6d5",
+          "host": "78c2339d9864",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -1624,11 +1841,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 34.199,
+          "cpu_time_s": 32.3442,
           "intra_object_parallel": true,
-          "max_rss_mb": 158.4,
+          "max_rss_mb": 157.7,
           "threads": 4,
-          "wall_time_s": 31.3299
+          "wall_time_s": 28.7349
         },
         "qpo": {
           "best": {
@@ -1644,7 +1861,13 @@
             "rms_err": 1.0086267648784508e-05,
             "rms_fraction": 0.06560493896629932,
             "significance_method": "nested-sampling Bayes factor",
-            "significance_sigma": 113.16536263620637
+            "significance_sigma": 113.16536263620637,
+            "upper_limit": {
+              "confidence": 0.9,
+              "frequency_hz": 1.506250332442851,
+              "method": "posterior 90% quantile",
+              "rms_fraction_90": 0.0656168062366917
+            }
           },
           "candidates": [
             {
@@ -1715,7 +1938,7 @@
           "trials": 20
         },
         "environment": {
-          "host": "fdafbe4ddf7f",
+          "host": "dd80e8067822",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -1743,11 +1966,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 17.2177,
+          "cpu_time_s": 17.0627,
           "intra_object_parallel": false,
-          "max_rss_mb": 173.2,
+          "max_rss_mb": 173.4,
           "threads": 2,
-          "wall_time_s": 17.0465
+          "wall_time_s": 16.9024
         },
         "qpo": {
           "best": {
@@ -1881,7 +2104,7 @@
           "trials": 20
         },
         "environment": {
-          "host": "0237e2865ee9",
+          "host": "6a2640b97710",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -1909,11 +2132,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 16.5235,
+          "cpu_time_s": 16.8069,
           "intra_object_parallel": false,
           "max_rss_mb": 172.8,
           "threads": 2,
-          "wall_time_s": 16.3659
+          "wall_time_s": 16.64
         },
         "qpo": {
           "best": {
@@ -2042,7 +2265,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "0386a2229e1a",
+          "host": "e4b3496daeab",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -2087,11 +2310,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 15.2328,
+          "cpu_time_s": 15.9646,
           "intra_object_parallel": false,
-          "max_rss_mb": 170.5,
+          "max_rss_mb": 170.6,
           "threads": 2,
-          "wall_time_s": 10.3613
+          "wall_time_s": 11.0453
         },
         "qpo": {
           "best": {
@@ -2102,9 +2325,16 @@
             "log10_fap": -0.3010299956639812,
             "period_s": 295494.847358572,
             "quality_factor": null,
+            "rms_err": null,
             "rms_fraction": 1.4324472408912528e-05,
             "significance_method": "likelihood ratio + Delta BIC",
-            "significance_sigma": 0.6744897501960817
+            "significance_sigma": 0.6744897501960817,
+            "upper_limit": {
+              "confidence": 0.9,
+              "frequency_hz": 3.3841537642331112e-06,
+              "method": "GP covariance (90% one-sided)",
+              "rms_fraction_90": 1.4324472408912528e-05
+            }
           },
           "candidates": [
             {
@@ -2166,7 +2396,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "bec9a38e1a55",
+          "host": "2d40fdc18233",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -2211,11 +2441,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 6.9185,
+          "cpu_time_s": 7.5299,
           "intra_object_parallel": false,
-          "max_rss_mb": 173.8,
+          "max_rss_mb": 173.6,
           "threads": 2,
-          "wall_time_s": 5.9001
+          "wall_time_s": 6.5534
         },
         "qpo": {
           "best": {
@@ -2226,9 +2456,16 @@
             "log10_fap": -0.3010299956639812,
             "period_s": 549242.0439402929,
             "quality_factor": null,
+            "rms_err": null,
             "rms_fraction": 2.8876166417680696e-12,
             "significance_method": "likelihood ratio + Delta BIC",
-            "significance_sigma": 0.6744897501960817
+            "significance_sigma": 0.6744897501960817,
+            "upper_limit": {
+              "confidence": 0.9,
+              "frequency_hz": 1.8206909158409368e-06,
+              "method": "GP covariance (90% one-sided)",
+              "rms_fraction_90": 2.8876166417680696e-12
+            }
           },
           "candidates": [
             {
@@ -2290,7 +2527,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "606efcfb944e",
+          "host": "d716c09e7a08",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -2335,11 +2572,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 13.5963,
+          "cpu_time_s": 14.2223,
           "intra_object_parallel": false,
-          "max_rss_mb": 185.5,
+          "max_rss_mb": 186.1,
           "threads": 2,
-          "wall_time_s": 10.8923
+          "wall_time_s": 11.5959
         },
         "qpo": {
           "best": {
@@ -2350,9 +2587,16 @@
             "log10_fap": -0.30370205741001066,
             "period_s": 0.42423321742938763,
             "quality_factor": null,
+            "rms_err": 4.384875705364106e-11,
             "rms_fraction": 0.1708995144592138,
             "significance_method": "likelihood ratio + Delta BIC",
-            "significance_sigma": 0.6793231684894909
+            "significance_sigma": 0.6793231684894909,
+            "upper_limit": {
+              "confidence": 0.9,
+              "frequency_hz": 2.357194012433614,
+              "method": "GP covariance (90% one-sided)",
+              "rms_fraction_90": 0.17089951451542792
+            }
           },
           "candidates": [
             {
@@ -2414,7 +2658,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "65fe13faa0f0",
+          "host": "3284176c5819",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -2459,11 +2703,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 18.1528,
+          "cpu_time_s": 18.1461,
           "intra_object_parallel": false,
           "max_rss_mb": 185.9,
           "threads": 2,
-          "wall_time_s": 11.2688
+          "wall_time_s": 11.3536
         },
         "qpo": {
           "best": {
@@ -2474,9 +2718,16 @@
             "log10_fap": -252.802527392711,
             "period_s": 0.6690455781998371,
             "quality_factor": null,
+            "rms_err": 0.004947476134017432,
             "rms_fraction": 0.181284118483693,
             "significance_method": "likelihood ratio + Delta BIC",
-            "significance_sigma": 34.01017545562968
+            "significance_sigma": 34.01017545562968,
+            "upper_limit": {
+              "confidence": 0.9,
+              "frequency_hz": 1.4946664810051404,
+              "method": "GP covariance (90% one-sided)",
+              "rms_fraction_90": 0.18762678288750334
+            }
           },
           "candidates": [
             {
@@ -2544,7 +2795,7 @@
           "null_model": "auto"
         },
         "environment": {
-          "host": "0aa1d9f30f82",
+          "host": "b7f9ca673b30",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -2608,11 +2859,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 4.5265,
+          "cpu_time_s": 4.4477,
           "intra_object_parallel": false,
-          "max_rss_mb": 162.8,
+          "max_rss_mb": 162.9,
           "threads": 4,
-          "wall_time_s": 16.4742
+          "wall_time_s": 16.4237
         },
         "qpo": {
           "best": {
@@ -2718,7 +2969,7 @@
           "null_model": "auto"
         },
         "environment": {
-          "host": "ab68224f5506",
+          "host": "4cda1dab080f",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -2782,11 +3033,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 5.0302,
+          "cpu_time_s": 5.765,
           "intra_object_parallel": false,
-          "max_rss_mb": 184.2,
+          "max_rss_mb": 184.1,
           "threads": 4,
-          "wall_time_s": 8.5252
+          "wall_time_s": 9.0217
         },
         "qpo": {
           "best": {
@@ -2889,7 +3140,7 @@
           "null_model": "auto"
         },
         "environment": {
-          "host": "13ba940550be",
+          "host": "4f9d7cd86d78",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -2957,11 +3208,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 6.1719,
+          "cpu_time_s": 6.0265,
           "intra_object_parallel": false,
-          "max_rss_mb": 184.1,
+          "max_rss_mb": 184.6,
           "threads": 4,
-          "wall_time_s": 8.3758
+          "wall_time_s": 8.3054
         },
         "qpo": {
           "best": {
@@ -3062,7 +3313,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "c948003de7d6",
+          "host": "efefdadbe185",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -3090,11 +3341,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 35.4667,
+          "cpu_time_s": 35.4595,
           "intra_object_parallel": false,
-          "max_rss_mb": 143.7,
+          "max_rss_mb": 144.3,
           "threads": 4,
-          "wall_time_s": 35.1542
+          "wall_time_s": 35.1645
         },
         "qpo": {
           "best": {
@@ -3174,7 +3425,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "7cbcb3a8331e",
+          "host": "41a883676a9b",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -3202,11 +3453,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 40.279,
+          "cpu_time_s": 40.2767,
           "intra_object_parallel": false,
-          "max_rss_mb": 144.3,
+          "max_rss_mb": 144.5,
           "threads": 4,
-          "wall_time_s": 39.9695
+          "wall_time_s": 39.951
         },
         "qpo": {
           "best": {
@@ -3286,7 +3537,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "132733a98476",
+          "host": "92d744ea17ad",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -3314,11 +3565,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 79.0381,
+          "cpu_time_s": 80.333,
           "intra_object_parallel": false,
-          "max_rss_mb": 154.6,
+          "max_rss_mb": 154.8,
           "threads": 4,
-          "wall_time_s": 78.7677
+          "wall_time_s": 80.0103
         },
         "qpo": {
           "best": {
@@ -3400,7 +3651,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "b1d01833a4ed",
+          "host": "e1bc45c73054",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -3428,11 +3679,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 80.2318,
+          "cpu_time_s": 79.8114,
           "intra_object_parallel": false,
-          "max_rss_mb": 153.7,
+          "max_rss_mb": 154.3,
           "threads": 4,
-          "wall_time_s": 79.9993
+          "wall_time_s": 79.4941
         },
         "qpo": {
           "best": {
@@ -3505,16 +3756,22 @@
         },
         "config": {
           "_out": "outputs/pds_lorentz/REJ1034_X-ray",
+          "adaptive_prior": false,
+          "bound": "single",
+          "dlogz": 2.0,
           "f_max_hz": 0.01,
           "f_min_hz": 0.0001,
           "figure": true,
+          "maxiter": 1500,
           "n_candidates": 5,
           "n_starts": 4,
+          "nlive": 150,
           "null_model": "auto",
+          "sample": "unif",
           "segment_length_s": 6000.0
         },
         "environment": {
-          "host": "de6a1aca852c",
+          "host": "63883e34139f",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -3581,11 +3838,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 5.381,
+          "cpu_time_s": 5.985,
           "intra_object_parallel": false,
-          "max_rss_mb": 178.0,
+          "max_rss_mb": 177.6,
           "threads": 4,
-          "wall_time_s": 2.8324
+          "wall_time_s": 2.9358
         },
         "qpo": {
           "best": {
@@ -3697,7 +3954,7 @@
           "null_model": "auto"
         },
         "environment": {
-          "host": "39488b9e75ba",
+          "host": "a3709bcbd812",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -3764,11 +4021,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 6.4467,
+          "cpu_time_s": 6.997,
           "intra_object_parallel": false,
-          "max_rss_mb": 171.8,
+          "max_rss_mb": 172.3,
           "threads": 4,
-          "wall_time_s": 4.2233
+          "wall_time_s": 4.434
         },
         "qpo": {
           "best": {
@@ -3878,7 +4135,7 @@
           "null_model": "auto"
         },
         "environment": {
-          "host": "cf486e089783",
+          "host": "41d3c666f298",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -3949,11 +4206,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 7.7738,
+          "cpu_time_s": 9.4936,
           "intra_object_parallel": false,
-          "max_rss_mb": 158.2,
+          "max_rss_mb": 158.9,
           "threads": 4,
-          "wall_time_s": 3.9109
+          "wall_time_s": 4.4178
         },
         "qpo": {
           "best": {
@@ -4068,7 +4325,7 @@
           ]
         },
         "environment": {
-          "host": "447997e8bdba",
+          "host": "859c466c5e50",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -4209,11 +4466,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 2.1417,
+          "cpu_time_s": 2.1447,
           "intra_object_parallel": false,
-          "max_rss_mb": 164.0,
+          "max_rss_mb": 164.6,
           "threads": 1,
-          "wall_time_s": 2.1419
+          "wall_time_s": 2.1466
         },
         "qpo": {
           "best": {
@@ -4298,7 +4555,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "3dc105b09865",
+          "host": "fbfe64c13f1b",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -4327,11 +4584,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 17.1162,
+          "cpu_time_s": 17.534,
           "intra_object_parallel": false,
           "max_rss_mb": 164.0,
           "threads": 1,
-          "wall_time_s": 17.1176
+          "wall_time_s": 17.5397
         },
         "qpo": {
           "best": {
@@ -4438,7 +4695,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "6b937a408059",
+          "host": "378ba864f963",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -4467,11 +4724,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 16.9358,
+          "cpu_time_s": 16.8653,
           "intra_object_parallel": false,
-          "max_rss_mb": 160.8,
+          "max_rss_mb": 161.5,
           "threads": 1,
-          "wall_time_s": 16.9422
+          "wall_time_s": 16.8675
         },
         "qpo": {
           "best": {
@@ -4557,6 +4814,194 @@
       }
     },
     {
+      "tool": "spectral_timing",
+      "source": "SYNTH_PHASE_X-ray",
+      "summary": {
+        "artifacts": {
+          "figure": "spectral_timing.png",
+          "phase_spectra": "phase_spectra",
+          "spectral_timing": "spectral_timing.json"
+        },
+        "config": {
+          "_out": "outputs/spectral_timing/SYNTH_PHASE_X-ray",
+          "bands_kev": [
+            [
+              0.5,
+              1.0
+            ],
+            [
+              1.0,
+              2.0
+            ],
+            [
+              2.0,
+              4.0
+            ],
+            [
+              4.0,
+              10.0
+            ]
+          ],
+          "dt_s": null,
+          "figure": true,
+          "frequency_hz": null,
+          "n_phase_bins": 8,
+          "nperseg": 1024,
+          "reference_band": 0
+        },
+        "environment": {
+          "host": "5d340c61614d",
+          "numpy": "1.26.4",
+          "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
+          "python": "3.12.16"
+        },
+        "method": {
+          "bands_kev": [
+            [
+              0.5,
+              1.0
+            ],
+            [
+              1.0,
+              2.0
+            ],
+            [
+              2.0,
+              4.0
+            ],
+            [
+              4.0,
+              10.0
+            ]
+          ],
+          "family": "spectral_timing",
+          "frequency_hz": 1.5,
+          "name": "energy-resolved rms/covariance/lag + phase-resolved PHA",
+          "reference_band": 0,
+          "significance": "diagnostic (not a QPO search)"
+        },
+        "model": {
+          "comparison": {
+            "note": "diagnostic layer; no detection test"
+          },
+          "spectral_timing": {
+            "bands_kev": [
+              [
+                0.5,
+                1.0
+              ],
+              [
+                1.0,
+                2.0
+              ],
+              [
+                2.0,
+                4.0
+              ],
+              [
+                4.0,
+                10.0
+              ]
+            ],
+            "dt_s": 0.1,
+            "frequency_hz": 1.5,
+            "phase_spectra": "8 PHA files in phase_spectra/",
+            "reference_band": 0,
+            "relative": [
+              {
+                "band_kev": [
+                  1.0,
+                  2.0
+                ],
+                "coherence": 0.9900063074223721,
+                "covariance": 22637.031438114587,
+                "lag_deg": -0.7501031655391784,
+                "lag_s": -0.0013854719363494204,
+                "rms_fraction": 0.2866072304912777
+              },
+              {
+                "band_kev": [
+                  2.0,
+                  4.0
+                ],
+                "coherence": 0.8430220660234703,
+                "covariance": 1172.1644044858815,
+                "lag_deg": -26.78886393221436,
+                "lag_s": -0.04948015271750992,
+                "rms_fraction": 0.10325165534548288
+              },
+              {
+                "band_kev": [
+                  4.0,
+                  10.0
+                ],
+                "coherence": 0.9303832020045991,
+                "covariance": 3088.0121012635623,
+                "lag_deg": -32.79917280108395,
+                "lag_s": -0.060581444711958796,
+                "rms_fraction": 0.10711103007944693
+              }
+            ],
+            "rms_fraction": [
+              0.27679495135278076,
+              0.2866072304912777,
+              0.10325165534548288,
+              0.10711103007944693
+            ]
+          }
+        },
+        "performance": {
+          "cpu_time_s": 2.32,
+          "intra_object_parallel": false,
+          "max_rss_mb": 168.1,
+          "threads": 1,
+          "wall_time_s": 2.33
+        },
+        "qpo": {
+          "best": null,
+          "candidates": [],
+          "detected": false,
+          "n_candidates": 0
+        },
+        "schema_version": "1.0",
+        "source": {
+          "band": "X-ray",
+          "barycentric": false,
+          "baseline_s": 1999.9,
+          "class": "bh_lmxb",
+          "duration_s": 1999.9,
+          "energy_range_kev": [
+            0.5,
+            10.0
+          ],
+          "expected_qpo_hz": 1.5,
+          "gap_fraction": 0.0,
+          "gapped_regular": false,
+          "instrument": "NICER-like synthetic",
+          "key": "SYNTH_PHASE_X-ray",
+          "n_gti": 1,
+          "n_points": 20000,
+          "name": "SYNTH_PHASE",
+          "obs_id": null,
+          "reference": "pipeline/simulate_events.py",
+          "regular_sampling": true,
+          "sampling_s": 0.0999999999999659,
+          "subclass": null
+        },
+        "status": "ok",
+        "tool": {
+          "family": "spectral_timing",
+          "licence": "BSD-3-Clause (this repository)",
+          "name": "spectral_timing",
+          "source_url": "local reference implementation (rms/covariance/lag)",
+          "status": "reference",
+          "third_party": false,
+          "version": "1.0"
+        },
+        "warnings": []
+      }
+    },
+    {
       "tool": "stingray_dynamical",
       "source": "SYNTH_NOQPO_X-ray",
       "summary": {
@@ -4573,7 +5018,7 @@
           "segment_size_s": null
         },
         "environment": {
-          "host": "cf958160fc6a",
+          "host": "cde8e400427c",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -4600,11 +5045,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 4.5718,
+          "cpu_time_s": 4.6349,
           "intra_object_parallel": false,
           "max_rss_mb": 171.8,
           "threads": 1,
-          "wall_time_s": 4.5785
+          "wall_time_s": 4.6417
         },
         "qpo": {
           "best": {
@@ -4683,7 +5128,7 @@
           "segment_size_s": null
         },
         "environment": {
-          "host": "365001d6ab47",
+          "host": "608c06c32dfa",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -4710,11 +5155,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 4.4358,
+          "cpu_time_s": 4.1726,
           "intra_object_parallel": false,
           "max_rss_mb": 171.6,
           "threads": 1,
-          "wall_time_s": 4.4428
+          "wall_time_s": 4.1846
         },
         "qpo": {
           "best": {
@@ -4786,16 +5231,22 @@
         },
         "config": {
           "_out": "outputs/stingray_pds/REJ1034_X-ray",
+          "adaptive_prior": false,
+          "bound": "single",
+          "dlogz": 2.0,
           "f_max_hz": 0.01,
           "f_min_hz": 0.0001,
           "figure": true,
+          "maxiter": 1500,
           "n_candidates": 5,
           "n_starts": 4,
+          "nlive": 150,
           "null_model": "auto",
+          "sample": "unif",
           "segment_length_s": 6000.0
         },
         "environment": {
-          "host": "9ec108cbf722",
+          "host": "c49bc40d46fa",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -4861,11 +5312,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 5.1185,
+          "cpu_time_s": 6.0076,
           "intra_object_parallel": true,
-          "max_rss_mb": 194.4,
+          "max_rss_mb": 194.0,
           "threads": 4,
-          "wall_time_s": 2.9729
+          "wall_time_s": 3.0423
         },
         "qpo": {
           "best": {
@@ -4964,7 +5415,7 @@
           "null_model": "auto"
         },
         "environment": {
-          "host": "a4871f1a2d41",
+          "host": "68e56e84ede1",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -5030,11 +5481,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 8.021,
+          "cpu_time_s": 7.2234,
           "intra_object_parallel": true,
           "max_rss_mb": 178.3,
           "threads": 4,
-          "wall_time_s": 4.6831
+          "wall_time_s": 4.2221
         },
         "qpo": {
           "best": {
@@ -5133,7 +5584,7 @@
           "null_model": "auto"
         },
         "environment": {
-          "host": "8e5780a51b9e",
+          "host": "8450f7554542",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -5203,11 +5654,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 8.923,
+          "cpu_time_s": 8.7329,
           "intra_object_parallel": true,
-          "max_rss_mb": 165.5,
+          "max_rss_mb": 165.1,
           "threads": 4,
-          "wall_time_s": 4.2491
+          "wall_time_s": 4.3284
         },
         "qpo": {
           "best": {
@@ -5308,7 +5759,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "b6fe7f9869b3",
+          "host": "b73aa9262b1c",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -5336,11 +5787,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 8.9809,
+          "cpu_time_s": 9.8552,
           "intra_object_parallel": false,
-          "max_rss_mb": 274.9,
+          "max_rss_mb": 274.7,
           "threads": 1,
-          "wall_time_s": 8.9814
+          "wall_time_s": 9.8558
         },
         "qpo": {
           "best": {
@@ -5419,7 +5870,7 @@
           "seed": 42
         },
         "environment": {
-          "host": "c1c967d68852",
+          "host": "2893b0c2515f",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -5447,11 +5898,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 10.0966,
+          "cpu_time_s": 9.9953,
           "intra_object_parallel": false,
           "max_rss_mb": 261.3,
           "threads": 1,
-          "wall_time_s": 10.0991
+          "wall_time_s": 9.9956
         },
         "qpo": {
           "best": {
@@ -5532,7 +5983,7 @@
           "tau": 0.0
         },
         "environment": {
-          "host": "5a6773e84557",
+          "host": "b221eedd5e54",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -5560,11 +6011,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 50.6517,
+          "cpu_time_s": 51.7629,
           "intra_object_parallel": false,
           "max_rss_mb": 217.4,
           "threads": 1,
-          "wall_time_s": 50.6529
+          "wall_time_s": 51.776
         },
         "qpo": {
           "best": {
@@ -5667,7 +6118,7 @@
           "tau": 0.0
         },
         "environment": {
-          "host": "dedd97bc30b6",
+          "host": "48840d6916e2",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -5695,11 +6146,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 49.8413,
+          "cpu_time_s": 49.4619,
           "intra_object_parallel": false,
-          "max_rss_mb": 197.0,
+          "max_rss_mb": 196.9,
           "threads": 1,
-          "wall_time_s": 49.8436
+          "wall_time_s": 49.4733
         },
         "qpo": {
           "best": {
@@ -5801,7 +6252,7 @@
           "wavelet": "cmor1.5-1.0"
         },
         "environment": {
-          "host": "ff2496670952",
+          "host": "d77fa3534497",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -5830,11 +6281,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 57.822,
+          "cpu_time_s": 55.2966,
           "intra_object_parallel": false,
-          "max_rss_mb": 1683.8,
+          "max_rss_mb": 1683.3,
           "threads": 2,
-          "wall_time_s": 57.7451
+          "wall_time_s": 55.27
         },
         "qpo": {
           "best": {
@@ -5915,7 +6366,7 @@
           "wavelet": "cmor1.5-1.0"
         },
         "environment": {
-          "host": "fbae295f092e",
+          "host": "0d5597a2c99b",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -5944,11 +6395,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 55.5345,
+          "cpu_time_s": 55.7318,
           "intra_object_parallel": false,
-          "max_rss_mb": 1683.6,
+          "max_rss_mb": 1683.2,
           "threads": 2,
-          "wall_time_s": 55.3605
+          "wall_time_s": 55.6027
         },
         "qpo": {
           "best": {
@@ -6029,7 +6480,7 @@
           "time_divisions": 60
         },
         "environment": {
-          "host": "239aa12c8d7c",
+          "host": "7def1c4a8ae4",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -6059,11 +6510,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 3.5228,
+          "cpu_time_s": 3.6659,
           "intra_object_parallel": true,
-          "max_rss_mb": 153.5,
+          "max_rss_mb": 153.1,
           "threads": 4,
-          "wall_time_s": 21.4329
+          "wall_time_s": 21.5926
         },
         "qpo": {
           "best": {
@@ -6078,7 +6529,13 @@
             "rms_fraction": null,
             "significance_method": "WWZ chi-square + trial factor approximation",
             "significance_sigma": 9.441617370042003,
-            "time_of_max_s": 15721.458218089538
+            "time_of_max_s": 15721.458218089538,
+            "upper_limit": {
+              "confidence": 0.9,
+              "frequency_hz": 4.807036596922033e-07,
+              "method": "WWZ amplitude 90th percentile over time",
+              "rms_fraction_90": 0.008658829669064208
+            }
           },
           "candidates": [
             {
@@ -6146,7 +6603,7 @@
           "time_divisions": 60
         },
         "environment": {
-          "host": "1b1ee95e8308",
+          "host": "eddd09144695",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -6176,11 +6633,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 3.498,
+          "cpu_time_s": 3.6652,
           "intra_object_parallel": true,
-          "max_rss_mb": 153.3,
+          "max_rss_mb": 153.4,
           "threads": 4,
-          "wall_time_s": 22.5887
+          "wall_time_s": 23.1442
         },
         "qpo": {
           "best": {
@@ -6195,7 +6652,13 @@
             "rms_fraction": null,
             "significance_method": "WWZ chi-square + trial factor approximation",
             "significance_sigma": 4.239685324357097,
-            "time_of_max_s": 480.0047889344569
+            "time_of_max_s": 480.0047889344569,
+            "upper_limit": {
+              "confidence": 0.9,
+              "frequency_hz": 4.3978041445433254e-07,
+              "method": "WWZ amplitude 90th percentile over time",
+              "rms_fraction_90": 4.096693104614132e-05
+            }
           },
           "candidates": [
             {
@@ -6263,7 +6726,7 @@
           "time_divisions": 60
         },
         "environment": {
-          "host": "46b27b132eb8",
+          "host": "dfb385f81bf1",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -6293,11 +6756,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 3.8336,
+          "cpu_time_s": 4.0732,
           "intra_object_parallel": true,
-          "max_rss_mb": 158.5,
+          "max_rss_mb": 158.4,
           "threads": 4,
-          "wall_time_s": 75.6264
+          "wall_time_s": 78.5228
         },
         "qpo": {
           "best": {
@@ -6312,7 +6775,13 @@
             "rms_fraction": null,
             "significance_method": "WWZ chi-square + trial factor approximation",
             "significance_sigma": 2.0406026262466197,
-            "time_of_max_s": 14915.179661016951
+            "time_of_max_s": 14915.179661016951,
+            "upper_limit": {
+              "confidence": 0.9,
+              "frequency_hz": 3.944734170892684,
+              "method": "WWZ amplitude 90th percentile over time",
+              "rms_fraction_90": 0.13111376990324253
+            }
           },
           "candidates": [
             {
@@ -6380,7 +6849,7 @@
           "time_divisions": 60
         },
         "environment": {
-          "host": "b14f1f621f12",
+          "host": "ea7537f93fab",
           "numpy": "1.26.4",
           "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
           "python": "3.12.16"
@@ -6410,11 +6879,11 @@
           }
         },
         "performance": {
-          "cpu_time_s": 3.876,
+          "cpu_time_s": 3.8291,
           "intra_object_parallel": true,
-          "max_rss_mb": 158.4,
+          "max_rss_mb": 157.8,
           "threads": 4,
-          "wall_time_s": 76.7277
+          "wall_time_s": 75.2867
         },
         "qpo": {
           "best": {
@@ -6429,7 +6898,13 @@
             "rms_fraction": null,
             "significance_method": "WWZ chi-square + trial factor approximation",
             "significance_sigma": 3.5100922680723348,
-            "time_of_max_s": 18304.993220338984
+            "time_of_max_s": 18304.993220338984,
+            "upper_limit": {
+              "confidence": 0.9,
+              "frequency_hz": 1.4824472363513916,
+              "method": "WWZ amplitude 90th percentile over time",
+              "rms_fraction_90": 0.14872460033685114
+            }
           },
           "candidates": [
             {

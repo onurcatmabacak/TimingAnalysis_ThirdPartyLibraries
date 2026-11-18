@@ -24,8 +24,16 @@ def _fit_sinusoid(t, y, dy, f):
     resid = y - model
     chi2 = float(np.sum(w * resid ** 2))
     amp = float(np.hypot(coef[1], coef[2]))
-    return {"offset": float(coef[0]), "amp": amp, "chi2": chi2,
-            "rms_fraction": amp / float(np.mean(y)) if np.mean(y) else None}
+    amp_err = None
+    try:
+        cov = np.linalg.inv(A)
+        amp_err = float(np.sqrt(max(cov[1, 1] + cov[2, 2], 0.0)))
+    except Exception:
+        pass
+    mean = float(np.mean(y))
+    return {"offset": float(coef[0]), "amp": amp, "amp_err": amp_err, "chi2": chi2,
+            "rms_fraction": amp / (np.sqrt(2) * mean) if mean else None,
+            "rms_err": (amp_err / (np.sqrt(2) * mean)) if (amp_err is not None and mean) else None}
 
 
 def run(lc, meta, cfg, warnings):
@@ -122,6 +130,16 @@ def run(lc, meta, cfg, warnings):
             "significance_sigma": float(stats.norm.isf(max(fap0, 1e-300) / 2.0)) if fap0 < 1 else 0.0,
         })
 
+    f_lim = float(meta.get("expected_qpo_hz") or f_best)
+    sin_lim = _fit_sinusoid(t, y, dy, f_lim) or {}
+    upper = None
+    if sin_lim.get("rms_fraction") is not None:
+        rms_lim = sin_lim["rms_fraction"]
+        rms_err = sin_lim.get("rms_err") or 0.0
+        upper = {"frequency_hz": f_lim,
+                 "rms_fraction_90": float(max(rms_lim + 1.282 * rms_err, 0.0)),
+                 "method": "linear sinusoid covariance (90% one-sided)",
+                 "confidence": 0.90}
     detected = bool(sigma >= 3.0 and not window_contaminated)
     qpo = {
         "detected": detected,
@@ -135,6 +153,7 @@ def run(lc, meta, cfg, warnings):
             "rms_fraction": sin.get("rms_fraction"),
             "window_contaminated": window_contaminated,
             "window_ratio": window_ratio,
+            "upper_limit": upper,
             "significance_sigma": 0.0 if window_contaminated else sigma,
             "log10_fap": float(np.log10(max(fap, 1e-300))),
             "significance_method": (cfg.get("fap_method", "baluev") +

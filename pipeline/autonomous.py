@@ -29,11 +29,12 @@ def _run(cmd, dry=False):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--catalog", default=None, help="substring of a catalogue source")
-    ap.add_argument("--provider", default=None, choices=("mast_tess", "xmm", "url"))
+    ap.add_argument("--provider", default=None, choices=("mast_tess", "xmm", "url", "heasarc"))
     ap.add_argument("--target", default=None)
     ap.add_argument("--key", default=None)
     ap.add_argument("--url", default=None)
     ap.add_argument("--obsid", default=None)
+    ap.add_argument("--table", default=None, help="HEASARC table for --provider heasarc")
     ap.add_argument("--skip-download", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--jobs", type=int, default=2)
@@ -49,6 +50,7 @@ def main():
         args.target = cat_entry["name"]
         args.provider = cat_entry.get("download", {}).get("provider")
         args.url = cat_entry.get("download", {}).get("url")
+        args.table = cat_entry.get("download", {}).get("table")
         args.key = args.key or f"{io_layout.slug(cat_entry['name'])}_{io_layout.slug(cat_entry['band'])}"
     if not args.key or not args.provider:
         ap.error("give --catalog NAME or --key KEY --provider ...")
@@ -59,6 +61,8 @@ def main():
             rec = fetch_data.fetch_mast_tess(key, args.target)
         elif args.provider == "xmm":
             rec = fetch_data.fetch_xmm(key, args.target, args.obsid)
+        elif args.provider == "heasarc":
+            rec = fetch_data.fetch_heasarc(key, args.target, args.table, args.obsid)
         elif args.provider == "url" and args.url:
             rec = fetch_data.fetch_url(key, args.url)
         else:

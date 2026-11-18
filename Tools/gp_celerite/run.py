@@ -76,6 +76,20 @@ def _fit(t, y, e, dp, with_qpo, f_guess, fmin, fmax, seed):
     return best
 
 
+def _hessian(func, x, rel=1e-3):
+    x = np.asarray(x, float); n = x.size
+    h = np.maximum(np.abs(x) * rel, 1e-6)
+    H = np.zeros((n, n))
+    for i in range(n):
+        for j in range(i, n):
+            xpp = x.copy(); xpp[i] += h[i]; xpp[j] += h[j]
+            xpm = x.copy(); xpm[i] += h[i]; xpm[j] -= h[j]
+            xmp = x.copy(); xmp[i] -= h[i]; xmp[j] += h[j]
+            xmm = x.copy(); xmm[i] -= h[i]; xmm[j] -= h[j]
+            H[i, j] = H[j, i] = (func(xpp) - func(xpm) - func(xmp) + func(xmm)) / (4 * h[i] * h[j])
+    return H
+
+
 def run(lc, meta, cfg, warnings):
     t, y, e = _prepare(lc, int(cfg.get("max_points", 20000)))
     if t.size < 30:
@@ -109,6 +123,21 @@ def run(lc, meta, cfg, warnings):
     f0 = float(alt.x[5]) if alt.success else f_guess
     aq = float(np.exp(np.clip(alt.x[3], -30, 20)))
     rms = float(np.sqrt(max(aq, 0.0)) / abs(dp["mean"])) if dp["mean"] else None
+    rms_err = None
+    try:
+        H = _hessian(lambda p: -_gp_loglike(p, t, y, e, dp, True), alt.x)
+        cov = np.linalg.inv(H)
+        if cov[3, 3] > 0 and aq > 0 and dp["mean"]:
+            sig_aq = aq * float(np.sqrt(cov[3, 3]))
+            rms_err = sig_aq / (2 * np.sqrt(aq) * abs(dp["mean"]))
+    except Exception:
+        pass
+    upper = None
+    if rms is not None:
+        upper = {"frequency_hz": f0,
+                 "rms_fraction_90": float(max(rms + 1.282 * (rms_err or 0.0), 0.0)),
+                 "method": "GP covariance (90% one-sided)",
+                 "confidence": 0.90}
     detected = bool(sigma >= 3.0 and dBIC > 0)
     if not np.isfinite(f0) or not (fmin <= f0 <= fmax):
         f0 = f_guess
@@ -140,7 +169,8 @@ def run(lc, meta, cfg, warnings):
         "qpo": {"detected": detected, "n_candidates": 1,
                 "best": {"frequency_hz": f0, "frequency_err_hz": float(1.0 / lc.duration),
                          "period_s": float(1 / f0) if f0 else None,
-                         "rms_fraction": rms, "quality_factor": None,
+                         "rms_fraction": rms, "rms_err": rms_err,
+                         "quality_factor": None, "upper_limit": upper,
                          "significance_sigma": sigma,
                          "log10_fap": float(np.log10(max(p, 1e-300))),
                          "significance_method": "likelihood ratio + Delta BIC",

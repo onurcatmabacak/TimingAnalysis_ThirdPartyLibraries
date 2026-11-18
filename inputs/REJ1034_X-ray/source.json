@@ -18,6 +18,7 @@
   "expected_qpo_hz": 0.00027,
   "analysis": {
     "pds_lorentz": {"config": "configs/pds_lorentz/xmm.json"},
-    "stingray_pds": {"config": "configs/pds_lorentz/xmm.json"}
+    "stingray_pds": {"config": "configs/pds_lorentz/xmm.json"},
+    "bayes_lorentz": {"config": "configs/pds_lorentz/xmm.json"}
   }
 }

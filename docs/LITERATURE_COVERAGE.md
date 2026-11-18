@@ -26,13 +26,13 @@ result is the matrix in [`TOOL_MATRIX.md`](TOOL_MATRIX.md).
 
 | category | implemented or documented |
 |---|---|
-| Fourier PDS | `pds_lorentz`, Stingray, HENDRICS, MaLTPyNT, XSPEC `powspec`, GHATS |
+| Fourier PDS | `pds_lorentz`, Stingray, HENDRICS, MaLTPyNT, XSPEC `powspec` |
 | Periodograms | astropy Lomb-Scargle, PyAstronomy GLSP, PDM |
-| Wavelets | WWZ (libwwz), Morlet (PyWavelets), QhX |
-| Gaussian processes | celerite2, EzTao, QPOEstimation |
-| Bayesian PSD | `bayes_lorentz`, BayesPSD |
+| Wavelets | WWZ (libwwz), Morlet (PyWavelets) |
+| Gaussian processes | celerite2, EzTao |
+| Bayesian PSD | `bayes_lorentz` |
 | Decomposition | EMD/HHT (PyEMD), VMD (own + `vmd4qpo`) |
-| Machine learning | QPOML (documented) |
+| Machine learning | removed (QPOML lacks a licence/weights) |
 | Simulation | PyLCSIM, `pipeline/simulate.py` |
 
 The local matrix deliberately includes two independent implementations of the
@@ -80,23 +80,18 @@ next additions.  They are not silently claimed as implemented.
 | **XSPEC `powspec`** | the reference PDS fit for X-ray data | HEASoft, large | documented (`external`) |
 | **HENDRICS** | event-list CLI suite with MPI segments | BSD-3, `qpo/hendrics_pds` | **containerised** (light curve + event path) |
 | **MaLTPyNT** | dead-time-corrected NuSTAR cross-PDS | BSD-3 + CALDB | documented (`external`) |
-| **GHATS** | multi-mission aperiodic timing | ESA download | documented (`external`) |
-| **QPOEstimation** | GP + nested-sampling evidence for transients | no licence declared | documented (`external`) |
-| **QhX** | wavelet cross-correlation for long AGN baselines | MIT | documented (`external`) |
-| **BayesPSD** | Bayesian PSD evidence | BSD-2 | documented (`external`) |
 | **vmd4qpo** | improved VMD phase-resolved analysis | GPL-3.0 | **containerised** (pinned upstream clone); independent BSD VMD is local |
-| **QPOML** | ML classifier for X-ray binaries | no licence declared | documented (`external`) |
 | **REDFIT** | bias-corrected PSD for uneven data | unclear | not implemented |
 | **pyLag** | spectral-timing lags/covariance | literature code | not implemented |
-| **phase-resolved spectroscopy** | QPO phase dependence | XSPEC/ISIS/Stingray | not implemented |
+| **phase-resolved spectroscopy** | QPO phase dependence | phase_resolved + spectral_timing containers | **implemented**; RMF/ARF-aware XSPEC fit open |
 
 ## 5. Coverage by band
 
 | band | depth in this repository | comment |
 |---|---|---|
-| X-ray | high | PDS, GP, Bayes, dynamical; HENDRICS containerised; XSPEC/MaLTPyNT documented |
+| X-ray | high | PDS, GP, Bayes, dynamical; HENDRICS containerised; XSPEC/MaLTPyNT external |
 | gamma-ray | medium | LSP/WWZ/GP; no LAT-specific aperture photometry |
-| optical/UV | high | LSP/GLSP/WWZ/GP/PDM; TESS ingestion is a recipe, not an automated download |
+| optical/UV | high | LSP/GLSP/WWZ/GP/PDM; TESS/MAST download is automated (`fetch_data.py`/`autonomous.py`) |
 | IR | medium | same methods; no WISE-specific pipeline |
 | radio/sub-mm | medium | LSP/WWZ/GP; no VLA/ALMA calibration |
 | multi-band | low | no simultaneous multi-band fitting yet |

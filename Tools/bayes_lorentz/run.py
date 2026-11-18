@@ -25,9 +25,17 @@ def run(lc, meta, cfg, warnings):
     counts = lc.counts()
     dt = lc.dt
     fmin, fmax = lc.freq_range(cfg.get("f_min_hz"), cfg.get("f_max_hz"))
-    nseg = int(cfg.get("n_segments", 16))
-    nseg = min(nseg, max(1, counts.size // 20))
-    freq, power, m, mean_rate = statistics.averaged_fractional_pds(counts, dt, nseg)
+    if lc.meta.get("gti") and not lc.regular:
+        freq, power, m, mean_rate = statistics.gapped_fractional_pds(
+            lc.time, counts, dt, lc.meta["gti"],
+            segment_length_s=cfg.get("segment_length_s"),
+            expected_qpo_hz=lc.meta.get("expected_qpo_hz"))
+        nseg = int(m)
+        warnings.append("gapped PDS: segments averaged inside GTIs; no zero filling")
+    else:
+        nseg = int(cfg.get("n_segments", 16))
+        nseg = min(nseg, max(1, counts.size // 20))
+        freq, power, m, mean_rate = statistics.averaged_fractional_pds(counts, dt, nseg)
     floor = statistics.poisson_floor(m, mean_rate)
     keep = (freq >= fmin) & (freq <= fmax)
     freq, power = freq[keep], power[keep]
@@ -136,6 +144,7 @@ def run(lc, meta, cfg, warnings):
     rms = 10 ** (-3.0 + 3.0 * wquant(samp[:, 4]))
     rms_lo = 10 ** (-3.0 + 3.0 * wquant(samp[:, 4], 0.16))
     rms_hi = 10 ** (-3.0 + 3.0 * wquant(samp[:, 4], 0.84))
+    rms_90 = 10 ** (-3.0 + 3.0 * wquant(samp[:, 4], 0.90))
     f_q16, f_q84 = wquant(samp[:, 2], 0.16), wquant(samp[:, 2], 0.84)
 
     out = Path(cfg["_out"])
@@ -173,6 +182,10 @@ def run(lc, meta, cfg, warnings):
                          "period_s": float(1 / f0) if f0 else None,
                          "quality_factor": q, "rms_fraction": rms,
                          "rms_err": (rms_hi - rms_lo) / 2.0,
+                         "upper_limit": {"frequency_hz": f0,
+                                         "rms_fraction_90": float(rms_90),
+                                         "method": "posterior 90% quantile",
+                                         "confidence": 0.90},
                          "significance_sigma": float(np.sqrt(max(2 * logbf, 0.0))),
                          "log10_fap": None,
                          "significance_method": "nested-sampling Bayes factor",

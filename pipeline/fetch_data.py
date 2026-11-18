@@ -199,6 +199,69 @@ def fetch_xmm(source_key: str, target: str, obsid: str | None = None,
     return rec
 
 
+
+def fetch_heasarc(source_key: str, target: str, table: str, obsid: str | None = None,
+                  max_mb: float = 800.0, dry_run: bool = False) -> dict:
+    """Select a HEASARC observation directory and download it (best effort)."""
+    from astroquery.heasarc import Heasarc
+    from astropy.coordinates import SkyCoord
+    import astropy.units as u
+    h = Heasarc()
+    pos = SkyCoord.from_name(target)
+    res = h.query_region(pos, catalog=table, radius=2 * u.arcmin)
+    if len(res) == 0:
+        raise RuntimeError(f"no {table} observations for {target!r}")
+    links = h.locate_data(res, catalog_name=table)
+    rows = []
+    for r in links:
+        url = str(r["access_url"])
+        if obsid and obsid not in url:
+            continue
+        try:
+            size = float(r["content_length"])
+        except Exception:
+            size = float("nan")
+        rows.append((url, size))
+    if not rows:
+        raise RuntimeError(f"no matching {table} product for obsid={obsid}")
+    rows.sort(key=lambda x: (not (x[1] == x[1]), x[1] if x[1] == x[1] else 1e18))
+    url, size = rows[0]
+    if size == size and size / 1e6 > max_mb:
+        # Try the next smallest that fits.
+        fits = [r for r in rows if not (r[1] == r[1]) or r[1] / 1e6 <= max_mb]
+        if not fits:
+            raise RuntimeError(f"all matching products exceed max_mb={max_mb}; raise --max-mb")
+        url, size = fits[0]
+    if dry_run:
+        return {"provider": "heasarc", "table": table, "target": target,
+                "url": url, "size_mb": (size / 1e6 if size == size else None)}
+    raw = io_layout.source_dir(source_key) / "raw"
+    raw.mkdir(parents=True, exist_ok=True)
+    h.download_data([r for r in links if str(r["access_url"]) == url][0], location=str(raw))
+    candidates = sorted(list(raw.rglob("*evt*.fits*")) + list(raw.rglob("*.evt.gz")) +
+                        list(raw.rglob("*evt*.fits")))
+    if not candidates:
+        candidates = sorted(list(raw.rglob("*.fits*")))
+    if not candidates:
+        raise RuntimeError("HEASARC download produced no FITS file")
+    src = candidates[0]
+    dest = raw / "events.fits.gz" if src.suffix == ".gz" else raw / "events.fits"
+    if src.resolve() != dest.resolve():
+        shutil.copyfile(src, dest)
+    mission = {"numaster": "nustar", "nicermastr": "nicer",
+               "xmmmaster": "xmm", "swiftmastr": "swift"}.get(table)
+    rec = {"path": str(dest.relative_to(io_layout.ROOT)), "provider": "heasarc",
+           "table": table, "target": target, "url": url,
+           "size_bytes": dest.stat().st_size}
+    _write_manifest(source_key, {
+        "key": source_key, "name": target, "class": "any", "band": "X-ray",
+        "instrument": table, "reference": f"HEASARC {table} product",
+        "files": {"events": str(dest.relative_to(io_layout.source_dir(source_key)))},
+        "ingest": {"kind": "events", "mission": mission, "bin_time_s": 0.1},
+    })
+    _append_provenance(source_key, rec)
+    return rec
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--list", action="store_true")
@@ -206,7 +269,9 @@ def main():
     ap.add_argument("--source", default=None, help="source key to write into")
     ap.add_argument("--url", default=None)
     ap.add_argument("--name", default=None)
-    ap.add_argument("--provider", default=None, choices=("url", "mast_tess", "xmm"))
+    ap.add_argument("--provider", default=None, choices=("url", "mast_tess", "xmm", "heasarc"))
+    ap.add_argument("--table", default=None, help="HEASARC table (numaster, nicermastr, ...)")
+    ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--target", default=None)
     ap.add_argument("--obsid", default=None)
     ap.add_argument("--cadence", default="2min", choices=("2min", "20s"))
@@ -227,6 +292,12 @@ def main():
         if not args.source or not args.target:
             ap.error("--provider mast_tess needs --source KEY --target NAME")
         print(json.dumps(fetch_mast_tess(args.source, args.target, args.cadence), indent=2))
+        return 0
+    if args.provider == "heasarc":
+        if not args.source or not args.target or not args.table:
+            ap.error("--provider heasarc needs --source KEY --target NAME --table TABLE")
+        print(json.dumps(fetch_heasarc(args.source, args.target, args.table,
+                                       args.obsid, args.max_mb, args.dry_run), indent=2))
         return 0
     if args.provider == "xmm":
         if not args.source or not (args.target or args.obsid):

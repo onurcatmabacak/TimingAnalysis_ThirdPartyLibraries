@@ -1,8 +1,82 @@
 {
   "schema_version": "1.0",
   "source": "OJ287_optical",
-  "method": "analytic integrated-excess limit on a fractional-rms PDS line",
+  "method": "tool-reported limits plus analytic PDS integrated-excess limits",
   "confidence": 0.9,
-  "results": [],
-  "by_tool": {}
+  "results": [
+    {
+      "tool": "astropy_lsp",
+      "frequency_hz": 3.0449743998998248e-06,
+      "rms_fraction_90": 0.036940036974899615,
+      "rms_fraction_50": null,
+      "fwhm_hz": null,
+      "quality_factor": null,
+      "n_bins": null,
+      "detected": false,
+      "method": "linear sinusoid covariance (90% one-sided)"
+    },
+    {
+      "tool": "gp_celerite",
+      "frequency_hz": 3.3841537642331112e-06,
+      "rms_fraction_90": 1.4324472408912528e-05,
+      "rms_fraction_50": null,
+      "fwhm_hz": null,
+      "quality_factor": null,
+      "n_bins": null,
+      "detected": false,
+      "method": "GP covariance (90% one-sided)"
+    },
+    {
+      "tool": "wwz_libwwz",
+      "frequency_hz": 4.807036596922033e-07,
+      "rms_fraction_90": 0.008658829669064208,
+      "rms_fraction_50": null,
+      "fwhm_hz": null,
+      "quality_factor": null,
+      "n_bins": null,
+      "detected": true,
+      "method": "WWZ amplitude 90th percentile over time"
+    }
+  ],
+  "by_tool": {
+    "astropy_lsp": [
+      {
+        "tool": "astropy_lsp",
+        "frequency_hz": 3.0449743998998248e-06,
+        "rms_fraction_90": 0.036940036974899615,
+        "rms_fraction_50": null,
+        "fwhm_hz": null,
+        "quality_factor": null,
+        "n_bins": null,
+        "detected": false,
+        "method": "linear sinusoid covariance (90% one-sided)"
+      }
+    ],
+    "gp_celerite": [
+      {
+        "tool": "gp_celerite",
+        "frequency_hz": 3.3841537642331112e-06,
+        "rms_fraction_90": 1.4324472408912528e-05,
+        "rms_fraction_50": null,
+        "fwhm_hz": null,
+        "quality_factor": null,
+        "n_bins": null,
+        "detected": false,
+        "method": "GP covariance (90% one-sided)"
+      }
+    ],
+    "wwz_libwwz": [
+      {
+        "tool": "wwz_libwwz",
+        "frequency_hz": 4.807036596922033e-07,
+        "rms_fraction_90": 0.008658829669064208,
+        "rms_fraction_50": null,
+        "fwhm_hz": null,
+        "quality_factor": null,
+        "n_bins": null,
+        "detected": true,
+        "method": "WWZ amplitude 90th percentile over time"
+      }
+    ]
+  }
 }

@@ -30,7 +30,7 @@
       "log_bayes_factor": null,
       "rms_fraction": 0.006344892712124087,
       "abs_rms_error": 0.006344892712124087,
-      "wall_time_s": 4.2233,
+      "wall_time_s": 4.434,
       "rank": 1
     },
     {
@@ -49,7 +49,7 @@
       "log_bayes_factor": null,
       "rms_fraction": 0.006271591405298515,
       "abs_rms_error": 0.006271591405298515,
-      "wall_time_s": 4.6831,
+      "wall_time_s": 4.2221,
       "rank": 2
     },
     {
@@ -68,7 +68,7 @@
       "log_bayes_factor": null,
       "rms_fraction": null,
       "abs_rms_error": null,
-      "wall_time_s": 75.6264,
+      "wall_time_s": 78.5228,
       "rank": 3
     },
     {
@@ -87,7 +87,7 @@
       "log_bayes_factor": null,
       "rms_fraction": null,
       "abs_rms_error": null,
-      "wall_time_s": 50.6529,
+      "wall_time_s": 51.776,
       "rank": 4
     },
     {
@@ -106,7 +106,7 @@
       "log_bayes_factor": null,
       "rms_fraction": null,
       "abs_rms_error": null,
-      "wall_time_s": 78.7677,
+      "wall_time_s": 80.0103,
       "rank": 5
     },
     {
@@ -125,7 +125,7 @@
       "log_bayes_factor": null,
       "rms_fraction": 0.003146882489951128,
       "abs_rms_error": 0.003146882489951128,
-      "wall_time_s": 8.5252,
+      "wall_time_s": 9.0217,
       "rank": 6
     },
     {
@@ -144,7 +144,7 @@
       "log_bayes_factor": null,
       "rms_fraction": 0.1708995144592138,
       "abs_rms_error": 0.1708995144592138,
-      "wall_time_s": 10.8923,
+      "wall_time_s": 11.5959,
       "rank": 7
     },
     {
@@ -163,7 +163,7 @@
       "log_bayes_factor": null,
       "rms_fraction": 0.11399466498743656,
       "abs_rms_error": 0.11399466498743656,
-      "wall_time_s": 8.9814,
+      "wall_time_s": 9.8558,
       "rank": 8
     },
     {
@@ -182,7 +182,7 @@
       "log_bayes_factor": null,
       "rms_fraction": null,
       "abs_rms_error": null,
-      "wall_time_s": 17.0465,
+      "wall_time_s": 16.9024,
       "rank": 9
     },
     {
@@ -201,7 +201,7 @@
       "log_bayes_factor": -0.3463391757567251,
       "rms_fraction": 0.001072537858629815,
       "abs_rms_error": 0.001072537858629815,
-      "wall_time_s": 50.4954,
+      "wall_time_s": 45.7874,
       "rank": 10
     },
     {
@@ -220,7 +220,7 @@
       "log_bayes_factor": null,
       "rms_fraction": null,
       "abs_rms_error": null,
-      "wall_time_s": 57.7451,
+      "wall_time_s": 55.27,
       "rank": 11
     },
     {
@@ -239,7 +239,7 @@
       "log_bayes_factor": null,
       "rms_fraction": null,
       "abs_rms_error": null,
-      "wall_time_s": 4.5785,
+      "wall_time_s": 4.6417,
       "rank": 12
     },
     {
@@ -256,9 +256,9 @@
       "significance_sigma": 3.3675502712369454,
       "delta_bic": null,
       "log_bayes_factor": null,
-      "rms_fraction": 0.00640706306795897,
-      "abs_rms_error": 0.00640706306795897,
-      "wall_time_s": 59.9606,
+      "rms_fraction": 0.0045304777428436735,
+      "abs_rms_error": 0.0045304777428436735,
+      "wall_time_s": 57.4944,
       "rank": 13
     },
     {
@@ -277,7 +277,7 @@
       "log_bayes_factor": null,
       "rms_fraction": null,
       "abs_rms_error": null,
-      "wall_time_s": 17.1176,
+      "wall_time_s": 17.5397,
       "rank": 14
     }
   ]

@@ -7,6 +7,7 @@
 - **tools**: 4, **detected**: 1 (25%)
 - **consensus**: NO — weighted mean 4.80704e-07 Hz, spread 0 Hz, from 1 independent families (wavelet)
 - **best fit**: 4.80704e-07 Hz from **wwz_libwwz** (highest evidence in the cluster)
+- **supporting (not counted)**: —
 
 ## Tool comparison
 
@@ -16,6 +17,14 @@
 | 2 | pdm_phase | periodogram | no | 1.86709e-06 | 2.3 | — | 4e+01 |
 | 3 | astropy_lsp | periodogram | no | 3.04497e-06 | 0 | — | 5 |
 | 4 | gp_celerite | gp | no | 3.38415e-06 | 0.67 | -3e+01 | 1e+01 |
+
+## 90% upper limits (fractional rms)
+
+| tool | f [Hz] | rms90 | FWHM [Hz] | detected |
+|---|---|---|---|---|
+| astropy_lsp | 3.045e-06 | 0.03694 | — | no |
+| gp_celerite | 3.3842e-06 | 1.432e-05 | — | no |
+| wwz_libwwz | 4.807e-07 | 0.008659 | — | yes |
 
 ## Caveats
 

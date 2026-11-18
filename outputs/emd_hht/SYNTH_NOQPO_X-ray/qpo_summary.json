@@ -16,7 +16,7 @@
     "trials": 20
   },
   "environment": {
-    "host": "fdafbe4ddf7f",
+    "host": "dd80e8067822",
     "numpy": "1.26.4",
     "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
     "python": "3.12.16"
@@ -44,11 +44,11 @@
     }
   },
   "performance": {
-    "cpu_time_s": 17.2177,
+    "cpu_time_s": 17.0627,
     "intra_object_parallel": false,
-    "max_rss_mb": 173.2,
+    "max_rss_mb": 173.4,
     "threads": 2,
-    "wall_time_s": 17.0465
+    "wall_time_s": 16.9024
   },
   "qpo": {
     "best": {

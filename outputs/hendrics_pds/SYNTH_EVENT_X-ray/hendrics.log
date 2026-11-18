@@ -15,4 +15,4 @@ $ HENfspec -f 512 --norm rms --kind PDS outputs/hendrics_pds/SYNTH_EVENT_X-ray/_
   warnings.warn(msg)
 
 0it [00:00, ?it/s]
-1it [00:00, 2035.08it/s]
+1it [00:00, 2028.19it/s]

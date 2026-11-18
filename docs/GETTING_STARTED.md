@@ -9,12 +9,13 @@ runs in its own image; the host venv only orchestrates.
 ```bash
 uv venv .venv
 uv pip install --python .venv/bin/python -r requirements.txt
-make images        # qpo/base + 17 tool images; first build downloads packages
+make images        # qpo/base + 18 tool images; first build downloads packages
 ```
 
 Python 3.12 and Docker are required.  The host environment has no Stingray,
 celerite2, dynesty or HENDRICS: those live in the images.  XSPEC, MaLTPyNT and
-GHATS remain external recipes; see [`HEAVY_TOOLS.md`](HEAVY_TOOLS.md).
+MaLTPyNT remain external recipes; removed codes are listed in
+[`UNRESOLVED_ITEMS.md`](UNRESOLVED_ITEMS.md).
 
 ## 1. The 2-minute tour: a synthetic QPO
 
@@ -62,6 +63,17 @@ Outputs:
 - `outputs/report/SYNTH_QPO_X-ray/report.{html,md}`.
 
 `make demo` runs the whole sequence.
+
+## 2b. If you only have a FITS file
+
+```bash
+python pipeline/analyze.py --fits /path/to/product.fits
+```
+
+The entry point infers the data kind, band, mission and time scale from the
+FITS header, writes the manifest, prepares, plans, runs, compares, computes
+upper limits and reports.  Use `--dry-run` to inspect the inference first; use
+`--class`/`--band` if the header is ambiguous.
 
 ## 3. Run one tool by hand
 

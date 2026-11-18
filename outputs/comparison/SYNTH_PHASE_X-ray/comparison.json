@@ -34,7 +34,8 @@
     "reference_tool": "phase_resolved",
     "consensus_n_families": 1,
     "consensus_n_members": 1,
-    "consensus_spread_resolution": 0.0
+    "consensus_spread_resolution": 0.0,
+    "supporting_tools": []
   },
   "best_fit": {
     "frequency_hz": 1.5,
@@ -53,7 +54,8 @@
     ],
     "independent_method_families": 1,
     "evidence": 37.06578788077213,
-    "status": "single-family candidate"
+    "status": "single-family candidate",
+    "supporting_tools": []
   },
   "clusters": [
     {
@@ -93,9 +95,10 @@
       "delta_bic": null,
       "log_bayes_factor": null,
       "evidence": 37.06578788077213,
-      "wall_time_s": 2.1419,
+      "wall_time_s": 2.1466,
       "warnings": [],
       "offset_resolution": 0.0,
+      "supporting": false,
       "rank": 1
     }
   ]

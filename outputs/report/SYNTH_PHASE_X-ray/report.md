@@ -7,6 +7,7 @@
 - **tools**: 1, **detected**: 1 (100%)
 - **consensus**: NO — weighted mean 1.5 Hz, spread 0 Hz, from 1 independent families (phase)
 - **best fit**: 1.5 Hz from **phase_resolved** (highest evidence in the cluster)
+- **supporting (not counted)**: —
 - **injected truth**: 1.5 Hz, rms=—, Q=—
 
 ## Tool comparison
@@ -20,6 +21,7 @@
 | rank | tool | matched | f [Hz] | |Δf|/(1/T) | |Δrms| | time [s] |
 |---|---|---|---|---|---|---|
 | 1 | phase_resolved | yes | 1.5 | 0 | — | 2 |
+| 2 | spectral_timing | no | — | — | — | 2 |
 
 ## Caveats
 

@@ -19,7 +19,7 @@
     "seed": 42
   },
   "environment": {
-    "host": "03a046fb5a1f",
+    "host": "911b1719873a",
     "numpy": "1.26.4",
     "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
     "python": "3.12.16"
@@ -62,11 +62,11 @@
     }
   },
   "performance": {
-    "cpu_time_s": 61.508,
+    "cpu_time_s": 61.3448,
     "intra_object_parallel": false,
-    "max_rss_mb": 568.9,
+    "max_rss_mb": 569.5,
     "threads": 2,
-    "wall_time_s": 57.3596
+    "wall_time_s": 57.3139
   },
   "qpo": {
     "best": {
@@ -78,9 +78,15 @@
       "period_err_s": 0.014800892760260791,
       "period_s": 0.6857638212632989,
       "power": 0.00036985805625673623,
-      "rms_fraction": 0.009585491198016622,
+      "rms_fraction": 0.006777965827121517,
       "significance_method": "baluev",
       "significance_sigma": 6.560830901769959,
+      "upper_limit": {
+        "confidence": 0.9,
+        "frequency_hz": 1.458227991902259,
+        "method": "linear sinusoid covariance (90% one-sided)",
+        "rms_fraction_90": 0.007963422603812961
+      },
       "window_contaminated": false,
       "window_ratio": 4.841221854456143
     },

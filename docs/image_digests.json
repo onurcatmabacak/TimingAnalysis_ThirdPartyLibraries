@@ -1,146 +1,154 @@
 {
   "qpo/astropy_lsp:latest": {
-    "created": "2026-11-17T22:34:52.425196868+01:00",
-    "id": "sha256:e6a42b59171996d3e81aa19e6ff93b6e05ac878c07fa8582e861771d69c2127c",
+    "created": "2026-11-18T01:03:05.57807662+01:00",
+    "id": "sha256:041aa276ec7d6abfc476f6e3ec17a183d365035b841d8b38a5b6b5400f4f2a98",
     "repo_digests": [
-      "qpo/astropy_lsp@sha256:e6a42b59171996d3e81aa19e6ff93b6e05ac878c07fa8582e861771d69c2127c"
+      "qpo/astropy_lsp@sha256:041aa276ec7d6abfc476f6e3ec17a183d365035b841d8b38a5b6b5400f4f2a98"
     ],
-    "size": 1099631725
+    "size": 1100412422
   },
   "qpo/base:latest": {
-    "created": "2026-11-17T20:08:35.514226479+01:00",
-    "id": "sha256:ae7e3fa1b39dff88d39094c11529a662982b5b2d12958a1c8a7f930e422b6aa5",
+    "created": "2026-11-18T01:19:03.66724782+01:00",
+    "id": "sha256:9fdadd1f27ad30d797cc8111ccfe9aa151da653964886fdae8cf27f4f015c604",
     "repo_digests": [
-      "qpo/base@sha256:ae7e3fa1b39dff88d39094c11529a662982b5b2d12958a1c8a7f930e422b6aa5"
+      "qpo/base@sha256:9fdadd1f27ad30d797cc8111ccfe9aa151da653964886fdae8cf27f4f015c604"
     ],
-    "size": 1098448042
+    "size": 1100412367
   },
   "qpo/bayes_lorentz:latest": {
-    "created": "2026-11-17T22:35:20.763407431+01:00",
-    "id": "sha256:65f7af85456b4692bbbeaaa1b7f67674df624674268e01814016eb40c658da68",
+    "created": "2026-11-18T01:19:10.947647043+01:00",
+    "id": "sha256:ef4e990846b0efb1e64f5d244a9a701d6f805360a29d5f7604d95da36d0ceaf9",
     "repo_digests": [
-      "qpo/bayes_lorentz@sha256:65f7af85456b4692bbbeaaa1b7f67674df624674268e01814016eb40c658da68"
+      "qpo/bayes_lorentz@sha256:ef4e990846b0efb1e64f5d244a9a701d6f805360a29d5f7604d95da36d0ceaf9"
     ],
-    "size": 1100946461
+    "size": 1101727321
   },
   "qpo/emd_hht:latest": {
-    "created": "2026-11-17T22:35:24.419512148+01:00",
-    "id": "sha256:49889f7aed4f73e9e312c0d90d244878e7db98471e930db7ae7cfbb543d0462a",
+    "created": "2026-11-18T01:04:15.376866305+01:00",
+    "id": "sha256:78b25c6baa49ce125526b24852fedd936d17aad8c027c6c6c3a009f43196a6a6",
     "repo_digests": [
-      "qpo/emd_hht@sha256:49889f7aed4f73e9e312c0d90d244878e7db98471e930db7ae7cfbb543d0462a"
+      "qpo/emd_hht@sha256:78b25c6baa49ce125526b24852fedd936d17aad8c027c6c6c3a009f43196a6a6"
     ],
-    "size": 1106663089
+    "size": 1107443873
   },
   "qpo/gp_celerite:latest": {
-    "created": "2026-11-17T22:35:17.227394602+01:00",
-    "id": "sha256:10378f2951c0db61c2f3d53395480bcee3755676a99a686d1e5722837d918be7",
+    "created": "2026-11-18T01:04:01.911548827+01:00",
+    "id": "sha256:cb4c74b07dc6159e1dfca35891ce3e3865f897c7a825c5bbfcc7d38e7fadfbec",
     "repo_digests": [
-      "qpo/gp_celerite@sha256:10378f2951c0db61c2f3d53395480bcee3755676a99a686d1e5722837d918be7"
+      "qpo/gp_celerite@sha256:cb4c74b07dc6159e1dfca35891ce3e3865f897c7a825c5bbfcc7d38e7fadfbec"
     ],
-    "size": 1102847919
+    "size": 1103628617
   },
   "qpo/hendrics_pds:latest": {
-    "created": "2026-11-17T22:35:32.274694361+01:00",
-    "id": "sha256:53530195e0b68cf63bfea922ba8f975fbd5abe85b3f0b0db67285a4661f8b68d",
+    "created": "2026-11-18T01:04:39.947777607+01:00",
+    "id": "sha256:a5659e5a15ee955ff064cff312391c4d4c9b296c8daeb3070a7efd2db728e82c",
     "repo_digests": [
-      "qpo/hendrics_pds@sha256:53530195e0b68cf63bfea922ba8f975fbd5abe85b3f0b0db67285a4661f8b68d"
+      "qpo/hendrics_pds@sha256:a5659e5a15ee955ff064cff312391c4d4c9b296c8daeb3070a7efd2db728e82c"
     ],
-    "size": 1411063652
+    "size": 1411844345
   },
   "qpo/multiband_timing:latest": {
-    "created": "2026-11-17T22:34:52.425196868+01:00",
-    "id": "sha256:b9493cfde22e092744086913f9bf1030f9a68906f874b2e530ca14411c5c643b",
+    "created": "2026-11-18T01:03:05.57807662+01:00",
+    "id": "sha256:f7612ed2f28afb6b7f1af4e53552fc0556adb37fb0a335dce98b88bd075fd856",
     "repo_digests": [
-      "qpo/multiband_timing@sha256:b9493cfde22e092744086913f9bf1030f9a68906f874b2e530ca14411c5c643b"
+      "qpo/multiband_timing@sha256:f7612ed2f28afb6b7f1af4e53552fc0556adb37fb0a335dce98b88bd075fd856"
     ],
-    "size": 1099631735
+    "size": 1100412432
   },
   "qpo/pdm_phase:latest": {
-    "created": "2026-11-17T22:34:52.425196868+01:00",
-    "id": "sha256:fe0324f8cb89789105dd3d97a5e0d3e0539ef810ef58a6b0b1c6ab49f378f446",
+    "created": "2026-11-18T01:03:05.57807662+01:00",
+    "id": "sha256:88593c15d59b5d27345e226731fd4d6ee9665b378307af499f3121dc482eb068",
     "repo_digests": [
-      "qpo/pdm_phase@sha256:fe0324f8cb89789105dd3d97a5e0d3e0539ef810ef58a6b0b1c6ab49f378f446"
+      "qpo/pdm_phase@sha256:88593c15d59b5d27345e226731fd4d6ee9665b378307af499f3121dc482eb068"
     ],
-    "size": 1099631721
+    "size": 1100412418
   },
   "qpo/pds_lorentz:latest": {
-    "created": "2026-11-17T22:34:52.425196868+01:00",
-    "id": "sha256:7873abcc2710c8839eab180164e004d027ceafa274b77ffb75dae79049a48eab",
+    "created": "2026-11-18T01:03:05.57807662+01:00",
+    "id": "sha256:dfdf210e1d8463d4c614456ed14d55f6c0c5296059c76438d2103c9f4ffe703d",
     "repo_digests": [
-      "qpo/pds_lorentz@sha256:7873abcc2710c8839eab180164e004d027ceafa274b77ffb75dae79049a48eab"
+      "qpo/pds_lorentz@sha256:dfdf210e1d8463d4c614456ed14d55f6c0c5296059c76438d2103c9f4ffe703d"
     ],
-    "size": 1099631725
+    "size": 1100412422
   },
   "qpo/phase_resolved:latest": {
-    "created": "2026-11-17T22:34:52.425196868+01:00",
-    "id": "sha256:44186bb09008bb4f3ecce24058474e737490ca7a611cffd9bc802ba8c2fb5c49",
+    "created": "2026-11-18T01:03:05.57807662+01:00",
+    "id": "sha256:93fa75424f7f3258ee147e76a1d63ca7ff6e9e1348222caffc82e1227c4dc17f",
     "repo_digests": [
-      "qpo/phase_resolved@sha256:44186bb09008bb4f3ecce24058474e737490ca7a611cffd9bc802ba8c2fb5c49"
+      "qpo/phase_resolved@sha256:93fa75424f7f3258ee147e76a1d63ca7ff6e9e1348222caffc82e1227c4dc17f"
     ],
-    "size": 1099631731
+    "size": 1100412428
   },
   "qpo/pyastronomy_glsp:latest": {
-    "created": "2026-11-17T22:35:04.490389989+01:00",
-    "id": "sha256:7ad3f3100a4c7d59e5f5613811cf1899b5ac34b7b266b8bae857fac00e0ee929",
+    "created": "2026-11-18T01:03:39.138257069+01:00",
+    "id": "sha256:715d7f6826967afea62630215179764721c308e03327d2d908d3989aff065820",
     "repo_digests": [
-      "qpo/pyastronomy_glsp@sha256:7ad3f3100a4c7d59e5f5613811cf1899b5ac34b7b266b8bae857fac00e0ee929"
+      "qpo/pyastronomy_glsp@sha256:715d7f6826967afea62630215179764721c308e03327d2d908d3989aff065820"
     ],
-    "size": 1108421265
+    "size": 1109201874
   },
   "qpo/pylcsim:latest": {
-    "created": "2026-11-17T22:34:52.425196868+01:00",
-    "id": "sha256:f3cb6fd3d6628cb6473a37ff1d4c0e50da0525de3f6db82fdeae2dc952cdf657",
+    "created": "2026-11-18T01:03:05.57807662+01:00",
+    "id": "sha256:16c59d95279960cc10686a036fcb8ce412b32eca6a01fcd484fe03f07014045a",
     "repo_digests": [
-      "qpo/pylcsim@sha256:f3cb6fd3d6628cb6473a37ff1d4c0e50da0525de3f6db82fdeae2dc952cdf657"
+      "qpo/pylcsim@sha256:16c59d95279960cc10686a036fcb8ce412b32eca6a01fcd484fe03f07014045a"
     ],
-    "size": 1099631717
+    "size": 1100412414
+  },
+  "qpo/spectral_timing:latest": {
+    "created": "2026-11-18T01:03:05.57807662+01:00",
+    "id": "sha256:4b88f23745bde2e938b8931711808a419ed8389038de91a67b2f6a722b717e18",
+    "repo_digests": [
+      "qpo/spectral_timing@sha256:4b88f23745bde2e938b8931711808a419ed8389038de91a67b2f6a722b717e18"
+    ],
+    "size": 1100412430
   },
   "qpo/stingray_dynamical:latest": {
-    "created": "2026-11-17T22:34:56.420217703+01:00",
-    "id": "sha256:4b334ebadee34574aae40a8e5cdedf8cbe4bf6ef76997ec12562ba1905de9a40",
+    "created": "2026-11-18T01:03:20.69022553+01:00",
+    "id": "sha256:58cf4965c2365eaef5b6c2d2d3a94214b056c006e1036d659e1c37f7fbe8c69b",
     "repo_digests": [
-      "qpo/stingray_dynamical@sha256:4b334ebadee34574aae40a8e5cdedf8cbe4bf6ef76997ec12562ba1905de9a40"
+      "qpo/stingray_dynamical@sha256:58cf4965c2365eaef5b6c2d2d3a94214b056c006e1036d659e1c37f7fbe8c69b"
     ],
-    "size": 1283880681
+    "size": 1284661301
   },
   "qpo/stingray_pds:latest": {
-    "created": "2026-11-17T22:34:56.420217703+01:00",
-    "id": "sha256:886bb5d8a07137b9d2b39a6be02c28f2ce1e4d8ca3787f43a302187bdaf01622",
+    "created": "2026-11-18T01:03:20.69022553+01:00",
+    "id": "sha256:4c6f6ca415cd4d7673a09d1b2bfc713e0b78d66f216cb8a6be29b9b86af2660a",
     "repo_digests": [
-      "qpo/stingray_pds@sha256:886bb5d8a07137b9d2b39a6be02c28f2ce1e4d8ca3787f43a302187bdaf01622"
+      "qpo/stingray_pds@sha256:4c6f6ca415cd4d7673a09d1b2bfc713e0b78d66f216cb8a6be29b9b86af2660a"
     ],
-    "size": 1283880669
+    "size": 1284661289
   },
   "qpo/vmd4qpo:latest": {
-    "created": "2026-11-17T22:35:40.167188499+01:00",
-    "id": "sha256:a6ed4f226485ab05ab1920ec9bf9eff0a99b24bd93426f5f74ec97f22585579a",
+    "created": "2026-11-18T01:05:10.030601865+01:00",
+    "id": "sha256:e791437b7218515b05cd9b04e816762982a1cdd04faa75a63c1f8173db3a63fa",
     "repo_digests": [
-      "qpo/vmd4qpo@sha256:a6ed4f226485ab05ab1920ec9bf9eff0a99b24bd93426f5f74ec97f22585579a"
+      "qpo/vmd4qpo@sha256:e791437b7218515b05cd9b04e816762982a1cdd04faa75a63c1f8173db3a63fa"
     ],
-    "size": 1155283191
+    "size": 1156068515
   },
   "qpo/vmd_qpo:latest": {
-    "created": "2026-11-17T22:34:52.425196868+01:00",
-    "id": "sha256:d133d252725db6a9a5afc9afd91cc47c8f335f27025cc10dd8269e71c6ec1e81",
+    "created": "2026-11-18T01:03:05.57807662+01:00",
+    "id": "sha256:610aa35b0ef01cf8da3f98209aeadd9aa6643f5e6a4414a0333399e821c1e2fa",
     "repo_digests": [
-      "qpo/vmd_qpo@sha256:d133d252725db6a9a5afc9afd91cc47c8f335f27025cc10dd8269e71c6ec1e81"
+      "qpo/vmd_qpo@sha256:610aa35b0ef01cf8da3f98209aeadd9aa6643f5e6a4414a0333399e821c1e2fa"
     ],
-    "size": 1099631717
+    "size": 1100412414
   },
   "qpo/wavelet_morlet:latest": {
-    "created": "2026-11-17T22:35:11.571805562+01:00",
-    "id": "sha256:947ef76981296a60a520ee7fd1b842826063dfddf4a10233d4fc45d2b2c0dfff",
+    "created": "2026-11-18T01:03:52.980998973+01:00",
+    "id": "sha256:6eb9f20c5799eefbdef3853a3ca167464a482284fa0f644566360356c7fcecd0",
     "repo_digests": [
-      "qpo/wavelet_morlet@sha256:947ef76981296a60a520ee7fd1b842826063dfddf4a10233d4fc45d2b2c0dfff"
+      "qpo/wavelet_morlet@sha256:6eb9f20c5799eefbdef3853a3ca167464a482284fa0f644566360356c7fcecd0"
     ],
-    "size": 1113856648
+    "size": 1114637337
   },
   "qpo/wwz_libwwz:latest": {
-    "created": "2026-11-17T22:35:08.079017972+01:00",
-    "id": "sha256:4d3f026d7f3b5b60d3b10e8db09812f7d5fc04b9044033cbc5c4df41201c03bb",
+    "created": "2026-11-18T01:03:46.252960195+01:00",
+    "id": "sha256:5df771c9d2d93c3ab9e8be362a31fb1399a749c61636138d75c7e954e45cc771",
     "repo_digests": [
-      "qpo/wwz_libwwz@sha256:4d3f026d7f3b5b60d3b10e8db09812f7d5fc04b9044033cbc5c4df41201c03bb"
+      "qpo/wwz_libwwz@sha256:5df771c9d2d93c3ab9e8be362a31fb1399a749c61636138d75c7e954e45cc771"
     ],
-    "size": 1103033208
+    "size": 1103813936
   }
 }

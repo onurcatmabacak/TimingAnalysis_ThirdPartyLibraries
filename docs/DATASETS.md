@@ -148,6 +148,13 @@ python pipeline/fetch_data.py --provider mast_tess \
 # XMM-Newton PPS TAR -> PN source light curve (deletes the TAR)
 python pipeline/fetch_data.py --provider xmm \
   --source REJ1034_X-ray --target "RE J1034+396" --max-mb 800
+
+# HEASARC mission directory (NuSTAR/NICER), with a size cap
+python pipeline/fetch_data.py --provider heasarc --source NUSTAR_x \
+  --target "MAXI J1820+070" --table numaster --max-mb 800
+
+# NuSTAR CALDB (public, multi-GB, no login); mount via QPO_CALDB
+bash pipeline/runners/fetch_caldb.sh /data/caldb
 ```
 
 `pipeline/autonomous.py` runs the whole chain:

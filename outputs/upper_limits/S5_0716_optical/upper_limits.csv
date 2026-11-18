@@ -1,0 +1,4 @@
+tool,frequency_hz,rms_fraction_90,rms_fraction_50,fwhm_hz,quality_factor,n_bins,detected,method,error
+astropy_lsp,2.044690388591878e-06,0.000432018128298658,,,,,False,linear sinusoid covariance (90% one-sided),
+gp_celerite,1.8206909158409368e-06,2.8876166417680696e-12,,,,,False,GP covariance (90% one-sided),
+wwz_libwwz,4.3978041445433254e-07,4.096693104614132e-05,,,,,True,WWZ amplitude 90th percentile over time,

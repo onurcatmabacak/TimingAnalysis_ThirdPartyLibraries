@@ -16,7 +16,7 @@
     "time_divisions": 60
   },
   "environment": {
-    "host": "1b1ee95e8308",
+    "host": "eddd09144695",
     "numpy": "1.26.4",
     "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
     "python": "3.12.16"
@@ -46,11 +46,11 @@
     }
   },
   "performance": {
-    "cpu_time_s": 3.498,
+    "cpu_time_s": 3.6652,
     "intra_object_parallel": true,
-    "max_rss_mb": 153.3,
+    "max_rss_mb": 153.4,
     "threads": 4,
-    "wall_time_s": 22.5887
+    "wall_time_s": 23.1442
   },
   "qpo": {
     "best": {
@@ -65,7 +65,13 @@
       "rms_fraction": null,
       "significance_method": "WWZ chi-square + trial factor approximation",
       "significance_sigma": 4.239685324357097,
-      "time_of_max_s": 480.0047889344569
+      "time_of_max_s": 480.0047889344569,
+      "upper_limit": {
+        "confidence": 0.9,
+        "frequency_hz": 4.3978041445433254e-07,
+        "method": "WWZ amplitude 90th percentile over time",
+        "rms_fraction_90": 4.096693104614132e-05
+      }
     },
     "candidates": [
       {

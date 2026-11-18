@@ -11,7 +11,7 @@
     "seed": 42
   },
   "environment": {
-    "host": "606efcfb944e",
+    "host": "d716c09e7a08",
     "numpy": "1.26.4",
     "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
     "python": "3.12.16"
@@ -56,11 +56,11 @@
     }
   },
   "performance": {
-    "cpu_time_s": 13.5963,
+    "cpu_time_s": 14.2223,
     "intra_object_parallel": false,
-    "max_rss_mb": 185.5,
+    "max_rss_mb": 186.1,
     "threads": 2,
-    "wall_time_s": 10.8923
+    "wall_time_s": 11.5959
   },
   "qpo": {
     "best": {
@@ -71,9 +71,16 @@
       "log10_fap": -0.30370205741001066,
       "period_s": 0.42423321742938763,
       "quality_factor": null,
+      "rms_err": 4.384875705364106e-11,
       "rms_fraction": 0.1708995144592138,
       "significance_method": "likelihood ratio + Delta BIC",
-      "significance_sigma": 0.6793231684894909
+      "significance_sigma": 0.6793231684894909,
+      "upper_limit": {
+        "confidence": 0.9,
+        "frequency_hz": 2.357194012433614,
+        "method": "GP covariance (90% one-sided)",
+        "rms_fraction_90": 0.17089951451542792
+      }
     },
     "candidates": [
       {

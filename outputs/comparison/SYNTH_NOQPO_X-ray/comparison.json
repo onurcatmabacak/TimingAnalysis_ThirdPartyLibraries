@@ -43,7 +43,10 @@
     "reference_tool": "stingray_dynamical",
     "consensus_n_families": 1,
     "consensus_n_members": 1,
-    "consensus_spread_resolution": 0.0
+    "consensus_spread_resolution": 0.0,
+    "supporting_tools": [
+      "vmd4qpo"
+    ]
   },
   "best_fit": {
     "frequency_hz": 2.667514178680678,
@@ -62,7 +65,10 @@
     ],
     "independent_method_families": 1,
     "evidence": 5.250026589404045,
-    "status": "single-family candidate"
+    "status": "single-family candidate",
+    "supporting_tools": [
+      "vmd4qpo"
+    ]
   },
   "clusters": [
     {
@@ -155,9 +161,10 @@
       "delta_bic": null,
       "log_bayes_factor": null,
       "evidence": 5.250026589404045,
-      "wall_time_s": 4.5785,
+      "wall_time_s": 4.6417,
       "warnings": [],
       "offset_resolution": 0.0,
+      "supporting": false,
       "rank": 1
     },
     {
@@ -168,16 +175,17 @@
       "frequency_hz": 4.38532375145181,
       "frequency_err_hz": 1.3396057131767556,
       "period_s": 0.2280333349775918,
-      "rms_fraction": 0.00640706306795897,
+      "rms_fraction": 0.0045304777428436735,
       "quality_factor": null,
       "significance_sigma": 3.3675502712369454,
       "log10_fap": -3.1201062661058967,
       "delta_bic": null,
       "log_bayes_factor": null,
       "evidence": 3.3675502712369454,
-      "wall_time_s": 59.9606,
+      "wall_time_s": 57.4944,
       "warnings": [],
       "offset_resolution": 34356.01967446536,
+      "supporting": false,
       "rank": 2
     },
     {
@@ -195,9 +203,10 @@
       "delta_bic": null,
       "log_bayes_factor": null,
       "evidence": 3.28016806616872,
-      "wall_time_s": 17.1176,
+      "wall_time_s": 17.5397,
       "warnings": [],
       "offset_resolution": 8770.79632827926,
+      "supporting": false,
       "rank": 3
     },
     {
@@ -215,9 +224,10 @@
       "delta_bic": null,
       "log_bayes_factor": null,
       "evidence": 2.0406026262466197,
-      "wall_time_s": 75.6264,
+      "wall_time_s": 78.5228,
       "warnings": [],
       "offset_resolution": 25544.2721222409,
+      "supporting": false,
       "rank": 4
     },
     {
@@ -235,11 +245,12 @@
       "delta_bic": null,
       "log_bayes_factor": null,
       "evidence": 1.9807523966472789,
-      "wall_time_s": 50.6529,
+      "wall_time_s": 51.776,
       "warnings": [
         "VMD used a 20000-point segment of 200000"
       ],
       "offset_resolution": 45065.84928082631,
+      "supporting": false,
       "rank": 5
     },
     {
@@ -257,11 +268,12 @@
       "delta_bic": null,
       "log_bayes_factor": null,
       "evidence": 1.4157020938005065,
-      "wall_time_s": 78.7677,
+      "wall_time_s": 80.0103,
       "warnings": [
         "PDM decimated by 7 for speed"
       ],
       "offset_resolution": 21618.61664696609,
+      "supporting": false,
       "rank": 6
     },
     {
@@ -279,9 +291,10 @@
       "delta_bic": null,
       "log_bayes_factor": null,
       "evidence": 0.0,
-      "wall_time_s": 8.9814,
+      "wall_time_s": 9.8558,
       "warnings": [],
       "offset_resolution": 2409.704377601455,
+      "supporting": true,
       "rank": 7
     },
     {
@@ -299,9 +312,10 @@
       "delta_bic": -29.628097672131844,
       "log_bayes_factor": null,
       "evidence": 0.0,
-      "wall_time_s": 10.8923,
+      "wall_time_s": 11.5959,
       "warnings": [],
       "offset_resolution": 6206.372292924657,
+      "supporting": false,
       "rank": 8
     },
     {
@@ -319,11 +333,12 @@
       "delta_bic": null,
       "log_bayes_factor": null,
       "evidence": 0.0,
-      "wall_time_s": 17.0465,
+      "wall_time_s": 16.9024,
       "warnings": [
         "EEMD used a 4000-point segment of 200000"
       ],
       "offset_resolution": 16879.878173710065,
+      "supporting": false,
       "rank": 9
     },
     {
@@ -341,9 +356,10 @@
       "delta_bic": null,
       "log_bayes_factor": null,
       "evidence": 0.0,
-      "wall_time_s": 57.7451,
+      "wall_time_s": 55.27,
       "warnings": [],
       "offset_resolution": 19280.577279268393,
+      "supporting": false,
       "rank": 10
     },
     {
@@ -361,9 +377,10 @@
       "delta_bic": -12.702787425943825,
       "log_bayes_factor": null,
       "evidence": 0.0,
-      "wall_time_s": 4.2233,
+      "wall_time_s": 4.434,
       "warnings": [],
       "offset_resolution": 52672.713078635104,
+      "supporting": false,
       "rank": 11
     },
     {
@@ -381,9 +398,10 @@
       "delta_bic": -13.092843841062859,
       "log_bayes_factor": null,
       "evidence": 0.0,
-      "wall_time_s": 4.6831,
+      "wall_time_s": 4.2221,
       "warnings": [],
       "offset_resolution": 52672.762146576766,
+      "supporting": false,
       "rank": 12
     },
     {
@@ -401,9 +419,10 @@
       "delta_bic": -20.56885547078491,
       "log_bayes_factor": null,
       "evidence": 0.0,
-      "wall_time_s": 8.5252,
+      "wall_time_s": 9.0217,
       "warnings": [],
       "offset_resolution": 53193.767603446264,
+      "supporting": false,
       "rank": 13
     },
     {
@@ -421,13 +440,14 @@
       "delta_bic": null,
       "log_bayes_factor": -0.3463391757567251,
       "evidence": -0.3463391757567251,
-      "wall_time_s": 50.4954,
+      "wall_time_s": 45.7874,
       "warnings": [
         "PDS prefit: detected=False, f0=4.08712 Hz, dBIC=-3.8; adaptive_prior=False",
         "null evidence: logZ=947.69 +/- 0.30 (2150 iterations)",
         "qpo evidence: logZ=947.34 +/- 0.31 (2501 iterations, maxiter reached)"
       ],
       "offset_resolution": 6452.213089233011,
+      "supporting": false,
       "rank": 14
     }
   ]

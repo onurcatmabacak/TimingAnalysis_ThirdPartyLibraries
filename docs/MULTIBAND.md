@@ -28,6 +28,24 @@ The lag sign follows the CSD convention: positive means source 2 lags source 1.
 | frequency | **0.5029 Hz** |
 | lag | **−4.3°** (−0.024 s) |
 
+## Real simultaneous data
+
+The XMM-Newton PN light curve of RE J1034+396 has energy-resolved
+`RATE1..RATE5` columns from the same observation.  Running the tool on the soft
+(0.2–0.5 keV) and hard (2–4.5 keV) bands gives:
+
+| quantity | value |
+|---|---:|
+| peak coherence | 0.0148 |
+| 99.9% threshold | 0.0192 |
+| p-value at peak | 0.0049 |
+| detected | **no** |
+
+The reason is physical/instrumental: this 2010 PN light curve has ~6 count s⁻¹
+and no strong QPO; the soft/hard bands are Poisson-dominated.  The tool
+correctly refuses to claim coherence.  This is a real same-observation test; a
+multi-instrument (X-ray + optical) simultaneous dataset is still open.
+
 ## Run
 
 ```bash

@@ -5,16 +5,22 @@
   },
   "config": {
     "_out": "outputs/stingray_pds/REJ1034_X-ray",
+    "adaptive_prior": false,
+    "bound": "single",
+    "dlogz": 2.0,
     "f_max_hz": 0.01,
     "f_min_hz": 0.0001,
     "figure": true,
+    "maxiter": 1500,
     "n_candidates": 5,
     "n_starts": 4,
+    "nlive": 150,
     "null_model": "auto",
+    "sample": "unif",
     "segment_length_s": 6000.0
   },
   "environment": {
-    "host": "9ec108cbf722",
+    "host": "c49bc40d46fa",
     "numpy": "1.26.4",
     "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
     "python": "3.12.16"
@@ -80,11 +86,11 @@
     }
   },
   "performance": {
-    "cpu_time_s": 5.1185,
+    "cpu_time_s": 6.0076,
     "intra_object_parallel": true,
-    "max_rss_mb": 194.4,
+    "max_rss_mb": 194.0,
     "threads": 4,
-    "wall_time_s": 2.9729
+    "wall_time_s": 3.0423
   },
   "qpo": {
     "best": {

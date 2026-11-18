@@ -13,7 +13,7 @@
     "null_model": "auto"
   },
   "environment": {
-    "host": "8e5780a51b9e",
+    "host": "8450f7554542",
     "numpy": "1.26.4",
     "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
     "python": "3.12.16"
@@ -83,11 +83,11 @@
     }
   },
   "performance": {
-    "cpu_time_s": 8.923,
+    "cpu_time_s": 8.7329,
     "intra_object_parallel": true,
-    "max_rss_mb": 165.5,
+    "max_rss_mb": 165.1,
     "threads": 4,
-    "wall_time_s": 4.2491
+    "wall_time_s": 4.3284
   },
   "qpo": {
     "best": {

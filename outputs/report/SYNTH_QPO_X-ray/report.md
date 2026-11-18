@@ -7,6 +7,7 @@
 - **tools**: 14, **detected**: 9 (64%)
 - **consensus**: YES — weighted mean 1.53777 Hz, spread 0.102 Hz, from 5 independent families (bayes, fourier, gp, periodogram, wavelet)
 - **best fit**: 1.50625 Hz from **bayes_lorentz** (highest evidence in the cluster)
+- **supporting (not counted)**: vmd4qpo
 - **injected truth**: 1.5 Hz, rms=0.15, Q=8
 
 ## Tool comparison
@@ -39,7 +40,7 @@
 | 5 | bayes_lorentz | yes | 1.50625 | 1.3e+02 | 0.0844 | 3e+01 |
 | 6 | stingray_dynamical | yes | 1.51002 | 2e+02 | — | 4 |
 | 7 | wwz_libwwz | yes | 1.48245 | 3.5e+02 | — | 8e+01 |
-| 8 | astropy_lsp | yes | 1.45823 | 8.4e+02 | 0.14 | 6e+01 |
+| 8 | astropy_lsp | yes | 1.45823 | 8.4e+02 | 0.143 | 6e+01 |
 | 9 | pyastronomy_glsp | yes | 1.56017 | 1.2e+03 | — | 2e+01 |
 | 10 | vmd4qpo | no | 1.49837 | 33 | 0.0114 | 1e+01 |
 | 11 | wavelet_morlet | no | 1.63266 | 2.7e+03 | — | 6e+01 |
@@ -51,9 +52,14 @@
 
 | tool | f [Hz] | rms90 | FWHM [Hz] | detected |
 |---|---|---|---|---|
-| pds_lorentz | 1.5 | 0.1289 | 0.13 | yes |
-| stingray_pds | 1.5 | 0.1289 | 0.13 | yes |
+| astropy_lsp | 1.5 | 0.002766 | — | yes |
+| bayes_lorentz | 1.5063 | 0.06562 | — | yes |
+| gp_celerite | 1.4947 | 0.1876 | — | yes |
 | hendrics_pds | 1.5 | 0.1287 | 0.13 | yes |
+| pds_lorentz | 1.5 | 0.1289 | 0.13 | yes |
+| pyastronomy_glsp | 1.5 | 0.002766 | — | yes |
+| stingray_pds | 1.5 | 0.1289 | 0.13 | yes |
+| wwz_libwwz | 1.4824 | 0.1487 | — | yes |
 
 ## Caveats
 

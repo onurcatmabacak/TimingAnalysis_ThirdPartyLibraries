@@ -1,0 +1,9 @@
+{
+  "frequency_hz": null,
+  "dt_s": null,
+  "bands_kev": [[0.5, 1.0], [1.0, 2.0], [2.0, 4.0], [4.0, 10.0]],
+  "reference_band": 0,
+  "nperseg": 1024,
+  "n_phase_bins": 8,
+  "figure": true
+}

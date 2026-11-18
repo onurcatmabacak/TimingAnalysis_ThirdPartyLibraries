@@ -1,7 +1,7 @@
 # Results
 
 This is a results-first repository.  All analysis products were produced in
-Docker containers: `qpo/base` plus 17 tool images, runtime `--network none`,
+Docker containers: `qpo/base` plus 18 tool images, runtime `--network none`,
 host UID/GID, and no analysis package in the host venv.
 
 ## 1. Synthetic benchmarks
@@ -43,7 +43,8 @@ Generate with `pipeline/simulate.py` and `pipeline/simulate_events.py`.
   HENfspec) recovers 1.500019 Hz on `SYNTH_EVENT_X-ray`.  HENDRICS is a real third-party container, not a reimplementation.
 - `vmd4qpo` (Qin et al. 2026) extracts a mode at **1.49837 Hz** with rms
   **0.139**; its 2.1σ Monte Carlo variance is below the detection threshold, so
-  it is reported as a decomposition, not an independent detection.
+  it is reported as a decomposition and listed as **supporting**, not as an
+  independent detection.
 - The Bayesian frequency is 0.008 Hz above the PDS value (~0.06 FWHM); the rms
   posterior median is 0.066 (injected 0.15).  Frequency robust, amplitude
   caveated.
@@ -89,6 +90,21 @@ The lag sign follows the Fourier convention; the magnitude is recovered.  The
 phase curves and hardness curve are in
 `outputs/phase_resolved/SYNTH_PHASE_X-ray/phase_resolved.png`.
 
+## 4b. Spectral timing
+
+`SYNTH_PHASE_X-ray` in four bands (reference 0.5–1 keV):
+
+| band [keV] | rms | coherence | lag [deg] |
+|---|---:|---:|---:|
+| 0.5–1 | 0.277 | 1.000 | 0.0 |
+| 1–2 | 0.287 | 0.990 | −0.8 |
+| 2–4 | 0.103 | 0.843 | −26.8 |
+| 4–10 | 0.107 | 0.930 | −32.8 |
+
+The rms drop and increasing lag reproduce the injected energy dependence.
+Phase-resolved PHA spectra are written for each of 8 phase bins; an
+RMF/ARF-aware XSPEC fit is the remaining step.
+
 ## 5. Cross-band coherence and lag
 
 `SYNTH_MB_X-ray` + `SYNTH_MB_optical` share a 0.5 Hz QPO but have independent
@@ -102,12 +118,18 @@ photon noise.  The multiband container, using Welch coherence/CSD on a common
 | lag | **−4.3°** (−0.024 s) |
 | expected | coherence ≫ 0, lag ≈ 0 |
 
+A **real same-observation** test used the XMM-Newton PN `RATE1`/`RATE4` columns
+of RE J1034+396 (soft 0.2–0.5 keV, hard 2–4.5 keV): peak coherence 0.0148,
+99.9% threshold 0.0192, no significant coherence.  The reason is low count rate
+and no QPO in this 2010 observation.  A multi-instrument simultaneous dataset
+is still open.
+
 ## 6. Real public data (automated download and containers)
 
 | source | data | tools | result |
 |---|---|---|---|
 | **OJ 287** | TESS sector 44, 15 279 bins, 2.08 Ms | LSP, WWZ, GP, PDM | 1/4 detected; WWZ 24.1 d at 9.4σ; LSP 3.8 d peak is **window-contaminated** (flagged); no consensus |
-| **S5 0716+714** | TESS sector 20, 17 626 bins, 2.27 Ms | LSP, WWZ, GP, PDM | 1/4 detected; WWZ 26.3 d at 4.2σ; no consensus |
+| **S5 0716+714** | TESS sector 20, 17 626 bins, 2.27 Ms | LSP, WWZ, GP, PDM | 1/4 detected; WWZ 26.3 d at 4.2σ; LSP window-contaminated; no consensus |
 | **RE J1034+396** | XMM-Newton EPIC-pn PPS, 734 044 bins, 13 GTIs | PDS, Stingray PDS | no detection at 2.7×10⁻⁴ Hz; gapped PDS inside GTIs; 90% rms limit 6.3% at the expected frequency |
 
 The TESS LSP case is the clearest band lesson: the 3.8 d peak is a harmonic of
@@ -128,6 +150,12 @@ also treated as candidate systematics, not a consensus.
 | `SYNTH_NOQPO_X-ray` | hendrics_pds | 1.5 | 0.01219 |
 | `REJ1034_X-ray` | pds_lorentz | 2.7×10⁻⁴ | 0.0627 |
 | `REJ1034_X-ray` | stingray_pds | 2.7×10⁻⁴ | 0.0636 |
+| `SYNTH_QPO_X-ray` | astropy_lsp (coherent sinusoid) | 1.5 | 0.0028 |
+| `SYNTH_NOQPO_X-ray` | astropy_lsp (coherent sinusoid) | 1.5 | 0.0015 |
+| `SYNTH_QPO_X-ray` | wwz_libwwz (candidate) | 1.482 | 0.1487 |
+| `SYNTH_QPO_X-ray` | gp_celerite (candidate) | 1.495 | 0.1876 |
+| `SYNTH_QPO_X-ray` | bayes_lorentz (posterior 90%) | 1.506 | 0.0656 |
+| `SYNTH_NOQPO_X-ray` | bayes_lorentz (posterior 90%) | 2.990 | 0.0017 |
 
 ## 8. Energy calibration and ingestion
 
@@ -145,7 +173,9 @@ also treated as candidate systematics, not a consensus.
   sampling, rms, Q and red noise.
 - The real TESS/XMM peaks are candidate systematics, not QPO claims.
 - The Bayesian rms is biased low (0.066 vs 0.15).
-- The upper limit is analytic (line-template integrated excess), not a full
+- The PDS upper limit is analytic (line-template integrated excess); the LSP
+  limit is a coherent-sinusoid limit, not a broad-line integrated rms; the WWZ
+  and GP limits are evaluated at their candidate frequency.  None is a full
   injection-recovery limit.
 - Images are local (`qpo/*:latest`); IDs are in `docs/image_digests.json`.
 

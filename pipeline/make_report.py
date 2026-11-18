@@ -83,7 +83,8 @@ def build(source_key: str) -> dict:
            f"{best['independent_method_families']} independent families "
            f"({', '.join(best['families']) or '—'})",
            f"- **best fit**: {_fmt(best['frequency_hz'], 6)} Hz from **{best.get('reference_tool')}** "
-           f"(highest evidence in the cluster)"]
+           f"(highest evidence in the cluster)",
+           f"- **supporting (not counted)**: {', '.join(summary.get('supporting_tools') or []) or '—'}"]
     if src.get("truth"):
         t = src["truth"]
         md.append(f"- **injected truth**: {_fmt(t.get('qpo_freq_hz'), 6)} Hz, "
@@ -149,7 +150,8 @@ regular={src.get('regular_sampling')}, resolution 1/T={_fmt(src.get('frequency_r
 weighted mean {_fmt(summary.get('consensus_frequency_hz'), 6)} Hz,
 spread {_fmt(summary.get('consensus_spread_hz'), 3)} Hz
 ({best['independent_method_families']} families: {html.escape(', '.join(best['families']) or '—')})<br>
-<b>Best fit:</b> {_fmt(best['frequency_hz'], 6)} Hz from {html.escape(str(best.get('reference_tool')))}
+<b>Best fit:</b> {_fmt(best['frequency_hz'], 6)} Hz from {html.escape(str(best.get('reference_tool')))}<br>
+<b>Supporting (not counted):</b> {html.escape(', '.join(summary.get('supporting_tools') or []) or '—')}
 </div>
 <h2>Tool comparison</h2>
 {_table(rows, headers)}

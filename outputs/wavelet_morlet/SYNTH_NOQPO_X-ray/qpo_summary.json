@@ -16,7 +16,7 @@
     "wavelet": "cmor1.5-1.0"
   },
   "environment": {
-    "host": "ff2496670952",
+    "host": "d77fa3534497",
     "numpy": "1.26.4",
     "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.36",
     "python": "3.12.16"
@@ -45,11 +45,11 @@
     }
   },
   "performance": {
-    "cpu_time_s": 57.822,
+    "cpu_time_s": 55.2966,
     "intra_object_parallel": false,
-    "max_rss_mb": 1683.8,
+    "max_rss_mb": 1683.3,
     "threads": 2,
-    "wall_time_s": 57.7451
+    "wall_time_s": 55.27
   },
   "qpo": {
     "best": {

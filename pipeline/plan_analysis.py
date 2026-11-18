@@ -102,8 +102,6 @@ def plan(source_key: str, *, goal: str = "auto", include_expensive: bool = False
         need = "regular" if regular_like else "uneven"
         if need not in tool.sampling and "both" not in tool.sampling:
             reasons.append(f"requires {tool.sampling}, data are {need}")
-        if gapped and tool.name == "bayes_lorentz":
-            reasons.append("gapped PDS evidence is not implemented")
         if tool.family in ("fourier", "bayes") and not regular_like:
             reasons.append("Fourier/Bayes PDS tool without regular sampling")
         if tool.family in ("fourier", "bayes") and n < 256:

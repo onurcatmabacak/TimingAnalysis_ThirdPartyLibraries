@@ -7,6 +7,7 @@
 - **tools**: 1, **detected**: 1 (100%)
 - **consensus**: NO — weighted mean 1.50002 Hz, spread 0 Hz, from 1 independent families (fourier)
 - **best fit**: 1.50002 Hz from **hendrics_pds** (highest evidence in the cluster)
+- **supporting (not counted)**: —
 - **injected truth**: 1.5 Hz, rms=0.2, Q=10
 
 ## Tool comparison

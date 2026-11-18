@@ -6,7 +6,7 @@
     "truth_hz": 1.5,
     "truth_rms": NaN,
     "frequency_resolution_hz": 0.0005000250012500625,
-    "n_tools": 1,
+    "n_tools": 2,
     "n_matched": 1,
     "n_false_positives": null,
     "false_positive_rate": null,
@@ -30,8 +30,27 @@
       "log_bayes_factor": null,
       "rms_fraction": 0.2893205053471249,
       "abs_rms_error": null,
-      "wall_time_s": 2.1419,
+      "wall_time_s": 2.1466,
       "rank": 1
+    },
+    {
+      "source": "SYNTH_PHASE_X-ray",
+      "control": false,
+      "tool": "spectral_timing",
+      "family": "spectral_timing",
+      "truth_hz": 1.5,
+      "frequency_hz": null,
+      "abs_df_hz": null,
+      "abs_df_resolution": null,
+      "matched": false,
+      "detected": false,
+      "significance_sigma": null,
+      "delta_bic": null,
+      "log_bayes_factor": null,
+      "rms_fraction": null,
+      "abs_rms_error": null,
+      "wall_time_s": 2.33,
+      "rank": 2
     }
   ]
 }

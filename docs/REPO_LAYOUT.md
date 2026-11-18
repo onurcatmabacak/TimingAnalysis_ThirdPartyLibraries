@@ -41,6 +41,7 @@ TimingAnalysis_ThirdPartyLibraries/
 │   ├── score_fits.py                # injection/recovery
 │   ├── upper_limits.py              # 90% rms limits for non-detections
 │   ├── run_multiband.py             # cross-band coherence container
+│   ├── analyze.py                   # one-command user entry point
 │   ├── autonomous.py                # fetch→prepare→plan→run→report
 │   ├── smoke_test.py                # Docker CI smoke test
 │   ├── make_report.py               # HTML/Markdown report
@@ -59,6 +60,7 @@ TimingAnalysis_ThirdPartyLibraries/
 │   ├── <tool>/Dockerfile            # one image per tool
 │   ├── phase_resolved/              # phase-resolved spectral timing
 │   ├── multiband_timing/            # cross-band coherence/lag
+│   ├── spectral_timing/             # rms/covariance/lag + phase PHA
 │   ├── vmd4qpo/                     # upstream VMD, pinned clone
 │   └── <tool>/README.md             # build/run/caveat notes
 ├── pipeline/runners/

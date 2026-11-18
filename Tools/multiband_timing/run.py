@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-from scipy import signal
+from scipy import signal, stats
 
 from Tools import common
 
@@ -42,6 +42,11 @@ def run(lc1, lc2, cfg):
         sub = np.where(band)[0]
         idx = int(sub[np.argmax(coh[sub])])
     lag_s = float(np.angle(pxy[idx]) / (2 * np.pi * f[idx])) if f[idx] > 0 else float("nan")
+    n_segments = max(2, int(grid.size // nperseg))
+    # Under the null, coherence ~ Beta(1, n_seg-1).
+    p_value = float(stats.beta.sf(float(coh[idx]), 1, n_segments - 1))
+    coh_threshold = float(1.0 - 0.001 ** (1.0 / (n_segments - 1)))
+    detected = bool(coh[idx] >= coh_threshold)
     payload = {
         "source_1": cfg.get("source_1"), "source_2": cfg.get("source_2"),
         "frequency_hz": float(f[idx]),
@@ -49,7 +54,9 @@ def run(lc1, lc2, cfg):
         "lag_s": lag_s,
         "lag_deg": float(np.degrees(np.angle(pxy[idx]))),
         "n_points": int(grid.size), "dt_s": float(dt),
-        "nperseg": nperseg,
+        "nperseg": nperseg, "n_segments": n_segments,
+        "coherence_threshold_99.9": coh_threshold,
+        "coherence_p_value": p_value, "detected": detected,
         "band_hz": [fmin, fmax],
         "note": "lag is positive when source_2 lags source_1 under the CSD convention",
     }

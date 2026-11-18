@@ -57,10 +57,26 @@ MPfspec -f 256 -o out/ --nproc 4
 ```
 
 MaLTPyNT's cross-PDS is the reason to use it on NuSTAR: it corrects for dead
-time.  `--nproc` parallelises **multiple files**, not one observation; do not
+time.  The public event data can be selected/downloaded with:
+
+```bash
+python pipeline/fetch_data.py --provider heasarc --source NUSTAR-x \
+  --target "MAXI J1820+070" --table numaster --max-mb 800
+bash pipeline/runners/fetch_caldb.sh /data/caldb
+export QPO_CALDB=/data/caldb
+```
+
+The remaining work is a tested NuSTAR `MPreadevents`/`MPfspec` adapter, not
+data discovery.  `--nproc` parallelises **multiple files**, not one observation; do not
 claim intra-object speed-up.
 
 ## XSPEC / HEASoft
+
+A **PHA** is a FITS spectrum (Pulse Height Analyser): `CHANNEL`,
+`COUNTS`/`RATE`, `STAT_ERR`, `EXPOSURE`, plus an RMF/ARF response.  It is not a
+login or an API token.  The available PyXspec build has no `Powerspectrum`
+class, and a light curve cannot be turned into a physically meaningful PHA
+without an instrument response, so XSPEC stays external.
 
 XSPEC is part of HEASoft (6.36 at the time of writing):
 
@@ -70,7 +86,7 @@ XSPEC is part of HEASoft (6.36 at the time of writing):
 4. Fit the PDS:
 
 ```text
-XSPEC> data lc.fits
+XSPEC> data spectrum.pha
 XSPEC> powspec 1.0
 XSPEC> model powerlaw + lorentz
 ```
@@ -79,47 +95,13 @@ The adapter should write the PDS, the best-fit parameters and the Δχ² of the
 Lorentzian into the envelope.  XSPEC is not a general periodogram; it is the
 reference for X-ray PDS fitting.
 
-## GHATS
+## Removed codes
 
-GHATS is distributed by ESA after registration:
-<https://www.cosmos.esa.int/web/ghats>.  It is not on PyPI and cannot be
-redistributed here.  Use it as a cross-check of the Stingray PDS; record the
-version in `run.json`.
-
-## QhX (Quasar harmonics eXplorer)
-
-```bash
-git clone https://github.com/lionandjelka/QhX1.git
-cd QhX1
-pip install -r requirements.txt
-```
-
-QhX targets long, uneven AGN light curves with a wavelet cross-correlation
-matrix.  Pin the commit; the repository is research code.
-
-## QPOEstimation
-
-```bash
-git clone https://github.com/MoritzThomasHuebner/QPOEstimation.git
-cd QPOEstimation
-pip install -e .
-```
-
-The repository has **no licence file** in the snapshot checked here.  Do not
-redistribute it; run it locally and cite Huebner et al. (2022).  The evidence
-is a GP/nested-sampling Bayes factor, so compare it with `gp_celerite` and
-`bayes_lorentz` on the same light curve.
-
-## BayesPSD
-
-```bash
-git clone https://github.com/dhuppenkothen/BayesPSD.git
-cd BayesPSD
-pip install -e .
-```
-
-BSD-2-Clause.  It fits parametric PSD models with MCMC; validate it against
-`bayes_lorentz` on the same PDS before trusting a Bayes factor.
+GHATS, QhX, QPOEstimation, BayesPSD and QPOML were removed from the runnable
+matrix: ESA registration/non-redistributable source, heavy dashboard
+dependencies with no stable single-LC API, no upstream licence, a Python-2-era
+API, and no licence/model weights respectively.  They are not downloaded or
+built.  See `docs/UNRESOLVED_ITEMS.md`.
 
 ## vmd4qpo
 
@@ -135,12 +117,6 @@ python pipeline/run_tools.py --source SYNTH_QPO_X-ray --tools vmd4qpo --force
 The adapter uses a PDS prefit to choose the target frequency, extracts the
 corresponding IMF, and reports a Monte Carlo IMF-variance significance.  The
 local `Tools/vmd_qpo` remains an independent BSD implementation for comparison.
-
-## QPOML
-
-<https://github.com/thissop/QPOML> — research code, no licence file and no
-published weights in the snapshot.  Do not use it as the only evidence; a
-classifier probability is not a physical error bar.
 
 ## EzTao
 
