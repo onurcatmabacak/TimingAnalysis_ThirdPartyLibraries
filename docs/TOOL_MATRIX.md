@@ -49,7 +49,8 @@ Status legend:
 
 The install recipes are in [`HEAVY_TOOLS.md`](HEAVY_TOOLS.md).  MaLTPyNT and
 XSPEC are the only registered `external` codes, so the planner never pretends
-they ran.  GHATS, QhX, QPOEstimation, BayesPSD and QPOML were removed; EzTao,
+they ran.  GHATS, QhX and BayesPSD were removed; QPOEstimation and QPOML are now
+containerised (section 3), while EzTao,
 REDFIT and pyLag are literature-only entries and are not in the registry.  Every
 tool in section 1 is built by `pipeline/runners/build_images.sh` and executed by
 `docker run --network none`; the host venv has no analysis dependencies.  The
