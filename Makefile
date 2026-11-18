@@ -1,4 +1,4 @@
-.PHONY: help venv images digests plan prepare smoke smoke-test tools compare score limits phase multiband report test test-cov lint check-docs validate audit catalog demo control clean
+.PHONY: help venv images digests plan prepare smoke smoke-test tools compare score limits fixed-limits phase multiband report test test-cov lint check-docs validate audit catalog demo control clean
 
 help:
 	@echo "make venv       - create .venv with host orchestration deps"
@@ -11,6 +11,7 @@ help:
 	@echo "make compare    - cross-tool comparison and consensus"
 	@echo "make score      - injection-recovery score (synthetic only)"
 	@echo "make limits     - 90% upper limits for non-detections"
+	@echo "make fixed-limits - fixed-frequency WWZ/GP upper limits"
 	@echo "make phase      - phase-resolved event analysis"
 	@echo "make multiband  - cross-band coherence/lag
 	@echo "make report     - HTML/Markdown report"
@@ -80,6 +81,9 @@ score:
 
 limits:
 	$(PYTHON) pipeline/upper_limits.py --source $(DEMO) --frequencies 1.5
+
+fixed-limits:
+	$(PYTHON) pipeline/run_fixed_limits.py --source $(DEMO) --frequency 1.5
 
 multiband: images
 	$(PYTHON) pipeline/simulate.py --key SYNTH_MB_X-ray --duration 2000 --dt 0.1 --qpo-freq 0.5 --qpo-rms 0.1 --qpo-q 20 --red-rms 0.0 --seed 5 --noise-seed 51 --class bh_lmxb --band X-ray

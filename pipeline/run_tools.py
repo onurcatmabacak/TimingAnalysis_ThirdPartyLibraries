@@ -63,7 +63,7 @@ def _command(tool, lc_path, product_path, out_dir, config, name):
 
 
 def run_one(source_key: str, tool: str, *, force=False, dry_run=False, timeout=3600,
-            quiet=False) -> dict:
+            quiet=False, config_override: str | None = None) -> dict:
     src = io_layout.load_source(source_key)
     prod_dir = io_layout.prepared_dir(source_key)
     lc_path = prod_dir / "lightcurve.fits"
@@ -74,7 +74,7 @@ def run_one(source_key: str, tool: str, *, force=False, dry_run=False, timeout=3
     out_dir = io_layout.ensure_output(source_key, tool, clean=force)
     entry = get(tool)
     analysis = (src.get("analysis") or {}).get(tool, {})
-    cfg_rel = analysis.get("config") or entry.config
+    cfg_rel = config_override or analysis.get("config") or entry.config
     cfg_path = io_layout.ROOT / cfg_rel if cfg_rel else None
     name = f"qpo-{tool}-{uuid.uuid4().hex[:8]}"
     record = {

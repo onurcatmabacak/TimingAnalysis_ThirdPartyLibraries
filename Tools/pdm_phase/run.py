@@ -31,11 +31,11 @@ def run(lc, meta, cfg, warnings):
     n_freq = int(cfg.get("n_frequencies", 2000))
     nbins = int(cfg.get("n_bins", 10))
     freqs = np.linspace(fmin, fmax, n_freq)
-    # Downsample only if the grid would be prohibitively slow.
-    stride = max(1, int(np.ceil(y.size / int(cfg.get("max_points", 60000)))))
-    ts, ys = t[::stride], y[::stride]
-    if stride > 1:
-        warnings.append(f"PDM decimated by {stride} for speed")
+    # A contiguous segment preserves the sampling and the Nyquist frequency;
+    # decimation would delete a high-frequency QPO.
+    ts, ys, _ = common.segment((t, y), int(cfg.get("max_points", 60000)))
+    if ts.size < y.size:
+        warnings.append(f"PDM used a {ts.size}-point segment of {y.size}")
     theta = np.array([_theta(ts, ys, 1.0 / f, nbins) for f in freqs])
     best = int(np.argmin(theta))
     f_best = float(freqs[best])
@@ -45,6 +45,31 @@ def run(lc, meta, cfg, warnings):
         if den != 0 and abs((y0 - y2) / (2 * den)) <= 1:
             f_best = float(freqs[best] + 0.5 * (y0 - y2) / den * (freqs[1] - freqs[0]))
     theta_best = float(np.min(theta))
+
+    # Segmented PDM: a narrow QPO loses phase coherence over a long baseline.
+    # If a segment length is supplied, fold short segments, take the median
+    # peak frequency, and compute the best theta in those segments.
+    seg_len = cfg.get("segment_length_s")
+    if seg_len:
+        seg_len = float(seg_len)
+        n_seg = int((ts[-1] - ts[0]) // seg_len)
+        seg_freqs = []
+        seg_thetas = []
+        max_segments = int(cfg.get("max_segments", 50))
+        step = max(1, n_seg // max_segments) if max_segments else 1
+        for k in range(0, max(1, n_seg), step):
+            a = ts[0] + k * seg_len
+            m = (ts >= a) & (ts < a + seg_len)
+            if m.sum() < 50:
+                continue
+            th = np.array([_theta(ts[m], ys[m], 1.0 / f, nbins) for f in freqs])
+            j = int(np.argmin(th))
+            seg_freqs.append(float(freqs[j]))
+            seg_thetas.append(float(th[j]))
+        if seg_freqs:
+            f_best = float(np.median(seg_freqs))
+            theta_best = float(np.min(seg_thetas))
+            warnings.append(f"segmented PDM: {len(seg_freqs)} segments of {seg_len:.3g} s")
 
     n_boot = int(cfg.get("n_bootstrap", 100))
     rng = np.random.default_rng(int(cfg.get("seed", 42)))

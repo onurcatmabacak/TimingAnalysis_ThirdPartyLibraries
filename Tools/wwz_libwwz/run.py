@@ -28,8 +28,9 @@ def run(lc, meta, cfg, warnings):
     tau, freq, power, amp = res[0], res[1], res[2], res[3]   # each (n_tau, n_freq)
     freq_vec = freq[0, :] if freq.ndim == 2 else freq
     global_power = np.nanmax(power, axis=0)     # max over time -> n_freq
-    best = int(np.argmax(global_power))
-    f_best = float(freq_vec[best])
+    target = float(cfg.get("frequency_hz") or 0)
+    best = int(np.argmin(np.abs(freq_vec - target))) if target else int(np.argmax(global_power))
+    f_best = float(target) if target else float(freq_vec[best])
     p_best = float(global_power[best])
 
     # Foster's WWZ statistic is chi-square distributed under the null; this is
@@ -92,6 +93,7 @@ def run(lc, meta, cfg, warnings):
                    "implementation": "libwwz", "decay_constant": decay,
                    "frequency_grid": {"f_min_hz": fmin, "f_max_hz": fmax, "n": int(freq_vec.size)},
                    "time_divisions": taus,
+                   "frequency_fixed_hz": target or None,
                    "significance": "chi-square tail (3 dof)" + (" + coarse Monte Carlo" if n_boot else "")},
         "qpo": {
             "detected": detected, "n_candidates": 1,

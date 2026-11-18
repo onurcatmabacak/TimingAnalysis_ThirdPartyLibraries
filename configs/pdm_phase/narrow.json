@@ -1,0 +1,1 @@
+{"n_frequencies": 2000, "n_bins": 10, "n_bootstrap": 50, "max_points": 60000, "seed": 42, "segment_length_s": 13.3333, "figure": true}

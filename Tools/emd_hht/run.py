@@ -61,9 +61,21 @@ def run(lc, meta, cfg, warnings):
     if not rows:
         raise ValueError("EEMD produced no usable modes")
     # Rank by power inside the searched band, not raw variance: a low-frequency
-    # trend dominates the variance and is not the QPO.
-    best = max(rows, key=lambda r: (r["band_power"] * np.sqrt(max(r["variance"], 0.0))
-                                    if np.isfinite(r["freq_hz"]) else -1))
+    # trend dominates the variance and is not the QPO.  If the manifest names an
+    # expected frequency, prefer a mode near it (narrow-QPO follow-up).
+    target = float(cfg.get("frequency_hz") or meta.get("expected_qpo_hz") or 0)
+    if target:
+        near = [r for r in rows if np.isfinite(r["freq_hz"]) and
+                abs(r["freq_hz"] - target) <= max(0.15 * target, 2.0 / max(dt, 1e-6))]
+        if near:
+            best = max(near, key=lambda r: r["band_power"] * np.sqrt(max(r["variance"], 0.0)))
+            warnings.append(f"expected-frequency mode selected near {target:.4g} Hz")
+        else:
+            best = max(rows, key=lambda r: (r["band_power"] * np.sqrt(max(r["variance"], 0.0))
+                                            if np.isfinite(r["freq_hz"]) else -1))
+    else:
+        best = max(rows, key=lambda r: (r["band_power"] * np.sqrt(max(r["variance"], 0.0))
+                                        if np.isfinite(r["freq_hz"]) else -1))
 
     # Monte Carlo null: phase-randomised surrogates, same EEMD settings.
     n_boot = int(cfg.get("n_bootstrap", 10))

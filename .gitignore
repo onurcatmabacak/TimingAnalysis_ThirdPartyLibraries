@@ -41,3 +41,5 @@ outputs/*/*/vmd4qpo_mode.csv
 
 outputs/*
 !outputs/README.md
+
+configs/*/_fixed_auto.json

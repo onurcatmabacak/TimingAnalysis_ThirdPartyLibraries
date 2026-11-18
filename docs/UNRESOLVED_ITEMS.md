@@ -20,7 +20,7 @@ limitation, not a container bug).
 | U9 | `emd_hht`, `vmd_qpo`, `pdm_phase` fail on the broad QPO | three non-detections | **caveated** |
 | U10 | `gp_celerite` peaks 0.005 Hz off | GP numbers caveated | **caveated** |
 | U11 | `bayes_lorentz` rms posterior 0.066 vs injected 0.15 | amplitude not validated | **caveated** |
-| U12 | No upper limits | sparse-source results incomplete | **fixed for PDS/LSP/WWZ/GP; fixed-frequency WWZ/GP open** |
+| U12 | No upper limits | sparse-source results incomplete | **fixed for PDS/LSP/WWZ/GP, including fixed-frequency WWZ/GP** |
 | U13 | PI→energy skipped without `EBOUNDS` | wrong photon selection | **fixed** |
 | U14 | Archive downloads were recipes | no one-command real dataset | **fixed for TESS/XMM; HEASARC generic open** |
 | U15 | No CI builds/smoke tests | Docker regressions | **fixed** (`.github/workflows/ci.yml`) |
@@ -109,8 +109,8 @@ Fixed for:
 - GP: Gaussian covariance of the QPO-kernel amplitude;
 - Bayes: posterior 90% quantile.
 
-Open: fixed-frequency WWZ/GP limits require re-running those fits with a frozen
-frequency; the current tool limits are at their candidate frequency.
+Fixed-frequency WWZ/GP: `pipeline/run_fixed_limits.py` freezes the target
+frequency and writes the 90% limit (noise control: WWZ 0.077, GP 0.089 at 1.5 Hz).
 
 ## U13 — energy calibration
 
@@ -167,7 +167,9 @@ same checks locally.  Images are not pushed.
 Synthetic shared 0.5 Hz QPO: coherence **0.867**, lag **−4.3°**.  A real
 same-observation test used the XMM PN soft/hard bands of RE J1034+396:
 coherence **0.0148**, threshold 0.0192, no significant coherence (low count
-rate, no QPO).  A multi-instrument simultaneous dataset remains open.
+rate, no QPO).  A real XMM-Newton EPIC-pn + Optical Monitor simultaneous pair was tested
+(coherence 0.932, threshold 0.999 with only two segments; not significant).
+A longer multi-instrument campaign remains open.
 
 ## U24, U27 — images
 

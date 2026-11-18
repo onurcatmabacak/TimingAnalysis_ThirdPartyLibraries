@@ -83,9 +83,15 @@ def run(lc, meta, cfg, warnings):
     if not in_band.any():
         warnings.append("no VMD mode falls inside the requested frequency band")
     # A QPO is a narrow-band mode; rank by concentration times amplitude, not
-    # by raw energy, which a low-frequency trend otherwise wins.
+    # by raw energy, which a low-frequency trend otherwise wins.  Prefer a mode
+    # near an expected frequency when one is supplied (narrow-QPO follow-up).
     score = energy * concentration
-    k_best = int(np.argmax(np.where(in_band, score, -np.inf))) if in_band.any() else int(np.argmax(score))
+    target = float(cfg.get("frequency_hz") or meta.get("expected_qpo_hz") or 0)
+    if target and in_band.any():
+        cand = np.where(in_band & (np.abs(omega - target) <= 0.15 * target))[0]
+        k_best = int(cand[np.argmax(score[cand])]) if cand.size else int(np.argmax(np.where(in_band, score, -np.inf)))
+    else:
+        k_best = int(np.argmax(np.where(in_band, score, -np.inf))) if in_band.any() else int(np.argmax(score))
     f0 = float(omega[k_best])
     energy_fraction = float(energy[k_best] / max(energy.sum(), 1e-30))
 

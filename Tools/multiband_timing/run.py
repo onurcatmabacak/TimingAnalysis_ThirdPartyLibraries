@@ -23,10 +23,10 @@ def _align(lc1, lc2):
 
 def run(lc1, lc2, cfg):
     grid, x, y, dt = _align(lc1, lc2)
-    if grid.size < 512:
-        raise ValueError("fewer than 512 aligned samples")
+    if grid.size < 256:
+        raise ValueError("fewer than 256 aligned samples")
     nperseg = int(min(cfg.get("nperseg", 2048), grid.size // 2))
-    nperseg = max(256, nperseg)
+    nperseg = max(128, nperseg)
     fs = 1.0 / dt
     f, coh = signal.coherence(x, y, fs=fs, nperseg=nperseg, detrend="constant")
     _, pxy = signal.csd(x, y, fs=fs, nperseg=nperseg, detrend="constant")

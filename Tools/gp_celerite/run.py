@@ -90,6 +90,35 @@ def _hessian(func, x, rel=1e-3):
     return H
 
 
+def _gp_loglike_fixed(params, t, y, e, dp, f):
+    from celerite2 import GaussianProcess, terms
+    log_a, log_c, log_j, log_aq, log_cq = params
+    kernel = (terms.RealTerm(a=np.exp(np.clip(log_a, -30, 20)), c=np.exp(np.clip(log_c, -30, 10)))
+              + terms.ComplexTerm(a=np.exp(np.clip(log_aq, -30, 20)), b=0.0,
+                                  c=np.exp(np.clip(log_cq, -30, 10)), d=2 * np.pi * f))
+    jit = np.exp(np.clip(log_j, -30, 10))
+    gp = GaussianProcess(kernel, mean=dp["mean"], tensors=False)
+    gp.compute(t, yerr=np.sqrt(e ** 2 + jit ** 2))
+    return float(gp.log_likelihood(y - dp["mean"]))
+
+
+def _fit_fixed(t, y, e, dp, f, seed):
+    rng = np.random.default_rng(seed)
+    var = float(np.var(y)) or 1.0
+    p0 = [np.log(var), np.log(1.0 / (0.2 * (t[-1] - t[0]))), np.log(0.05 * np.sqrt(var)),
+          np.log(0.1 * var + 1e-8), np.log(2 * np.pi * 0.2 / max(f, 1e-9))]
+    bounds = [(-30, 20), (-30, 10), (-30, 10), (-30, 20), (-30, 10)]
+    best = None
+    for i in range(3):
+        p = [v + (0 if i == 0 else rng.normal(0, 0.5)) for v in p0]
+        res = optimize.minimize(lambda q: -_gp_loglike_fixed(q, t, y, e, dp, f),
+                                np.array(p, float), method="L-BFGS-B", bounds=bounds,
+                                options={"maxiter": 600, "ftol": 1e-10})
+        if best is None or res.fun < best.fun:
+            best = res
+    return best
+
+
 def run(lc, meta, cfg, warnings):
     t, y, e = _prepare(lc, int(cfg.get("max_points", 20000)))
     if t.size < 30:
@@ -109,18 +138,26 @@ def run(lc, meta, cfg, warnings):
                               maximum_frequency=fmax)
         f_guess = float(ff[np.argmax(pp)])
 
+    fixed_f = cfg.get("frequency_hz")
     null = _fit(t, y, e, dp, False, f_guess, fmin, fmax, int(cfg.get("seed", 42)))
-    alt = _fit(t, y, e, dp, True, f_guess, fmin, fmax, int(cfg.get("seed", 43)))
-    n = t.size
-    k0, k1 = 3, 6
+    if fixed_f:
+        fixed_f = float(fixed_f)
+        alt = _fit_fixed(t, y, e, dp, fixed_f, int(cfg.get("seed", 43)))
+        n = t.size
+        k0, k1 = 3, 5
+    else:
+        alt = _fit(t, y, e, dp, True, f_guess, fmin, fmax, int(cfg.get("seed", 43)))
+        n = t.size
+        k0, k1 = 3, 6
     ln0, ln1 = -float(null.fun), -float(alt.fun)
     bic0 = k0 * np.log(n) - 2 * ln0
     bic1 = k1 * np.log(n) - 2 * ln1
     dBIC = float(bic0 - bic1)
     dlnL = float(ln1 - ln0)
-    p = 0.5 * stats.chi2.sf(max(2 * dlnL, 0.0), 3)
+    dof = 3 if not fixed_f else 2
+    p = 0.5 * stats.chi2.sf(max(2 * dlnL, 0.0), dof)
     sigma = float(stats.norm.isf(max(p, 1e-300) / 2.0)) if p < 1 else 0.0
-    f0 = float(alt.x[5]) if alt.success else f_guess
+    f0 = float(fixed_f) if fixed_f else (float(alt.x[5]) if alt.success else f_guess)
     aq = float(np.exp(np.clip(alt.x[3], -30, 20)))
     rms = float(np.sqrt(max(aq, 0.0)) / abs(dp["mean"])) if dp["mean"] else None
     rms_err = None
@@ -163,7 +200,7 @@ def run(lc, meta, cfg, warnings):
         "method": {"name": "celerite2 GP: DRW vs DRW+damped oscillator",
                    "null_kernel": "RealTerm(a, c) (DRW)",
                    "qpo_kernel": "ComplexTerm(a, 0, c, 2*pi*f)",
-                   "n_points_used": int(t.size),
+                   "n_points_used": int(t.size), "frequency_fixed_hz": fixed_f or None,
                    "frequency_grid": {"f_min_hz": fmin, "f_max_hz": fmax},
                    "significance": "likelihood ratio (3 dof) + Delta BIC"},
         "qpo": {"detected": detected, "n_candidates": 1,
