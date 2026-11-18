@@ -24,7 +24,7 @@ limitation, not a container bug), **blocked** (upstream or access).
 | U13 | PI→energy skipped without `EBOUNDS` | wrong photon selection | **fixed** |
 | U14 | Archive downloads were recipes | no one-command real dataset | **fixed for TESS/XMM; HEASARC generic open** |
 | U15 | No CI builds/smoke tests | Docker regressions | **fixed** (`.github/workflows/ci.yml`) |
-| U16 | No shared harness for external tools | adapters can drift | **open** (new adapters share the envelope; no generic subprocess harness) |
+| U16 | No shared harness for external tools | adapters can drift | **fixed** (`run_tool_docker.sh`; only MaLTPyNT has a documented event-staging path) |
 | U17 | Mixed host/container products | provenance ambiguous | **fixed** |
 | U18 | Consensus mean vs reference frequency | can quote the wrong one | **fixed** (both are reported) |
 | U19 | No phase-resolved/spectral timing | QPO physics stops at frequency | **fixed** (phase + spectral timing + RMF/ARF fit) |
@@ -120,13 +120,22 @@ headline number.
 
 ## U20 / U33 — multiband
 
-`multiband_timing` now uses overlapping Welch segments and a time-shift null.
-The real XMM-Newton EPIC-pn + Optical Monitor pair (obs 0865010101) gives
-coherence **0.932**, n_segments **3**, 99.9% threshold **0.968**, shift-null
-p **0.005**.  The zero-lag coherence is special compared with random shifts,
-but it is not significant at 99.9% with only 4.4 ks of simultaneous OM data,
-and interpolation can still create coherence.  A longer multi-instrument
-campaign remains open.
+`multiband_timing` now bin-averages (instead of interpolating) the 0.12 s PN
+curve onto the 10 s OM grid, uses non-overlapping segments, linear detrending
+and a time-shift null.  On the real XMM-Newton EPIC-pn + Optical Monitor pair
+(obs 0865010101, 4.39 ks overlap, 439 samples):
+
+* coherence **0.909** at 0.0486 Hz, 3 independent segments, 99.9% threshold
+  **0.968**, Beta p **0.0084**, shift-null p **0.005**;
+* the earlier 0.932 came partly from interpolation and a shared slow trend:
+  bin-averaging and linear detrending lower it to 0.91;
+* it is still **not** a 99.9% detection.
+
+To close U33 we need a longer simultaneous dataset with at least 5-6
+independent segments (roughly 7-10 ks of simultaneous OM coverage at 10 s, or
+a different instrument pair with comparable sampling).  With 3 segments the
+99.9% threshold for coherence is 0.968, so no amount of re-analysis of this
+4.4 ks pair can turn 0.91 into a 99.9% claim.
 
 ## U24 / U27 — images
 

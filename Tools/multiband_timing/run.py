@@ -11,13 +11,42 @@ from scipy import signal, stats
 from Tools import common
 
 
+def _bin_average(time, rate, grid, dt):
+    """Average samples inside each grid bin instead of interpolating.
+
+    Interpolating a 0.12 s PN light curve onto a 10 s OM grid manufactures
+    coherence: neighbouring interpolated points are not independent.  Bin
+    averaging preserves the real 10 s samples and leaves empty bins as NaN.
+    """
+    idx = np.floor((time - grid[0]) / dt).astype(int)
+    ok = (idx >= 0) & (idx < grid.size)
+    sums = np.bincount(idx[ok], weights=rate[ok], minlength=grid.size)
+    counts = np.bincount(idx[ok], minlength=grid.size)
+    out = np.full(grid.size, np.nan)
+    good = counts > 0
+    out[good] = sums[good] / counts[good]
+    return out
+
+
+def _resample(lc, grid, dt):
+    src_dt = float(np.median(np.diff(lc.time)))
+    if src_dt <= 1.5 * dt:
+        return _bin_average(lc.time, lc.rate, grid, dt)
+    # A coarser series can only be interpolated; flag it in the payload.
+    return np.interp(grid, lc.time, lc.rate)
+
+
 def _align(lc1, lc2):
     dt = max(float(np.median(np.diff(lc1.time))), float(np.median(np.diff(lc2.time))))
     t0 = max(float(lc1.time[0]), float(lc2.time[0]))
     t1 = min(float(lc1.time[-1]), float(lc2.time[-1]))
     grid = np.arange(t0, t1, dt)
-    x = np.interp(grid, lc1.time, lc1.rate)
-    y = np.interp(grid, lc2.time, lc2.rate)
+    x = _resample(lc1, grid, dt)
+    y = _resample(lc2, grid, dt)
+    good = np.isfinite(x) & np.isfinite(y)
+    grid, x, y = grid[good], x[good], y[good]
+    if x.size < 2:
+        raise ValueError("no overlapping finite samples")
     return grid, x - np.mean(x), y - np.mean(y), dt
 
 
@@ -25,14 +54,17 @@ def run(lc1, lc2, cfg):
     grid, x, y, dt = _align(lc1, lc2)
     if grid.size < 256:
         raise ValueError("fewer than 256 aligned samples")
-    nperseg = int(min(cfg.get("nperseg") or max(128, grid.size // 8), grid.size // 2))
-    nperseg = max(128, nperseg)
-    noverlap = nperseg // 2
+    # Non-overlapping segments keep the Beta null honest: overlapping segments
+    # are not independent, and counting them inflates n_segments.
+    nperseg = int(min(cfg.get("nperseg") or max(64, grid.size // 8),
+                      max(64, grid.size // 3)))
+    nperseg = max(64, min(nperseg, grid.size))
+    detrend = cfg.get("detrend", "linear")
     fs = 1.0 / dt
     f, coh = signal.coherence(x, y, fs=fs, nperseg=nperseg,
-                              noverlap=noverlap, detrend="constant")
+                              noverlap=0, detrend=detrend)
     _, pxy = signal.csd(x, y, fs=fs, nperseg=nperseg,
-                        noverlap=noverlap, detrend="constant")
+                        noverlap=0, detrend=detrend)
     fmin = float(cfg.get("f_min_hz") or max(1.0 / (grid[-1] - grid[0]), f[1]))
     fmax = float(cfg.get("f_max_hz") or 0.5 * fs)
     band = (f >= fmin) & (f <= fmax)
@@ -45,8 +77,10 @@ def run(lc1, lc2, cfg):
         sub = np.where(band)[0]
         idx = int(sub[np.argmax(coh[sub])])
     lag_s = float(np.angle(pxy[idx]) / (2 * np.pi * f[idx])) if f[idx] > 0 else float("nan")
-    n_segments = max(2, int(1 + 2 * (grid.size // nperseg - 1)))
+    n_segments = max(1, int(grid.size // nperseg))
     # Under the null, coherence ~ Beta(1, n_seg-1).
+    if n_segments < 2:
+        raise ValueError("need at least two independent segments")
     p_value = float(stats.beta.sf(float(coh[idx]), 1, n_segments - 1))
     coh_threshold = float(1.0 - 0.001 ** (1.0 / (n_segments - 1)))
 
@@ -61,7 +95,7 @@ def run(lc1, lc2, cfg):
         k = int(rng.integers(nperseg // 4, max(nperseg // 4 + 1, grid.size - nperseg // 4)))
         y_shift = np.roll(y, k)
         _, c_shift = signal.coherence(x, y_shift, fs=fs, nperseg=nperseg,
-                                      noverlap=noverlap, detrend="constant")
+                                      noverlap=0, detrend=detrend)
         j = int(np.argmin(np.abs(f - f[idx])))
         shift_coh.append(float(c_shift[j]))
     shift_coh = np.asarray(shift_coh)
@@ -69,6 +103,9 @@ def run(lc1, lc2, cfg):
     detected = bool(coh[idx] >= coh_threshold and p_shift < 0.01)
     payload = {
         "source_1": cfg.get("source_1"), "source_2": cfg.get("source_2"),
+        "resampling": "bin-average" if float(np.median(np.diff(lc1.time))) <= 1.5 * dt
+                      and float(np.median(np.diff(lc2.time))) <= 1.5 * dt else "mixed/interpolated",
+        "detrend": detrend,
         "frequency_hz": float(f[idx]),
         "coherence": float(coh[idx]),
         "lag_s": lag_s,

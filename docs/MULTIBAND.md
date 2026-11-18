@@ -29,9 +29,9 @@ The lag sign follows the CSD convention: positive means source 2 lags source 1.
 
 | quantity | value |
 |---|---:|
-| peak coherence | **0.867** |
-| frequency | **0.5029 Hz** |
-| lag | **−4.3°** (−0.024 s) |
+| peak coherence | **0.920** |
+| frequency | **0.5078 Hz** |
+| lag | **−3.0°** (−0.016 s) |
 
 ## Real simultaneous data
 
@@ -53,21 +53,23 @@ correctly refuses to claim coherence.
 ### Real XMM-Newton EPIC-pn + Optical Monitor (obs 0865010101)
 
 The 10 s OM time series overlaps the PN light curve for 4.39 ks (439 aligned
-samples).  With 50% overlapping segments this gives 3 independent segments:
+samples).  The PN curve is **bin-averaged** onto the OM grid (not interpolated),
+segments are non-overlapping and linearly detrended:
 
 | quantity | value |
 |---|---:|
-| peak coherence | 0.932 |
+| peak coherence | 0.909 at 0.0486 Hz |
 | 99.9% threshold (3 segments) | 0.968 |
-| Beta p-value | 0.0047 |
+| Beta p-value | 0.0084 |
 | shift-null p-value | 0.0050 |
-| shift-null median coherence | 0.414 |
+| shift-null median coherence | 0.297 |
 | detected | **no** (below 99.9%) |
 
-Zero-lag coherence is special compared with random time shifts, but with only
-4.4 ks of simultaneous OM data and 3 segments it is not a 99.9% detection, and
-interpolation can still create coherence.  A longer multi-instrument campaign
-remains open (U33).
+The earlier 0.932 was partly produced by interpolating the 0.12 s PN data and by
+a shared slow trend; bin-averaging and linear detrending reduce it to 0.91.
+With three independent segments the 99.9% threshold is 0.968, so this pair
+cannot support a 99.9% claim.  A longer simultaneous dataset (or a different
+instrument pair) is needed (U33).
 
 ## Run
 

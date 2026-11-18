@@ -21,3 +21,14 @@ def test_tool_counts_and_detector_families():
     assert len(DETECTORS) == 16
     families = {t.family for t in DETECTORS}
     assert not ({"phase", "multiband", "spectral_timing", "spectral_fit", "mass", "simulation"} & families)
+
+
+def test_every_tool_runner_delegates_to_the_shared_harness():
+    # One generic docker entry point; only the NuSTAR event adapter has a
+    # documented special staging path.
+    runners = sorted((io_layout.ROOT / "pipeline/runners").glob("run_*_docker.sh"))
+    assert runners
+    for path in runners:
+        if path.name in ("run_tool_docker.sh", "run_maltpynt_event_docker.sh"):
+            continue
+        assert "run_tool_docker.sh" in path.read_text(), path.name

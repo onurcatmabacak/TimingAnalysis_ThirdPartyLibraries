@@ -33,7 +33,13 @@ venv:
 	uv pip install --python $(PYTHON) -r requirements.txt -r requirements-dev.txt
 
 images:
-	bash pipeline/runners/build_images.sh
+	@if [[ "${FORCE_IMAGES:-0}" != "1" ]] && docker image inspect qpo/base:latest >/dev/null 2>&1 \
+	   && docker image inspect qpo/badmet:latest >/dev/null 2>&1 \
+	   && docker image inspect qpo/spectral_fit:latest >/dev/null 2>&1; then \
+	  echo "qpo images present (FORCE_IMAGES=1 make images to rebuild)"; \
+	else \
+	  bash pipeline/runners/build_images.sh; \
+	fi
 
 digests:
 	bash pipeline/runners/record_image_digests.sh
