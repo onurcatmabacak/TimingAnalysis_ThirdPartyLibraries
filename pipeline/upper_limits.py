@@ -154,9 +154,21 @@ def limits_for_source(source_key: str, tools=None, frequencies=None,
             continue
 
         pds_p = d / "periodogram.csv"
-        if not pds_p.exists():
-            continue
-        if (summary.get("method") or {}).get("normalization") not in ("fractional rms", "rms"):
+        normalization = (summary.get("method") or {}).get("normalization")
+        if not pds_p.exists() or normalization not in ("fractional rms", "rms"):
+            # No fractional-rms periodogram: every detector still gets a
+            # fixed-frequency sinusoid sensitivity from the canonical light
+            # curve.  It is a line limit, not the tool's own statistic.
+            fgrid = ([float(x) for x in frequencies] if frequencies
+                     else [best.get("frequency_hz") or expected])
+            for f0 in [f for f in fgrid if f]:
+                lim = lsp_sinusoid_limit(source_key, float(f0))
+                if not lim:
+                    continue
+                lim.update({"tool": tool, "detected": detected,
+                            "method": "fixed-frequency sinusoid sensitivity (fallback)"})
+                per_tool.setdefault(tool, []).append(lim)
+                out_rows.append(lim)
             continue
         freq, power = _read_periodogram(pds_p)
         m = int((summary.get("method") or {}).get("n_segments") or 1)

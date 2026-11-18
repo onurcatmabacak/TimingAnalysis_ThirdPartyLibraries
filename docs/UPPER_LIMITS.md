@@ -63,6 +63,10 @@ Each non-PDS tool now writes `qpo.best.upper_limit`:
   (strong: 0.188; noise candidate: 0.171).
 - **Bayes**: one-sided 90% limit from the maximum-likelihood rms and its error
   (strong: 0.134; the posterior quantile is kept as a diagnostic).
+- **Every other detector**: a fixed-frequency sinusoid sensitivity from the
+  canonical light curve (`lsp_sinusoid_limit`), so no tool is left with a blank
+  limit.  This is a **coherent-line** limit and is much deeper than the
+  integrated broad-line PDS limit — do not compare the two numbers directly.
 
 The aggregate `pipeline/upper_limits.py` reports tool-level limits at their
 candidate frequency and computes fixed-frequency LSP/PDS limits when
