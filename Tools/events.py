@@ -42,21 +42,22 @@ def _header_mjdref(header):
 
 
 def read_events(path: str | Path, *, ra_deg=None, dec_deg=None, barycenter=True,
-                event_filter=True) -> Events:
+                event_filter=True, event_bit=1) -> Events:
     from astropy.io import fits
 
     path = Path(path)
     with fits.open(path, memmap=True) as hdul:
         table = None
         name = None
+        table_header = None
         for h in _find_table(hdul):
             # Prefer an event extension over a light-curve-like table.
             if h.name.upper() in ("XTE_SE", "EVENTS", "EVENT", "EVENLI", "EVENTS_0"):
-                table, name = h.data, h.name
+                table, name, table_header = h.data, h.name, h.header
                 break
         if table is None:
             for h in _find_table(hdul):
-                table, name = h.data, h.name
+                table, name, table_header = h.data, h.name, h.header
                 break
         if table is None:
             raise ValueError(f"{path}: no table with a TIME column")
@@ -69,7 +70,13 @@ def read_events(path: str | Path, *, ra_deg=None, dec_deg=None, barycenter=True,
                 break
         # PCA event bitmask: keep the standard good-event pattern (bit 0 set).
         if event_filter and "Event" in names:
-            mask = np.asarray(table["Event"])[:, 0].astype(bool)
+            bits = np.asarray(table["Event"]).astype(bool)
+            # PCA: bit 1 is the xenon layer, bit 0 the propane veto layer.
+            # Use xenon when present; otherwise fall back to the first bit.
+            if 0 <= event_bit < bits.shape[1] and bits[:, event_bit].any():
+                mask = bits[:, event_bit]
+            else:
+                mask = bits[:, 0]
             time, channel = time[mask], (channel[mask] if channel is not None else None)
         header = hdul[0].header
         gtis = []
@@ -83,7 +90,8 @@ def read_events(path: str | Path, *, ra_deg=None, dec_deg=None, barycenter=True,
         meta = {"hdu": name, "columns": names,
                 "mission": header.get("TELESCOP"), "instrument": header.get("INSTRUME"),
                 "mjdref": _header_mjdref(header),
-                "timezero": float(header.get("TIMEZERO", 0.0))}
+                "timezero": float(header.get("TIMEZERO", 0.0)),
+                "timedel_s": float(table_header.get("TIMEDEL", 0.0) or 0.0)}
         # XMM/NICER PI scale: keV per channel when the header says so.
         scale = None
         if channel is not None and "PI" in names:

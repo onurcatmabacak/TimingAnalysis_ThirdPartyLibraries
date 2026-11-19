@@ -43,6 +43,30 @@ These particular archival windows do not contain a detectable kHz QPO; the tool
 still validates the I/O, barycentring, PDS and limit machinery on real data.
 The synthetic 600/900 Hz tests validate the detection path.
 
+### Bulk survey
+
+`pipeline/scan_archival.py` downloads and analyses many observations in
+parallel (`ThreadPoolExecutor` for downloads, `ProcessPoolExecutor` for
+analysis):
+
+```bash
+python pipeline/scan_archival.py --name "4U 1636-53" --key 4U1636   --max-obs 24 --workers 6
+```
+
+It slides a 256 s window across every GTI, fits a Lorentzian per window and
+keeps the largest Delta-BIC.  The eight longest 4U 1636-53 observations with
+PCA event files gave maximum Delta-BIC in the range -37 to -23 (no detection),
+i.e. the exposures are not in a kHz-QPO state.  The same is true for the
+Aql X-1, 4U 1608-52 and 4U 1728-34 windows tested.  Finding a real QPO needs a
+wider survey (more observations/known QPO states); the scanner is built for
+that, not for forcing a detection from a null window.
+
+### What is not claimed
+
+No real kHz QPO is claimed in this repository yet.  The only detections are
+synthetic injections at 600 and 900 Hz.  For the real windows the output is a
+90% rms limit (0.04-0.08), not a Q, lag or coherence measurement.
+
 ## Run
 
 ```bash

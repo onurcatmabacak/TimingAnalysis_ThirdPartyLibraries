@@ -33,7 +33,7 @@ def _links(name, radius_arcmin=3.0, obsid=None):
         table = table[[str(o) == obsid for o in table["obsid"]]]
     else:
         table.sort("exposure")
-        table = table[::-1][:10]
+        table = table[::-1][:40]
     out = []
     for row in table:
         obsid = str(row["obsid"])

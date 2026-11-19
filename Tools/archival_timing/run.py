@@ -163,17 +163,23 @@ def _find_seeds(freq, power, fmin, fmax, n, exclude=()):
 
 
 def _lag(t1, c1, t2, c2, f0, dt):
-    """Cross-spectral phase lag at f0 between two binned series."""
+    """Cross-spectral phase lag and coherence at f0 between two binned series."""
     n = min(c1.size, c2.size)
     nperseg = min(4096, max(256, n // 8))
-    f, _ = signal.csd(c1[:n] - c1[:n].mean(), c2[:n] - c2[:n].mean(),
-                      fs=1.0 / dt, nperseg=nperseg, noverlap=0, detrend="linear")
-    _, pxy = signal.csd(c1[:n] - c1[:n].mean(), c2[:n] - c2[:n].mean(),
-                        fs=1.0 / dt, nperseg=nperseg, noverlap=0, detrend="linear")
+    x = c1[:n] - c1[:n].mean()
+    y = c2[:n] - c2[:n].mean()
+    f, coh = signal.coherence(x, y, fs=1.0 / dt, nperseg=nperseg,
+                              noverlap=0, detrend="linear")
+    _, pxy = signal.csd(x, y, fs=1.0 / dt, nperseg=nperseg,
+                        noverlap=0, detrend="linear")
     j = int(np.argmin(np.abs(f - f0)))
     phase = float(np.angle(pxy[j]))
+    nseg = max(1, n // nperseg)
+    threshold = float(1.0 - 0.001 ** (1.0 / (nseg - 1))) if nseg > 1 else None
     return {"frequency_hz": float(f[j]), "lag_deg": float(np.degrees(phase)),
-            "lag_s": float(phase / (2 * np.pi * f[j])) if f[j] > 0 else None}
+            "lag_s": float(phase / (2 * np.pi * f[j])) if f[j] > 0 else None,
+            "coherence": float(coh[j]), "n_segments": nseg,
+            "coherence_threshold_99.9": threshold}
 
 
 def _bursts(time, gtis, sigma=6.0):
