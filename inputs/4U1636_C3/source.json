@@ -1,0 +1,25 @@
+{
+  "analysis": {
+    "archival_timing": {
+      "config": "configs/archival_timing/qpo_followup.json"
+    }
+  },
+  "band": "X-ray",
+  "class": "ns_lmxb",
+  "dec_deg": -53.75137447421,
+  "files": {
+    "events": "raw/pca_evt.fits.gz"
+  },
+  "ingest": {
+    "allow_unfiltered_energy": true,
+    "bin_time_s": 0.01,
+    "kind": "events",
+    "mission": "rxte"
+  },
+  "instrument": "RXTE PCA event mode",
+  "key": "4U1636_C3",
+  "name": "4U 1636-53",
+  "obs_id": "40031-01-01-06",
+  "ra_deg": 250.23165706396998,
+  "reference": "RXTE PCA event file, https://heasarc.gsfc.nasa.gov/FTP/xte/data/archive/AO4/P40031/40031-01-01-06/pca/SE7_a49c1b0-a49d363.evt.gz"
+}

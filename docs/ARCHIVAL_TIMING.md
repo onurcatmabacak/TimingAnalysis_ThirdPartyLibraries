@@ -54,9 +54,11 @@ python pipeline/scan_archival.py --name "4U 1636-53" --key 4U1636   --max-obs 24
 ```
 
 It slides a 256 s window across every GTI, fits a Lorentzian per window and
-keeps the largest Delta-BIC.  Of the 268 4U 1636-53 observations with PCA event files, the first 186 scanned
-gave one positive single-window candidate (50030-02-09-00), rejected by the
-stacked-PDS check.  The rest gave no candidate with Delta-BIC > 5.  The same is true for the
+keeps the largest Delta-BIC.  All **268** 4U 1636-53 observations with PCA event files were scanned.  Four
+single-window candidates with Delta-BIC > 5 were found
+(60032-01-10-00, 60032-05-17-04, 50030-02-09-00, 40031-01-01-06); every one
+failed the stacked-PDS/coherence check (stacked Delta-BIC <= -34).  No real
+kHz QPO is claimed.  The same is true for the
 Aql X-1, 4U 1608-52 and 4U 1728-34 windows tested.  Finding a real QPO needs a
 wider survey (more observations/known QPO states); the scanner is built for
 that, not for forcing a detection from a null window.
@@ -66,10 +68,9 @@ that, not for forcing a detection from a null window.
 A single 256 s window with Delta-BIC > 20 is not accepted.  The tool now
 recomputes the candidate after **stacking the PDS of all nearby windows**
 (same frequency within 3%, time within 3 segments) and requires the stacked
-Delta-BIC to be > 10.  This rejected the only positive candidate found in the
-4U 1636-53 survey: obsid 50030-02-09-00, a 810 Hz spike with single-window
-Delta-BIC 80 that vanished when the windows were stacked (stacked
-Delta-BIC = -34.6).
+Delta-BIC to be > 10.  This rejected all four positive single-window candidates in the 4U 1636-53
+survey, e.g. obsid 50030-02-09-00, a 810 Hz spike with single-window Delta-BIC
+80 that vanished when the windows were stacked (stacked Delta-BIC = -34.6).
 
 ### What is not claimed
 
