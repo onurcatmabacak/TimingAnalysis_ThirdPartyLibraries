@@ -25,6 +25,7 @@
   "synthetic": true,
   "truth": {
     "duration_s": 3000.0,
+    "lag_cycles": 0.1,
     "qpo_freq_hz": 600.0,
     "qpo_rms": 0.1,
     "rate": 200.0,

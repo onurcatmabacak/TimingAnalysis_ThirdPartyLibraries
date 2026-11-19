@@ -92,7 +92,7 @@ def _model(freq, params, ncomp):
     df = float(freq[1] - freq[0]) if freq.size > 1 else 1e-6
     for i in range(ncomp):
         f0, q, rms = params[1 + 3 * i:4 + 3 * i]
-        hwhm = max(f0 / (2.0 * max(q, 0.1)), 0.5 * df)
+        hwhm = max(f0 / (2.0 * max(q, 0.1)), 1.5 * df)
         peak = rms ** 2 / (np.pi * hwhm)
         model += peak / (1.0 + ((freq - f0) / hwhm) ** 2)
     return model
@@ -109,14 +109,18 @@ def _fit(freq, power, m, fmin, fmax, ncomp, seeds):
     while len(p0) < 1 + 3 * ncomp:
         p0 += [0.5 * (fmin + fmax), 5.0, 0.01]
 
+    # Gamma likelihood for an averaged periodogram.  A few bins can be zero
+    # after mean subtraction; replace only those with a small floor so they do
+    # not dominate the likelihood (the original 1e-30 clamp did).
+    positive = power[power > 0]
+    floor = float(np.median(positive) * 1e-6) if positive.size else 1e-12
+    pwr = np.maximum(power, floor)
+
     def nll(p):
-        # Zero PDS bins are possible after mean subtraction; the Gamma
-        # log-likelihood is undefined at zero, so clamp the data (not the model).
-        return -statistics.psd_loglike(np.maximum(power, 1e-30),
-                                       _model(freq, p, ncomp), m)
+        return -statistics.psd_loglike(pwr, _model(freq, p, ncomp), m)
 
     res = optimize.minimize(nll, np.asarray(p0, float), method="L-BFGS-B",
-                            bounds=bounds, options={"maxiter": 6000, "ftol": 1e-12})
+                            bounds=bounds, options={"maxiter": 8000, "ftol": 1e-14})
     return res
 
 
@@ -358,12 +362,41 @@ def run(lc, meta, cfg, warnings):
                 continue
     scan_best = max(scan, key=lambda r: r["delta_bic"]) if scan else None
     if scan_best and scan_best["delta_bic"] > 10.0:
-        detected = True
-        kk = {"frequency_hz": scan_best["frequency_hz"],
-              "quality_factor": scan_best["quality_factor"],
-              "rms_fraction": scan_best["rms_fraction"]}
-        best_f = float(scan_best["frequency_hz"])
-        warnings.append(f"segment scan: {best_f:.2f} Hz, dBIC {scan_best['delta_bic']:.1f}")
+        f_best = float(scan_best["frequency_hz"])
+        near = [w for w in scan
+                if abs(w["frequency_hz"] - f_best) <= 0.03 * f_best
+                and abs(w["time_s"] - scan_best["time_s"]) <= 3 * segment_s
+                and w["delta_bic"] > 5.0]
+        stacked_db = None
+        if len(near) >= 2:
+            powers = []
+            for w in near:
+                sl = (t >= w["time_s"]) & (t < w["time_s"] + segment_s)
+                if not sl.any():
+                    continue
+                _, cseg, _ = _bin(t[sl], [(w["time_s"], w["time_s"] + segment_s)], dt)
+                _, pseg, _, _ = _pds(cseg, dt, segment_s)
+                powers.append(pseg)
+            if len(powers) >= 2:
+                pstack = np.mean(powers, axis=0)
+                r0s = _fit(freq, pstack, len(powers), fmin, fmax, 0, [])
+                r1s = _fit(freq, pstack, len(powers), fmin, fmax, 1,
+                           [(f_best, 20.0, 0.03)])
+                bar = (freq >= fmin) & (freq <= fmax)
+                stacked_db = _bic(r0s, 0, int(bar.sum())) - _bic(r1s, 1, int(bar.sum()))
+        if stacked_db is not None and stacked_db > 10.0:
+            detected = True
+            kk = {"frequency_hz": scan_best["frequency_hz"],
+                  "quality_factor": scan_best["quality_factor"],
+                  "rms_fraction": scan_best["rms_fraction"]}
+            best_f = f_best
+            dBIC = float(stacked_db)
+            sigma = float(np.sqrt(max(2.0 * dBIC, 0.0)))
+            warnings.append(f"segment scan + stacked check: {best_f:.2f} Hz, dBIC {dBIC:.1f} "
+                            f"({len(near)} windows)")
+        else:
+            warnings.append(f"segment candidate {f_best:.2f} Hz rejected by the stacked-PDS check "
+                            f"(stacked dBIC={stacked_db})")
 
     if dyn:
         df = np.asarray([d["frequency_hz"] for d in dyn])
@@ -442,7 +475,8 @@ def run(lc, meta, cfg, warnings):
                          "significance_method": "Delta-BIC",
                          "delta_bic": dBIC, "detected": detected,
                          "upper_limit": kk.get("upper_limit"),
-                         "upper_limit_frequency_hz": kk.get("upper_limit_frequency_hz")},
+                         "upper_limit_frequency_hz": kk.get("upper_limit_frequency_hz"),
+                         "segment_time_s": (scan_best or {}).get("time_s") if detected else None},
                 "candidates": components},
         "model": {"archival_timing": payload,
                   "comparison": {"note": "multi-Lorentzian fit; not a timing-lag search"}},

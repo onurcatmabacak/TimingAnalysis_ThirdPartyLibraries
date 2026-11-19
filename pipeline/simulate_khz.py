@@ -21,16 +21,27 @@ from astropy.io import fits
 from pipeline import io_layout
 
 
-def simulate(*, duration=3000.0, rate=200.0, f0=600.0, rms=0.10, seed=17):
-    rng = np.random.default_rng(seed)
+def _band_events(rng, duration, rate, rms, f0, phase0):
     n_try = int(duration * rate * 1.6)
     t = np.sort(rng.uniform(0, duration, n_try))
-    env = 1.0 + rms * np.sqrt(2.0) * np.cos(2 * np.pi * f0 * t)
+    env = 1.0 + rms * np.sqrt(2.0) * np.cos(2 * np.pi * f0 * t + phase0)
     keep = rng.uniform(0, 1.5, n_try) < env
-    t = t[keep]
-    pi = rng.integers(50, 1001, t.size).astype(np.int32)
-    return {"time": t, "pi": pi, "duration": duration, "f0": f0, "rms": rms,
-            "rate": rate, "seed": seed}
+    return t[keep]
+
+
+def simulate(*, duration=3000.0, rate=200.0, f0=600.0, rms=0.10,
+             lag_cycles=0.0, seed=17):
+    rng = np.random.default_rng(seed)
+    t_soft = _band_events(rng, duration, rate * 0.6, rms, f0, 0.0)
+    t_hard = _band_events(rng, duration, rate * 0.4, rms * 0.8, f0,
+                          -2 * np.pi * lag_cycles)
+    pi_soft = rng.integers(50, 201, t_soft.size)
+    pi_hard = rng.integers(200, 1001, t_hard.size)
+    t = np.concatenate([t_soft, t_hard])
+    pi = np.concatenate([pi_soft, pi_hard]).astype(np.int32)
+    order = np.argsort(t)
+    return {"time": t[order], "pi": pi[order], "duration": duration, "f0": f0,
+            "rms": rms, "rate": rate, "lag_cycles": lag_cycles, "seed": seed}
 
 
 def write_events(key, sim, name=None):
@@ -63,6 +74,7 @@ def write_events(key, sim, name=None):
         "expected_qpo_hz": sim["f0"], "synthetic": True,
         "analysis": {"archival_timing": {"config": "configs/archival_timing/synthetic.json"}},
         "truth": {"qpo_freq_hz": sim["f0"], "qpo_rms": sim["rms"],
+                  "lag_cycles": sim["lag_cycles"],
                   "duration_s": sim["duration"], "rate": sim["rate"], "seed": sim["seed"]},
     })
     return p
@@ -75,10 +87,11 @@ def main():
     ap.add_argument("--rate", type=float, default=200.0)
     ap.add_argument("--f0", type=float, default=600.0)
     ap.add_argument("--rms", type=float, default=0.10)
+    ap.add_argument("--lag-cycles", type=float, default=0.1)
     ap.add_argument("--seed", type=int, default=17)
     args = ap.parse_args()
     sim = simulate(duration=args.duration, rate=args.rate, f0=args.f0,
-                   rms=args.rms, seed=args.seed)
+                   rms=args.rms, lag_cycles=args.lag_cycles, seed=args.seed)
     p = write_events(args.key, sim, name="SYNTH_KHZ")
     print(json.dumps({"events": int(sim["time"].size), "path": str(p),
                       "f0": sim["f0"], "rms": sim["rms"]}, indent=2))
