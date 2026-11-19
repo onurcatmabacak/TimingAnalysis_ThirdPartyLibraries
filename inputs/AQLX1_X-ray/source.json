@@ -1,0 +1,26 @@
+{
+  "analysis": {
+    "archival_timing": {
+      "config": "configs/archival_timing/rxte.json"
+    }
+  },
+  "band": "X-ray",
+  "class": "ns_lmxb",
+  "dec_deg": 0.58496339797,
+  "files": {
+    "events": "raw/pca_evt.fits.gz"
+  },
+  "ingest": {
+    "allow_unfiltered_energy": true,
+    "bin_time_s": 0.01,
+    "kind": "events",
+    "mission": "rxte"
+  },
+  "instrument": "RXTE PCA event mode",
+  "key": "AQLX1_X-ray",
+  "name": "Aql X-1",
+  "obs_id": "96440-01-01-00",
+  "ra_deg": 287.81690471389,
+  "reference": "RXTE PCA event file from the HEASARC archive",
+  "subclass": "atoll"
+}

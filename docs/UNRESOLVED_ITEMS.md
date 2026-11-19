@@ -44,6 +44,7 @@ limitation, not a container bug), **blocked** (upstream or access).
 | U33 | Multiband real test is same-instrument soft/hard | no multi-instrument simultaneous lag | **fixed as a capability**: gapped PN+OM-fast analysis of Mrk 766, 3C 120 and 1ES 1028+511 (34/211/151 segments) gives null results; RE J1034 is a labelled 99% candidate |
 | U34 | XSPEC `powspec` unavailable in HEASoft/XSPEC 13.0.0 | no XSPEC-native response fit | **blocked** (replaced by `spectral_fit`) |
 | U35 | BADMET had no timing-pipeline integration | AGN mass not available | **fixed** (`qpo/badmet` + 1000-row mock calibration) |
+| U36 | No high-time-resolution archival event tool | kHz QPOs / RXTE PCA / NICER events unsupported | **fixed** (`qpo/archival_timing`, 600/900 Hz synthetic recovery, four real NS LMXBs) |
 
 ## U4 / U34 — external codes and the XSPEC blocker
 
@@ -63,7 +64,7 @@ Containerised: **HENDRICS**, **vmd4qpo**, **QPOEstimation**, **QPOML**,
 | QhX | heavy dashboard dependencies (panel/dask/hvplot); no stable single-light-curve API in the snapshot |
 | BayesPSD | Python-2-era API; superseded by the tested `bayes_lorentz` |
 
-The registry now has **24 tools**: 16 detectors + simulator + phase + multiband
+The registry now has **25 tools**: 16 detectors + simulator + phase + multiband
 + spectral timing + RMF/ARF spectral fit + BADMET + one registered external tool
 (XSPEC), plus the tested MaLTPyNT event adapter.  `plan_analysis` never
 recommends an external tool.
@@ -159,6 +160,19 @@ X-ray luminosity).  Verification:
   NXV 6.96 (6.92), Combination 7.53 (7.51); reference 7.92.
 * 1000-row mock catalogue: combination bias **-0.01 dex**, scatter **0.41
   dex**, 53% within 0.3 dex.
+
+## U36 — archival kHz-QPO explorer
+
+`qpo/archival_timing` reads raw event lists from RXTE PCA (`XTE_SE`/`PHA`),
+XMM EPIC and NICER, barycentres them, and runs a multi-Lorentzian PDS search
+plus a 256 s segment scan, dynamic track, energy-resolved PDS and burst scan.
+
+Validation:
+
+* synthetic 600 Hz and 900 Hz QPOs are recovered to <2 Hz;
+* four archival NS LMXB windows (Aql X-1, 4U 1608-52, 4U 1636-53,
+  4U 1728-34) are processed end to end; these particular windows show no
+  detectable kHz QPO and produce 90% rms limits (0.04-0.08).
 
 ## Verification loop
 

@@ -94,6 +94,9 @@ limits:
 fixed-limits:
 	$(PYTHON) pipeline/run_fixed_limits.py --source $(DEMO) --frequency 1.5
 
+verify-archival: images
+	$(PYTHON) pipeline/verify_archival.py
+
 verify-multiband: images
 	$(PYTHON) pipeline/verify_multiband.py
 

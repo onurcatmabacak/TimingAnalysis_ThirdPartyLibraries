@@ -37,6 +37,7 @@ Status legend:
 | `spectral_timing` | rms/covariance/lag | X-ray/γ | events | diagnostic | threads | BSD-3 (this repo) | local spectral timing |
 | `spectral_fit` | RMF/ARF forward fit | X-ray/γ | events | phase-curve χ² | none | BSD-3 (this repo) | OGIP RMF/ARF + Cash 1979 |
 | `badmet` | black-hole mass | X-ray/optical/UV/radio | both | MCMC posterior | none | MIT (upstream) | [BADMET v1.0.0](https://github.com/xiaris/BADMET) |
+| `archival_timing` | kHz-QPO explorer | X-ray/γ | events | multi-Lorentzian ΔBIC | threads | BSD-3 (this repo) | local + Stingray PDS |
 | `pylcsim` | simulation | X-ray | regular/events | n/a | none | MIT | [PyLCSIM 0.4.0](https://github.com/pabell/pylcsim) |
 
 ## 2. Documented and wired, not shipped as images
@@ -56,7 +57,7 @@ containerised (section 3), while EzTao,
 REDFIT and pyLag are literature-only entries and are not in the registry.  Every
 tool in section 1 is built by `pipeline/runners/build_images.sh` and executed by
 `docker run --network none`; the host venv has no analysis dependencies.  The
-build produces 22 tool images, including `qpo/hendrics_pds`,
+build produces 23 tool images, including `qpo/hendrics_pds`,
 `qpo/vmd4qpo`, `qpo/phase_resolved`, `qpo/multiband_timing`,
 `qpo/spectral_timing`, `qpo/spectral_fit` and `qpo/badmet`.
 

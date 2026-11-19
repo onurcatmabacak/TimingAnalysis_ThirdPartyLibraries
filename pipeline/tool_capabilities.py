@@ -28,6 +28,7 @@ THREADS = {
     "pylcsim": 1,
     "badmet": 1,
     "spectral_fit": 1,
+    "archival_timing": 4,
 }
 
 LONG = {
@@ -60,6 +61,7 @@ FULL_CAPABILITY = {
     "pylcsim": "PSD-based light-curve simulation for injection/recovery",
     "badmet": "AGN mass from DRW timescale, X-ray luminosity and excess variance",
     "spectral_fit": "RMF/ARF forward-folded phase-resolved X-ray spectroscopy",
+    "archival_timing": "archival RXTE/XMM/NICER event-list kHz QPO search and diagnostics",
 }
 
 DEPENDENT_TOOLS = {"pylcsim"}

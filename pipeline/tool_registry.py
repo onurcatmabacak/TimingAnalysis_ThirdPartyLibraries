@@ -397,6 +397,21 @@ TOOLS: tuple[Tool, ...] = (
         caveat="Needs phase-resolved PHA spectra from spectral_timing and a real RMF/ARF for science; the synthetic path uses an ideal diagonal response.",
     ),
     Tool(
+        name="archival_timing",
+        family="archival_timing", wave=("X-ray", "gamma-ray", "multi"),
+        sampling=("events", "both"), object_classes=("ns_lmxb", "bh_lmxb", "hmxb", "agn", "any"),
+        uncertainty="multi-Lorentzian MLE covariance and Delta-BIC",
+        significance="Delta-BIC against a Poisson/Gamma PDS null",
+        parallel="threads", intra_object_parallel=False,
+        licence="BSD-3-Clause (this repository); Stingray MIT",
+        source_url="local multi-Lorentzian implementation + Stingray PDS",
+        pip="stingray", status="docker",
+        config="configs/archival_timing/default.json",
+        runner="python -m Tools.archival_timing.run",
+        description="Archival event-list kHz-QPO explorer: RXTE PCA, XMM EPIC and NICER events, PDS, dynamic track, energy-resolved rms/lag, bursts",
+        caveat="Needs a high-time-resolution event list; barycentric correction covers the Earth/Sun term, not the spacecraft orbit. PHA energy bands are instrument-specific.",
+    ),
+    Tool(
         name="pylcsim",
         family="simulation", wave=("X-ray", "multi"), sampling=("regular", "events"), object_classes=("bh_lmxb", "ns_lmxb", "agn", "any"),
         uncertainty="N/A (simulation)",
@@ -417,7 +432,7 @@ BY_NAME = {t.name: t for t in TOOLS}
 FAMILIES = tuple(sorted({t.family for t in TOOLS}))
 WAVES = ("radio", "submm", "IR", "optical", "UV", "X-ray", "gamma-ray", "multi")
 
-NON_DETECTOR_FAMILIES = ("simulation", "phase", "multiband", "spectral_timing", "spectral_fit", "mass")
+NON_DETECTOR_FAMILIES = ("simulation", "phase", "multiband", "spectral_timing", "spectral_fit", "mass", "archival_timing")
 DETECTORS = tuple(t for t in TOOLS if t.status != "external" and t.family not in NON_DETECTOR_FAMILIES)
 SIMULATORS = tuple(t for t in TOOLS if t.family == "simulation")
 

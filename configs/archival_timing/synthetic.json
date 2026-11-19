@@ -1,0 +1,15 @@
+{
+  "dt_s": 0.00048828125,
+  "segment_s": 256.0,
+  "f_min_hz": 100.0,
+  "f_max_hz": 1200.0,
+  "max_components": 3,
+  "dynamic": true,
+  "dynamic_segment_s": 64.0,
+  "energy_resolved": true,
+  "bands_pha": [[50, 200], [200, 1000]],
+  "bursts": true,
+  "burst_sigma": 6.0,
+  "barycenter": false,
+  "figure": true
+}

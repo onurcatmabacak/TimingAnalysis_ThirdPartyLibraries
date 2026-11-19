@@ -17,10 +17,10 @@ def test_every_runnable_tool_has_contract_files():
 
 
 def test_tool_counts_and_detector_families():
-    assert len(TOOLS) == 24
+    assert len(TOOLS) == 25
     assert len(DETECTORS) == 16
     families = {t.family for t in DETECTORS}
-    assert not ({"phase", "multiband", "spectral_timing", "spectral_fit", "mass", "simulation"} & families)
+    assert not ({"phase", "multiband", "spectral_timing", "spectral_fit", "mass", "archival_timing", "simulation"} & families)
 
 
 def test_every_tool_runner_delegates_to_the_shared_harness():

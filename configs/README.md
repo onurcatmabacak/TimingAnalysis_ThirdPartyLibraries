@@ -24,3 +24,6 @@ Tool-specific blocks:
 
 * `multiband_timing`: `nperseg`, `detrend`, `n_shift`; use `gapped.json` for
   observations with gaps (512 s chunks, 200 phase-randomised surrogates).
+
+* `archival_timing`: `dt_s`, `segment_s`, `f_min_hz`, `f_max_hz`,
+  `max_components`, `max_duration_s`, `bands_pha`, `scan_segments`.

@@ -57,7 +57,7 @@ cd TimingAnalysis_ThirdPartyLibraries
 uv venv .venv
 uv pip install --python .venv/bin/python -r requirements.txt
 
-# 0. build the container images (base + 22 tool images)
+# 0. build the container images (base + 23 tool images)
 make images
 
 # 1. simulate a 20 ks X-ray light curve with a 1.5 Hz QPO (rms 15%, Q=8)
@@ -157,6 +157,7 @@ outputs/report/<source_key>/        # HTML + Markdown report
 | `spectral_timing` | rms/covariance/lag | X-ray/γ | events | diagnostic | BSD-3 (this repo) |
 | `spectral_fit` | RMF/ARF forward fit | X-ray/γ | events | phase-curve χ² | BSD-3 (this repo) |
 | `badmet` | black-hole mass | X-ray/optical/radio | both | MCMC posterior | MIT (upstream) |
+| `archival_timing` | kHz-QPO explorer | X-ray/γ | events | multi-Lorentzian ΔBIC | BSD-3 (this repo) |
 | `qpo_estimation` | Whittle + bilby | all | regular/events | Bayes factor | MIT |
 | `qpoml` | ML classifier | X-ray | regular/events | classifier probability | not declared |
 | `pylcsim` | simulation | X-ray | regular/events | n/a | MIT |

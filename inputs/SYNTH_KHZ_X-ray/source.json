@@ -1,0 +1,33 @@
+{
+  "analysis": {
+    "archival_timing": {
+      "config": "configs/archival_timing/synthetic.json"
+    }
+  },
+  "band": "X-ray",
+  "class": "ns_lmxb",
+  "expected_qpo_hz": 600.0,
+  "files": {
+    "events": "raw/events.fits"
+  },
+  "ingest": {
+    "bin_time_s": 0.01,
+    "energy_max_kev": 10.0,
+    "energy_min_kev": 0.5,
+    "kind": "events",
+    "mission": "nicer"
+  },
+  "instrument": "NICER-like synthetic",
+  "key": "SYNTH_KHZ_X-ray",
+  "mission": "nicer",
+  "name": "SYNTH_KHZ",
+  "reference": "pipeline/simulate_khz.py",
+  "synthetic": true,
+  "truth": {
+    "duration_s": 3000.0,
+    "qpo_freq_hz": 600.0,
+    "qpo_rms": 0.1,
+    "rate": 200.0,
+    "seed": 17
+  }
+}
