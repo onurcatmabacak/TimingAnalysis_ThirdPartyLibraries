@@ -22,6 +22,15 @@ threshold.
 
 After the fix, the 600 Hz injection recovers **rms 0.104 for an injected 0.10**.
 
+## Corrected four-source coverage
+
+| source | event observations | analysed | candidate observations | result |
+|---|---:|---:|---:|---|
+| Aql X-1 | 324 | 297 | 1 | rejected 100 Hz edge fit |
+| 4U 1608-52 | 367 | 307 | 6 | **kHz QPOs, 702–871 Hz** |
+| 4U 1636-53 | 268 | 234 | 2 (+ manual 810) | 810 Hz candidate |
+| 4U 1728-34 | 180 | 170 | 0 | null |
+
 ## Corrected 4U 1608-52 detections
 
 4U 1608-52 shows several kHz QPOs in the corrected survey:
@@ -84,16 +93,15 @@ Obsid **60032-01-10-00**, two adjacent 256 s windows:
 | soft/hard lag | −178° (not significant) |
 
 This is a candidate; the 99.9 % coherence threshold for 2 windows is 0.968, so
-the lag is unconstrained.
+the lag is unconstrained.  The corrected survey also finds weaker candidates
+at 844 Hz (1999-08-08, ΔBIC 46) and 871 Hz (2002-03-25, ΔBIC 11).
 
-## Aql X-1 and 4U 1728-34
+## Aql X-1 and 4U 1728-34 (corrected surveys complete)
 
-The corrected surveys are still running.  Early status:
-
-| source | scanned | candidates |
-|---|---:|---|
-| Aql X-1 | 137/324 | one edge fit at 100 Hz, ΔBIC 4016, rms 2.0 % — rejected as a fit at the lower frequency bound |
-| 4U 1728-34 | 31/180 | none so far |
+| source | scanned | analysed | candidates | result |
+|---|---:|---:|---:|---|
+| Aql X-1 | 324 | 297 | 1 | 100 Hz edge fit, ΔBIC 4016, rms 2.0 % — rejected as a fit at the lower frequency bound |
+| 4U 1728-34 | 180 | 170 | 0 | no QPO above ΔBIC 5 |
 
 ## Method
 
