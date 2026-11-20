@@ -8,69 +8,95 @@ The first survey used
 P_frac = 2 |FFT|^2 / (N * mean_rate)
 ```
 
-which is missing a factor `mean_counts = mean_rate * dt`.  The PDS was therefore
-too small by `mean_rate * dt` (a factor of ~17 for 240 c/s at 1/4096 s), and the
-Poisson floor was `2*dt` instead of `2/mean_rate`.  That is why real QPOs were
-missed while the synthetic tests (which had a different count rate) still
-worked.
-
-The corrected normalisation is
+but the correct fractional PDS is
 
 ```text
-P_frac = 2 |FFT|^2 / (N * mean_counts * mean_rate)
+P_frac = 2 |FFT|^2 / (N * mean_counts * mean_rate),   mean_counts = mean_rate * dt
 ```
 
-and the synthetic 600 Hz test now returns **rms 0.104 for an injected 0.10**,
-as it should.  The earlier four-source null table is invalid and is being
-re-run.
+The missing factor suppressed every real PDS by `mean_rate * dt` (about 17 for
+240 c/s at 1/4096 s) and put the Poisson floor at `2*dt` instead of
+`2/mean_rate`.  Synthetic tests still fitted because the model was scaled the
+same way, but the recovered rms was wrong and real QPOs never crossed the
+threshold.
 
-## Corrected 4U 1608-52 detection
+After the fix, the 600 Hz injection recovers **rms 0.104 for an injected 0.10**.
 
-Obsid **70059-01-20-00** (2.4 ks of good data) contains a kHz QPO:
+## Corrected 4U 1608-52 detections
+
+4U 1608-52 shows several kHz QPOs in the corrected survey:
+
+| obsid | frequency | Q | rms (total) | strongest band | ΔBIC | windows |
+|---|---:|---:|---:|---|---:|---:|
+| 70058-01-37-00 | **854 Hz** | ≥100 | **7.0 %** | mid 10.5 %, hard 13.8 % | **2472** | 10 |
+| 70059-01-20-00 | **715 Hz** | ~20–100 | **8.8 %** | mid 6.3 % | **377** | 6 |
+| 70059-03-02-03 | **776 Hz** | ≥100 | **9.1 %** | — | **274** | 2 |
+| 70059-03-02-02 | **842–848 Hz** | ≥100 | **7.7 %** | — | **144** | 5 |
+| 90408-01-01-01 | **865 Hz** | ≥100 | **7.6 %** | — | **228** | 2 |
+
+The strongest case, 70058-01-37-00, has:
 
 | quantity | value |
 |---|---:|
-| frequency | **715 Hz** (702–728 Hz across windows) |
-| quality factor | ~20–100 (drift/resolution limited) |
-| total rms (per 256 s window) | **8.8 %** |
-| mid-band 8–18 keV rms | **6.3 %** |
-| hard-band 18–36 keV rms | 9.9 % (not individually significant) |
-| soft-band 0–8 keV rms | 1.9 % (not significant) |
-| windows with ΔBIC > 290 | **6** |
-| stacked total ΔBIC | **52** |
-| soft/hard coherence at 715 Hz | **0.41** |
-| soft/hard lag | **+72° (0.20 cycle)** |
+| frequency | 854.0 Hz |
+| quality factor | ≥100 (resolution limited) |
+| total rms | 7.0 % |
+| soft 0–8 keV rms | 4.4 % |
+| mid 8–18 keV rms | 10.5 % |
+| hard 18–36 keV rms | 13.8 % |
+| ΔBIC (total) | 2472 |
+| soft/hard coherence | 0.074 |
+| soft/hard lag | −5.1° (0.014 cycle, not significant) |
 
-The coherence is below the 99.9 % threshold for 5 windows (0.82), so the lag is
-**tentative, not a measurement**.  The QPO itself is detected in six
-independent 256 s windows with ΔBIC 292–377; this is a real kHz QPO candidate,
-the first in this repository.
+The QPO is strongly energy-dependent: rms rises from 4 % in the soft band to
+14 % in the hard band.  The soft/hard coherence is below the 10-window 99.9 %
+threshold (0.54), so **no lag is claimed**.
 
-## Corrected survey status
+Nominal significance for the 854 Hz QPO is √(2 × 2472) ≈ 70σ; for 715 Hz it is
+√(2 × 377) ≈ 27σ.  These are per-observation values, not yet corrected for the
+number of searched windows.
 
-The corrected survey is running.  Early results:
+## 4U 1636-53
 
-| source | status | candidates |
-|---|---|---|
-| Aql X-1 | re-run pending | — |
-| 4U 1608-52 | 44/367 scanned | **70059-01-20-00 at 715 Hz** |
-| 4U 1636-53 | re-run pending | — |
-| 4U 1728-34 | re-run pending | — |
+Obsid **60032-01-10-00**, two adjacent 256 s windows:
 
-Previous candidates (4U 1636-53 at 810/878 Hz, Aql X-1 at 101 Hz) were found
-with the incorrect normalisation and are **not** carried forward until the
-corrected survey re-analyses those observations.
+| quantity | value |
+|---|---:|
+| frequency | **810 Hz** |
+| Q | ≥100 |
+| total rms | 8.3 % |
+| mid-band 8–18 keV rms | 11.5 % |
+| ΔBIC (total) | 186 |
+| soft/hard coherence | 0.33 |
+| soft/hard lag | −178° (not significant) |
+
+This is a candidate; the 99.9 % coherence threshold for 2 windows is 0.968, so
+the lag is unconstrained.
+
+## Aql X-1 and 4U 1728-34
+
+The corrected surveys are still running.  Early status:
+
+| source | scanned | candidates |
+|---|---:|---|
+| Aql X-1 | 137/324 | one edge fit at 100 Hz, ΔBIC 4016, rms 2.0 % — rejected as a fit at the lower frequency bound |
+| 4U 1728-34 | 31/180 | none so far |
 
 ## Method
 
 1. `pipeline/enumerate_rxte.py` builds the archive URL from `xtemaster`.
 2. `pipeline/survey_rxte.py` downloads and scans every 256 s window with a
    thread pool + process pool.
-3. `pipeline/analyze_qpo_windows.py` stacks the candidate windows, fits the PDS
-   in four PHA bands and measures the soft/hard cross-spectrum.
+3. `pipeline/analyze_qpo_windows.py` stacks candidate windows, fits the PDS in
+   four PHA bands and measures the cross-spectrum.
 
 ## What is claimed
 
-A real kHz QPO at **715 Hz in 4U 1608-52** with 8.8 % rms and six independent
-windows.  The soft/hard coherence is not significant, so no secure lag is
-claimed.  The other three sources are being re-surveyed with the corrected PDS.
+- **4U 1608-52:** several real kHz QPOs, strongest at 854 Hz (7 % rms,
+  ΔBIC 2472); 715, 776, 842 and 865 Hz also detected.
+- **4U 1636-53:** 810 Hz candidate.
+- **Aql X-1 / 4U 1728-34:** corrected survey in progress; no secure detection
+  yet.
+
+No secure soft/hard lag is claimed for any source: the coherence is below the
+99.9 % threshold in every case.

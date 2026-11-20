@@ -81,8 +81,9 @@ candidate is 4U 1608-52 at 776–779 Hz, based on two 256 s windows.
 ## PDS normalisation correction (2026-11)
 
 The fractional PDS was missing the mean counts per bin, suppressing every real
-QPO by `mean_rate * dt`.  After the fix, 4U 1608-52 obsid 70059-01-20-00 shows
-a 715 Hz QPO with 8.8 % rms in six windows.  See `ARCHIVAL_SURVEY.md`.
+QPO by `mean_rate * dt`.  After the fix, 4U 1608-52 shows kHz QPOs at 715, 776, 842, 854 and 865 Hz;
+the strongest is 854 Hz with 7 % rms and ΔBIC 2472.  See
+`ARCHIVAL_SURVEY.md`.
 
 ## What is not claimed
 
