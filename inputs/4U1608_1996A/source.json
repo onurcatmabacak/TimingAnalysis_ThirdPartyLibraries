@@ -1,0 +1,25 @@
+{
+  "analysis": {
+    "archival_timing": {
+      "config": "configs/archival_timing/rxte.json"
+    }
+  },
+  "band": "X-ray",
+  "class": "ns_lmxb",
+  "dec_deg": -52.4238,
+  "files": {
+    "events": "raw/pca_evt.fits.gz"
+  },
+  "ingest": {
+    "allow_unfiltered_energy": true,
+    "bin_time_s": 0.01,
+    "kind": "events",
+    "mission": "rxte"
+  },
+  "instrument": "RXTE PCA event mode",
+  "key": "4U1608_1996A",
+  "name": "4U 1608-52",
+  "obs_id": "10094-01-01-00",
+  "ra_deg": 243.179,
+  "reference": "RXTE PCA event file, https://heasarc.gsfc.nasa.gov/FTP/xte/data/archive/AO1/P10094/10094-01-01-00/pca/SE7_4184520-4184580.evt.gz"
+}

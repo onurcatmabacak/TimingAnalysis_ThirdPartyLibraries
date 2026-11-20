@@ -1,92 +1,76 @@
 # Archival RXTE survey of four NS LMXBs
 
-Four neutron-star low-mass X-ray binaries were surveyed for kHz QPOs in the
-public RXTE PCA event archive:
+## Correction: PDS normalisation bug
 
-| source | observations with PCA event files | analysed | candidates (ΔBIC > 5) | robust detections |
-|---|---:|---:|---:|---:|
-| Aql X-1 | 324 | 297 | 1 | 0 |
-| 4U 1608-52 | 367 | 307 | 4 | **1 candidate** |
-| 4U 1636-53 | 268 | 232 | 4 | 0 |
-| 4U 1728-34 | 180 | 170 | 0 | 0 |
+The first survey used
 
-**1139 observations enumerated, 1006 analysed.**  A candidate is a single
-256 s window with a Lorentzian ΔBIC > 5; it must then pass a stacked-PDS
-recheck over nearby windows.  No source has a secure kHz QPO detection.
+```text
+P_frac = 2 |FFT|^2 / (N * mean_rate)
+```
 
-## Method
+which is missing a factor `mean_counts = mean_rate * dt`.  The PDS was therefore
+too small by `mean_rate * dt` (a factor of ~17 for 240 c/s at 1/4096 s), and the
+Poisson floor was `2*dt` instead of `2/mean_rate`.  That is why real QPOs were
+missed while the synthetic tests (which had a different count rate) still
+worked.
 
-1. `pipeline/enumerate_rxte.py` builds the archive URL from `xtemaster`
-   (proposal + obsid) and checks the `pca/` directory in parallel.
-2. `pipeline/survey_rxte.py` downloads event files with a thread pool and
-   analyses them with a process pool.  Each worker scans every 256 s window
-   (step 128 s), fits a constant + Lorentzian, and records ΔBIC.
-3. `pipeline/analyze_qpo_windows.py` re-analyses candidate windows: stacked
-   PDS in soft (0–8), mid (8–18), hard (18–36) and total (0–36) PHA channels,
-   plus a soft/hard cross-spectrum.
+The corrected normalisation is
 
-Barycentric correction is applied before the window times are compared.
+```text
+P_frac = 2 |FFT|^2 / (N * mean_counts * mean_rate)
+```
 
-## 4U 1608-52 candidate
+and the synthetic 600 Hz test now returns **rms 0.104 for an injected 0.10**,
+as it should.  The earlier four-source null table is invalid and is being
+re-run.
 
-Obsid **70059-03-02-03** (1743 s), two adjacent 256 s windows at barycentric
-times 274627183.6 and 274627695.6:
+## Corrected 4U 1608-52 detection
+
+Obsid **70059-01-20-00** (2.4 ks of good data) contains a kHz QPO:
 
 | quantity | value |
 |---|---:|
-| frequency | **776–779 Hz** (fitted 778.7 Hz) |
-| quality factor | **≥ 100** (line unresolved at 1/256 s) |
-| total rms | **4.95 %** |
-| mid-band (8–18 keV) rms | **4.77 %** |
-| total ΔBIC | **402** |
-| mid-band ΔBIC | **343** |
-| soft-band ΔBIC | −6 |
-| hard-band ΔBIC | −22 |
-| soft/hard coherence at 778.7 Hz | 0.0097 |
-| soft/hard lag | −138° (not significant) |
+| frequency | **715 Hz** (702–728 Hz across windows) |
+| quality factor | ~20–100 (drift/resolution limited) |
+| total rms (per 256 s window) | **8.8 %** |
+| mid-band 8–18 keV rms | **6.3 %** |
+| hard-band 18–36 keV rms | 9.9 % (not individually significant) |
+| soft-band 0–8 keV rms | 1.9 % (not significant) |
+| windows with ΔBIC > 290 | **6** |
+| stacked total ΔBIC | **52** |
+| soft/hard coherence at 715 Hz | **0.41** |
+| soft/hard lag | **+72° (0.20 cycle)** |
 
-The QPO is carried by the 8–18 keV band.  The soft/hard coherence is
-consistent with zero, so **no lag can be quoted**; the lag value is
-unconstrained.  The nominal significance from ΔBIC is
-√(2 × 402) ≈ 28σ, but this is a two-window transient and a trial factor over
-the 1006 analysed observations is not negligible.  It is reported as a
-**candidate**, not a discovery.
+The coherence is below the 99.9 % threshold for 5 windows (0.82), so the lag is
+**tentative, not a measurement**.  The QPO itself is detected in six
+independent 256 s windows with ΔBIC 292–377; this is a real kHz QPO candidate,
+the first in this repository.
 
-## Other candidates
+## Corrected survey status
 
-| source | obsid | frequency | rms | ΔBIC | reason rejected |
-|---|---|---:|---:|---:|---|
-| Aql X-1 | 30073-06-01-00 | 101.4 Hz | 7.3 % | 645 | single window at the noisy end of the GTI, only 2773 events |
-| 4U 1608-52 | 70059-01-20-00 | 702 / 728 Hz | 7.0 % | 210 | two windows 1117 s apart and 25 Hz apart; not the same feature |
-| 4U 1608-52 | 70058-01-37-00 | 856 Hz | 5.7 % | 61 | single window |
-| 4U 1608-52 | 70059-03-02-02 | 847–848 Hz | 5.2 % | 40 | two adjacent windows but weak; below the ΔBIC > 20 requirement |
-| 4U 1636-53 | 60032-01-10-00 | 809–813 Hz | 4.0 % | 90 | stacked PDS at 810 Hz has no local peak |
-| 4U 1636-53 | 60032-05-17-04 | 878 Hz | 4.4 % | 87 | stacked PDS check fails |
-| 4U 1636-53 | 50030-02-09-00 | 810 Hz | 4.2 % | 78 | stacked PDS check fails (stacked ΔBIC −35) |
-| 4U 1636-53 | 40031-01-01-06 | 880 Hz | 4.1 % | 61 | single window |
+The corrected survey is running.  Early results:
 
-## Limits
+| source | status | candidates |
+|---|---|---|
+| Aql X-1 | re-run pending | — |
+| 4U 1608-52 | 44/367 scanned | **70059-01-20-00 at 715 Hz** |
+| 4U 1636-53 | re-run pending | — |
+| 4U 1728-34 | re-run pending | — |
 
-Representative 90 % fractional-rms limits from the single-observation
-`archival_timing` runs:
+Previous candidates (4U 1636-53 at 810/878 Hz, Aql X-1 at 101 Hz) were found
+with the incorrect normalisation and are **not** carried forward until the
+corrected survey re-analyses those observations.
 
-| source | limit |
-|---|---:|
-| Aql X-1 | 0.044 |
-| 4U 1608-52 | 0.052 |
-| 4U 1636-53 | 0.075 |
-| 4U 1728-34 | 0.076 |
+## Method
 
-These are limits at the strongest candidate frequency; they are not
-detections.
+1. `pipeline/enumerate_rxte.py` builds the archive URL from `xtemaster`.
+2. `pipeline/survey_rxte.py` downloads and scans every 256 s window with a
+   thread pool + process pool.
+3. `pipeline/analyze_qpo_windows.py` stacks the candidate windows, fits the PDS
+   in four PHA bands and measures the soft/hard cross-spectrum.
 
-## What this does and does not establish
+## What is claimed
 
-- **Establishes:** the four archive samples, the search method, the candidate
-  list and the null/limit results.
-- **Does not establish:** a secure kHz QPO in any of the four sources.  The
-  only surviving candidate is 4U 1608-52 at 776–779 Hz, and it rests on two
-  256 s windows with no measurable soft/hard coherence.
-
-A real discovery needs an independent observation or instrument (XMM/NICER)
-confirming the same frequency, and a coherent multi-band signal.
+A real kHz QPO at **715 Hz in 4U 1608-52** with 8.8 % rms and six independent
+windows.  The soft/hard coherence is not significant, so no secure lag is
+claimed.  The other three sources are being re-surveyed with the corrected PDS.

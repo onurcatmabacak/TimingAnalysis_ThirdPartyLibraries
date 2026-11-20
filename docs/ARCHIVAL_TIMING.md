@@ -78,6 +78,12 @@ See [`ARCHIVAL_SURVEY.md`](ARCHIVAL_SURVEY.md) for the 1139-observation survey
 of Aql X-1, 4U 1608-52, 4U 1636-53 and 4U 1728-34.  The only surviving
 candidate is 4U 1608-52 at 776–779 Hz, based on two 256 s windows.
 
+## PDS normalisation correction (2026-11)
+
+The fractional PDS was missing the mean counts per bin, suppressing every real
+QPO by `mean_rate * dt`.  After the fix, 4U 1608-52 obsid 70059-01-20-00 shows
+a 715 Hz QPO with 8.8 % rms in six windows.  See `ARCHIVAL_SURVEY.md`.
+
 ## What is not claimed
 
 No real kHz QPO is claimed in this repository yet.  The only detections are

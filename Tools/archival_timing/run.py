@@ -76,12 +76,16 @@ def _pds(counts, dt, segment_s):
     if m < 1:
         raise ValueError("series shorter than one PDS segment")
     mean_rate = float(counts.sum() / (counts.size * dt))
+    # Leahy normalisation: 2|X|^2 / (N * mean_counts), then divide by the mean
+    # rate for fractional rms.  Omitting mean_counts was a factor
+    # mean_rate*dt error and suppressed every real QPO.
+    mean_counts = max(mean_rate * dt, 1e-12)
     power = np.zeros(nseg // 2 + 1)
     for i in range(m):
         x = counts[i * nseg:(i + 1) * nseg]
         x = x - x.mean()
         fft = np.fft.rfft(x)
-        power += 2.0 * np.abs(fft) ** 2 / max(x.size, 1)
+        power += 2.0 * np.abs(fft) ** 2 / (max(x.size, 1) * mean_counts)
     power /= max(m, 1) * max(mean_rate, 1e-9)
     freq = np.fft.rfftfreq(nseg, dt)
     return freq, power, m, mean_rate
