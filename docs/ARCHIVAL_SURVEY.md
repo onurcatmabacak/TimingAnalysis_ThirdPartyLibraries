@@ -111,6 +111,27 @@ at 844 Hz (1999-08-08, ΔBIC 46) and 871 Hz (2002-03-25, ΔBIC 11).
 3. `pipeline/analyze_qpo_windows.py` stacks candidate windows, fits the PDS in
    four PHA bands and measures the cross-spectrum.
 
+## Raw data and processing
+
+The HEASARC RXTE archive distributes **PPS standard event products**, not raw
+telemetry.  Each `XTE_SE` file contains `TIME`, `PHA`, `Event`, `PCUID`,
+`ANODEID` and a `GTI` extension.  Processing steps:
+
+1. keep good PCUs (`PCUID` 0–4) and valid anode IDs;
+2. select the science event-bit pattern (xenon/propane), not all bits;
+3. apply GTIs;
+4. select PHA channels and convert to energy with the PCA gain for the epoch;
+5. barycentre the event times (Earth/Sun term);
+6. bin at 1/4096 s (or at the event-mode `TIMEDEL`) and build the PDS.
+
+Background is **not** subtracted for a frequency search; it only dilutes the
+fractional rms.  Dead-time correction is not applied, which can bias rms but
+not the QPO frequency at the 1 % level.
+
+The data are public; the limitation is not proprietary access.  It is that
+Aql X-1 is a transient and 4U 1728-34 has weak/transient kHz QPOs, so a
+single-window ΔBIC threshold misses them.
+
 ## Why Aql X-1 and 4U 1728-34 remain null
 
 This is not a small-sample problem: 297/324 Aql X-1 and 170/180 4U 1728-34
