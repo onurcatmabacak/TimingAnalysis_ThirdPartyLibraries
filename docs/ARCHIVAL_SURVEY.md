@@ -26,13 +26,13 @@ After the fix, the 600 Hz injection recovers **rms 0.104 for an injected 0.10**.
 
 4U 1608-52 shows several kHz QPOs in the corrected survey:
 
-| obsid | frequency | Q | rms (total) | strongest band | ΔBIC | windows |
-|---|---:|---:|---:|---|---:|---:|
-| 70058-01-37-00 | **854 Hz** | ≥100 | **7.0 %** | mid 10.5 %, hard 13.8 % | **2472** | 10 |
-| 70059-01-20-00 | **715 Hz** | ~20–100 | **8.8 %** | mid 6.3 % | **377** | 6 |
-| 70059-03-02-03 | **776 Hz** | ≥100 | **9.1 %** | — | **274** | 2 |
-| 70059-03-02-02 | **842–848 Hz** | ≥100 | **7.7 %** | — | **144** | 5 |
-| 90408-01-01-01 | **865 Hz** | ≥100 | **7.6 %** | — | **228** | 2 |
+| obsid | date (UTC) | frequency | Q | rms (total) | strongest band | ΔBIC | windows |
+|---|---|---:|---:|---:|---|---:|---:|
+| 70058-01-37-00 | 2002-09-08 | **854 Hz** | ≥100 | **7.0 %** | mid 10.5 %, hard 13.8 % | **2472** | 10 |
+| 70059-01-20-00 | 2002-09-07 | **715 Hz** | ~20–100 | **8.8 %** | mid 6.3 % | **377** | 6 |
+| 70059-03-02-03 | 2002-09-14 | **776 Hz** | ≥100 | **9.1 %** | — | **274** | 2 |
+| 70059-03-02-02 | 2002-09-14 | **842–848 Hz** | ≥100 | **7.7 %** | — | **144** | 5 |
+| 90408-01-01-01 | 2004-03-21 | **865 Hz** | ≥100 | **7.6 %** | — | **228** | 2 |
 
 The strongest case, 70058-01-37-00, has:
 
@@ -56,12 +56,25 @@ Nominal significance for the 854 Hz QPO is √(2 × 2472) ≈ 70σ; for 715 Hz i
 √(2 × 377) ≈ 27σ.  These are per-observation values, not yet corrected for the
 number of searched windows.
 
+### Parallel tracks
+
+The frequency is not a single number.  On 2002-09-07 the QPO is at 715 Hz,
+one day later at 854 Hz, and on 2002-09-14 at 776 and 842 Hz — the same source
+samples different “parallel tracks” at different epochs/count rates
+(Mendez et al.; Jonker, Mendez & van der Klis 2000 for the multiple kHz peaks
+and sidebands).  A survey therefore produces a *distribution* of frequencies,
+not one value.  `pipeline/qpo_catalog.py` writes every candidate window with
+its date, count rate, frequency, rms and ΔBIC to
+`outputs/archival_survey/qpo_frequency_catalog.csv`; the current partial
+catalogue has 26 4U 1608-52 measurements between 702 and 871 Hz.
+
 ## 4U 1636-53
 
 Obsid **60032-01-10-00**, two adjacent 256 s windows:
 
 | quantity | value |
 |---|---:|
+| date (UTC) | **2001-09-10** |
 | frequency | **810 Hz** |
 | Q | ≥100 |
 | total rms | 8.3 % |
