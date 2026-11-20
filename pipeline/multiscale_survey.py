@@ -65,10 +65,17 @@ def _local_fit(freq, power, f0, fmin, fmax, m):
         db = _bic(r0, 0, band.sum()) - _bic(r1, 1, band.sum())
         if best is None or db > best[0]:
             best = (db, r1)
+    # Integrated excess in a narrow window around the peak: a robust rms that
+    # does not depend on the (unconstrained) Lorentzian width.
+    j = int(np.argmax(p))
+    df = float(f[1] - f[0])
+    near = np.abs(f - f[j]) <= max(8 * df, 0.01 * f[j])
+    excess = float(np.sum(np.clip(p[near] - np.median(p[near]), 0, None)) * df)
+    rms_int = float(np.sqrt(max(excess, 0.0)))
     peak_ratio = float(p.max() / max(np.median(p), 1e-30))
     sigma = float(stats.norm.isf(max(np.exp(-peak_ratio), 1e-300) / 2.0))
     return {"frequency_hz": float(best[1].x[1]), "quality_factor": float(best[1].x[2]),
-            "rms_fraction": float(best[1].x[3]), "delta_bic": float(best[0]),
+            "rms_fraction": rms_int, "delta_bic": float(best[0]),
             "peak_over_median": peak_ratio, "peak_sigma": sigma,
             "n_segments": int(m)}
 
@@ -94,18 +101,20 @@ def _analyse(path, item, cfg):
     hardness = mid.sum() / max(soft.sum(), 1)
     out = {**item, "timedel_s": timedel, "dt_s": dt, "nyquist_hz": 0.5 / dt,
            "fmax_used": fmax, "rate": rate, "hardness": hardness, "scales": {}}
+    m = (ch >= 0) & (ch <= 36)
+    _, c_all, _ = _bin(t[m], [(t.min(), t.max())], dt)
     for seg in SCALES:
         if t.max() - t.min() < 1.5 * seg:
             continue
-        m = (ch >= 0) & (ch <= 36)
-        _, c, _ = _bin(t[m], [(t.min(), t.max())], dt)
-        freq, power, nseg, mean_rate = _pds(c, dt, seg)
+        freq, power, nseg, mean_rate = _pds(c_all, dt, seg)
         peaks = _top_peaks(freq, power, fmin, fmax)
         rows = []
         for f0 in peaks:
             fit = _local_fit(freq, power, f0, fmin, fmax, nseg)
-            if fit and (fit["delta_bic"] > 5 or fit["peak_sigma"] > 3):
-                rows.append(fit)
+            if fit:
+                fit["reliable"] = bool(fit["delta_bic"] > 50)
+                if fit["reliable"] or fit["delta_bic"] > 20:
+                    rows.append(fit)
         out["scales"][str(int(seg))] = {"mean_rate": mean_rate, "n_segments": int(nseg),
                                          "candidates": rows}
     return out
@@ -144,10 +153,14 @@ def main():
     ap.add_argument("--f-min", type=float, default=100.0)
     ap.add_argument("--f-max", type=float, default=1200.0)
     ap.add_argument("--event-bit", type=int, default=0)
+    ap.add_argument("--obsids", default=None, help="comma-separated obsids")
     args = ap.parse_args()
     survey = io_layout.OUTPUT_ROOT / "archival_survey" / args.key
     data = json.loads((survey / "event_observations.json").read_text())
     items = data["observations"]
+    if args.obsids:
+        keep = {x.strip() for x in args.obsids.split(",")}
+        items = [it for it in items if it["obsid"] in keep]
     if args.limit:
         items = items[:args.limit]
     from astroquery.heasarc import Heasarc
