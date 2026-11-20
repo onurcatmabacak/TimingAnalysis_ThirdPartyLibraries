@@ -111,6 +111,27 @@ at 844 Hz (1999-08-08, ΔBIC 46) and 871 Hz (2002-03-25, ΔBIC 11).
 3. `pipeline/analyze_qpo_windows.py` stacks candidate windows, fits the PDS in
    four PHA bands and measures the cross-spectrum.
 
+## Why Aql X-1 and 4U 1728-34 remain null
+
+This is not a small-sample problem: 297/324 Aql X-1 and 170/180 4U 1728-34
+event observations were analysed.  The limits come from sensitivity and state:
+
+- the survey tests one 256 s window at a time with Delta-BIC > 5.  The kHz QPOs
+  in these two sources are often weak (2–5 % rms) or transient, so a single
+  window does not reach the threshold;
+- Aql X-1 is a transient: most archival pointings are quiescence/low state,
+  not the outburst intervals where the kHz QPO is strong;
+- 4U 1728-34 shows 4–8× PDS peaks (e.g. 372 Hz and 669 Hz) in the coadded
+  PDS, but the single-Lorentzian fit gives a negative Delta-BIC because the
+  peaks are broad/single-bin at the available resolution;
+- several event files have 0.5–1 ms time resolution (Nyquist 500–1000 Hz);
+  those are skipped when the requested 1200 Hz band is not reachable.
+
+The next pass must coadd the PDS over each observation (1024 s segments),
+adapt the band to the Nyquist frequency instead of skipping, and trigger on
+known outburst states.  The 4U 1608-52 and 4U 1636-53 detections show the
+corrected pipeline works; Aql X-1 and 4U 1728-34 need that coadded stage.
+
 ## What is claimed
 
 - **4U 1608-52:** several real kHz QPOs, strongest at 854 Hz (7 % rms,
