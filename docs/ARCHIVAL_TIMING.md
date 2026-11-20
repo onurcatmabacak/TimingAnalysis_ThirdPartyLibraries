@@ -72,7 +72,13 @@ Delta-BIC to be > 10.  This rejected all four positive single-window candidates 
 survey, e.g. obsid 50030-02-09-00, a 810 Hz spike with single-window Delta-BIC
 80 that vanished when the windows were stacked (stacked Delta-BIC = -34.6).
 
-### What is not claimed
+### Full four-source survey
+
+See [`ARCHIVAL_SURVEY.md`](ARCHIVAL_SURVEY.md) for the 1139-observation survey
+of Aql X-1, 4U 1608-52, 4U 1636-53 and 4U 1728-34.  The only surviving
+candidate is 4U 1608-52 at 776–779 Hz, based on two 256 s windows.
+
+## What is not claimed
 
 No real kHz QPO is claimed in this repository yet.  The only detections are
 synthetic injections at 600 and 900 Hz.  For the real windows the output is a

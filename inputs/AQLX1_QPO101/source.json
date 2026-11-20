@@ -1,0 +1,25 @@
+{
+  "analysis": {
+    "archival_timing": {
+      "config": "configs/archival_timing/rxte.json"
+    }
+  },
+  "band": "X-ray",
+  "class": "ns_lmxb",
+  "dec_deg": 0.58496339797,
+  "files": {
+    "events": "raw/pca_evt.fits.gz"
+  },
+  "ingest": {
+    "allow_unfiltered_energy": true,
+    "bin_time_s": 0.01,
+    "kind": "events",
+    "mission": "rxte"
+  },
+  "instrument": "RXTE PCA event mode",
+  "key": "AQLX1_QPO101",
+  "name": "Aql X-1",
+  "obs_id": "30073-06-01-00",
+  "ra_deg": 287.81690471389,
+  "reference": "RXTE PCA event file, https://heasarc.gsfc.nasa.gov/FTP/xte/data/archive/AO3/P30073//30073-06-01-00/pca/SE7_82be8f0-82bef66.evt.gz"
+}
