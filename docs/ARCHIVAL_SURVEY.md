@@ -132,6 +132,22 @@ The data are public; the limitation is not proprietary access.  It is that
 Aql X-1 is a transient and 4U 1728-34 has weak/transient kHz QPOs, so a
 single-window ΔBIC threshold misses them.
 
+## Multi-scale coadded search
+
+`pipeline/multiscale_survey.py` replaces the single 256 s window with
+512, 1024, 2048, 4096 and 8192 s segments.  For each scale it:
+
+- clips the band to the event-mode Nyquist frequency instead of skipping
+  coarse data (`0.45/TIMEDEL`);
+- records count rate and hardness for state selection;
+- fits local broad/twin Lorentzians (Q = 2–100) around every PDS peak;
+- reports a model-independent peak/median statistic with a trials penalty.
+
+Pilot result (first 10 4U 1728-34 observations): a 512 s candidate at
+**373.6 Hz** in obsid 10073-01-07-00 (1996-02-23), rms 5.7 %, ΔBIC 8.6,
+peak/median 1.94.  This is weak but is exactly the lower-kHz region that the
+256 s window missed.  The full 180-observation multi-scale run is in progress.
+
 ## Why Aql X-1 and 4U 1728-34 remain null
 
 This is not a small-sample problem: 297/324 Aql X-1 and 170/180 4U 1728-34

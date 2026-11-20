@@ -29,8 +29,9 @@ def _scan(path, item, cfg):
     if ev.time.size < 5000:
         return {"obsid": item["obsid"], "error": "too few events"}
     timedel = float(ev.meta.get("timedel_s") or 0.0)
-    if timedel and 0.5 / timedel < cfg["f_max_hz"] * 0.9:
-        return {"obsid": item["obsid"], "error": f"TIMEDEL {timedel*1e3:.2f} ms"}
+    fmax_eff = min(cfg["f_max_hz"], 0.45 / timedel) if timedel else cfg["f_max_hz"]
+    if fmax_eff <= cfg["f_min_hz"] + 20:
+        return {"obsid": item["obsid"], "error": f"Nyquist {0.5/timedel:.0f} Hz too low"}
     time = _select(ev, bands=cfg["bands_pha"])
     time = time[gti_mask(time, ev.gtis)]
     if time.size < 5000:
@@ -40,7 +41,7 @@ def _scan(path, item, cfg):
                                       mjdref=ev.meta.get("mjdref", 49353.0),
                                       timezero=ev.meta.get("timezero", 0.0))
     seg = float(cfg["segment_s"]); step = seg / 2.0
-    fmin, fmax = cfg["f_min_hz"], cfg["f_max_hz"]
+    fmin, fmax = cfg["f_min_hz"], fmax_eff
     dt = max(cfg["dt_s"], timedel or 0.0)
     windows = []
     nwin = 0
