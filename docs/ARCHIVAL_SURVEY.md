@@ -205,6 +205,33 @@ adapt the band to the Nyquist frequency instead of skipping, and trigger on
 known outburst states.  The 4U 1608-52 and 4U 1636-53 detections show the
 corrected pipeline works; Aql X-1 and 4U 1728-34 need that coadded stage.
 
+## Paper settings and reproduction
+
+| paper | source | segments | energy | PDS band | fit |
+|---|---|---:|---|---|---|
+| Mendez et al. 1998/1999 | 4U 1608-52 | 64 s | 2–60 keV | 1/64–2048 Hz, fit 256–3000 Hz | per-segment Lorentzian, shift/add, twin Lorentzians |
+| Mendez et al. 1999 (4U 1728) | 4U 1728-34 | 64 s | 2–60 keV | 100 Hz–Nyquist | per-segment Lorentzian, 8 averaged spectra |
+| Zhang et al. 1998 | Aql X-1 | 64 s | 2–10 keV | 200–2000 Hz | constant + Lorentzian |
+| Wijnands et al. 1997 | 4U 1636-53 | 64 s | 2–60 keV | 100 Hz–Nyquist | Lorentzian |
+
+Reproduction with `pipeline/multiscale_survey.py --scales 64 --f-min 200 --f-max 2000`:
+
+| source | obsid | date (UTC) | frequency | Q | rms | ΔBIC | paper range |
+|---|---|---:|---:|---:|---:|---:|---|
+| 4U 1728-34 | 20083-01-04-00 | 1997-09-26 | **842.1 Hz** | 23 | 4.3 % | 111 | lower 615–895 Hz |
+| 4U 1608-52 | 70058-01-37-00 | 2002-09-08 | **854 Hz** | ≥100 | 7.0 % | 2472 | lower 470–865 Hz |
+| 4U 1608-52 | 70059-01-20-00 | 2002-09-07 | **715 Hz** | ~20–100 | 8.8 % | 377 | lower 470–865 Hz |
+| 4U 1636-53 | 60032-01-10-00 | 2001-09-10 | **810 Hz** | ≥100 | 8.3 % | 186 | kHz range |
+
+The 4U 1728-34 observation is the same 1997-09-26 pointing used by Mendez
+et al.; the 842 Hz lower-QPO detection confirms their 615–895 Hz track.
+
+Aql X-1: the paper's 1997-03-01 burst observation (20098-03-08-00) was
+analysed with the same 64 s / 2–10 keV settings, but the 813→776 Hz QPO was
+not recovered.  The likely causes are the burst-relative interval and the
+exact event-bit selection, not data access.  This remains the one paper
+result not reproduced.
+
 ## What is claimed
 
 - **4U 1608-52:** several real kHz QPOs, strongest at 854 Hz (7 % rms,

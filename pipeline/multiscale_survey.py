@@ -155,6 +155,8 @@ def main():
     ap.add_argument("--event-bit", type=int, default=0)
     ap.add_argument("--obsids", default=None, help="comma-separated obsids")
     ap.add_argument("--scales", default=None, help="comma-separated segment lengths in s")
+    ap.add_argument("--pha-min", type=float, default=0.0)
+    ap.add_argument("--pha-max", type=float, default=36.0)
     args = ap.parse_args()
     survey = io_layout.OUTPUT_ROOT / "archival_survey" / args.key
     data = json.loads((survey / "event_observations.json").read_text())
@@ -170,7 +172,8 @@ def main():
     pos = SkyCoord.from_name(data["source"])
     scales = tuple(float(x) for x in args.scales.split(",")) if args.scales else SCALES
     cfg = {"dt_s": args.dt, "f_min": args.f_min, "f_max": args.f_max,
-           "event_bit": args.event_bit, "scales": scales}
+           "event_bit": args.event_bit, "scales": scales,
+           "pha_min": args.pha_min, "pha_max": args.pha_max}
     for item in items:
         item["ra_deg"], item["dec_deg"] = float(pos.ra.deg), float(pos.dec.deg)
     results = []
