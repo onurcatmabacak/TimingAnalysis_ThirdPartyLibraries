@@ -224,13 +224,17 @@ Reproduction with `pipeline/multiscale_survey.py --scales 64 --f-min 200 --f-max
 | 4U 1636-53 | 60032-01-10-00 | 2001-09-10 | **810 Hz** | ≥100 | 8.3 % | 186 | kHz range |
 
 The 4U 1728-34 observation is the same 1997-09-26 pointing used by Mendez
-et al.; the 842 Hz lower-QPO detection confirms their 615–895 Hz track.
+et al.; the 842 Hz lower-QPO detection confirms their 615–895 Hz track.  The
+1–64 s scales give 839–842 Hz with ΔBIC 102–160, so the detection is not
+specific to 64 s.
 
 Aql X-1: the paper's 1997-03-01 burst observation (20098-03-08-00) was
-analysed with the same 64 s / 2–10 keV settings, but the 813→776 Hz QPO was
-not recovered.  The likely causes are the burst-relative interval and the
-exact event-bit selection, not data access.  This remains the one paper
-result not reproduced.
+analysed with the same 64 s / 2–10 keV settings.  Both PPS event files of that
+observation, all four event-bit selections, and before/after burst windows
+were tried; the 813→776 Hz QPO was not recovered.  The archive `SE1` product
+does not reproduce the paper's E_125us_64M burst data.  This remains the one
+paper result not reproduced and is an event-product/interval issue, not a
+data-access issue.
 
 ## What is claimed
 
