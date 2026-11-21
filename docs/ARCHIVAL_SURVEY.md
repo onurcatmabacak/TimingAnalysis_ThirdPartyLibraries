@@ -155,11 +155,29 @@ Candidates found at each scale (Aql X-1 and 4U 1728-34: all observations;
 | 4U 1636-53 | 4 (831–876 Hz) | 2 (834–877 Hz) | 0 | 1 (856 Hz) | 0 |
 | 4U 1728-34 | 13 (147–874 Hz) | 7 (166–874 Hz) | 6 (363–786 Hz) | 0 | 0 |
 
-512 s and 1024 s are the productive scales.  2048 s loses the weaker
-transient candidates; 4096/8192 s have too few independent segments in these
-1–5 ks usable exposures.  The multiscale integrated rms is larger than the
-256 s Lorentzian rms because it includes the local continuum around the peak;
-use the 256 s fit for the quoted rms.
+### Small segments (1–128 s)
+
+For the six 4U 1608-52 candidate observations, the same QPO frequencies are
+recovered at every short scale:
+
+| QPO | 1 s | 2 s | 4 s | 8 s | 16 s | 32 s | 64 s | 128 s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 854 Hz | 961 | 962 | 951 | 990 | 964 | 954 | 974 | 958 |
+| 715 Hz | 250 | 258 | 263 | 251 | 260 | 257 | — | 284 |
+| 778 Hz | 161 | 187 | 157 | 150 | 149 | 137 | 161 | 164 |
+| 846 Hz | 148 | 148 | 149 | 150 | 92 | 151 | 155 | — |
+
+(entries are ΔBIC).  The 1 s PDS has only 1 Hz resolution, yet the 854 Hz line
+is detected with ΔBIC ≈ 960 because thousands of 1 s segments are averaged.
+The integrated rms grows from ~1 % at 1 s to ~8 % at 128 s as the line becomes
+resolved.  This directly answers the “buried in the data” concern: the QPO is
+present at 1 s and becomes stronger with coadding.
+
+512 s and 1024 s are also productive; 2048 s loses the weaker transients;
+4096/8192 s have too few independent segments in these 1–5 ks exposures.
+The multiscale integrated rms is larger than the 256 s Lorentzian rms because
+it includes the local continuum around the peak; use the 256 s fit for the
+quoted rms.
 
 Pilot result (first 10 4U 1728-34 observations): a 512 s candidate at
 **373.6 Hz** in obsid 10073-01-07-00 (1996-02-23), rms 5.7 %, ΔBIC 8.6,

@@ -25,7 +25,7 @@ from Tools.archival_timing.run import _bic, _bin, _fit, _pds
 from Tools.events import barycenter_linear, gti_mask, read_events
 from pipeline import io_layout
 
-SCALES = (512.0, 1024.0, 2048.0, 4096.0, 8192.0)
+SCALES = (1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0, 128.0, 512.0, 1024.0)
 
 
 def _top_peaks(freq, power, fmin, fmax, n=4):
@@ -103,7 +103,7 @@ def _analyse(path, item, cfg):
            "fmax_used": fmax, "rate": rate, "hardness": hardness, "scales": {}}
     m = (ch >= 0) & (ch <= 36)
     _, c_all, _ = _bin(t[m], [(t.min(), t.max())], dt)
-    for seg in SCALES:
+    for seg in cfg.get("scales", SCALES):
         if t.max() - t.min() < 1.5 * seg:
             continue
         freq, power, nseg, mean_rate = _pds(c_all, dt, seg)
@@ -154,6 +154,7 @@ def main():
     ap.add_argument("--f-max", type=float, default=1200.0)
     ap.add_argument("--event-bit", type=int, default=0)
     ap.add_argument("--obsids", default=None, help="comma-separated obsids")
+    ap.add_argument("--scales", default=None, help="comma-separated segment lengths in s")
     args = ap.parse_args()
     survey = io_layout.OUTPUT_ROOT / "archival_survey" / args.key
     data = json.loads((survey / "event_observations.json").read_text())
@@ -167,8 +168,9 @@ def main():
     from astropy.coordinates import SkyCoord
     import astropy.units as u
     pos = SkyCoord.from_name(data["source"])
+    scales = tuple(float(x) for x in args.scales.split(",")) if args.scales else SCALES
     cfg = {"dt_s": args.dt, "f_min": args.f_min, "f_max": args.f_max,
-           "event_bit": args.event_bit}
+           "event_bit": args.event_bit, "scales": scales}
     for item in items:
         item["ra_deg"], item["dec_deg"] = float(pos.ra.deg), float(pos.dec.deg)
     results = []
