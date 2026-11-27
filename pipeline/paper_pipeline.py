@@ -80,8 +80,8 @@ def main():
         gtis.extend(ev.gtis)
     t = np.concatenate(times); ch = np.concatenate(channels)
     if args.ra is not None:
-        t, _, _ = barycenter_linear(t, gtis, ra_deg=args.ra, dec_deg=args.dec,
-                                    mjdref=49353.0, timezero=0.0)
+        t, gtis, _ = barycenter_linear(t, gtis, ra_deg=args.ra, dec_deg=args.dec,
+                                       mjdref=49353.0, timezero=0.0)
     rows = _segment_fit(t, ch, gtis, args.seg, args.dt, args.fmin, args.fmax,
                         (args.pha_min, args.pha_max), args.ncomp)
     if args.min_rate:

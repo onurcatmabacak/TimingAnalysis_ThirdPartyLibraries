@@ -84,9 +84,10 @@ def read_events(path: str | Path, *, ra_deg=None, dec_deg=None, barycenter=True,
             if h.name.upper() in ("GTI", "SRC_GTIS", "STD_GTI") and h.data is not None:
                 cols = {c.upper(): c for c in h.columns.names}
                 if "START" in cols and "STOP" in cols:
-                    gtis = [(float(a), float(b)) for a, b in
-                            zip(h.data[cols["START"]], h.data[cols["STOP"]])]
-                    break
+                    gtis.extend((float(a), float(b)) for a, b in
+                                zip(h.data[cols["START"]], h.data[cols["STOP"]]))
+        if gtis:
+            gtis = sorted(set(gtis))
         meta = {"hdu": name, "columns": names,
                 "mission": header.get("TELESCOP"), "instrument": header.get("INSTRUME"),
                 "mjdref": _header_mjdref(header),
