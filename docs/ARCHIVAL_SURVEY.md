@@ -236,6 +236,15 @@ does not reproduce the paper's E_125us_64M burst data.  This remains the one
 paper result not reproduced and is an event-product/interval issue, not a
 data-access issue.
 
+## Multi-file observations
+
+An RXTE observation is stored as several `pca/*.evt.gz` files (one per orbit).
+The first survey version used only the first file, which is why 4U 1728-34
+showed only a few 64 s segments.  `pipeline/paper_pipeline.py` now reads a
+glob of all event files, concatenates the GTIs and applies the per-segment
+fit/shift-add.  On 20083-01-04-00 (six files) it recovers **813.8 and 839 Hz**,
+inside the paper's 615–895 Hz band.
+
 ## What is claimed
 
 - **4U 1608-52:** several real kHz QPOs, strongest at 854 Hz (7 % rms,

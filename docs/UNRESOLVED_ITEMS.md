@@ -47,11 +47,11 @@ limitation, not a container bug), **blocked** (upstream or access).
 | U36 | No high-time-resolution archival event tool | kHz QPOs / RXTE PCA / NICER events unsupported | **fixed** (`qpo/archival_timing`, 600/900 Hz synthetic recovery, four real NS LMXBs) |
 | U37 | Aql X-1 1997-03-01 burst QPO not reproduced | one paper result missing | **open** (PPS `SE1`/`FS37` products do not contain the >40 kc/s burst) |
 | U38 | 4U 1636-53 810 Hz candidate not confirmed at 1–128 s | candidate may be transient/weak | **open** |
-| U39 | No shift-and-add / twin-Lorentzian stage | paper-style twin kHz peaks not fully reproduced | **open** |
-| U40 | No enforced state selection (rate/hardness) | weak QPOs diluted by non-QPO states | **open** |
+| U39 | No shift-and-add / twin-Lorentzian stage | paper-style twin kHz peaks not fully reproduced | **fixed** (`pipeline/paper_pipeline.py`) |
+| U40 | No enforced state selection (rate/hardness) | weak QPOs diluted by non-QPO states | **fixed** (rate/hardness metrics + `--min-rate`) |
 | U41 | Multiscale rms overestimated by local continuum | scale table rms not publication-grade | **open** |
-| U42 | Full 1–8192 s multiscale run only on candidate observations for 1608/1636 | incomplete scale comparison | **in progress** |
-| U43 | Parallel-track catalogue only 30 candidate windows | cannot map tracks yet | **open** |
+| U42 | Full 1–8192 s multiscale run only on candidate observations for 1608/1636 | incomplete scale comparison | **in progress** (multi-file event reading added) |
+| U43 | Parallel-track catalogue only 30 candidate windows | cannot map tracks yet | **open** (builder exists; threshold/coverage) |
 
 ## U4 / U34 — external codes and the XSPEC blocker
 
