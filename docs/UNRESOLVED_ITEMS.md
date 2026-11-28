@@ -45,7 +45,7 @@ limitation, not a container bug), **blocked** (upstream or access).
 | U34 | XSPEC `powspec` unavailable in HEASoft/XSPEC 13.0.0 | no XSPEC-native response fit | **blocked** (replaced by `spectral_fit`) |
 | U35 | BADMET had no timing-pipeline integration | AGN mass not available | **fixed** (`qpo/badmet` + 1000-row mock calibration) |
 | U36 | No high-time-resolution archival event tool | kHz QPOs / RXTE PCA / NICER events unsupported | **fixed** (`qpo/archival_timing`, 600/900 Hz synthetic recovery, four real NS LMXBs) |
-| U37 | Aql X-1 1997-03-01 burst QPO not reproduced | one paper result missing | **open** (PPS `SE1`/`FS37` products do not contain the >40 kc/s burst) |
+| U37 | Aql X-1 1997-03-01 burst QPO not reproduced | one paper result missing | **blocked** (true Event layout decoded; FS37 max 6.3 kc/s; EDF/ODF paths 404) |
 | U38 | 4U 1636-53 810 Hz candidate not confirmed at 1–128 s | candidate may be transient/weak | **open** |
 | U39 | No shift-and-add / twin-Lorentzian stage | paper-style twin kHz peaks not fully reproduced | **fixed** (`pipeline/paper_pipeline.py`) |
 | U40 | No enforced state selection (rate/hardness) | weak QPOs diluted by non-QPO states | **fixed** (rate/hardness metrics + `--min-rate`) |

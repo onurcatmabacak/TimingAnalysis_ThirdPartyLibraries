@@ -1740,3 +1740,23 @@ def good_mask(ev):
 Duplicate removal: sort by `(t_abs,EVENT)`, then drop rows where both the absolute time and EVENT match a previous row within \(10^{-6}\) s. Then verify SC-002 (strictly increasing `(t_abs,EVENT)`, merged GTIs non-overlapping) and SC-003 (per-file rate pull in each overlap).
 
 This closes the memo.
+
+---
+
+## Repository follow-up: true Event layout
+
+The two memos guessed different `Event` layouts.  A round-trip check against
+the independent `PCUID`/`PHA` columns of `SE1_5f3e378-5f3ed2a.evt.gz` gives
+100 % equality with:
+
+| bits | field |
+|---|---|
+| 0 | good-event flag |
+| 1–3 | PCU ID (bit 3 = LSB) |
+| 4–9 | PHA channel (bit 4 = MSB) |
+| 10–15 | unused/toggle |
+
+Decoding `FS37_5f3f6a0-5f40421.gz` with this layout gives a maximum 1 s
+2–10 keV rate of 6,307 c/s, not >40,000 c/s.  The EDF/ODF archive paths for
+obsid 20098-03-08-00 are 404.  Aql X-1 therefore remains blocked on the
+public PPS event products.

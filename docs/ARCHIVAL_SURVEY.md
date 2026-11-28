@@ -231,10 +231,22 @@ specific to 64 s.
 Aql X-1: the paper's 1997-03-01 burst observation (20098-03-08-00) was
 analysed with the same 64 s / 2–10 keV settings.  Both PPS event files of that
 observation, all four event-bit selections, and before/after burst windows
-were tried; the 813→776 Hz QPO was not recovered.  The archive `SE1` product
-does not reproduce the paper's E_125us_64M burst data.  This remains the one
-paper result not reproduced and is an event-product/interval issue, not a
-data-access issue.
+were tried; the 813→776 Hz QPO was not recovered.
+
+The true RXTE `Event` layout was recovered from the SE1 file by requiring
+100 % row-by-row equality with the independent `PCUID` and `PHA` columns:
+
+| bits | field |
+|---|---|
+| 0 | good-event flag (always 1) |
+| 1–3 | PCU ID (bit 3 = LSB) |
+| 4–9 | PHA channel (bit 4 = MSB) |
+| 10–15 | unused/toggle |
+
+Decoded `FS37_5f3f6a0-5f40421.gz` (E_125us_64M) with this layout, 2–10 keV,
+all PCUs: maximum 1 s rate **6,307 c/s**, not the paper's >40,000 c/s.  The
+EDF/ODF archive paths for this obsid return 404; only PPS `SE1`/`FS37` event
+products are public.  The 813→776 Hz QPO is not present in them.
 
 ## Multi-file observations
 
