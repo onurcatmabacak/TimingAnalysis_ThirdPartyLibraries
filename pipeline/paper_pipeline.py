@@ -74,10 +74,15 @@ def main():
     times, channels, gtis = [], [], []
     for path in paths:
         ev = read_events(path, barycenter=False, event_bit=0)
-        good = gti_mask(ev.time, ev.gtis)
-        times.append(ev.time[good])
+        # TIMEZERO differs between orbit files; convert to a common MET before
+        # concatenating.  GTIs must be shifted by the same amount.
+        tz = float(ev.meta.get("timezero", 0.0))
+        t_abs = ev.time + tz
+        g_abs = [(a + tz, b + tz) for a, b in ev.gtis]
+        good = gti_mask(t_abs, g_abs)
+        times.append(t_abs[good])
         channels.append(ev.channel[good])
-        gtis.extend(ev.gtis)
+        gtis.extend(g_abs)
     t = np.concatenate(times); ch = np.concatenate(channels)
     if args.ra is not None:
         t, gtis, _ = barycenter_linear(t, gtis, ra_deg=args.ra, dec_deg=args.dec,
@@ -93,7 +98,7 @@ def main():
                            for r in rows]}
     if rows:
         # Shift-and-add every segment to the strongest component of the first row.
-        ref = rows[0]["components"][0]["frequency_hz"]
+        ref = float(np.median([r["components"][0]["frequency_hz"] for r in rows]))
         acc = None
         for r in rows:
             f0 = r["components"][0]["frequency_hz"]
@@ -104,13 +109,20 @@ def main():
         band = (freq >= args.fmin) & (freq <= args.fmax)
         r0 = _fit(freq, acc, len(rows), args.fmin, args.fmax, 0, [])
         seeds = _find_seeds(freq, acc, args.fmin, args.fmax, 2)
-        r1 = _fit(freq, acc, len(rows), args.fmin, args.fmax, 2, seeds)
-        db = _bic(r0, 0, int(band.sum())) - _bic(r1, 2, int(band.sum()))
+        r1 = _fit(freq, acc, len(rows), args.fmin, args.fmax, 1, seeds[:1])
+        db = _bic(r0, 0, int(band.sum())) - _bic(r1, 1, int(band.sum()))
+        # Integrated rms above the Poisson floor in a narrow band around the peak.
+        mean_rate = float(np.mean([r["mean_rate"] for r in rows]))
+        floor = 2.0 / max(mean_rate, 1e-9)
+        df = float(freq[1] - freq[0])
+        fpk = float(r1.x[1])
+        near = np.abs(freq - fpk) <= max(8 * df, 0.01 * fpk)
+        excess = float(np.sum(np.clip(acc[near] - floor, 0, None)) * df)
         report["shift_add"] = {
             "reference_hz": ref, "n_segments": len(rows), "delta_bic": float(db),
-            "components": [{"frequency_hz": float(r1.x[1 + 3 * i]),
-                            "quality_factor": float(r1.x[2 + 3 * i]),
-                            "rms_fraction": float(r1.x[3 + 3 * i])} for i in range(2)],
+            "components": [{"frequency_hz": fpk,
+                            "quality_factor": float(r1.x[2]),
+                            "rms_fraction": float(np.sqrt(max(excess, 0.0)))}],
         }
         report["shift_add"]["freq"] = freq.tolist()
         report["shift_add"]["power"] = np.asarray(acc).tolist()
