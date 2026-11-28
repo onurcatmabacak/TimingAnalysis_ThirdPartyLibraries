@@ -4,10 +4,11 @@ PhysicsIntern is installed at `/home/onur/Documents/physics-intern`.
 
 ## Model configuration
 
-The default config uses Gemini + Claude, which need `GOOGLE_API_KEY` and
-`ANTHROPIC_API_KEY`.  The machine has a valid **DeepSeek** key in `.bashrc`
-(`DEEPSEEK_API_KEY`, also exported as `OPENAI_API_KEY`).  PhysicsIntern's
-DeepSeek provider uses `OPENAI_API_KEY` and `https://api.deepseek.com`.
+The default config uses Gemini + Claude.  The machine has a valid **DeepSeek**
+key in `.bashrc` (`DEEPSEEK_API_KEY`, also exported as `OPENAI_API_KEY`).
+PhysicsIntern's DeepSeek provider uses `OPENAI_API_KEY` and
+`https://api.deepseek.com`.  Current config uses **DeepSeek V4.1 Flash**
+(`deepseek-flash`) for both `model` and `verify_model`.
 
 Working invocation (must source `.bashrc`):
 
@@ -25,6 +26,11 @@ bash -ic 'cd ~/Documents/physics-intern && \
 `problems/timing/archival_qpo_open.yaml` contains the open items U37–U43:
 Aql burst event decoding, multi-file/time-base concatenation, state selection,
 shift-and-add/twin Lorentzians, parallel tracks and the rms estimator.
+
+## Merged memo
+
+`docs/PHYSICS_INTERN_MERGED.md` combines the V4-Pro and V4.1-Flash one-shot
+memos with a disagreement table and the repository validation.
 
 ## One-shot result
 
