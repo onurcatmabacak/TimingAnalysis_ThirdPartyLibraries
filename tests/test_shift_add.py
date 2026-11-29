@@ -5,7 +5,8 @@ The old code moved a line at f0 to ``2*f0 - ref`` (627 Hz for the 4U 1728-34
 """
 import numpy as np
 
-from pipeline.paper_pipeline import _align, _merge_gtis, _shiftable, _stack, _stack_power
+from pipeline.paper_pipeline import (_align, _merge_gtis, _shiftable, _sigma_f,
+                                     _stack, _stack_power)
 
 
 def _row(f0s, rms=0.05, q=20.0, freq=None, sigma=1.0):
@@ -75,3 +76,11 @@ def test_twin_lorentzian_stage_runs():
 def test_merge_gtis_unions_overlaps():
     assert _merge_gtis([(10, 20), (15, 25), (30, 40)]) == [(10, 25), (30, 40)]
     assert _merge_gtis([]) == []
+
+
+def test_sigma_f_rejects_flat_and_negative_hessian():
+    x = np.array([1.0, 2.0])
+    assert np.all(~np.isfinite(_sigma_f(lambda p: 0.0, x)))
+    assert np.all(~np.isfinite(_sigma_f(lambda p: -np.sum(p ** 2), x)))
+    s = _sigma_f(lambda p: np.sum(p ** 2), x)
+    assert np.allclose(s, 1.0 / np.sqrt(2.0), rtol=2e-2)

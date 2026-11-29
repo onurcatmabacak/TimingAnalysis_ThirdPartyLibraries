@@ -236,7 +236,7 @@ Reproduction with `pipeline/multiscale_survey.py --scales 64 --f-min 200 --f-max
 
 | source | obsid | date (UTC) | frequency | Q | rms | ΔBIC | paper range |
 |---|---|---:|---:|---:|---:|---:|---|
-| 4U 1728-34 | 20083-01-04-00 | 1997-09-26 | **813.8 Hz** (4 s; 842.1 Hz at 64 s not reproduced) | 20–30 | 7.3 % | 71 | lower 615–895 Hz |
+| 4U 1728-34 | 20083-01-04-00 | 1997-09-26 | **813.8 Hz** (4 s; 842.1 Hz at 64 s not reproduced) | ≈6.4 | 7.3 % | 71 | lower 615–895 Hz |
 | 4U 1608-52 | 70058-01-37-00 | 2002-09-08 | **854 Hz** | ≥100 | 7.0 % | 2472 | lower 470–865 Hz |
 | 4U 1608-52 | 70059-01-20-00 | 2002-09-07 | **715 Hz** | ~20–100 | 8.8 % | 377 | lower 470–865 Hz |
 | 4U 1636-53 | 60032-01-10-00 | 2001-09-10 | **810 Hz** | ≥100 | 8.3 % | 186 | kHz range |
@@ -282,12 +282,14 @@ gives **813.8–814.0 Hz** (1–32 s), inside the paper's 615–895 Hz band.
   ΔBIC 2472); 715, 776, 842 and 865 Hz also detected.
 - **4U 1636-53:** single-window 844 Hz candidate (ΔBIC 46, uncorrected); the
   earlier 810 Hz claim is withdrawn as a circular fixed-frequency fit.
-- **4U 1728-34:** 798–824 Hz kHz QPO on 1997-09-26 from the corrected 1–32 s
-  coadd (4 s: 813.8 Hz, ΔBIC 71, rms 7.3 %), inside the paper's 615–895 Hz
-  track.  The earlier 842.1 Hz / 64 s value (ΔBIC 111) is **not reproduced**
-  with GTIs dropped and the corrected local fit, and is withdrawn.  The full
-  512–8192 s survey is complete: 512 s keeps 166/855 Hz, 1024 s 771 Hz, and
-  2048 s+ are null (U42).
+- **4U 1728-34:** a **provisional broad excess** centred ≈814 Hz
+  (4–16 s: 813.8–814.0 Hz, Q≈6.4, ΔBIC 69–71, rms 7.3 %), inside the paper's
+  615–895 Hz track.  The 1 s/2 s/32 s centroids wander (797.9/788.9/824.1 Hz)
+  and are the same broad feature, not a stable line.  The earlier 842.1 Hz /
+  64 s value (ΔBIC 111) is **not reproduced** with GTIs dropped and the
+  corrected local fit, and is withdrawn.  The full 512–8192 s survey is
+  complete: 512 s keeps 166/855 Hz, 1024 s 771 Hz, and 2048 s+ are null
+  (U42).
 - **Aql X-1:** corrected survey complete; no secure detection (the only
   candidate is a 100 Hz lower-edge fit, rejected).
 

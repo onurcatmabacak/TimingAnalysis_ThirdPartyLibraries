@@ -44,11 +44,24 @@ def _merge_gtis(gtis, tol=1e-3):
 
 
 def _sigma_f(nll, x):
-    """Per-parameter standard errors from the numerical Hessian of the NLL."""
+    """Per-parameter standard errors from the numerical Hessian of the NLL.
+
+    A singular, flat or negative-curvature Hessian has no meaningful error and
+    must veto the shift gate (``pinv`` + ``clip`` used to return 0, which
+    passed ``sigma_f <= 0.25*FWHM``).
+    """
     try:
         h = _num_hessian(nll, x)
-        cov = np.linalg.pinv(h)
-        return np.sqrt(np.clip(np.diag(cov), 0.0, None))
+        h = 0.5 * (h + h.T)
+        if not np.all(np.isfinite(h)):
+            return np.full(len(x), np.nan)
+        if np.any(np.linalg.eigvalsh(h) <= 0.0):
+            return np.full(len(x), np.nan)
+        cov = np.linalg.inv(h)
+        diag = np.diag(cov)
+        if not np.all(np.isfinite(diag)) or np.any(diag <= 0.0):
+            return np.full(len(x), np.nan)
+        return np.sqrt(diag)
     except Exception:
         return np.full(len(x), np.nan)
 

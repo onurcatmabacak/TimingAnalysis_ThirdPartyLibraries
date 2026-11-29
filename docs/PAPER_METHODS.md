@@ -28,14 +28,20 @@ the SE1 PHA/PCU columns.
 
 ## Burst rate
 
-FS37 decoded with the verified layout, 2–10 keV, all PCUs:
+The burst is public and reaches the published rate; the event buffer
+overflows, so the raw count per calendar second is capped and the earlier
+"6.3 kc/s" was not live-time corrected:
 
-- total rate 438 c/s
-- maximum 1 s rate **6,307 c/s**
-- paper peak **>40,000 c/s**
+- FS37, 2–10 keV, all PCUs: 16,332 recorded events in the peak second with
+  0.398 s live time → **41,087 c/s**;
+- the independent FS3f burst catcher (`CB_125us`, 125 µs) counts **41,975**
+  in its peak 1 s;
+- both agree with the paper's >40,000 c/s; the event mode records only 39 %
+  of the peak-second photons.
 
-The burst is present at the same time but at 6.3 kc/s.  No 813→776 Hz QPO is
-found in 64 s PDS before/after.
+No 813→776 Hz QPO is found in any public product, selection or segment
+length; the untruncated EDF raw telemetry is not public.  See
+[`AQL_BURST.md`](AQL_BURST.md).
 
 ## Multi-file
 
@@ -48,6 +54,6 @@ shift sign was inverted (a line at `f0` moved to `2*f0 - ref`, i.e.
 50 %.  Both are fixed, and the stage is now gated on `sigma_f <= 0.25 FWHM`:
 at per-segment S/N ~ 1 the shift-and-add is self-fulfilling (forcing any
 reference produces a line at that reference), so for 20083-01-04-00 it reports
-`gated_off`; the short-scale coadd gives 813.8–814.0 Hz (1–32 s, ΔBIC 69–71)
+`gated_off`; the short-scale coadd gives 813.8–814.0 Hz (4–16 s, ΔBIC 69–71)
 and the older 842.1 Hz / 64 s value is not reproduced with GTIs dropped.
 The twin-Lorentzian stage now actually runs (`--ncomp 2`) when the gate passes.

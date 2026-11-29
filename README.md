@@ -249,6 +249,7 @@ from `pipeline/simulate.py` with a fixed seed.
 | [`BAND_METHODS.md`](docs/BAND_METHODS.md) | Lomb-Scargle vs PDS, window systematics, real TESS cases |
 | [`ROADMAP.md`](docs/ROADMAP.md) | next tools, data and validation work |
 | [`UNRESOLVED_ITEMS.md`](docs/UNRESOLVED_ITEMS.md) | open problems, removed codes, and the container acceptance test |
+| [`AQL_BURST.md`](docs/AQL_BURST.md) | Aql X-1 1997-03-01 burst QPO: public-data close-out |
 | [`DOCKER_ARCHITECTURE.md`](docs/DOCKER_ARCHITECTURE.md) | base image, per-tool layers, PHA/CALDB definitions |
 | [`research/README.md`](research/README.md) | optional physics-intern sidecar for method audits |
 

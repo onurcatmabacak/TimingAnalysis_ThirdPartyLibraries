@@ -45,13 +45,13 @@ limitation, not a container bug), **blocked** (upstream or access).
 | U34 | `xspec_powspec` targeted a non-existent XSPEC command | adapter cannot run as designed | **reclassified**: `powspec` is an XRONOS task; XSPEC stays external |
 | U35 | BADMET had no timing-pipeline integration | AGN mass not available | **fixed** (`qpo/badmet` + 1000-row mock calibration) |
 | U36 | No high-time-resolution archival event tool | kHz QPOs / RXTE PCA / NICER events unsupported | **fixed** (`qpo/archival_timing`, 600/900 Hz synthetic recovery, four real NS LMXBs) |
-| U37 | Aql X-1 1997-03-01 burst QPO not reproduced | one paper result missing | **blocked** (true Event layout decoded; FS37 max 6.3 kc/s; EDF/ODF paths 404) |
-| U38 | 4U 1636-53 810 Hz candidate not confirmed at 1–128 s | circular fixed-frequency fit | **withdrawn** (810 Hz; survey supports 844 Hz single window, ΔBIC 46) |
+| U37 | Aql X-1 1997-03-01 burst QPO not reproduced | one paper result missing | **blocked** (burst public at ≈42 kc/s; event mode loses 61 % of the peak second; EDF raw telemetry 404) |
+| U38 | 4U 1636-53 810 Hz candidate not confirmed at 1–128 s | circular fixed-frequency fit | **withdrawn** (810 Hz; 844 Hz single window is provisional, ΔBIC 46) |
 | U39 | No shift-and-add / twin-Lorentzian stage | paper-style twin kHz peaks not fully reproduced | **fixed** (sign, equal weights, band-sliced likelihood, twin stage, `sigma_f` gate; 627 Hz artefact gone) |
 | U40 | No enforced state selection (rate/hardness) | weak QPOs diluted by non-QPO states | **fixed** (rate/hardness metrics + `--min-rate`) |
 | U41 | Multiscale rms overestimated by local continuum | scale table rms not publication-grade | **fixed** (canonical fitted-Lorentzian rms; `sqrt(k)` decimation, median continuum and ±1 % band corrected) |
 | U42 | Full 1–8192 s multiscale run only on candidate observations for 1608/1636 | incomplete scale comparison | **fixed** (full 180-obs 4U 1728-34 run, 171 with scales, 0 errors; candidate long scales; comparison regenerated) |
-| U43 | Parallel-track catalogue only 30 candidate windows | cannot map tracks yet | **fixed as a catalogue** (edge fits rejected, 4U1728 added provisionally, admission tiers; track map still data-limited) |
+| U43 | Parallel-track catalogue only 30 candidate windows | cannot map tracks yet | **fixed** (50-row catalogue, edge fits rejected, 4U1728 provisional; tested track module finds no supported track — data-limited) |
 
 ## U38–U43 resolution (2026-11-29)
 
@@ -62,15 +62,18 @@ bookkeeping defects, not missing data:
   fit band was fixed to `810 ± 40 Hz`, so the centroid and Q never moved off
   the seed.  The survey found only 844.1 Hz (ΔBIC 46) and 871.5 Hz (ΔBIC 11)
   in 2673 windows.  The 810 Hz claim is withdrawn; 844 Hz is the uncorrected
-  single-window candidate.
+  provisional single-window candidate (ΔBIC 46, uncorrected; the
+  decisive null test is still outstanding).
 - **U39 (627 Hz, fixed).** The shift sign was inverted (`2*f0 - ref`) and
   `np.nanmean([acc, p])` weighted the last segment at 50 %.  With equal weights
   and the correct sign the same 10 segments give 814.2 Hz.  More importantly,
   at per-segment S/N ~ 1 the shift-and-add is self-fulfilling (forcing any
   reference produces a line there), so the stage is gated on
-  `sigma_f <= 0.25 FWHM`; 20083-01-04-00 reports `gated_off` and the 842.1 Hz
-  detection rests on the 57-segment plain coadd (ΔBIC 111).  The twin stage
-  now runs when the gate passes.
+  `sigma_f <= 0.25 FWHM`; 20083-01-04-00 reports `gated_off`.  In the
+  corrected GTI-aware six-file run the 64 s 842.1 Hz line is **not
+  reproduced**; the short-scale coadd gives a broad excess at 813.8 Hz
+  (4–16 s, Q≈6.4, ΔBIC 71), quoted as provisional.  The twin stage now runs
+  when the gate passes.
 - **U41 (rms, fixed).** Decimation summed instead of averaged (rms `sqrt(k)`
   high, k = 3–52), the continuum was the window median and the integration
   band was ±1 % of `f0` (~28 % of a Q=23 line).  The canonical estimator is
@@ -85,11 +88,29 @@ bookkeeping defects, not missing data:
   are null for 4U 1728: 512 s 2 candidates (166/855 Hz), 1024 s 1 (771 Hz),
   2048 s+ none.
 - **U43 (catalogue).** 30 → 50 rows: 2 Aql X-1 100 Hz boundary/pedestal fits
-  rejected (rms pinned at 2.0), 4U 1728-34 798–824 Hz added as provisional
-  (842 Hz not reproduced; `sigma_f`/null calibration still missing), Aql
-  coadded lines marked
-  provisional.  Track fitting remains data-limited: 9 independent epochs, not
-  the ≥10 needed for a map.
+  rejected (rms pinned at 2.0), 4U 1728-34 813.8 Hz added as provisional
+  (842 Hz not reproduced), Aql coadded lines marked provisional.
+  `pipeline/track_analysis.py` now fits the fixed-effects parallel-track
+  model with a within-epoch block-permutation null: **no track is supported**
+  (primary 1.85σ, drop-leverage 1.56σ, non-overlapping 2.41σ; the
+  survey-only 3.08σ is driven by one epoch).  The power table needs ~19–21
+  epochs at the 70 c/s survey lever (or ~3 epochs at the full 174 c/s lever)
+  for a 0.10 Hz/(c/s) track.  U43 is data-limited, not code-limited.
+
+## U37 — Aql X-1 burst (blocked, corrected 2026-11-29)
+
+The burst **is** public at the published rate: the FS3f burst catcher
+(`CB_125us`) counts **41,975** in its peak 1 s, and the FS37 live-time
+geometry independently gives **41,087 c/s** (16,332 events in 0.398 s live).
+The earlier "6.3 kc/s" was the raw count per calendar second, not the
+live-time-corrected rate.
+
+The `E_125us_64M_0_1s` event product is telemetry-truncated: its 1 s buffer
+caps at 16,332 events and loses **61 %** of the peak-second photons, exactly
+where the QPO lives.  The untruncated EDF raw telemetry is not public (404),
+and the FS3f burst catcher (full rate) is all-energies and does not reproduce
+813/776 Hz.  No public product, selection, PCU combination, PHA band or
+segment length recovers the QPO.  See [`AQL_BURST.md`](AQL_BURST.md).
 
 ## U4 / U34 — external codes and the XSPEC status
 
