@@ -155,10 +155,10 @@ Candidates found at each scale (Aql X-1 and 4U 1728-34: all observations;
 
 | source | 512 s | 1024 s | 2048 s | 4096 s | 8192 s |
 |---|---:|---:|---:|---:|---:|
-| Aql X-1 | 12 (306–870 Hz) | 10 (335–852 Hz) | 1 (850 Hz) | 0 | 0 |
-| 4U 1608-52 | 2 (779–847 Hz) | 2 (847–855 Hz) | 0 | 0 | 0 |
-| 4U 1636-53 | 4 (831–876 Hz) | 2 (834–877 Hz) | 0 | 1 (856 Hz) | 0 |
-| 4U 1728-34 | 13 (147–874 Hz) | 7 (166–874 Hz) | 6 (363–786 Hz) | 0 | 0 |
+| Aql X-1 (legacy) | 12 (306–870 Hz) | 10 (335–852 Hz) | 0 | 0 | 0 |
+| 4U 1608-52 | 2 (779–847 Hz) | 2 (847–855 Hz) | 1 (854.6 Hz) | 0 | 0 |
+| 4U 1636-53 | 0 | 0 | 0 | 0 | 0 |
+| 4U 1728-34 | 2 (166–855 Hz) | 1 (771 Hz) | 0 | 0 | 0 |
 
 ### Small segments (1–128 s)
 
@@ -180,8 +180,14 @@ line is 8.5 bins wide already at 1 s.  Use the fitted Lorentzian rms, which is
 scale-independent (U41).  This directly answers the “buried in the data” concern: the QPO is
 present at 1 s and becomes stronger with coadding.
 
-512 s and 1024 s are also productive; 2048 s loses the weaker transients;
-4096/8192 s have too few independent segments in these 1–5 ks exposures.
+Regenerated 2026-11-29 with the U41 estimator and the complete 180-observation
+4U 1728-34 run (`pipeline/compare_scales.py`).  Aql X-1's 512/1024 s entries
+predate the estimator and 2048–8192 s were not run for it; 4U 1636-53 has no
+512–8192 s detection (its 844 Hz candidate is a 256 s window).  The earlier
+13/7/6 entry for 4U 1728-34 came from the stale derived table and is gone.
+512 s and 1024 s are the productive long scales; 2048 s keeps only the
+strongest line (4U 1608-52 854 Hz); 4096/8192 s have too few independent
+segments in these 1–5 ks exposures.
 The old multiscale integrated rms was **not** a continuum effect: the fit
 summed (instead of averaged) when decimating, so the rms scaled as `sqrt(k)`
 (k = decimation factor, 3–52), and the ±1 % integration window captured only
@@ -280,7 +286,8 @@ gives **813.8–814.0 Hz** (1–32 s), inside the paper's 615–895 Hz band.
   coadd (4 s: 813.8 Hz, ΔBIC 71, rms 7.3 %), inside the paper's 615–895 Hz
   track.  The earlier 842.1 Hz / 64 s value (ΔBIC 111) is **not reproduced**
   with GTIs dropped and the corrected local fit, and is withdrawn.  The full
-  512–8192 s survey is running (U42).
+  512–8192 s survey is complete: 512 s keeps 166/855 Hz, 1024 s 771 Hz, and
+  2048 s+ are null (U42).
 - **Aql X-1:** corrected survey complete; no secure detection (the only
   candidate is a 100 Hz lower-edge fit, rejected).
 

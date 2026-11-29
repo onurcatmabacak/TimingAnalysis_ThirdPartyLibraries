@@ -50,7 +50,7 @@ limitation, not a container bug), **blocked** (upstream or access).
 | U39 | No shift-and-add / twin-Lorentzian stage | paper-style twin kHz peaks not fully reproduced | **fixed** (sign, equal weights, band-sliced likelihood, twin stage, `sigma_f` gate; 627 Hz artefact gone) |
 | U40 | No enforced state selection (rate/hardness) | weak QPOs diluted by non-QPO states | **fixed** (rate/hardness metrics + `--min-rate`) |
 | U41 | Multiscale rms overestimated by local continuum | scale table rms not publication-grade | **fixed** (canonical fitted-Lorentzian rms; `sqrt(k)` decimation, median continuum and ±1 % band corrected) |
-| U42 | Full 1–8192 s multiscale run only on candidate observations for 1608/1636 | incomplete scale comparison | **in progress** (cached multi-file runner, per-obsid checkpoints, 1–8192 s scales) |
+| U42 | Full 1–8192 s multiscale run only on candidate observations for 1608/1636 | incomplete scale comparison | **fixed** (full 180-obs 4U 1728-34 run, 171 with scales, 0 errors; candidate long scales; comparison regenerated) |
 | U43 | Parallel-track catalogue only 30 candidate windows | cannot map tracks yet | **fixed as a catalogue** (edge fits rejected, 4U1728 added provisionally, admission tiers; track map still data-limited) |
 
 ## U38–U43 resolution (2026-11-29)
@@ -77,9 +77,13 @@ bookkeeping defects, not missing data:
   the fitted Lorentzian rms; 4U 1608-52 854 Hz is 7.0 ± 0.4 % (≈7.5 % after
   dead-time/background).
 - **U42 (coverage).** The stored 512–8192 s comparison was derived-only and its
-  source artifacts had been overwritten; the runner now caches every orbit
-  file, writes per-obsid checkpoints and merges atomically.  The full
-  1–8192 s 4U 1728-34 run is executing.
+  source artifacts had been overwritten.  The runner now caches every orbit
+  file, validates cached FITS, writes per-obsid checkpoints and merges
+  atomically; `_bin` is O(live bins).  The full 512–8192 s 4U 1728-34 run is
+  complete (180 observations, 171 with scales, 0 errors), and the 4U 1608-52 /
+  4U 1636-53 candidate observations are complete through 8192 s.  Long scales
+  are null for 4U 1728: 512 s 2 candidates (166/855 Hz), 1024 s 1 (771 Hz),
+  2048 s+ none.
 - **U43 (catalogue).** 30 → 50 rows: 2 Aql X-1 100 Hz boundary/pedestal fits
   rejected (rms pinned at 2.0), 4U 1728-34 798–824 Hz added as provisional
   (842 Hz not reproduced; `sigma_f`/null calibration still missing), Aql
