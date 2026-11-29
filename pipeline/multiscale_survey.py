@@ -144,6 +144,17 @@ def _event_urls(item, single_file=False):
     return [url]
 
 
+def _valid_evt(path):
+    """True if the cached file is a complete FITS event table with TIME."""
+    try:
+        from astropy.io import fits
+        with fits.open(path) as hdul:
+            return any(getattr(h, "columns", None) is not None
+                       and "TIME" in h.columns.names for h in hdul)
+    except Exception:
+        return False
+
+
 def _download(item, key, single_file=False):
     """Download and cache every orbit file; returns a list of paths."""
     dest_dir = io_layout.WORK_ROOT / "multiscale" / key / str(item["obsid"])
@@ -152,9 +163,13 @@ def _download(item, key, single_file=False):
     for url in _event_urls(item, single_file):
         name = url.rsplit("/", 1)[-1]
         dest = dest_dir / name
-        if dest.exists() and dest.stat().st_size > 0:
+        if dest.exists() and dest.stat().st_size > 0 and _valid_evt(dest):
             out.append(dest)
             continue
+        try:
+            dest.unlink()
+        except FileNotFoundError:
+            pass
         r = subprocess.run(["curl", "-sfL", "--max-time", "900", "-o", str(dest), url])
         if r.returncode == 0 and dest.exists() and dest.stat().st_size > 0:
             out.append(dest)
@@ -270,6 +285,8 @@ def main():
     ap.add_argument("--obsids", default=None, help="comma-separated obsids")
     ap.add_argument("--single-file", action="store_true",
                     help="use only item[url] (one orbit), not every pca/*.evt.gz")
+    ap.add_argument("--force", action="store_true",
+                    help="re-analyse observations that already have a checkpoint")
     ap.add_argument("--scales", default=None, help="comma-separated segment lengths in s")
     ap.add_argument("--pha-min", type=float, default=0.0)
     ap.add_argument("--pha-max", type=float, default=36.0)
@@ -294,6 +311,9 @@ def main():
         item["ra_deg"], item["dec_deg"] = float(pos.ra.deg), float(pos.dec.deg)
     parts_dir = io_layout.WORK_ROOT / "multiscale_parts" / args.key
     parts_dir.mkdir(parents=True, exist_ok=True)
+    if not args.force:
+        # Resume: a completed observation is never re-downloaded or re-analysed.
+        items = [it for it in items if not (parts_dir / f"{it['obsid']}.json").exists()]
 
     results = []
     with cf.ProcessPoolExecutor(max_workers=args.workers) as pool:
