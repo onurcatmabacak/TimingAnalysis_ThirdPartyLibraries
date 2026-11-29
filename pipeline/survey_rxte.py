@@ -72,6 +72,9 @@ def _scan(path, item, cfg):
     windows.sort(key=lambda w: -w["delta_bic"])
     return {"obsid": item["obsid"], "exposure_s": item.get("exposure_s"),
             "time_mjd": item.get("time_mjd"), "timedel_s": timedel,
+            "f_min_hz": float(fmin), "f_max_hz": float(fmax),
+            "dt_s": float(dt), "segment_s": float(seg), "step_s": float(step),
+            "event_bit": cfg.get("event_bit"),
             "n_windows": nwin, "n_candidates": len(windows),
             "best_delta_bic": windows[0]["delta_bic"] if windows else -1e9,
             "windows": windows[:40]}

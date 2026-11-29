@@ -56,8 +56,15 @@ def _bin(time, gtis, dt):
     counts, _ = np.histogram(time, bins=edges)
     live = np.zeros(counts.size, float)
     for a, b in (gtis or [(t0, t1)]):
-        overlap = np.clip(np.minimum(edges[1:], b) - np.maximum(edges[:-1], a), 0.0, None)
-        live += overlap
+        # Restrict the overlap computation to this GTI's bin range; the old
+        # full-array form was O(n_gti * n_bins) and dominated long runs.
+        i0 = max(0, int(np.floor((a - t0) / dt)))
+        i1 = min(counts.size, int(np.ceil((b - t0) / dt)) + 1)
+        if i1 <= i0:
+            continue
+        e = edges[i0:i1 + 1]
+        overlap = np.clip(np.minimum(e[1:], b) - np.maximum(e[:-1], a), 0.0, None)
+        live[i0:i1] += overlap
     good = live > 0.5 * dt
     centers = 0.5 * (edges[:-1] + edges[1:])
     return centers[good], counts[good].astype(float), live[good]
@@ -124,7 +131,7 @@ def _fit(freq, power, m, fmin, fmax, ncomp, seeds):
         return -statistics.psd_loglike(pwr, _model(freq, p, ncomp), m)
 
     res = optimize.minimize(nll, np.asarray(p0, float), method="L-BFGS-B",
-                            bounds=bounds, options={"maxiter": 8000, "ftol": 1e-14})
+                            bounds=bounds, options={"maxiter": 2000, "ftol": 1e-10})
     return res
 
 

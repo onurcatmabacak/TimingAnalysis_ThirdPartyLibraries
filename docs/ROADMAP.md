@@ -12,9 +12,9 @@ scientific value, not by tool count.
    `nicermastr`, `xmmmaster`, `numaster`, `xtemaster` and `swiftxrt`, with
    product selection and SHA-256 provenance.  The current `fetch_data.py`
    deliberately refuses to guess URLs.
-2. **XSPEC adapter (blocked).** HEASoft/XSPEC 13.0.0 has no `powspec`; a newer
-   HEASoft build is required.  The capability is covered by `spectral_fit`
-   (OGIP RMF/ARF forward folding), which does not need XSPEC.
+2. **XSPEC adapter (external).** `powspec` belongs to XRONOS, not XSPEC; the old
+   adapter targeted a non-existent command.  The capability is covered by
+   `spectral_fit` (OGIP RMF/ARF forward folding), which does not need XSPEC.
 3. **HENDRICS adapter.** `HENfspec` on an event list, parsed into the envelope;
    MPI segment parallelisation measured, not assumed.
 4. **MaLTPyNT adapter.** NuSTAR cross-PDS with CALDB; the dead-time correction
@@ -67,8 +67,6 @@ scientific value, not by tool count.
 - `Tools/bayes_lorentz` decimates the PDS for speed; the decimation is
   statistically valid (Gamma shape increases) but should be validated against
   the un-decimated fit.
-- `pipeline/ingest.py` does not yet convert PI to energy without `EBOUNDS`;
-  add mission adapters.
 - `pipeline/fetch_data.py` automates only direct URLs; archive queries are
   recipes.
 

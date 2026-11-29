@@ -9,12 +9,11 @@ runs in its own image; the host venv only orchestrates.
 ```bash
 uv venv .venv
 uv pip install --python .venv/bin/python -r requirements.txt
-make images        # qpo/base + 23 tool images; first build downloads packages
+make images        # qpo/base + 24 tool images; first build downloads packages
 ```
 
 Python 3.12 and Docker are required.  The host environment has no Stingray,
-celerite2, dynesty or HENDRICS: those live in the images.  XSPEC, MaLTPyNT and
-MaLTPyNT remain external recipes; removed codes are listed in
+celerite2, dynesty or HENDRICS: those live in the images.  XSPEC and MaLTPyNT remain external recipes (MaLTPyNT needs a CALDB mount); removed codes are listed in
 [`UNRESOLVED_ITEMS.md`](UNRESOLVED_ITEMS.md).
 
 ## 1. The 2-minute tour: a synthetic QPO

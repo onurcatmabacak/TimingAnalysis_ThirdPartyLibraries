@@ -42,18 +42,52 @@ limitation, not a container bug), **blocked** (upstream or access).
 | U31 | Phase-bin exposure approximated as GTI/n_bins | biased phase rates for short/gappy data | **fixed** |
 | U32 | Fixed-frequency upper limits for WWZ/GP | TESS/radio non-detections lack a fixed-frequency line limit | **fixed** (`pipeline/run_fixed_limits.py`; docs updated) |
 | U33 | Multiband real test is same-instrument soft/hard | no multi-instrument simultaneous lag | **fixed as a capability**: gapped PN+OM-fast analysis of Mrk 766, 3C 120 and 1ES 1028+511 (34/211/151 segments) gives null results; RE J1034 is a labelled 99% candidate |
-| U34 | XSPEC `powspec` unavailable in HEASoft/XSPEC 13.0.0 | no XSPEC-native response fit | **blocked** (replaced by `spectral_fit`) |
+| U34 | `xspec_powspec` targeted a non-existent XSPEC command | adapter cannot run as designed | **reclassified**: `powspec` is an XRONOS task; XSPEC stays external |
 | U35 | BADMET had no timing-pipeline integration | AGN mass not available | **fixed** (`qpo/badmet` + 1000-row mock calibration) |
 | U36 | No high-time-resolution archival event tool | kHz QPOs / RXTE PCA / NICER events unsupported | **fixed** (`qpo/archival_timing`, 600/900 Hz synthetic recovery, four real NS LMXBs) |
 | U37 | Aql X-1 1997-03-01 burst QPO not reproduced | one paper result missing | **blocked** (true Event layout decoded; FS37 max 6.3 kc/s; EDF/ODF paths 404) |
-| U38 | 4U 1636-53 810 Hz candidate not confirmed at 1–128 s | candidate may be transient/weak | **open** |
-| U39 | No shift-and-add / twin-Lorentzian stage | paper-style twin kHz peaks not fully reproduced | **in progress** (implemented; averaged fit still biased) |
+| U38 | 4U 1636-53 810 Hz candidate not confirmed at 1–128 s | circular fixed-frequency fit | **withdrawn** (810 Hz; survey supports 844 Hz single window, ΔBIC 46) |
+| U39 | No shift-and-add / twin-Lorentzian stage | paper-style twin kHz peaks not fully reproduced | **fixed** (sign, equal weights, band-sliced likelihood, twin stage, `sigma_f` gate; 627 Hz artefact gone) |
 | U40 | No enforced state selection (rate/hardness) | weak QPOs diluted by non-QPO states | **fixed** (rate/hardness metrics + `--min-rate`) |
-| U41 | Multiscale rms overestimated by local continuum | scale table rms not publication-grade | **open** |
-| U42 | Full 1–8192 s multiscale run only on candidate observations for 1608/1636 | incomplete scale comparison | **in progress** (TIMEZERO-aware multi-file added) |
-| U43 | Parallel-track catalogue only 30 candidate windows | cannot map tracks yet | **open** (builder exists; threshold/coverage) |
+| U41 | Multiscale rms overestimated by local continuum | scale table rms not publication-grade | **fixed** (canonical fitted-Lorentzian rms; `sqrt(k)` decimation, median continuum and ±1 % band corrected) |
+| U42 | Full 1–8192 s multiscale run only on candidate observations for 1608/1636 | incomplete scale comparison | **in progress** (cached multi-file runner, per-obsid checkpoints, 1–8192 s scales) |
+| U43 | Parallel-track catalogue only 30 candidate windows | cannot map tracks yet | **fixed as a catalogue** (edge fits rejected, 4U1728 added provisionally, admission tiers; track map still data-limited) |
 
-## U4 / U34 — external codes and the XSPEC blocker
+## U38–U43 resolution (2026-11-29)
+
+Five read-only reviews found that most of the remaining gaps were estimator or
+bookkeeping defects, not missing data:
+
+- **U38 (810 Hz, withdrawn).** The two "adjacent" windows are 512 s apart; the
+  fit band was fixed to `810 ± 40 Hz`, so the centroid and Q never moved off
+  the seed.  The survey found only 844.1 Hz (ΔBIC 46) and 871.5 Hz (ΔBIC 11)
+  in 2673 windows.  The 810 Hz claim is withdrawn; 844 Hz is the uncorrected
+  single-window candidate.
+- **U39 (627 Hz, fixed).** The shift sign was inverted (`2*f0 - ref`) and
+  `np.nanmean([acc, p])` weighted the last segment at 50 %.  With equal weights
+  and the correct sign the same 10 segments give 814.2 Hz.  More importantly,
+  at per-segment S/N ~ 1 the shift-and-add is self-fulfilling (forcing any
+  reference produces a line there), so the stage is gated on
+  `sigma_f <= 0.25 FWHM`; 20083-01-04-00 reports `gated_off` and the 842.1 Hz
+  detection rests on the 57-segment plain coadd (ΔBIC 111).  The twin stage
+  now runs when the gate passes.
+- **U41 (rms, fixed).** Decimation summed instead of averaged (rms `sqrt(k)`
+  high, k = 3–52), the continuum was the window median and the integration
+  band was ±1 % of `f0` (~28 % of a Q=23 line).  The canonical estimator is
+  the fitted Lorentzian rms; 4U 1608-52 854 Hz is 7.0 ± 0.4 % (≈7.5 % after
+  dead-time/background).
+- **U42 (coverage).** The stored 512–8192 s comparison was derived-only and its
+  source artifacts had been overwritten; the runner now caches every orbit
+  file, writes per-obsid checkpoints and merges atomically.  The full
+  1–8192 s 4U 1728-34 run is executing.
+- **U43 (catalogue).** 30 → 50 rows: 2 Aql X-1 100 Hz boundary/pedestal fits
+  rejected (rms pinned at 2.0), 4U 1728-34 798–824 Hz added as provisional
+  (842 Hz not reproduced; `sigma_f`/null calibration still missing), Aql
+  coadded lines marked
+  provisional.  Track fitting remains data-limited: 9 independent epochs, not
+  the ≥10 needed for a map.
+
+## U4 / U34 — external codes and the XSPEC status
 
 Containerised: **HENDRICS**, **vmd4qpo**, **QPOEstimation**, **QPOML**,
 **MaLTPyNT** (event adapter) and now **BADMET**.
@@ -61,7 +95,7 @@ Containerised: **HENDRICS**, **vmd4qpo**, **QPOEstimation**, **QPOML**,
 | tool | concrete status |
 |---|---|
 | MaLTPyNT | tested NuSTAR event adapter (60002046002: 5.0 Hz, ΔBIC 459); needs a CALDB mount and an event file |
-| XSPEC | **blocked**: the available HEASoft/XSPEC 13.0.0 has no `powspec` help topic, no executable and no `Powerspectrum` class in PyXspec. A regular light curve cannot be turned into a PHA without a response, and the phase-resolved PHA files had no validated RMF path. **Solved functionally** by `qpo/spectral_fit`: an OGIP RMF/ARF forward-folding Poisson fit (Cash) that recovers soft/hard rms and the lag without HEASoft. XSPEC itself remains unavailable; no XSPEC number is fabricated. |
+| XSPEC | **external, reclassified**: `powspec` is an XRONOS task, not XSPEC; the old `XSPEC> powspec` recipe was invalid. HEASoft is free (no membership) and ships XRONOS + XSPEC 13.0.0, but XSPEC cannot ingest a light curve/PDS without a response. **Solved functionally** by `qpo/spectral_fit`: an OGIP RMF/ARF forward-folding Poisson fit (Cash) that recovers soft/hard rms and the lag without HEASoft. No XSPEC number is fabricated. |
 
 ### Removed from the runnable matrix
 

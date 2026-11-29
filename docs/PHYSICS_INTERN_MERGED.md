@@ -4,6 +4,13 @@ Two independent one-shot runs of `problems/timing/archival_qpo_open.yaml`.
 Both must be read as **hypotheses**: the repository validation below rejects
 both proposed RXTE `Event` bit layouts.
 
+> **Retraction (2026-11-28).** The `Event` bit layouts asserted in Memos A, B
+> and C are **wrong**.  The verified layout is bit 0 = good event, bits 1–3 =
+> PCU, bits 4–9 = PHA (100 % round-trip against the independent `PCUID`/`PHA`
+> columns); see [`PAPER_METHODS.md`](PAPER_METHODS.md).  The EDF/ODF paths for
+> obsid 20098-03-08-00 return 404, so Aql X-1 remains **blocked** on public PPS
+> products.  Do not copy any bit layout from this memo.
+
 ## Agreement
 
 - Aql X-1 1997-03-01 kHz QPO is not reproduced.
@@ -41,6 +48,8 @@ public PPS `SE1`/`FS37` files do not expose the burst at the paper's rate.
 ---
 
 ## Memo A — DeepSeek V4-Pro
+
+> **Retracted:** the `Event` bit layout in this memo is wrong; see the top correction and "Repository follow-up: true Event layout".
 
 # RXTE PCA kHz QPO Technical Memo
 
@@ -769,6 +778,8 @@ window-corrected excess-power sum for an unresolved QPO.
 
 ## Memo B — DeepSeek V4.1-Flash
 
+> **Retracted:** the `Event` bit layout in this memo is wrong; see the top correction and "Repository follow-up: true Event layout".
+
 **Technical memo: RXTE PCA event-data reduction for kHz QPOs**
 
 Conventions: all times are seconds in the FITS time system unless otherwise stated. The fractional PDS normalization used here is the repository convention
@@ -1223,6 +1234,8 @@ The Aql X-1 1997-03-01 burst and its \(813\to776\ \mathrm{Hz}\) QPO are **not re
 ---
 
 ## Memo C — DeepSeek V4.1 Flash, full PhysicsIntern pipeline
+
+> **Retracted:** the `Event` bit layout in this memo is wrong; see the top correction and "Repository follow-up: true Event layout".
 
 Run: 8 iterations, 24 LLM calls, 774,677 input / 440,749 output tokens. Formal symbolic evaluation was skipped (problem has no `answer` field). The critique log flags focus saturation on the Aql dead-time integral and that the EVENT layout remains unverified against independent columns.
 

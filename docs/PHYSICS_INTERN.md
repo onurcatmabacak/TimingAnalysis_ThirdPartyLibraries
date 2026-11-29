@@ -7,19 +7,22 @@ PhysicsIntern is installed at `/home/onur/Documents/physics-intern`.
 The default config uses Gemini + Claude.  The machine has a valid **DeepSeek**
 key in `.bashrc` (`DEEPSEEK_API_KEY`, also exported as `OPENAI_API_KEY`).
 PhysicsIntern's DeepSeek provider uses `OPENAI_API_KEY` and
-`https://api.deepseek.com`.  Current config uses **DeepSeek V4.1 Flash**
-(`deepseek-flash`) for both `model` and `verify_model`.
+`https://api.deepseek.com`.  Two runs are recorded in `research/`:
 
-Working invocation (must source `.bashrc`):
+- `config.deepseek-pro.yaml` — **DeepSeek V4-Pro**, short two-iteration run;
+- `config.deepseek-flash.yaml` / `config.deepseek-flash-long.yaml` —
+  **DeepSeek V4.1 Flash** (`deepseek-flash`), the production run.
+
+Working invocation (must source `.bashrc`); pass the model explicitly rather
+than relying on a config default:
 
 ```bash
 bash -ic 'cd ~/Documents/physics-intern && \
   .venv/bin/physics_intern problems/timing/archival_qpo_open.yaml \
-  --model deepseek-v4-pro --config config.deepseek.yaml'
+  --model deepseek-flash'
 ```
 
-`config.deepseek.yaml` sets both `model` and `verify_model` to
-`deepseek-v4-pro`.
+The earlier short run used `--model deepseek-v4-pro`.
 
 ## Problem file
 

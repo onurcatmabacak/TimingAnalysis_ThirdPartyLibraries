@@ -24,7 +24,8 @@ one raw FITS product in, many independent methods out, one auditable comparison.
   QhX, BayesPSD) were deliberately removed after review: unavailable,
   unlicensed/unmaintained, or not a stable single-light-curve API.  Two more
   (MaLTPyNT, XSPEC) are documented as external because they need NuSTAR
-  CALDB/event data or a HEASoft build with a usable `powspec`.
+  CALDB/event data (MaLTPyNT) or a HEASoft install (`powspec` is an XRONOS
+  task, not XSPEC).
 - **A data-aware planner.** It refuses Fourier methods on unevenly sampled
   data, refuses Bayesian evidence on 200 bins, handles gapped regular X-ray
   light curves through GTIs, and reports every exclusion with a reason.
@@ -57,7 +58,7 @@ cd TimingAnalysis_ThirdPartyLibraries
 uv venv .venv
 uv pip install --python .venv/bin/python -r requirements.txt
 
-# 0. build the container images (base + 23 tool images)
+# 0. build the container images (base + 24 tool images)
 make images
 
 # 1. simulate a 20 ks X-ray light curve with a 1.5 Hz QPO (rms 15%, Q=8)
@@ -162,11 +163,14 @@ outputs/report/<source_key>/        # HTML + Markdown report
 | `qpoml` | ML classifier | X-ray | regular/events | classifier probability | not declared |
 | `pylcsim` | simulation | X-ray | regular/events | n/a | MIT |
 
-### Documented and wired, not shipped as images
+### Built but not run on light curves
 
-`maltpynt_pds` (MaLTPyNT 2.0.1, NuSTAR CALDB) and `xspec_powspec`
-(HEASoft/XSPEC; the response-aware alternative is the `spectral_fit` image).
-Removed codes are
+`maltpynt_pds` (MaLTPyNT 2.0.1) **is** built as `qpo/maltpynt_pds` and was
+tested on a NuSTAR event file (60002046002: 5.0 Hz, ΔBIC 459); it needs a
+NuSTAR CALDB mount and an event file, so it never runs on a light curve.
+`xspec_powspec` is the only registry entry with no image: `powspec` is the
+XRONOS PDS task, not an XSPEC command, and the response-aware alternative is
+`qpo/spectral_fit`.  Removed codes are
 listed in [`docs/UNRESOLVED_ITEMS.md`](docs/UNRESOLVED_ITEMS.md).  See
 [`docs/TOOL_MATRIX.md`](docs/TOOL_MATRIX.md) and
 [`docs/HEAVY_TOOLS.md`](docs/HEAVY_TOOLS.md).

@@ -40,7 +40,14 @@ found in 64 s PDS before/after.
 ## Multi-file
 
 `pipeline/paper_pipeline.py` shifts each orbit by its `TIMEZERO` before
-concatenating and merges all GTIs.  For 4U 1728-34 this gives 10 analysable
-64 s segments with per-segment QPO detections at 791–864 Hz.  Shift-and-add
-still needs improvement: its averaged fit returns 627 Hz, not the 842 Hz
-per-segment cluster.
+concatenating, merges and sorts the GTIs and drops exact duplicate times.  For
+4U 1728-34 this gives 10 analysable 64 s segments with per-segment QPO
+detections at 791–864 Hz.  The old shift-and-add returned 627 Hz because the
+shift sign was inverted (a line at `f0` moved to `2*f0 - ref`, i.e.
+`2×720.66 − 814.17 = 627.14`) and the accumulator weighted the last segment at
+50 %.  Both are fixed, and the stage is now gated on `sigma_f <= 0.25 FWHM`:
+at per-segment S/N ~ 1 the shift-and-add is self-fulfilling (forcing any
+reference produces a line at that reference), so for 20083-01-04-00 it reports
+`gated_off`; the short-scale coadd gives 813.8–814.0 Hz (1–32 s, ΔBIC 69–71)
+and the older 842.1 Hz / 64 s value is not reproduced with GTIs dropped.
+The twin-Lorentzian stage now actually runs (`--ncomp 2`) when the gate passes.

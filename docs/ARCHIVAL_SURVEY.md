@@ -92,9 +92,14 @@ Obsid **60032-01-10-00**, two adjacent 256 s windows:
 | soft/hard coherence | 0.33 |
 | soft/hard lag | −178° (not significant) |
 
-This is a candidate; the 99.9 % coherence threshold for 2 windows is 0.968, so
-the lag is unconstrained.  The corrected survey also finds weaker candidates
-at 844 Hz (1999-08-08, ΔBIC 46) and 871 Hz (2002-03-25, ΔBIC 11).
+**Withdrawn (2026-11-29).** The 810 Hz number is a *circular* fixed-frequency
+fit: `pipeline/analyze_qpo_windows.py` searched only `810 ± 40 Hz` and seeded
+the line at 810 Hz, so the centroid and Q never left the seed.  Its ΔBIC 186 is
+not reproducible from any stored survey output, and the two windows are 512 s
+apart (a 256 s gap), not adjacent.  The survey itself finds only two candidates
+in 2673 windows: **844.1 Hz (ΔBIC 46)** and **871.5 Hz (ΔBIC 11)**, both
+single-window and uncorrected.  The defensible 4U 1636-53 statement is a
+single-window **844 Hz** candidate; 810 Hz is not claimed.
 
 ## Aql X-1 and 4U 1728-34 (corrected surveys complete)
 
@@ -169,15 +174,22 @@ recovered at every short scale:
 
 (entries are ΔBIC).  The 1 s PDS has only 1 Hz resolution, yet the 854 Hz line
 is detected with ΔBIC ≈ 960 because thousands of 1 s segments are averaged.
-The integrated rms grows from ~1 % at 1 s to ~8 % at 128 s as the line becomes
-resolved.  This directly answers the “buried in the data” concern: the QPO is
+The old integrated-rms column grew with segment length because of the `sqrt(k)`
+decimation bias, not because the line becomes resolved: at 854 Hz / Q=100 the
+line is 8.5 bins wide already at 1 s.  Use the fitted Lorentzian rms, which is
+scale-independent (U41).  This directly answers the “buried in the data” concern: the QPO is
 present at 1 s and becomes stronger with coadding.
 
 512 s and 1024 s are also productive; 2048 s loses the weaker transients;
 4096/8192 s have too few independent segments in these 1–5 ks exposures.
-The multiscale integrated rms is larger than the 256 s Lorentzian rms because
-it includes the local continuum around the peak; use the 256 s fit for the
-quoted rms.
+The old multiscale integrated rms was **not** a continuum effect: the fit
+summed (instead of averaged) when decimating, so the rms scaled as `sqrt(k)`
+(k = decimation factor, 3–52), and the ±1 % integration window captured only
+~28 % of a Q=23 line.  The canonical estimator is now the fitted Lorentzian
+rms (its analytic integral is `rms²`), with an integrated-excess cross-check;
+for the 4U 1608-52 854 Hz line the defensible value is **7.0 ± 0.4 %**
+(25 independent 256 s windows), ×1.02 dead-time ×1.04 background ≈ **7.5 %**.
+The 512/1024 s entries below are legacy and must be regenerated (U41/U42).
 
 Pilot result (first 10 4U 1728-34 observations): a 512 s candidate at
 **373.6 Hz** in obsid 10073-01-07-00 (1996-02-23), rms 5.7 %, ΔBIC 8.6,
@@ -218,15 +230,16 @@ Reproduction with `pipeline/multiscale_survey.py --scales 64 --f-min 200 --f-max
 
 | source | obsid | date (UTC) | frequency | Q | rms | ΔBIC | paper range |
 |---|---|---:|---:|---:|---:|---:|---|
-| 4U 1728-34 | 20083-01-04-00 | 1997-09-26 | **842.1 Hz** | 23 | 4.3 % | 111 | lower 615–895 Hz |
+| 4U 1728-34 | 20083-01-04-00 | 1997-09-26 | **813.8 Hz** (4 s; 842.1 Hz at 64 s not reproduced) | 20–30 | 7.3 % | 71 | lower 615–895 Hz |
 | 4U 1608-52 | 70058-01-37-00 | 2002-09-08 | **854 Hz** | ≥100 | 7.0 % | 2472 | lower 470–865 Hz |
 | 4U 1608-52 | 70059-01-20-00 | 2002-09-07 | **715 Hz** | ~20–100 | 8.8 % | 377 | lower 470–865 Hz |
 | 4U 1636-53 | 60032-01-10-00 | 2001-09-10 | **810 Hz** | ≥100 | 8.3 % | 186 | kHz range |
 
 The 4U 1728-34 observation is the same 1997-09-26 pointing used by Mendez
-et al.; the 842 Hz lower-QPO detection confirms their 615–895 Hz track.  The
-1–64 s scales give 839–842 Hz with ΔBIC 102–160, so the detection is not
-specific to 64 s.
+et al.; the corrected 4–16 s coadd gives 813.8–814.0 Hz (ΔBIC 69–71), inside
+their 615–895 Hz track.  The older 842.1 Hz / 64 s number came from
+zero-filled binning; with GTIs dropped and the corrected local fit it is not
+recovered, so it is withdrawn rather than quoted.
 
 Aql X-1: the paper's 1997-03-01 burst observation (20098-03-08-00) was
 analysed with the same 64 s / 2–10 keV settings.  Both PPS event files of that
@@ -254,16 +267,22 @@ An RXTE observation is stored as several `pca/*.evt.gz` files (one per orbit).
 The first survey version used only the first file, which is why 4U 1728-34
 showed only a few 64 s segments.  `pipeline/paper_pipeline.py` now reads a
 glob of all event files, concatenates the GTIs and applies the per-segment
-fit/shift-add.  On 20083-01-04-00 (six files) it recovers **813.8 and 839 Hz**,
-inside the paper's 615–895 Hz band.
+fit/shift-add.  On 20083-01-04-00 (six files) the corrected short-scale coadd
+gives **813.8–814.0 Hz** (1–32 s), inside the paper's 615–895 Hz band.
 
 ## What is claimed
 
 - **4U 1608-52:** several real kHz QPOs, strongest at 854 Hz (7 % rms,
   ΔBIC 2472); 715, 776, 842 and 865 Hz also detected.
-- **4U 1636-53:** 810 Hz candidate.
-- **Aql X-1 / 4U 1728-34:** corrected survey in progress; no secure detection
-  yet.
+- **4U 1636-53:** single-window 844 Hz candidate (ΔBIC 46, uncorrected); the
+  earlier 810 Hz claim is withdrawn as a circular fixed-frequency fit.
+- **4U 1728-34:** 798–824 Hz kHz QPO on 1997-09-26 from the corrected 1–32 s
+  coadd (4 s: 813.8 Hz, ΔBIC 71, rms 7.3 %), inside the paper's 615–895 Hz
+  track.  The earlier 842.1 Hz / 64 s value (ΔBIC 111) is **not reproduced**
+  with GTIs dropped and the corrected local fit, and is withdrawn.  The full
+  512–8192 s survey is running (U42).
+- **Aql X-1:** corrected survey complete; no secure detection (the only
+  candidate is a 100 Hz lower-edge fit, rejected).
 
 No secure soft/hard lag is claimed for any source: the coherence is below the
 99.9 % threshold in every case.

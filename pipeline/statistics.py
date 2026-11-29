@@ -18,6 +18,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from scipy import optimize, stats
+from scipy.special import gammaln
 
 
 # --------------------------------------------------------------------------- PDS
@@ -154,7 +155,13 @@ def psd_loglike(power, model, m: int = 1) -> float:
     model = np.clip(np.asarray(model, dtype=float), 1e-12, None)
     if m <= 1:
         return float(np.sum(-np.log(model) - power / model))
-    return float(np.sum(stats.gamma.logpdf(power, a=m, scale=model / m)))
+    # Gamma(shape=m, scale=model/m) written out directly: stats.gamma.logpdf
+    # is ~10x slower and this is the inner loop of every Lorentzian fit.
+    lp = np.log(np.maximum(power, 1e-300))
+    return float(np.sum((m - 1.0) * lp
+                        - m * (np.log(model) - np.log(m))
+                        - gammaln(m)
+                        - power * m / model))
 
 
 def _num_hessian(func, x, rel=1e-3):

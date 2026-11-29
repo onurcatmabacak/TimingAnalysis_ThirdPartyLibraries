@@ -56,15 +56,14 @@ they ran.  GHATS, QhX and BayesPSD were removed; QPOEstimation and QPOML are now
 containerised (section 3), while EzTao,
 REDFIT and pyLag are literature-only entries and are not in the registry.  Every
 tool in section 1 is built by `pipeline/runners/build_images.sh` and executed by
-`docker run --network none`; the host venv has no analysis dependencies.  The
-build produces 23 tool images, including `qpo/hendrics_pds`,
+`docker run --network none`; the host venv has no analysis dependencies.  The build produces 24 tool images, including, including `qpo/hendrics_pds`,
 `qpo/vmd4qpo`, `qpo/phase_resolved`, `qpo/multiband_timing`,
 `qpo/spectral_timing`, `qpo/spectral_fit` and `qpo/badmet`.
 
-XSPEC has no usable `powspec` in the available HEASoft 13.0.0 build.
-`qpo/spectral_fit` supplies the RMF/ARF-aware phase-spectrum fit without
-HEASoft, so the scientific capability is present even though `xspec_powspec`
-itself remains external and blocked.
+`powspec` is an XRONOS task, not an XSPEC command; XSPEC is a spectral fitter
+and cannot turn a light curve into a PDS, so `xspec_powspec` is a misnomer and
+stays external.  `qpo/spectral_fit` supplies the RMF/ARF-aware phase-spectrum
+fit without HEASoft, so the scientific capability is present.
 
 ## 3. Which tool for which band?
 

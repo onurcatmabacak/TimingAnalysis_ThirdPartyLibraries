@@ -86,39 +86,45 @@ canonical regular FITS light curve, so the normal `run_tools.py --lc` path
 continues to use the other detectors.  `--nproc` parallelises **multiple files**,
 not one observation; do not claim intra-object speed-up.
 
-## XSPEC (blocked; response-aware alternative available)
+## XSPEC / XRONOS (external; no membership required)
 
-The HEASoft/XSPEC 13.0.0 build available here has no `powspec` help topic, no
-`powspec` executable and no `Powerspectrum` class in PyXspec.  `xspec_powspec`
-therefore remains `external`/blocked.  The scientific capability is provided by
-`qpo/spectral_fit`, an OGIP RMF/ARF forward-folding Poisson fit that recovers
-the phase-resolved soft/hard rms and lag without HEASoft.  See
-`Tools/spectral_fit/README.md`.
+**Correction.** `powspec` is the **XRONOS** power-spectrum task, not an XSPEC
+command.  The earlier recipe `XSPEC> powspec 1.0` was invalid: XSPEC is a
+spectral fitter and does not ingest a light curve or PDS as a spectrum without
+a response.  The registry name `xspec_powspec` is a misnomer; the entry stays
+`external`, and `qpo/spectral_fit` (OGIP RMF/ARF forward folding) provides the
+response-aware soft/hard rms and lag without HEASoft.
 
-## XSPEC (legacy recipe) / HEASoft
+HEASoft is free and needs **no account, membership or login**: the source
+tarball and the conda channel are open downloads.  Current release at the time
+of writing: **HEASoft 6.37.1** (2026-09-02), which ships **XSPEC 13.0.0** and
+XRONOS.
 
-A **PHA** is a FITS spectrum (Pulse Height Analyser): `CHANNEL`,
-`COUNTS`/`RATE`, `STAT_ERR`, `EXPOSURE`, plus an RMF/ARF response.  It is not a
-login or an API token.  The available PyXspec build has no `Powerspectrum`
-class, and a light curve cannot be turned into a physically meaningful PHA
-without an instrument response, so XSPEC stays external.
+Fastest install (conda, ~300 MB, no compilation):
 
-XSPEC is part of HEASoft (6.36 at the time of writing):
-
-1. Install HEASoft from HEASARC (source or the mission's binary distribution).
-2. Initialise: `headas-init.sh` and `CALDB` environment variables.
-3. Extract a light curve and a PHA spectrum from the same GTI and energy band.
-4. Fit the PDS:
-
-```text
-XSPEC> data spectrum.pha
-XSPEC> powspec 1.0
-XSPEC> model powerlaw + lorentz
+```bash
+mamba create -n henv heasoft \
+  -c https://heasarc.gsfc.nasa.gov/FTP/software/conda/ -c conda-forge
+conda activate henv          # HEASoft initialises itself
 ```
 
-The adapter should write the PDS, the best-fit parameters and the Δχ² of the
-Lorentzian into the envelope.  XSPEC is not a general periodogram; it is the
-reference for X-ray PDS fitting.
+Source install (HEASoft 6.37 no longer ships pre-compiled binaries): download
+`https://heasarc.gsfc.nasa.gov/FTP/software/lheasoft/lheasoft6.37.1/heasoft-6.37.1src.tar.gz`,
+install the apt/dnf prerequisites, then `./configure && make && make install`
+(1–2 h) and `export HEADAS=...; source $HEADAS/headas-init.sh`.
+
+XSPEC 13.0.0 no longer bundles its spectral model data: after install run
+`ftgetmodeldata modelname=all modelversion=latest`.  CALDB is still separate.
+The XRONOS task is then:
+
+```text
+powspec lcurve.fits        # writes the PDS to FITS
+```
+
+A PDS can be fit in XSPEC only by staging it as a spectrum with an explicit
+response/statistic, which this repository does not do.  SciServer and the
+HEASoft Docker image are hosted alternatives; SciServer needs a free account,
+the local install does not.
 
 ## QPOEstimation
 
