@@ -287,6 +287,11 @@ candidate count falls as √T exactly as predicted, so **sub-second segments do
 not add real QPO candidates**; 1/64 s and below is the unresolved regime for
 Γ≈40 Hz.  The 1–64 s scan remains the product.
 
+**Adopted reliability limit: 1/8 s.**  The reliable-candidate count is 9 at
+1/8 s, 8 at 1/16 s, 5 at 1/32 s and 3 at 1/64 s; below 1/8 s the line width is
+no longer resolved well enough for a candidate claim, so 1/8 s is the
+shortest scale used for QPO candidates.
+
 ## Paper settings and reproduction
 
 | paper | source | segments | energy | PDS band | fit |

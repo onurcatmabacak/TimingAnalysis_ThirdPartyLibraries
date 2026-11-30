@@ -42,7 +42,7 @@ limitation, not a container bug), **blocked** (upstream or access).
 | U31 | Phase-bin exposure approximated as GTI/n_bins | biased phase rates for short/gappy data | **fixed** |
 | U32 | Fixed-frequency upper limits for WWZ/GP | TESS/radio non-detections lack a fixed-frequency line limit | **fixed** (`pipeline/run_fixed_limits.py`; docs updated) |
 | U33 | Multiband real test is same-instrument soft/hard | no multi-instrument simultaneous lag | **fixed as a capability**: gapped PN+OM-fast analysis of Mrk 766, 3C 120 and 1ES 1028+511 (34/211/151 segments) gives null results; RE J1034 is a labelled 99% candidate |
-| U34 | `xspec_powspec` targeted a non-existent XSPEC command | adapter cannot run as designed | **reclassified**: `powspec` is an XRONOS task; XSPEC stays external |
+| U34 | `xspec_powspec` targeted a non-existent XSPEC command | adapter cannot run as designed | **verified**: XRONOS `powspec` and XSPEC 13.0.1 run on real 4U 1728/RXTE data; XSPEC stays external to the pipeline |
 | U35 | BADMET had no timing-pipeline integration | AGN mass not available | **fixed** (`qpo/badmet` + 1000-row mock calibration) |
 | U36 | No high-time-resolution archival event tool | kHz QPOs / RXTE PCA / NICER events unsupported | **fixed** (`qpo/archival_timing`, 600/900 Hz synthetic recovery, four real NS LMXBs) |
 | U37 | Aql X-1 1997-03-01 burst QPO not reproduced | one paper result missing | **fixed** (recovered from public PPS: PRE 814.2 Hz ≈7σ, POST 772.6 Hz ≈4σ, drift 41.6±1.2 Hz; EDF not needed) |
@@ -51,9 +51,9 @@ limitation, not a container bug), **blocked** (upstream or access).
 | U40 | No enforced state selection (rate/hardness) | weak QPOs diluted by non-QPO states | **fixed** (rate/hardness metrics + `--min-rate`) |
 | U41 | Multiscale rms overestimated by local continuum | scale table rms not publication-grade | **fixed** (canonical fitted-Lorentzian rms; `sqrt(k)` decimation, median continuum and ±1 % band corrected) |
 | U42 | Full 1–8192 s multiscale run only on candidate observations for 1608/1636 | incomplete scale comparison | **fixed** (full 180-obs 4U 1728-34 run, 171 with scales, 0 errors; candidate long scales; comparison regenerated) |
-| U43 | Parallel-track catalogue only 30 candidate windows | cannot map tracks yet | **fixed** (52-row catalogue, edge fits rejected, 4U1728 provisional; tested track module finds no supported track — data-limited) |
+| U43 | Parallel-track catalogue only 30 candidate windows | cannot map tracks yet | **fixed** (58-row catalogue, edge fits rejected, 4U1728 and 6 broad-line rows provisional; tested track module finds no supported track — data-limited) |
 | U44 | Multiscale barycenter GTIs discarded; PPS survey used PCU4 only | binned rates/PDS biased; survey vs multiscale confounded | **fixed in code** (GTIs kept; `--event-bit` default 0); products re-run |
-| U45 | Archival free scan blind to broad lines (single seed + 7-iteration `_fit`) | broad kHz QPOs undercounted | **fixed in module** (`pipeline/broadline.py`, 5 tests; 6 lines found in 98 windows); catalogue re-run pending |
+| U45 | Archival free scan blind to broad lines (single seed + 7-iteration `_fit`) | broad kHz QPOs undercounted | **fixed for the 4U 1636-53 sample** (`pipeline/broadline.py` + 5 tests; 6 all-PCU broad-line candidates in the catalogue as `broadline_provisional`); full survey re-run pending |
 
 ## U38–U43 resolution (2026-11-29)
 
@@ -99,7 +99,7 @@ bookkeeping defects, not missing data:
   candidate (893 Hz), 1024 s 1 (745 Hz), 2048 s 2 (745–902 Hz), 4096/8192
   none.  The 4U 1608-52 / 4U 1636-53 candidate products are also corrected;
   their long-scale rows are in the scale table.
-- **U43 (catalogue).** 30 → 52 rows: 2 Aql X-1 100 Hz boundary/pedestal fits
+- **U43 (catalogue).** 30 → 58 rows: 2 Aql X-1 100 Hz boundary/pedestal fits
   rejected (rms pinned at 2.0), 4U 1728-34 841 Hz added as provisional,
   Aql coadded lines marked provisional.
   `pipeline/track_analysis.py` now fits the fixed-effects parallel-track
@@ -133,9 +133,11 @@ is ~30× too low, and the legacy `_fit` stops after 7 L-BFGS iterations
 anyway.  For the 4U 1636-53 844 Hz window this gave ΔBIC −34.3 (legacy) vs
 **+42.7** with `pipeline/broadline.py` (846.9 Hz, Q=51.7, rms 7.5 %).  On
 98 survey windows the legacy scan found 0 lines, the new one 6 (3 broad, in
-60032-01-12-00 at 810–830 Hz), with 0/25 false positives.  The module is
-tested but not yet wired into `qpo_catalog.py` / `multiscale_survey.py`;
-those products need a re-run before the catalogue includes the new lines.
+60032-01-12-00 at 810–840 Hz), with 0/25 false positives.  The all-PCU
+re-run gives the same 6.  The module is wired into `qpo_catalog.py` via
+`broadline_scan.json`; the catalogue now carries the 6 as
+`broadline_provisional`.  A full-survey re-run is the remaining step (the
+other 1 139 windows' event files are not cached).
 
 ## U37 — Aql X-1 burst (recovered 2026-11-30)
 

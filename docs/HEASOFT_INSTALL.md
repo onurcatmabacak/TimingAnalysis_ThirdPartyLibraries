@@ -422,3 +422,20 @@ not committed):
   HEASoft install and requires no sudo.
 * HEASARC server bandwidth is the bottleneck for fresh installs / full model
   data; the parallel prefetch helper mitigates it for the main package.
+
+
+## 12. Real-data verification (2026-11-30)
+
+- **XRONOS `powspec` on a real 4U 1728-34 light curve** (obsid 20083-01-04-00,
+  7,555,072 bins at 1/2048 s over 3,691 s; `dtnb=1/2048`, `nbint=8192`):
+  923 intervals of 6,144 bins.  The strongest peak is **838.25 Hz at 21.2×
+  the local median** — the known 841 Hz QPO (mean `P(841)/median` = 1.60
+  over all intervals).  Output: `work/heasoft/real_powspec.fits`; light curve
+  builder `pipeline/make_heasoft_lc.py`.
+- **PyXspec / XSPEC 13.0.1 on a real RXTE PHA** (`~/rxte_work/b2_clean.pha`,
+  9,808 s, 129 channels, `stdprod.rsp`): `powerlaw`, cstat =
+  **39,276.2 / 50 dof**, PhoIndex 0.516, norm 1.85e-3.  No model data are
+  required for `powerlaw`; a `tbabs` fit would need its model data.
+- This closes the original U34 question functionally: XRONOS is the PDS task
+  and XSPEC fits real PHA data; XSPEC remains external to the pipeline
+  because it cannot ingest a light curve/PDS without a response.

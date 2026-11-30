@@ -143,6 +143,39 @@ def _cluster_lines(items):
     return clusters
 
 
+def _broadline_rows(mapping, to_date):
+    """Broad-line multi-seed detections (single-window, provisional)."""
+    rows = []
+    for key in KEYS:
+        path = io_layout.OUTPUT_ROOT / "archival_survey" / key / "broadline_scan.json"
+        if not path.exists():
+            continue
+        d = json.loads(path.read_text())
+        seg = float(d.get("segment_s", DEFAULT_SEG))
+        df = 1.0 / max(seg, 1e-9)
+        f_min = float(d.get("fmin_hz", DEFAULT_F_MIN))
+        f_max = float(d.get("fmax_hz", DEFAULT_F_MAX))
+        expo = {}
+        ep = io_layout.OUTPUT_ROOT / "archival_survey" / key / "event_observations.json"
+        if ep.exists():
+            for o in json.loads(ep.read_text())["observations"]:
+                expo[o["obsid"]] = o
+        for det in d.get("detections", []):
+            obsid = det.get("obsid")
+            info = expo.get(obsid, {})
+            mjd = info.get("time_mjd")
+            row = _base_row(obsid, mapping.get(obsid, key), mjd, to_date(mjd),
+                            info.get("exposure_s"), det["frequency_hz"],
+                            det.get("quality_factor"), det.get("rms_fraction"),
+                            det["delta_bic"], det.get("rate"), None,
+                            "broadline_multiseed", seg, 1, "broadline_fit")
+            row["admission"] = "broadline_provisional"
+            row["edge_reason"] = _edge_reason(row, f_min, f_max, df)
+            row["edge_flag"] = row["edge_reason"] is not None
+            rows.append(row)
+    return rows
+
+
 def _multiscale_rows(mapping, to_date, survey_rows, min_scales=3, min_dbic=50.0):
     rows = []
     for key in KEYS:
@@ -218,6 +251,7 @@ def main():
     mapping = _source_map()
     survey = _survey_rows(mapping, to_date)
     multi = _multiscale_rows(mapping, to_date, survey)
+    multi = multi + _broadline_rows(mapping, to_date)
     # A strong coadded line may confirm a weak single-window survey row, and
     # that confirmed row may then confirm the coadded line.  A weak coadded
     # line (dBIC < 100) cannot confirm anything (the 871/865 leak).
@@ -267,7 +301,8 @@ def main():
                                if r["admission"] in ("survey", "coadded_corroborated")),
             "n_provisional": sum(1 for r in sub
                                  if r["admission"] in ("survey_provisional",
-                                                       "coadded_provisional")),
+                                                       "coadded_provisional",
+                                                       "broadline_provisional")),
             "n_methods": {m: sum(1 for r in sub if r["method"] == m)
                           for m in sorted({r["method"] for r in sub})},
             "date_min": min(str(r["date_utc"]) for r in sub) if sub else None,
