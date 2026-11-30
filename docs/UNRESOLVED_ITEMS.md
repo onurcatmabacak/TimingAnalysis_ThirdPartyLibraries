@@ -51,9 +51,9 @@ limitation, not a container bug), **blocked** (upstream or access).
 | U40 | No enforced state selection (rate/hardness) | weak QPOs diluted by non-QPO states | **fixed** (rate/hardness metrics + `--min-rate`) |
 | U41 | Multiscale rms overestimated by local continuum | scale table rms not publication-grade | **fixed** (canonical fitted-Lorentzian rms; `sqrt(k)` decimation, median continuum and ±1 % band corrected) |
 | U42 | Full 1–8192 s multiscale run only on candidate observations for 1608/1636 | incomplete scale comparison | **fixed** (full 180-obs 4U 1728-34 run, 171 with scales, 0 errors; candidate long scales; comparison regenerated) |
-| U43 | Parallel-track catalogue only 30 candidate windows | cannot map tracks yet | **fixed** (58-row catalogue, edge fits rejected, 4U1728 and 6 broad-line rows provisional; tested track module finds no supported track — data-limited) |
+| U43 | Parallel-track catalogue only 30 candidate windows | cannot map tracks yet | **fixed** (61-row catalogue, edge fits rejected, 4U1728 and 9 broad-line rows provisional; tested track module finds no supported track — data-limited) |
 | U44 | Multiscale barycenter GTIs discarded; PPS survey used PCU4 only | binned rates/PDS biased; survey vs multiscale confounded | **fixed in code** (GTIs kept; `--event-bit` default 0); products re-run |
-| U45 | Archival free scan blind to broad lines (single seed + 7-iteration `_fit`) | broad kHz QPOs undercounted | **fixed for the 4U 1636-53 sample** (`pipeline/broadline.py` + 5 tests; 6 all-PCU broad-line candidates in the catalogue as `broadline_provisional`); full survey re-run pending |
+| U45 | Archival free scan blind to broad lines (single seed + 7-iteration `_fit`) | broad kHz QPOs undercounted | **fixed + extended** (`pipeline/broadline.py` + `broadline_scan.py`; 4U1636 and 4U1728 rows, incl. 871.9 Hz/22 windows in 20083-01-04-02; no new Aql/4U1608 lines; full 256 s survey pending) |
 
 ## U38–U43 resolution (2026-11-29)
 
@@ -99,7 +99,7 @@ bookkeeping defects, not missing data:
   candidate (893 Hz), 1024 s 1 (745 Hz), 2048 s 2 (745–902 Hz), 4096/8192
   none.  The 4U 1608-52 / 4U 1636-53 candidate products are also corrected;
   their long-scale rows are in the scale table.
-- **U43 (catalogue).** 30 → 58 rows: 2 Aql X-1 100 Hz boundary/pedestal fits
+- **U43 (catalogue).** 30 → 61 rows: 2 Aql X-1 100 Hz boundary/pedestal fits
   rejected (rms pinned at 2.0), 4U 1728-34 841 Hz added as provisional,
   Aql coadded lines marked provisional.
   `pipeline/track_analysis.py` now fits the fixed-effects parallel-track
@@ -135,9 +135,12 @@ anyway.  For the 4U 1636-53 844 Hz window this gave ΔBIC −34.3 (legacy) vs
 98 survey windows the legacy scan found 0 lines, the new one 6 (3 broad, in
 60032-01-12-00 at 810–840 Hz), with 0/25 false positives.  The all-PCU
 re-run gives the same 6.  The module is wired into `qpo_catalog.py` via
-`broadline_scan.json`; the catalogue now carries the 6 as
-`broadline_provisional`.  A full-survey re-run is the remaining step (the
-other 1 139 windows' event files are not cached).
+`broadline_scan.json`; the bright-sample scan (`pipeline/broadline_scan.py`,
+24 observations, 424 windows) adds a strong **871.9 Hz** line in
+20083-01-04-02 (22/25 windows, ΔBIC 128, Q=164, rms 6.7 %), plus 871.3 Hz
+(1 window) and 50030-03-08-03 739.7 Hz (8 windows, ΔBIC 44).  The Aql and
+4U 1608 scans found no line outside the existing rows.  A full-survey re-run
+is the remaining step (the other 1 139 windows' event files are not cached).
 
 ## U37 — Aql X-1 burst (recovered 2026-11-30)
 

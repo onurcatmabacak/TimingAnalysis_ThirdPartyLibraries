@@ -292,6 +292,24 @@ not add real QPO candidates**; 1/64 s and below is the unresolved regime for
 no longer resolved well enough for a candidate claim, so 1/8 s is the
 shortest scale used for QPO candidates.
 
+### Broad-line multi-seed scan (U45)
+
+The archival free scan used a single narrow-line seed; for broad lines that
+seed is a noise spike (4U 1636 844 Hz: legacy ΔBIC −34.3 vs +42.7 with
+`pipeline/broadline.py`).  The bright-sample scan
+(`pipeline/broadline_scan.py`, 24 observations, 424 windows) finds the known
+lines everywhere and **three rows not already in the catalogue**:
+
+| obsid | frequency | windows | ΔBIC | Q | rms |
+|---|---|---:|---:|---:|---:|
+| 20083-01-04-02 | **871.9 Hz** | 22/25 | 128 | 164 | 6.7 % |
+| 20083-01-04-00 | 871.3 Hz | 1/25 | 35 | 77 | 6.9 % |
+| 50030-03-08-03 | 739.7 Hz | 8/25 | 44 | 32 | 9.7 % |
+
+The strong 871.9 Hz line is 19 Hz from the known 853 Hz line in the same
+observation and may be a second component; it is `broadline_provisional`.
+No new Aql or 4U 1608 lines survive the 2 % de-duplication.
+
 ## Paper settings and reproduction
 
 | paper | source | segments | energy | PDS band | fit |
