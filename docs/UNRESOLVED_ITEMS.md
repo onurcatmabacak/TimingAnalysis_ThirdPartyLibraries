@@ -46,7 +46,7 @@ limitation, not a container bug), **blocked** (upstream or access).
 | U35 | BADMET had no timing-pipeline integration | AGN mass not available | **fixed** (`qpo/badmet` + 1000-row mock calibration) |
 | U36 | No high-time-resolution archival event tool | kHz QPOs / RXTE PCA / NICER events unsupported | **fixed** (`qpo/archival_timing`, 600/900 Hz synthetic recovery, four real NS LMXBs) |
 | U37 | Aql X-1 1997-03-01 burst QPO not reproduced | one paper result missing | **blocked** (burst public at ≈42 kc/s; event mode loses 61 % of the peak second; EDF raw telemetry 404) |
-| U38 | 4U 1636-53 810 Hz candidate not confirmed at 1–128 s | circular fixed-frequency fit | **dropped** (810 Hz withdrawn; 844 Hz fails the free-frequency scan; 871 Hz weak) |
+| U38 | 4U 1636-53 810 Hz candidate not confirmed at 1–128 s | circular fixed-frequency fit | **candidate** (810 Hz withdrawn; 844–848 Hz broad transient, 16/156 windows, null p≈0.008; 871 weak) |
 | U39 | No shift-and-add / twin-Lorentzian stage | paper-style twin kHz peaks not fully reproduced | **fixed** (sign, equal weights, band-sliced likelihood, twin stage, `sigma_f` gate; 627 Hz artefact gone) |
 | U40 | No enforced state selection (rate/hardness) | weak QPOs diluted by non-QPO states | **fixed** (rate/hardness metrics + `--min-rate`) |
 | U41 | Multiscale rms overestimated by local continuum | scale table rms not publication-grade | **fixed** (canonical fitted-Lorentzian rms; `sqrt(k)` decimation, median continuum and ±1 % band corrected) |
@@ -59,15 +59,20 @@ limitation, not a container bug), **blocked** (upstream or access).
 Five read-only reviews found that most of the remaining gaps were estimator or
 bookkeeping defects, not missing data:
 
-- **U38 (810/844 Hz, dropped).** The 810 Hz fit was circular (fixed band,
-  seeded at 810 Hz; the two windows are 512 s apart).  The remaining
-  844.1 Hz (ΔBIC 46) and 871.5 Hz (ΔBIC 11) candidates fail the honest test:
-  a free-frequency 600–1000 Hz scan over all 156 + 105 analysable 256 s
-  windows has a maximum ΔBIC of **−16.6** (40028) and **−6.6** (60032), and
-  the 844 window's free fit prefers 642.6 Hz at −34.2.  The fixed-844
-  ΔBIC 46 is conditional on already knowing the frequency (narrow-band
-  constant), not an independent detection.  871 Hz is rejected as weak;
-  844 Hz remains only as a `survey_provisional` row.
+- **U38 (844 Hz, candidate).** The 810 Hz fit was circular (fixed band,
+  seeded at 810 Hz; the two windows are 512 s apart) and is withdrawn.  The
+  844.1 Hz candidate is **real but broad and transient**: with proper
+  multi-seed initialization a free fit gives ΔBIC **+33.96 at 844.12 Hz**
+  and a 2 Hz f0 profile peaks at 846 Hz (ΔBIC **+40.9**); 16/156 256 s
+  windows of 40028-01-09-00 exceed +15 with centres 840–852 Hz, and a
+  Poisson null gives **p≈0.008** (null max −13.4 vs observed +45.5).  It is
+  energy-dependent (PHA>8 +23.0, PHA≤8 −21.6), rms 6.5–7.6 %, Q≈50.
+  60032-05-17-00 shows no 844 feature (max +4.1), so 871.5 Hz is rejected as
+  weak.  The earlier "drop" came from a free scan whose single seed started
+  32 Hz off the line with rms≈0.007 and converged to the parameter-penalty
+  floor; the archival free scan needs multi-seed/broad-line initialization
+  (follow-up).  The PCU caveat does not apply here: in 40028 the PCU4 bit is
+  never set, so the fixed-844 ΔBIC 46 is already all-PCU.
 - **U39 (627 Hz, fixed).** The shift sign was inverted (`2*f0 - ref`) and
   `np.nanmean([acc, p])` weighted the last segment at 50 %.  With equal weights
   and the correct sign the same 10 segments give 814.2 Hz.  More importantly,

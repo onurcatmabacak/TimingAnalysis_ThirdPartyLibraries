@@ -218,6 +218,25 @@ def main():
     mapping = _source_map()
     survey = _survey_rows(mapping, to_date)
     multi = _multiscale_rows(mapping, to_date, survey)
+    # A strong coadded line may confirm a weak single-window survey row, and
+    # that confirmed row may then confirm the coadded line.  A weak coadded
+    # line (dBIC < 100) cannot confirm anything (the 871/865 leak).
+    strong = [(r["source"], r["frequency_hz"]) for r in multi
+              if not r["edge_flag"] and r["delta_bic"] >= 100.0]
+    for r in survey:
+        if r["admission"] == "survey_provisional" and any(
+                src == r["source"]
+                and abs(f - r["frequency_hz"]) <= 0.03 * r["frequency_hz"]
+                for src, f in strong):
+            r["admission"] = "survey"
+    confirmed = [(r["source"], r["frequency_hz"]) for r in survey
+                 if r["admission"] == "survey"]
+    for r in multi:
+        if r["admission"] == "coadded_provisional" and any(
+                src == r["source"]
+                and abs(f - r["frequency_hz"]) <= 0.03 * r["frequency_hz"]
+                for src, f in confirmed):
+            r["admission"] = "coadded_corroborated"
     rows = survey + multi
     rows.sort(key=lambda r: (r["source"], r["date_mjd"] or 0,
                              r["frequency_hz"] or 0, r["segment_s"]))
