@@ -188,7 +188,7 @@ def _multiscale_rows(mapping, to_date, survey_rows, min_scales=3, min_dbic=50.0)
                 row["n_scales"] = len(cl["items"])
                 row["f_scale_spread"] = float(max(freqs) - min(freqs))
                 corroborated = any(
-                    s["source"] == row["source"] and not s["edge_flag"]
+                    s["source"] == row["source"] and s["admission"] == "survey"
                     and abs(s["frequency_hz"] - row["frequency_hz"])
                     <= 0.03 * row["frequency_hz"]
                     for s in survey_rows)

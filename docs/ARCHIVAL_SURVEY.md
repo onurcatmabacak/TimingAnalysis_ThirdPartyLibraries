@@ -156,8 +156,8 @@ Candidates found at each scale (Aql X-1 and 4U 1728-34: all observations;
 | source | 512 s | 1024 s | 2048 s | 4096 s | 8192 s |
 |---|---:|---:|---:|---:|---:|
 | Aql X-1 | 2 (834–843 Hz) | 1 (834 Hz) | 1 (836 Hz) | 0 | 0 |
-| 4U 1608-52 | 2 (779–847 Hz) | 2 (847–855 Hz) | 1 (854.6 Hz) | 0 | 0 |
-| 4U 1636-53 | 0 | 0 | 0 | 0 | 0 |
+| 4U 1608-52 | 1 (775 Hz) | 2 (701–855 Hz) | 1 (854 Hz) | 0 | 0 |
+| 4U 1636-53 | 1 (869 Hz) | 1 (875 Hz) | 0 | 0 | 0 |
 | 4U 1728-34 | 1 (893 Hz) | 1 (745 Hz) | 2 (745–902 Hz) | 0 | 0 |
 
 ### Small segments (1–128 s)
@@ -182,12 +182,11 @@ present at 1 s and becomes stronger with coadding.
 
 Regenerated 2026-11-30 with the U41 estimator and the U44 barycentre fix
 (`pipeline/compare_scales.py`).  Aql X-1 and 4U 1728-34 are corrected
-products; 4U 1608-52 and 4U 1636-53 still come from the pre-U44 runs and
-need a re-run before their rows are final.  Aql's long scales are weak
-(ΔBIC 20–25); 4U 1728's 512/1024/2048 lines (893/745/745–902 Hz) are
-stronger.  4U 1636-53 has no 512–8192 s detection (its 844 Hz candidate is
-a 256 s window).  4096/8192 s have too few independent segments in these
-1–5 ks exposures.
+products for all four sources.  Aql's long scales are weak (ΔBIC 20–25);
+4U 1608-52's long scales are strong (854 Hz, ΔBIC 433 at 2048 s); 4U 1728's
+512/1024/2048 lines (893/745/745–902 Hz) are strong; 4U 1636-53's 869/875 Hz
+long-scale rows are weak (ΔBIC 31–39) and stay provisional.  4096/8192 s
+have too few independent segments in these 1–5 ks exposures.
 The old multiscale integrated rms was **not** a continuum effect: the fit
 summed (instead of averaged) when decimating, so the rms scaled as `sqrt(k)`
 (k = decimation factor, 3–52), and the ±1 % integration window captured only

@@ -51,7 +51,7 @@ limitation, not a container bug), **blocked** (upstream or access).
 | U40 | No enforced state selection (rate/hardness) | weak QPOs diluted by non-QPO states | **fixed** (rate/hardness metrics + `--min-rate`) |
 | U41 | Multiscale rms overestimated by local continuum | scale table rms not publication-grade | **fixed** (canonical fitted-Lorentzian rms; `sqrt(k)` decimation, median continuum and ±1 % band corrected) |
 | U42 | Full 1–8192 s multiscale run only on candidate observations for 1608/1636 | incomplete scale comparison | **fixed** (full 180-obs 4U 1728-34 run, 171 with scales, 0 errors; candidate long scales; comparison regenerated) |
-| U43 | Parallel-track catalogue only 30 candidate windows | cannot map tracks yet | **fixed** (50-row catalogue, edge fits rejected, 4U1728 provisional; tested track module finds no supported track — data-limited) |
+| U43 | Parallel-track catalogue only 30 candidate windows | cannot map tracks yet | **fixed** (52-row catalogue, edge fits rejected, 4U1728 provisional; tested track module finds no supported track — data-limited) |
 | U44 | Multiscale barycenter GTIs discarded; PPS survey used PCU4 only | binned rates/PDS biased; survey vs multiscale confounded | **fixed in code** (GTIs kept; `--event-bit` default 0); products re-running |
 
 ## U38–U43 resolution (2026-11-29)
@@ -89,9 +89,9 @@ bookkeeping defects, not missing data:
   atomically; `_bin` is O(live bins).  The corrected 512–8192 s 4U 1728-34
   run is complete (180 observations, all with scales, 0 errors): 512 s 1
   candidate (893 Hz), 1024 s 1 (745 Hz), 2048 s 2 (745–902 Hz), 4096/8192
-  none.  The 4U 1608-52 / 4U 1636-53 candidate products still need the U44
-  re-run.
-- **U43 (catalogue).** 30 → 50 rows: 2 Aql X-1 100 Hz boundary/pedestal fits
+  none.  The 4U 1608-52 / 4U 1636-53 candidate products are also corrected;
+  their long-scale rows are in the scale table.
+- **U43 (catalogue).** 30 → 52 rows: 2 Aql X-1 100 Hz boundary/pedestal fits
   rejected (rms pinned at 2.0), 4U 1728-34 841 Hz added as provisional,
   Aql coadded lines marked provisional.
   `pipeline/track_analysis.py` now fits the fixed-effects parallel-track
