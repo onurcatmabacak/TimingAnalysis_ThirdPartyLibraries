@@ -143,10 +143,11 @@ independent optimizer), so it is the high-frequency end of the known 853 Hz
 line.  The 871.3 and 739.7 Hz rows are the same effect.  The catalogue
 de-duplicates broad-line rows within 4 % and re-clusters them per
 observation; the only survivor is one `broadline_provisional` row at
-817.4 Hz in 60032-01-12-00.  The multi-seed fix still matters: it recovers
-the 4U 1636-53 844 Hz line that the legacy single seed missed (ΔBIC −34.3 →
-+42.7).  A full-survey re-run is the remaining step (the other 1 139
-windows' event files are not cached).
+817.4 Hz in 60032-01-12-00.  The 853 Hz row's Q=20 is seed-frozen; the
+exact MLE gives Q≈35–40 / rms 7.0–7.5 % for the drift envelope.  The
+multi-seed fix still matters: it recovers the 4U 1636-53 844 Hz line that
+the legacy single seed missed (ΔBIC −34.3 → +42.7).  A full-survey re-run is
+the remaining step (the other 1 139 windows' event files are not cached).
 
 ## U37 — Aql X-1 burst (recovered 2026-11-30)
 
