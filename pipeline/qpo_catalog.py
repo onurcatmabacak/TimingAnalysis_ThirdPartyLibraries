@@ -143,7 +143,7 @@ def _cluster_lines(items):
     return clusters
 
 
-def _broadline_rows(mapping, to_date):
+def _broadline_rows(mapping, to_date, existing):
     """Broad-line multi-seed detections (single-window, provisional)."""
     rows = []
     for key in KEYS:
@@ -162,6 +162,11 @@ def _broadline_rows(mapping, to_date):
                 expo[o["obsid"]] = o
         for det in d.get("detections", []):
             obsid = det.get("obsid")
+            f = float(det["frequency_hz"])
+            if any(r["obsid"] == obsid
+                   and abs(r["frequency_hz"] - f) <= 0.02 * f
+                   for r in existing):
+                continue
             info = expo.get(obsid, {})
             mjd = info.get("time_mjd")
             row = _base_row(obsid, mapping.get(obsid, key), mjd, to_date(mjd),
@@ -251,7 +256,7 @@ def main():
     mapping = _source_map()
     survey = _survey_rows(mapping, to_date)
     multi = _multiscale_rows(mapping, to_date, survey)
-    multi = multi + _broadline_rows(mapping, to_date)
+    multi = multi + _broadline_rows(mapping, to_date, survey + multi)
     # A strong coadded line may confirm a weak single-window survey row, and
     # that confirmed row may then confirm the coadded line.  A weak coadded
     # line (dBIC < 100) cannot confirm anything (the 871/865 leak).
