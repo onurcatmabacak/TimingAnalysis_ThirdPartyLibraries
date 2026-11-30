@@ -51,9 +51,9 @@ limitation, not a container bug), **blocked** (upstream or access).
 | U40 | No enforced state selection (rate/hardness) | weak QPOs diluted by non-QPO states | **fixed** (rate/hardness metrics + `--min-rate`) |
 | U41 | Multiscale rms overestimated by local continuum | scale table rms not publication-grade | **fixed** (canonical fitted-Lorentzian rms; `sqrt(k)` decimation, median continuum and ±1 % band corrected) |
 | U42 | Full 1–8192 s multiscale run only on candidate observations for 1608/1636 | incomplete scale comparison | **fixed** (full 180-obs 4U 1728-34 run, 171 with scales, 0 errors; candidate long scales; comparison regenerated) |
-| U43 | Parallel-track catalogue only 30 candidate windows | cannot map tracks yet | **fixed** (53-row catalogue, edge fits rejected, 4U1728 and 1 broad-line row provisional; tested track module finds no supported track — data-limited) |
+| U43 | Parallel-track catalogue only 30 candidate windows | cannot map tracks yet | **fixed** (54-row catalogue, edge fits rejected, 4U1728 and 2 broad-line rows provisional; tested track module finds no supported track — data-limited) |
 | U44 | Multiscale barycenter GTIs discarded; PPS survey used PCU4 only | binned rates/PDS biased; survey vs multiscale confounded | **fixed in code** (GTIs kept; `--event-bit` default 0); products re-run |
-| U45 | Archival free scan blind to broad lines (single seed + 7-iteration `_fit`) | broad kHz QPOs undercounted | **fixed for the fitting; no independent new lines** (`pipeline/broadline.py` + `broadline_scan.py`; the 4U1636 844 fit goes −34.3→+42.7; the 4U1728 871.9/871.3/739.7 rows are drift components and de-duped; one 4U1636 817 Hz provisional row; full survey pending) |
+| U45 | Archival free scan blind to broad lines (single seed + 7-iteration `_fit`) | broad kHz QPOs undercounted | **fixed for the fitting; one new candidate in the full 4U1728 scan** (`pipeline/broadline.py` + `broadline_scan.py`; 180 obs/3,270 windows; 30042-03-02-00 711.27 Hz, 7/27 windows, dBIC 22; the 871.9/871.3/739.7 rows de-duped as drift; one 4U1636 817 Hz provisional row; the other sources' 1,139 survey windows still need event files) |
 
 ## U38–U43 resolution (2026-11-29)
 
@@ -99,7 +99,7 @@ bookkeeping defects, not missing data:
   candidate (893 Hz), 1024 s 1 (745 Hz), 2048 s 2 (745–902 Hz), 4096/8192
   none.  The 4U 1608-52 / 4U 1636-53 candidate products are also corrected;
   their long-scale rows are in the scale table.
-- **U43 (catalogue).** 30 → 53 rows: 2 Aql X-1 100 Hz boundary/pedestal fits
+- **U43 (catalogue).** 30 → 54 rows: 2 Aql X-1 100 Hz boundary/pedestal fits
   rejected (rms pinned at 2.0), 4U 1728-34 841 Hz added as provisional,
   Aql coadded lines marked provisional.
   `pipeline/track_analysis.py` now fits the fixed-effects parallel-track
@@ -143,11 +143,13 @@ independent optimizer), so it is the high-frequency end of the known 853 Hz
 line.  The 871.3 and 739.7 Hz rows are the same effect.  The catalogue
 de-duplicates broad-line rows within 4 % and re-clusters them per
 observation; the only survivor is one `broadline_provisional` row at
-817.4 Hz in 60032-01-12-00.  The 853 Hz row's Q=20 is seed-frozen; the
-exact MLE gives Q≈35–40 / rms 7.0–7.5 % for the drift envelope.  The
+817.4 Hz in 60032-01-12-00, plus one from the full 180-observation
+4U1728 scan (3 270 windows): 30042-03-02-00 at 711.27 Hz (7/27 windows,
+ΔBIC 22.3, Q=55, rms 9.7 %, broad).  The 853 Hz row's Q=20 is seed-frozen;
+the exact MLE gives Q≈35–40 / rms 7.0–7.5 % for the drift envelope.  The
 multi-seed fix still matters: it recovers the 4U 1636-53 844 Hz line that
-the legacy single seed missed (ΔBIC −34.3 → +42.7).  A full-survey re-run is
-the remaining step (the other 1 139 windows' event files are not cached).
+the legacy single seed missed (ΔBIC −34.3 → +42.7).  The remaining 1 139
+other-source survey windows still need event files.
 
 ## U37 — Aql X-1 burst (recovered 2026-11-30)
 
