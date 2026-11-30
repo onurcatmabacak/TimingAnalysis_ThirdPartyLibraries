@@ -51,7 +51,8 @@ limitation, not a container bug), **blocked** (upstream or access).
 | U40 | No enforced state selection (rate/hardness) | weak QPOs diluted by non-QPO states | **fixed** (rate/hardness metrics + `--min-rate`) |
 | U41 | Multiscale rms overestimated by local continuum | scale table rms not publication-grade | **fixed** (canonical fitted-Lorentzian rms; `sqrt(k)` decimation, median continuum and ±1 % band corrected) |
 | U42 | Full 1–8192 s multiscale run only on candidate observations for 1608/1636 | incomplete scale comparison | **fixed** (full 180-obs 4U 1728-34 run, 171 with scales, 0 errors; candidate long scales; comparison regenerated) |
-| U43 | Parallel-track catalogue only 30 candidate windows | cannot map tracks yet | **fixed** (50-row catalogue, edge fits rejected, 4U1728 provisional; tested track module finds no supported track — data-limited) |
+| U43 | Parallel-track catalogue only 30 candidate windows | cannot map tracks yet | **fixed** (51-row catalogue, edge fits rejected, 4U1728 provisional; tested track module finds no supported track — data-limited) |
+| U44 | Multiscale barycenter GTIs discarded; PPS survey used PCU4 only | binned rates/PDS biased; survey vs multiscale confounded | **fixed in code** (GTIs kept; `--event-bit` default 0); products re-running |
 
 ## U38–U43 resolution (2026-11-29)
 
@@ -69,11 +70,11 @@ bookkeeping defects, not missing data:
   and the correct sign the same 10 segments give 814.2 Hz.  More importantly,
   at per-segment S/N ~ 1 the shift-and-add is self-fulfilling (forcing any
   reference produces a line there), so the stage is gated on
-  `sigma_f <= 0.25 FWHM`; 20083-01-04-00 reports `gated_off`.  In the
-  corrected GTI-aware six-file run the 64 s 842.1 Hz line is **not
-  reproduced**; the short-scale coadd gives a broad excess at 813.8 Hz
-  (4–16 s, Q≈6.4, ΔBIC 71), quoted as provisional.  The twin stage now runs
-  when the gate passes.
+  `sigma_f <= 0.25 FWHM`; 20083-01-04-00 reports `gated_off`.  The corrected
+  short-scale coadd (barycentre/GTI bug fixed, U44) gives a coherent
+  **841.0–843.6 Hz** line (1–8 s, Q≈20, ΔBIC 114–127), so the 842 Hz
+  frequency is confirmed; the earlier 813.8 Hz "excess" was a binning
+  artefact.  The twin stage now runs when the gate passes.
 - **U41 (rms, fixed).** Decimation summed instead of averaged (rms `sqrt(k)`
   high, k = 3–52), the continuum was the window median and the integration
   band was ±1 % of `f0` (~28 % of a Q=23 line).  The canonical estimator is
@@ -82,20 +83,36 @@ bookkeeping defects, not missing data:
 - **U42 (coverage).** The stored 512–8192 s comparison was derived-only and its
   source artifacts had been overwritten.  The runner now caches every orbit
   file, validates cached FITS, writes per-obsid checkpoints and merges
-  atomically; `_bin` is O(live bins).  The full 512–8192 s 4U 1728-34 run is
-  complete (180 observations, 171 with scales, 0 errors), and the 4U 1608-52 /
-  4U 1636-53 candidate observations are complete through 8192 s.  Long scales
-  are null for 4U 1728: 512 s 2 candidates (166/855 Hz), 1024 s 1 (771 Hz),
-  2048 s+ none.
-- **U43 (catalogue).** 30 → 50 rows: 2 Aql X-1 100 Hz boundary/pedestal fits
-  rejected (rms pinned at 2.0), 4U 1728-34 813.8 Hz added as provisional
-  (842 Hz not reproduced), Aql coadded lines marked provisional.
+  atomically; `_bin` is O(live bins).  The corrected 512–8192 s 4U 1728-34
+  run is complete (180 observations, all with scales, 0 errors): 512 s 1
+  candidate (893 Hz), 1024 s 1 (745 Hz), 2048 s 2 (745–902 Hz), 4096/8192
+  none.  The 4U 1608-52 / 4U 1636-53 candidate products still need the U44
+  re-run.
+- **U43 (catalogue).** 30 → 51 rows: 2 Aql X-1 100 Hz boundary/pedestal fits
+  rejected (rms pinned at 2.0), 4U 1728-34 841 Hz added as provisional,
+  Aql coadded lines marked provisional.
   `pipeline/track_analysis.py` now fits the fixed-effects parallel-track
   model with a within-epoch block-permutation null: **no track is supported**
   (primary 1.85σ, drop-leverage 1.56σ, non-overlapping 2.41σ; the
   survey-only 3.08σ is driven by one epoch).  The power table needs ~19–21
   epochs at the 70 c/s survey lever (or ~3 epochs at the full 174 c/s lever)
   for a 0.10 Hz/(c/s) track.  U43 is data-limited, not code-limited.
+
+## U44 — multiscale binning and PCU selection (fixed in code)
+
+`pipeline/multiscale_survey.py` called `t, _, _ = barycenter_linear(...)`,
+discarding the shifted GTIs, then binned the barycentred times against the
+original GTIs.  The c0 offset (hundreds of seconds) put events outside the
+GTIs and zero-filled bins; the 850–854 Hz Aql candidate moved by ~2 Hz and
+its dBIC by 30.  Fixed by keeping the returned GTIs.
+
+Separately, `pipeline/survey_rxte.py` defaulted `--event-bit 1`, which for
+PPS `SE` files selects the PCU-field MSB (PCU4 only), while the multiscale
+scan used bit 0 (good flag, all PCUs).  The survey default is now 0.  Existing
+256 s products and the catalogue rows derived from them are PCU4-only; the
+Aql short-segment numbers above use all PCUs.  The Aql and 4U 1728-34
+products are re-run; the 4U 1608-52 / 4U 1636-53 products still need the
+re-run.
 
 ## U37 — Aql X-1 burst (blocked, corrected 2026-11-29)
 

@@ -35,7 +35,9 @@ def main():
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     starts = [float(x) for x in args.windows.split(",")]
-    ev = read_events(args.event, barycenter=False, event_bit=1)
+    # PPS SE files: bit 0 is the good-event flag (all PCUs).  Bit 1 is the
+    # PCU-field MSB, i.e. PCU4 only, which biases fixed-frequency fits.
+    ev = read_events(args.event, barycenter=False, event_bit=0)
     good = gti_mask(ev.time, ev.gtis)
     t = ev.time[good]
     ch = ev.channel[good]

@@ -206,8 +206,11 @@ def _analyse(paths, item, cfg):
     gtis = _merge_gtis(gtis)
     if t.size < 5000:
         return {**item, "error": "too few events"}
-    t, _, _ = barycenter_linear(t, gtis, ra_deg=item["ra_deg"], dec_deg=item["dec_deg"],
-                                mjdref=mjdref, timezero=0.0)
+    # Keep the returned GTIs: barycenter_linear shifts both times and GTIs.
+    # Discarding gout and binning shifted times against the original GTIs drops
+    # c0 seconds of events (c0 can be hundreds of seconds) and zero-fills bins.
+    t, gtis, _ = barycenter_linear(t, gtis, ra_deg=item["ra_deg"], dec_deg=item["dec_deg"],
+                                   mjdref=mjdref, timezero=0.0)
     timedel = float(item.get("timedel_s") or 0.0)
     dt = max(cfg["dt_s"], timedel or 0.0)
     fmax = min(cfg["f_max"], 0.45 / dt)

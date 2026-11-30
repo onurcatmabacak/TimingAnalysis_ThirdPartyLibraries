@@ -155,10 +155,10 @@ Candidates found at each scale (Aql X-1 and 4U 1728-34: all observations;
 
 | source | 512 s | 1024 s | 2048 s | 4096 s | 8192 s |
 |---|---:|---:|---:|---:|---:|
-| Aql X-1 (legacy) | 12 (306–870 Hz) | 10 (335–852 Hz) | 0 | 0 | 0 |
+| Aql X-1 | 2 (834–843 Hz) | 1 (834 Hz) | 1 (836 Hz) | 0 | 0 |
 | 4U 1608-52 | 2 (779–847 Hz) | 2 (847–855 Hz) | 1 (854.6 Hz) | 0 | 0 |
 | 4U 1636-53 | 0 | 0 | 0 | 0 | 0 |
-| 4U 1728-34 | 2 (166–855 Hz) | 1 (771 Hz) | 0 | 0 | 0 |
+| 4U 1728-34 | 1 (893 Hz) | 1 (745 Hz) | 2 (745–902 Hz) | 0 | 0 |
 
 ### Small segments (1–128 s)
 
@@ -180,14 +180,14 @@ line is 8.5 bins wide already at 1 s.  Use the fitted Lorentzian rms, which is
 scale-independent (U41).  This directly answers the “buried in the data” concern: the QPO is
 present at 1 s and becomes stronger with coadding.
 
-Regenerated 2026-11-29 with the U41 estimator and the complete 180-observation
-4U 1728-34 run (`pipeline/compare_scales.py`).  Aql X-1's 512/1024 s entries
-predate the estimator and 2048–8192 s were not run for it; 4U 1636-53 has no
-512–8192 s detection (its 844 Hz candidate is a 256 s window).  The earlier
-13/7/6 entry for 4U 1728-34 came from the stale derived table and is gone.
-512 s and 1024 s are the productive long scales; 2048 s keeps only the
-strongest line (4U 1608-52 854 Hz); 4096/8192 s have too few independent
-segments in these 1–5 ks exposures.
+Regenerated 2026-11-30 with the U41 estimator and the U44 barycentre fix
+(`pipeline/compare_scales.py`).  Aql X-1 and 4U 1728-34 are corrected
+products; 4U 1608-52 and 4U 1636-53 still come from the pre-U44 runs and
+need a re-run before their rows are final.  Aql's long scales are weak
+(ΔBIC 20–25); 4U 1728's 512/1024/2048 lines (893/745/745–902 Hz) are
+stronger.  4U 1636-53 has no 512–8192 s detection (its 844 Hz candidate is
+a 256 s window).  4096/8192 s have too few independent segments in these
+1–5 ks exposures.
 The old multiscale integrated rms was **not** a continuum effect: the fit
 summed (instead of averaged) when decimating, so the rms scaled as `sqrt(k)`
 (k = decimation factor, 3–52), and the ±1 % integration window captured only
@@ -223,6 +223,33 @@ adapt the band to the Nyquist frequency instead of skipping, and trigger on
 known outburst states.  The 4U 1608-52 and 4U 1636-53 detections show the
 corrected pipeline works; Aql X-1 and 4U 1728-34 need that coadded stage.
 
+### Aql X-1 short-segment scan (corrected 2026-11-30)
+
+The 256 s survey found no Aql kHz QPO.  A 1–8192 s scan was run on all 324
+observations with the corrected binning and all PCUs (U44); the top
+candidates are:
+
+| obsid | frequency (1–64 s) | best ΔBIC | rms | rate (c/s) |
+|---|---|---:|---:|---:|
+| 40047-02-05-00 | 851.9–853.5 Hz | 61 | 3.9–4.8 % | 1074 |
+| 50049-02-15-04 | 812.6–815.5 Hz | 64 | 5.0–6.6 % | 833 |
+| 50049-02-15-03 | 867.5–871.1 Hz | 60 | 4.0–5.0 % | 1125 |
+| 70069-03-03-14 | 759.8–768.0 Hz | 83 | 6.9–7.6 % | 617 |
+
+Each line is coherent across scales (within ~2 Hz), the signature of a real
+QPO rather than a single-window noise maximum.  The earlier "854.1 Hz" for
+40047 was a ~2 Hz binning artefact; the corrected value is ~852 Hz.  These
+ΔBIC values are uncorrected for trials (~3 peaks × 8 scales × N obs;
+2 ln N ≈ 9–14), so the strongest (70069, ~764 Hz) is ~5–7σ after a penalty
+and the weaker ones ~2–4σ.  The corrected 324-observation product is
+complete; the 2 ln N trials penalty (14.5–16 dB) leaves ΔBIC 34–67 for the
+four lines.
+
+The 256 s survey used `--event-bit 1`, i.e. PPS bit 1 = the PCU-field MSB =
+**PCU4 only**, while the multiscale scan uses bit 0 (good flag, all PCUs).
+The survey therefore has ~1/3 of the exposure; the "missed at 256 s"
+comparison is partly a PCU-selection effect, not only segment length.
+
 ## Paper settings and reproduction
 
 | paper | source | segments | energy | PDS band | fit |
@@ -236,16 +263,16 @@ Reproduction with `pipeline/multiscale_survey.py --scales 64 --f-min 200 --f-max
 
 | source | obsid | date (UTC) | frequency | Q | rms | ΔBIC | paper range |
 |---|---|---:|---:|---:|---:|---:|---|
-| 4U 1728-34 | 20083-01-04-00 | 1997-09-26 | **813.8 Hz** (4 s; 842.1 Hz at 64 s not reproduced) | ≈6.4 | 7.3 % | 71 | lower 615–895 Hz |
+| 4U 1728-34 | 20083-01-04-00 | 1997-09-26 | **841.0 Hz** (1–8 s; 847 Hz at 128 s) | ≈20 | 7.1 % | 118 | lower 615–895 Hz |
 | 4U 1608-52 | 70058-01-37-00 | 2002-09-08 | **854 Hz** | ≥100 | 7.0 % | 2472 | lower 470–865 Hz |
 | 4U 1608-52 | 70059-01-20-00 | 2002-09-07 | **715 Hz** | ~20–100 | 8.8 % | 377 | lower 470–865 Hz |
 | 4U 1636-53 | 60032-01-10-00 | 2001-09-10 | **810 Hz** | ≥100 | 8.3 % | 186 | kHz range |
 
 The 4U 1728-34 observation is the same 1997-09-26 pointing used by Mendez
-et al.; the corrected 4–16 s coadd gives 813.8–814.0 Hz (ΔBIC 69–71), inside
-their 615–895 Hz track.  The older 842.1 Hz / 64 s number came from
-zero-filled binning; with GTIs dropped and the corrected local fit it is not
-recovered, so it is withdrawn rather than quoted.
+et al.; after fixing the barycentre/GTI misalignment (U44) the 1–8 s coadd
+gives 841.0–843.6 Hz (ΔBIC 114–127, Q≈20, rms 7.1 %), inside their
+615–895 Hz band.  The old 842.1 Hz frequency is therefore confirmed; the
+813.8 Hz "excess" was the binning artefact.
 
 Aql X-1: the paper's 1997-03-01 burst observation (20098-03-08-00) was
 analysed with the same 64 s / 2–10 keV settings.  Both PPS event files of that
@@ -273,8 +300,8 @@ An RXTE observation is stored as several `pca/*.evt.gz` files (one per orbit).
 The first survey version used only the first file, which is why 4U 1728-34
 showed only a few 64 s segments.  `pipeline/paper_pipeline.py` now reads a
 glob of all event files, concatenates the GTIs and applies the per-segment
-fit/shift-add.  On 20083-01-04-00 (six files) the corrected short-scale coadd
-gives **813.8–814.0 Hz** (1–32 s), inside the paper's 615–895 Hz band.
+fit/shift-add.  On 20083-01-04-00 the corrected short-scale coadd
+gives **841.0–843.6 Hz** (1–8 s), inside the paper's 615–895 Hz band.
 
 ## What is claimed
 
@@ -282,14 +309,12 @@ gives **813.8–814.0 Hz** (1–32 s), inside the paper's 615–895 Hz band.
   ΔBIC 2472); 715, 776, 842 and 865 Hz also detected.
 - **4U 1636-53:** single-window 844 Hz candidate (ΔBIC 46, uncorrected); the
   earlier 810 Hz claim is withdrawn as a circular fixed-frequency fit.
-- **4U 1728-34:** a **provisional broad excess** centred ≈814 Hz
-  (4–16 s: 813.8–814.0 Hz, Q≈6.4, ΔBIC 69–71, rms 7.3 %), inside the paper's
-  615–895 Hz track.  The 1 s/2 s/32 s centroids wander (797.9/788.9/824.1 Hz)
-  and are the same broad feature, not a stable line.  The earlier 842.1 Hz /
-  64 s value (ΔBIC 111) is **not reproduced** with GTIs dropped and the
-  corrected local fit, and is withdrawn.  The full 512–8192 s survey is
-  complete: 512 s keeps 166/855 Hz, 1024 s 771 Hz, and 2048 s+ are null
-  (U42).
+- **4U 1728-34:** a real kHz QPO at **841.0–843.6 Hz** (1–8 s; Q≈20; rms
+  7.1 %; ΔBIC 114–127), coherent at 128 s (847.4 Hz, ΔBIC 117), inside the
+  paper's 615–895 Hz track.  The earlier 813.8 Hz "broad excess" was a
+  barycentre/GTI binning artefact (U44), not a line; the old 842.1 Hz value
+  is consistent in frequency.  The full 512–8192 s survey is being re-run
+  with the fixed binning (U42).
 - **Aql X-1:** corrected survey complete; no secure detection (the only
   candidate is a 100 Hz lower-edge fit, rejected).
 

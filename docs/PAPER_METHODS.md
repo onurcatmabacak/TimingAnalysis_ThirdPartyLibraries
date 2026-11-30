@@ -54,6 +54,7 @@ shift sign was inverted (a line at `f0` moved to `2*f0 - ref`, i.e.
 50 %.  Both are fixed, and the stage is now gated on `sigma_f <= 0.25 FWHM`:
 at per-segment S/N ~ 1 the shift-and-add is self-fulfilling (forcing any
 reference produces a line at that reference), so for 20083-01-04-00 it reports
-`gated_off`; the short-scale coadd gives 813.8–814.0 Hz (4–16 s, ΔBIC 69–71)
-and the older 842.1 Hz / 64 s value is not reproduced with GTIs dropped.
+`gated_off`; the corrected short-scale coadd gives 841.0–843.6 Hz (1–8 s,
+ΔBIC 114–127), so the 842 Hz frequency is confirmed (the earlier 813.8 Hz
+value was a barycentre/GTI binning artefact, U44).
 The twin-Lorentzian stage now actually runs (`--ncomp 2`) when the gate passes.

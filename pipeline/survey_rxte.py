@@ -114,7 +114,9 @@ def main():
     ap.add_argument("--segment-s", type=float, default=256.0)
     ap.add_argument("--f-min", type=float, default=100.0)
     ap.add_argument("--f-max", type=float, default=1200.0)
-    ap.add_argument("--event-bit", type=int, default=1)
+    ap.add_argument("--event-bit", type=int, default=0,
+                    help="Event flag index; 0 = good-event flag (all PCUs) for PPS SE; "
+                         "1 selects the PCU-field MSB (PCU4) and biases the survey")
     args = ap.parse_args()
     survey_dir = io_layout.OUTPUT_ROOT / "archival_survey" / args.key
     data = json.loads((survey_dir / "event_observations.json").read_text())
