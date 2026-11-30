@@ -11,9 +11,10 @@ one raw FITS product in, many independent methods out, one auditable comparison.
 
 ## What this repository is
 
-- **A containerised tool matrix, not a single pipeline.** 16 detectors run in
-  Docker images today: FFT power spectra (reference implementation + Stingray),
-  HENDRICS, Lomb-Scargle (astropy + PyAstronomy), WWZ (libwwz), Morlet wavelets,
+- **A containerised tool matrix, not a single pipeline.** 17 detectors run in
+  Docker images today: FFT power spectra (reference implementation + Stingray +
+  the HEASoft/XRONOS `powspec` task), HENDRICS,
+  Lomb-Scargle (astropy + PyAstronomy), WWZ (libwwz), Morlet wavelets,
   phase-dispersion minimisation, Gaussian processes (celerite2),
   nested-sampling evidence (dynesty), EMD/HHT (PyEMD), VMD and the upstream
   vmd4qpo implementation (Qin et al. 2026), QPOEstimation and QPOML.  A
@@ -23,9 +24,10 @@ one raw FITS product in, many independent methods out, one auditable comparison.
   only orchestrates; no analysis tool runs on the host.  Three codes (GHATS,
   QhX, BayesPSD) were deliberately removed after review: unavailable,
   unlicensed/unmaintained, or not a stable single-light-curve API.  Two more
-  (MaLTPyNT, XSPEC) are documented as external because they need NuSTAR
-  CALDB/event data (MaLTPyNT) or a HEASoft install (`powspec` is an XRONOS
-  task, not XSPEC).
+  (MaLTPyNT, XSPEC) are documented as external because they need a NuSTAR
+  CALDB mount and event files (MaLTPyNT) or a response and a spectral-fitter
+  workflow (XSPEC).  The XRONOS `powspec` PDS that used to be described as
+  "HEASoft/XSPEC" now runs in the `qpo/heasoft` container as `xronos_pds`.
 - **A data-aware planner.** It refuses Fourier methods on unevenly sampled
   data, refuses Bayesian evidence on 200 bins, handles gapped regular X-ray
   light curves through GTIs, and reports every exclusion with a reason.
@@ -58,7 +60,7 @@ cd TimingAnalysis_ThirdPartyLibraries
 uv venv .venv
 uv pip install --python .venv/bin/python -r requirements.txt
 
-# 0. build the container images (base + 24 tool images)
+# 0. build the container images (qpo/base -> qpo/heasoft -> 25 tool images)
 make images
 
 # 1. simulate a 20 ks X-ray light curve with a 1.5 Hz QPO (rms 15%, Q=8)
@@ -143,6 +145,7 @@ outputs/report/<source_key>/        # HTML + Markdown report
 | `stingray_pds` | Fourier PDS | all | regular/events | likelihood ratio + ΔBIC | MIT |
 | `stingray_dynamical` | time–frequency | X-ray/γ | regular/events | cell z-score (diagnostic) | MIT |
 | `hendrics_pds` | HENfspec PDS | X-ray | regular/events | likelihood ratio + ΔBIC | BSD-3 |
+| `xronos_pds` | XRONOS powspec PDS | X-ray/γ | regular/events | likelihood ratio + ΔBIC | HEASoft/XRONOS (NASA) |
 | `astropy_lsp` | Lomb-Scargle | all | uneven | Baluev FAP + bootstrap | BSD-3 |
 | `pyastronomy_glsp` | GLSP | optical/radio/γ | uneven | analytic FAP | MIT |
 | `wwz_libwwz` | WWZ | optical/radio/γ | uneven | χ² + trial factor | Apache-2.0 |
@@ -169,7 +172,8 @@ outputs/report/<source_key>/        # HTML + Markdown report
 tested on a NuSTAR event file (60002046002: 5.0 Hz, ΔBIC 459); it needs a
 NuSTAR CALDB mount and an event file, so it never runs on a light curve.
 `xspec_powspec` is the only registry entry with no image: `powspec` is the
-XRONOS PDS task, not an XSPEC command, and the response-aware alternative is
+XRONOS PDS task (now containerised as `qpo/xronos_pds` on the `qpo/heasoft`
+layer, not an XSPEC command), and the response-aware alternative is
 `qpo/spectral_fit`.  Removed codes are
 listed in [`docs/UNRESOLVED_ITEMS.md`](docs/UNRESOLVED_ITEMS.md).  See
 [`docs/TOOL_MATRIX.md`](docs/TOOL_MATRIX.md) and
@@ -197,7 +201,7 @@ repository.
 
 | band | typical data | methods that are valid |
 |---|---|---|
-| X-ray | NICER/XMM/NuSTAR/RXTE event lists or light curves | PDS, dynamical PDS, Bayes, GP, XSPEC |
+| X-ray | NICER/XMM/NuSTAR/RXTE event lists or light curves | PDS (reference, Stingray, XRONOS), dynamical PDS, Bayes, GP, XSPEC |
 | gamma-ray | Fermi-LAT weekly/monthly light curves, GRB prompt | LSP, WWZ, GP, PDS for continuous data |
 | optical/UV | TESS/Kepler, ground-based monitoring | LSP, WWZ, GP, PDM |
 | IR | WISE/Spitzer monitoring | LSP, WWZ, GP |
@@ -251,8 +255,8 @@ from `pipeline/simulate.py` with a fixed seed.
 | [`UNRESOLVED_ITEMS.md`](docs/UNRESOLVED_ITEMS.md) | open problems, removed codes, and the container acceptance test |
 | [`AQL_BURST.md`](docs/AQL_BURST.md) | Aql X-1 1997-03-01 burst QPO: public-data close-out |
 | [`EDF_ACCESS.md`](docs/EDF_ACCESS.md) | U37: FS3f decode, EDF availability, 813→776 Hz recovery |
-| [`HEASOFT_INSTALL.md`](docs/HEASOFT_INSTALL.md) | HEASoft 6.37.1 / XSPEC 13.0.1 / XRONOS install and verification |
-| [`DOCKER_ARCHITECTURE.md`](docs/DOCKER_ARCHITECTURE.md) | base image, per-tool layers, PHA/CALDB definitions |
+| [`HEASOFT_INSTALL.md`](docs/HEASOFT_INSTALL.md) | HEASoft 6.37.1 / XRONOS 6.0 / XSPEC 13.0.1: container image, verification, native install |
+| [`DOCKER_ARCHITECTURE.md`](docs/DOCKER_ARCHITECTURE.md) | base → HEASoft → per-tool layers, PHA/CALDB definitions |
 | [`research/README.md`](research/README.md) | optional physics-intern sidecar for method audits |
 
 ## Tests and validation

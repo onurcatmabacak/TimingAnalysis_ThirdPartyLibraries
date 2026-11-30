@@ -136,6 +136,21 @@ TOOLS: tuple[Tool, ...] = (
         description="XSPEC powspec + Lorentzian models: the long-standing high-energy reference",
         caveat="Large image; needs a PHA/light-curve product and response. Not a general periodogram.",
     ),
+    Tool(
+        name="xronos_pds",
+        family="fourier", wave=("X-ray", "gamma-ray"), sampling=("regular", "events"),
+        object_classes=("bh_lmxb", "ns_lmxb", "hmxb", "ulx"),
+        uncertainty="Averaged PDS; MLE covariance on the Lorentzian parameters",
+        significance="Delta BIC against a bent/power-law null; boundary-corrected likelihood ratio",
+        parallel="none", intra_object_parallel=False,
+        licence="HEASoft/XRONOS (NASA/GSFC; freely redistributable binaries)",
+        source_url="https://heasarc.gsfc.nasa.gov/docs/xanadu/xronos/",
+        pip=None, status="docker",
+        config="configs/xronos_pds/default.json",
+        runner="pipeline/runners/run_xronos_pds_docker.sh",
+        description="XRONOS 6.0 powspec PDS (HEASoft 6.37.1) in a container, with the shared bent-null + Lorentzian maximum-likelihood fit",
+        caveat="The PDS is XRONOS (not XSPEC) and the Lorentzian fit is the shared pipeline.statistics model, not an XSPEC model; XSPEC remains external as a spectral fitter.",
+    ),
     # -------------------------------------------------------------- Periodogram
     Tool(
         name="astropy_lsp",

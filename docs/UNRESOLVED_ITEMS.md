@@ -173,7 +173,7 @@ Containerised: **HENDRICS**, **vmd4qpo**, **QPOEstimation**, **QPOML**,
 | QhX | heavy dashboard dependencies (panel/dask/hvplot); no stable single-light-curve API in the snapshot |
 | BayesPSD | Python-2-era API; superseded by the tested `bayes_lorentz` |
 
-The registry now has **25 tools**: 16 detectors + simulator + phase + multiband
+The registry now has **26 tools**: 17 detectors + simulator + phase + multiband
 + spectral timing + RMF/ARF spectral fit + BADMET + one registered external tool
 (XSPEC), plus the tested MaLTPyNT event adapter.  `plan_analysis` never
 recommends an external tool.
@@ -298,7 +298,7 @@ python pipeline/validate_outputs.py
 python pipeline/audit_repo.py
 ```
 
-Current result: the strong-source demo runs all 16 detectors, the noise control
+Current result: the strong-source demo runs the detector set (17 registered), the noise control
 has no consensus, phase and spectral-timing rms/lags are recovered, the
 RMF/ARF fit recovers 0.318/0.099, synthetic multiband coherence is 0.92, the
 real PN/OM pair is not significant at 99.9%, BADMET reproduces the paper, and

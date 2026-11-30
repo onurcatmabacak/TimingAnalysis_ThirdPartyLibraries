@@ -20,6 +20,7 @@ Status legend:
 | `stingray_pds` | Fourier PDS | all | regular/events | likelihood ratio + ΔBIC | multiprocessing | MIT | [Stingray 2.3.2](https://github.com/StingraySoftware/stingray) |
 | `stingray_dynamical` | time–frequency | X-ray, γ | regular/events | cell z-score (diagnostic) | none | MIT | Stingray 2.3.2 |
 | `hendrics_pds` | HENfspec PDS | X-ray | regular/events | likelihood ratio + ΔBIC | none (adapter) | BSD-3 | [HENDRICS 8.5.1](https://github.com/StingraySoftware/HENDRICS) |
+| `xronos_pds` | XRONOS powspec PDS | X-ray/γ | regular/events | likelihood ratio + ΔBIC | none (one powspec process) | HEASoft/XRONOS (NASA) | [XRONOS 6.0 / HEASoft 6.37.1](https://heasarc.gsfc.nasa.gov/docs/xanadu/xronos/) |
 | `astropy_lsp` | Lomb-Scargle | all | uneven | Baluev FAP + bootstrap | threads | BSD-3 | [astropy 7.2.3](https://github.com/astropy/astropy) |
 | `pyastronomy_glsp` | GLSP | optical/IR/radio/γ | uneven | analytic FAP | none | MIT | [PyAstronomy 0.25.0](https://github.com/sczesla/PyAstronomy) |
 | `wwz_libwwz` | WWZ | optical/IR/radio/γ | uneven | χ² + trial factor | multiprocessing | Apache-2.0 | [libwwz 1.3.4](https://github.com/isla-uh/libwwz) |
@@ -45,7 +46,7 @@ Status legend:
 | tool | family | bands | why it matters | install | licence |
 |---|---|---|---|---|---|
 | `maltpynt_pds` | Fourier cross-PDS | X-ray (NuSTAR) | dead-time-corrected CPDS | `pip install maltpynt` (2.0.1) + CALDB | BSD-3 |
-| `xspec_powspec` | PDS fitting | X-ray | the long-standing reference (`powspec` + Lorentzians) | HEASoft 6.36 | NASA/HEASoft |
+| `xspec_powspec` | spectral fitting | X-ray | long-standing XSPEC reference; the XRONOS `powspec` PDS itself is now `qpo/xronos_pds` | HEASoft 6.37.1 / XSPEC 13.0.1 | NASA/HEASoft |
 | `eztao` | GP/DRW | optical/radio | AGN DRW + CARMA | `pip install eztao` (0.5.1) | MIT |
 | `redfit` | bias-corrected PDS | radio/γ | uneven-sampling PDS | Fortran source | unclear |
 | `pylag` | spectral timing | γ/X-ray | lags and covariance spectra | literature code | varies |
@@ -56,14 +57,17 @@ they ran.  GHATS, QhX and BayesPSD were removed; QPOEstimation and QPOML are now
 containerised (section 3), while EzTao,
 REDFIT and pyLag are literature-only entries and are not in the registry.  Every
 tool in section 1 is built by `pipeline/runners/build_images.sh` and executed by
-`docker run --network none`; the host venv has no analysis dependencies.  The build produces 24 tool images, including, including `qpo/hendrics_pds`,
-`qpo/vmd4qpo`, `qpo/phase_resolved`, `qpo/multiband_timing`,
+`docker run --network none`; the host venv has no analysis dependencies.  The
+build produces the `qpo/base` image, the `qpo/heasoft` layer (HEASoft 6.37.1,
+XRONOS 6.0, XSPEC 13.0.1) and 25 tool images, including `qpo/hendrics_pds`,
+`qpo/xronos_pds`, `qpo/vmd4qpo`, `qpo/phase_resolved`, `qpo/multiband_timing`,
 `qpo/spectral_timing`, `qpo/spectral_fit` and `qpo/badmet`.
 
-`powspec` is an XRONOS task, not an XSPEC command; XSPEC is a spectral fitter
-and cannot turn a light curve into a PDS, so `xspec_powspec` is a misnomer and
-stays external.  `qpo/spectral_fit` supplies the RMF/ARF-aware phase-spectrum
-fit without HEASoft, so the scientific capability is present.
+`powspec` is an XRONOS task, not an XSPEC command; it is containerised as
+`qpo/xronos_pds` (on the `qpo/heasoft` layer) with the shared Lorentzian fit, so
+`xspec_powspec` stays a misnomer and remains external.  XSPEC is a spectral
+fitter and cannot turn a light curve into a PDS; `qpo/spectral_fit` supplies the
+RMF/ARF-aware phase-spectrum fit, so that capability is present too.
 
 ## 3. Which tool for which band?
 
@@ -103,6 +107,7 @@ benchmarks:
 | `pds_lorentz` | no | NumPy/BLAS | 16 averaged segments, one fit |
 | `bayes_lorentz` | yes (dynesty pool) | multiprocessing | the adapter uses a serial pool by default for reproducibility |
 | `hendrics_pds` | no in this adapter | HENfspec serial; HENparfspec offers MPI | container |
+| `xronos_pds` | no | one XRONOS `powspec` process; fit is the shared MLE | container (`qpo/heasoft`) |
 | `maltpynt_pds` | no for one observation | `--nproc` is batch across files | external |
 | `xspec_powspec` | partial | parallel `error`/`steppar`/`goodness` | external |
 | `wwz_libwwz` | yes | joblib over time shifts | `parallel: true` |
@@ -138,7 +143,10 @@ pages, not from memory:
 - **PyLCSIM** 0.4.0, MIT.
 - **vmd4qpo** GPL-3.0, `ChynJin/vmd4qpo`; the local `vmd_qpo` is an independent
   BSD implementation of the published algorithm, not a copy.
-- **XSPEC** HEASoft 6.36, NASA.
+- **XRONOS 6.0** / **XSPEC 13.0.1**, HEASoft 6.37.1 conda build from the
+  HEASARC channel (no account); `powspec 1.0 (xronos6.0)` and
+  `XSPEC version: 13.0.1` verified inside `qpo/heasoft:latest` at build time.
+- **XSPEC** 13.0.1 (HEASoft 6.37.1), NASA.
 
 If a URL or version moves, update this table and the registry together.
 

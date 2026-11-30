@@ -1,8 +1,10 @@
 # Heavy tools: install and adapter recipes
 
 The runnable matrix is deliberately small.  The heavy codes below are the
-reference implementations the community uses; they are documented and wired in
-the registry as `external`, not shipped as unverified images.
+reference implementations the community uses.  HEASoft/XRONOS is now a verified
+container layer (`qpo/heasoft` → `qpo/xronos_pds`); the remaining heavy codes
+are documented and wired in the registry as `external`, not shipped as
+unverified images.
 
 ## Adapter contract
 
@@ -86,45 +88,101 @@ canonical regular FITS light curve, so the normal `run_tools.py --lc` path
 continues to use the other detectors.  `--nproc` parallelises **multiple files**,
 not one observation; do not claim intra-object speed-up.
 
-## XSPEC / XRONOS (external; no membership required)
+## XRONOS / HEASoft (containerised) and XSPEC (external)
 
-**Correction.** `powspec` is the **XRONOS** power-spectrum task, not an XSPEC
-command.  The earlier recipe `XSPEC> powspec 1.0` was invalid: XSPEC is a
-spectral fitter and does not ingest a light curve or PDS as a spectrum without
-a response.  The registry name `xspec_powspec` is a misnomer; the entry stays
-`external`, and `qpo/spectral_fit` (OGIP RMF/ARF forward folding) provides the
-response-aware soft/hard rms and lag without HEASoft.
+**Correction, and the current architecture.** `powspec` is the **XRONOS**
+power-spectrum task, not an XSPEC command: XSPEC is a spectral fitter and does
+not ingest a light curve or PDS as a spectrum without a response.  HEASoft is
+free and needs **no account, membership or login** — its conda channel is an
+open download.  XRONOS is now part of the container matrix; XSPEC stays
+external.
 
-HEASoft is free and needs **no account, membership or login**: the source
-tarball and the conda channel are open downloads.  Current release at the time
-of writing: **HEASoft 6.37.1** (2026-09-02), which ships **XSPEC 13.0.0** and
-XRONOS.
+### `qpo/heasoft`: one layer for the whole HEASoft stack
 
-Fastest install (conda, ~300 MB, no compilation):
+`Tools/heasoft/Dockerfile` builds `qpo/heasoft:latest` from `qpo/base:latest`
+with micromamba and the HEASARC conda channel:
 
 ```bash
-mamba create -n henv heasoft \
-  -c https://heasarc.gsfc.nasa.gov/FTP/software/conda/ -c conda-forge
-conda activate henv          # HEASoft initialises itself
+docker build -f Tools/heasoft/Dockerfile -t qpo/heasoft:latest .   # ~10 min, network-bound
+# or: bash pipeline/runners/build_images.sh heasoft
 ```
 
-Source install (HEASoft 6.37 no longer ships pre-compiled binaries): download
-`https://heasarc.gsfc.nasa.gov/FTP/software/lheasoft/lheasoft6.37.1/heasoft-6.37.1src.tar.gz`,
-install the apt/dnf prerequisites, then `./configure && make && make install`
-(1–2 h) and `export HEADAS=...; source $HEADAS/headas-init.sh`.
+The install is one `ARG HEASOFT_VERSION=6.37.1`, so a new HEASoft release is a
+rebuild with a new argument, not a rewrite:
 
-XSPEC 13.0.0 no longer bundles its spectral model data: after install run
-`ftgetmodeldata modelname=all modelversion=latest`.  CALDB is still separate.
-The XRONOS task is then:
+```bash
+docker build --build-arg HEASOFT_VERSION=6.38.0 \
+  -f Tools/heasoft/Dockerfile -t qpo/heasoft:latest .
+```
+
+The image sets `HEADAS=/opt/henv/heasoft`, `PATH`, and
+`LD_LIBRARY_PATH=/opt/henv/lib:/opt/henv/heasoft/lib` (the conda prefix supplies
+gsl/fftw/X11, the HEASoft tree its own libraries), plus
+`XRDEFAULTS`/`PFILES` for the XRONOS parameter files.  The build runs the
+verification itself and fails unless the image prints `XSPEC version` and
+`powspec 1.0 (xronos6.0)`, so a broken layer cannot be tagged.  Measured:
+6.18 GB on the image store (3.5 GB of it is the HEASoft environment), digest
+`sha256:1ef2897481c524a7e494daeb6c8504fff922ef80b922155cbcd1dcb0650f15e0`.
+
+### `qpo/xronos_pds`: the adapter
+
+`Tools/xronos_pds/Dockerfile` is `FROM qpo/heasoft:latest` plus one entry point.
+`Tools/xronos_pds/run.py` writes an XRONOS-compatible light curve, runs
 
 ```text
-powspec lcurve.fits        # writes the PDS to FITS
+powspec cfile1=... dtnb=<dt> nbint=<power of 2> nintfm=1 rebin=0 window=- \
+        plot=no outfile=... clobber=yes normalization=2
 ```
 
-A PDS can be fit in XSPEC only by staging it as a spectrum with an explicit
-response/statistic, which this repository does not do.  SciServer and the
-HEASoft Docker image are hosted alternatives; SciServer needs a free account,
-the local install does not.
+averages the per-interval `RESULTS` extensions, and fits the result with the
+shared `pipeline.statistics` bent-null + Lorentzian maximum-likelihood model
+(the PDS is XRONOS; the fit is shared, not XSPEC).  `normalization=2` is the
+fractional-rms PDS: XRONOS has no `norm` parameter (that is the old XSPEC
+spelling) and its `normalization=1` is scaled by the input ERROR column, so the
+`norm: "leahy"` branch converts by the mean count rate and records a warning.
+
+```bash
+bash pipeline/runners/build_images.sh xronos_pds
+bash pipeline/runners/run_xronos_pds_docker.sh \
+  --lc work/heasoft/real_lc.fits \
+  --out outputs/xronos_pds/TEST \
+  --config configs/xronos_pds/default.json
+```
+
+Real-data check (4U 1728-34, 7,555,072 bins at 1/2048 s, `nbint=8192`, 923
+averaged intervals, `--network none`): **838.8 ± 0.6 Hz**, Q ≈ 59, rms ≈ 4.6 %,
+ΔBIC = 252 (16.4σ) — the known ~841 Hz kHz QPO, with the standard
+`qpo_summary.json` envelope.  `qpo/xronos_pds` digest
+`sha256:155460aea996c5310302020e493a677d82a50a53deb02ab415673f0a934cdcd8`,
+6.18 GB.
+
+### XSPEC remains external
+
+XSPEC (13.0.1 inside HEASoft 6.37.1) is a spectral fitter: it needs a PHA
+spectrum plus a response, so `xspec_powspec` is a misnomer and stays `external`.
+`qpo/spectral_fit` provides the RMF/ARF-aware phase-resolved soft/hard rms and
+lag without HEASoft.  The XSPEC spectral model-data files (`ftgetmodeldata`,
+~22 GB for the current release) are not shipped in the image: the analytic
+models work, the data-driven ones need a mount.  SciServer and the HEASoft
+Docker image are hosted alternatives; SciServer needs a free account, this local
+image does not.
+
+### Native user-level install (local convenience only)
+
+The original user-level micromamba install is kept for interactive XSPEC work;
+it is **not** the pipeline path and no tool result depends on it.  The exact
+commands, paths and verification evidence are in
+[`HEASOFT_INSTALL.md`](HEASOFT_INSTALL.md):
+
+```bash
+mamba create -n henv heasoft=6.37.1 \
+  -c https://heasarc.gsfc.nasa.gov/FTP/software/conda/ -c conda-forge
+conda activate henv        # HEADAS and the XRONOS/PFILES variables are set
+```
+
+A PDS can still be fit in XSPEC only by staging it as a spectrum with an
+explicit response/statistic, which this repository does not do; use
+`qpo/spectral_fit` for that capability.
 
 ## QPOEstimation
 

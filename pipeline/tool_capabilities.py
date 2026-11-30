@@ -14,6 +14,7 @@ THREADS = {
     "hendrics_pds": 4,          # MPI/multiprocessing over segments
     "maltpynt_pds": 4,          # --nproc is batch; single-obs path is serial
     "xspec_powspec": 4,         # parallel error/steppar/goodness
+    "xronos_pds": 1,            # XRONOS powspec is serial
     "astropy_lsp": 2,           # numpy/BLAS in the fast method
     "pyastronomy_glsp": 1,
     "wwz_libwwz": 4,            # joblib fan-out over tau
@@ -36,6 +37,7 @@ LONG = {
     "xspec_powspec",       # large image
     "hendrics_pds",        # HEASoft image
     "maltpynt_pds",        # HEASoft + CALDB image
+    "xronos_pds",          # HEASoft image; ~100 s for a 7.5M-bin LC
 }
 
 GPU = {"stingray_pds": "CUDA histogram path via numba (optional, large event lists)"}
@@ -47,6 +49,7 @@ FULL_CAPABILITY = {
     "hendrics_pds": "HENfspec/HENlcurve on event lists or light curves; MPI segment parallelisation",
     "maltpynt_pds": "NuSTAR cross-PDS with dead-time treatment",
     "xspec_powspec": "powspec + Lorentzian models in XSPEC; Delta chi-square",
+    "xronos_pds": "XRONOS powspec fractional-rms PDS (normalization=2) + shared bent-null Lorentzian fit",
     "astropy_lsp": "fast/chi2 Lomb-Scargle, Baluev FAP, bootstrap, floating mean",
     "pyastronomy_glsp": "GLS with ZK normalisation and analytic FAP",
     "wwz_libwwz": "Foster WWZ, linear/octave frequency bands, parallel tau",
