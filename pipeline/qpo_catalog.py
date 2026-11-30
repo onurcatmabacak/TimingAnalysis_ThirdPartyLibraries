@@ -109,6 +109,22 @@ def _survey_rows(mapping, to_date):
             row["edge_reason"] = _edge_reason(row, f_min, f_max, df)
             row["edge_flag"] = row["edge_reason"] is not None
             rows.append(row)
+    # Admission tiers: a weak isolated window is provisional, a very weak one
+    # is rejected, a strong or corroborated line is confirmed.
+    live = [r for r in rows if not r["edge_flag"]]
+    for r in rows:
+        if r["edge_flag"]:
+            continue
+        corroborated = sum(
+            1 for o in live
+            if o is not r and o["source"] == r["source"]
+            and abs(o["frequency_hz"] - r["frequency_hz"]) <= 0.03 * r["frequency_hz"])
+        if r["delta_bic"] < 20.0:
+            r["admission"] = "rejected_weak"
+        elif r["delta_bic"] >= 50.0 or corroborated:
+            r["admission"] = "survey"
+        else:
+            r["admission"] = "survey_provisional"
     return rows
 
 
@@ -205,8 +221,10 @@ def main():
     rows = survey + multi
     rows.sort(key=lambda r: (r["source"], r["date_mjd"] or 0,
                              r["frequency_hz"] or 0, r["segment_s"]))
-    accepted = [r for r in rows if not r["edge_flag"]]
-    rejected = [r for r in rows if r["edge_flag"]]
+    accepted = [r for r in rows
+                if not r["edge_flag"] and r["admission"] != "rejected_weak"]
+    rejected = [r for r in rows
+                if r["edge_flag"] or r["admission"] == "rejected_weak"]
 
     out = io_layout.OUTPUT_ROOT / "archival_survey"
     out.mkdir(parents=True, exist_ok=True)
@@ -226,8 +244,11 @@ def main():
         summary[key] = {
             "n": len(sub),
             "n_rejected": len(rej),
-            "n_confirmed": sum(1 for r in sub if r["admission"] != "coadded_provisional"),
-            "n_provisional": sum(1 for r in sub if r["admission"] == "coadded_provisional"),
+            "n_confirmed": sum(1 for r in sub
+                               if r["admission"] in ("survey", "coadded_corroborated")),
+            "n_provisional": sum(1 for r in sub
+                                 if r["admission"] in ("survey_provisional",
+                                                       "coadded_provisional")),
             "n_methods": {m: sum(1 for r in sub if r["method"] == m)
                           for m in sorted({r["method"] for r in sub})},
             "date_min": min(str(r["date_utc"]) for r in sub) if sub else None,

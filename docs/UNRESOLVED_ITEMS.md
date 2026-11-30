@@ -46,12 +46,12 @@ limitation, not a container bug), **blocked** (upstream or access).
 | U35 | BADMET had no timing-pipeline integration | AGN mass not available | **fixed** (`qpo/badmet` + 1000-row mock calibration) |
 | U36 | No high-time-resolution archival event tool | kHz QPOs / RXTE PCA / NICER events unsupported | **fixed** (`qpo/archival_timing`, 600/900 Hz synthetic recovery, four real NS LMXBs) |
 | U37 | Aql X-1 1997-03-01 burst QPO not reproduced | one paper result missing | **blocked** (burst public at ≈42 kc/s; event mode loses 61 % of the peak second; EDF raw telemetry 404) |
-| U38 | 4U 1636-53 810 Hz candidate not confirmed at 1–128 s | circular fixed-frequency fit | **withdrawn** (810 Hz; 844 Hz single window is provisional, ΔBIC 46) |
+| U38 | 4U 1636-53 810 Hz candidate not confirmed at 1–128 s | circular fixed-frequency fit | **dropped** (810 Hz withdrawn; 844 Hz fails the free-frequency scan; 871 Hz weak) |
 | U39 | No shift-and-add / twin-Lorentzian stage | paper-style twin kHz peaks not fully reproduced | **fixed** (sign, equal weights, band-sliced likelihood, twin stage, `sigma_f` gate; 627 Hz artefact gone) |
 | U40 | No enforced state selection (rate/hardness) | weak QPOs diluted by non-QPO states | **fixed** (rate/hardness metrics + `--min-rate`) |
 | U41 | Multiscale rms overestimated by local continuum | scale table rms not publication-grade | **fixed** (canonical fitted-Lorentzian rms; `sqrt(k)` decimation, median continuum and ±1 % band corrected) |
 | U42 | Full 1–8192 s multiscale run only on candidate observations for 1608/1636 | incomplete scale comparison | **fixed** (full 180-obs 4U 1728-34 run, 171 with scales, 0 errors; candidate long scales; comparison regenerated) |
-| U43 | Parallel-track catalogue only 30 candidate windows | cannot map tracks yet | **fixed** (51-row catalogue, edge fits rejected, 4U1728 provisional; tested track module finds no supported track — data-limited) |
+| U43 | Parallel-track catalogue only 30 candidate windows | cannot map tracks yet | **fixed** (50-row catalogue, edge fits rejected, 4U1728 provisional; tested track module finds no supported track — data-limited) |
 | U44 | Multiscale barycenter GTIs discarded; PPS survey used PCU4 only | binned rates/PDS biased; survey vs multiscale confounded | **fixed in code** (GTIs kept; `--event-bit` default 0); products re-running |
 
 ## U38–U43 resolution (2026-11-29)
@@ -59,12 +59,15 @@ limitation, not a container bug), **blocked** (upstream or access).
 Five read-only reviews found that most of the remaining gaps were estimator or
 bookkeeping defects, not missing data:
 
-- **U38 (810 Hz, withdrawn).** The two "adjacent" windows are 512 s apart; the
-  fit band was fixed to `810 ± 40 Hz`, so the centroid and Q never moved off
-  the seed.  The survey found only 844.1 Hz (ΔBIC 46) and 871.5 Hz (ΔBIC 11)
-  in 2673 windows.  The 810 Hz claim is withdrawn; 844 Hz is the uncorrected
-  provisional single-window candidate (ΔBIC 46, uncorrected; the
-  decisive null test is still outstanding).
+- **U38 (810/844 Hz, dropped).** The 810 Hz fit was circular (fixed band,
+  seeded at 810 Hz; the two windows are 512 s apart).  The remaining
+  844.1 Hz (ΔBIC 46) and 871.5 Hz (ΔBIC 11) candidates fail the honest test:
+  a free-frequency 600–1000 Hz scan over all 156 + 105 analysable 256 s
+  windows has a maximum ΔBIC of **−16.6** (40028) and **−6.6** (60032), and
+  the 844 window's free fit prefers 642.6 Hz at −34.2.  The fixed-844
+  ΔBIC 46 is conditional on already knowing the frequency (narrow-band
+  constant), not an independent detection.  871 Hz is rejected as weak;
+  844 Hz remains only as a `survey_provisional` row.
 - **U39 (627 Hz, fixed).** The shift sign was inverted (`2*f0 - ref`) and
   `np.nanmean([acc, p])` weighted the last segment at 50 %.  With equal weights
   and the correct sign the same 10 segments give 814.2 Hz.  More importantly,
@@ -88,7 +91,7 @@ bookkeeping defects, not missing data:
   candidate (893 Hz), 1024 s 1 (745 Hz), 2048 s 2 (745–902 Hz), 4096/8192
   none.  The 4U 1608-52 / 4U 1636-53 candidate products still need the U44
   re-run.
-- **U43 (catalogue).** 30 → 51 rows: 2 Aql X-1 100 Hz boundary/pedestal fits
+- **U43 (catalogue).** 30 → 50 rows: 2 Aql X-1 100 Hz boundary/pedestal fits
   rejected (rms pinned at 2.0), 4U 1728-34 841 Hz added as provisional,
   Aql coadded lines marked provisional.
   `pipeline/track_analysis.py` now fits the fixed-effects parallel-track
