@@ -225,30 +225,39 @@ corrected pipeline works; Aql X-1 and 4U 1728-34 need that coadded stage.
 
 ### Aql X-1 short-segment scan (corrected 2026-11-30)
 
-The 256 s survey found no Aql kHz QPO.  A 1–8192 s scan was run on all 324
-observations with the corrected binning and all PCUs (U44); the top
-candidates are:
+The 256 s survey found no Aql kHz QPO.  A 1–8192 s scan on all 324
+observations (all PCUs, corrected GTIs) finds **23 pointings / 86 rows in
+300–900 Hz**, 93 % of them with a <2 % frequency match at another scale.
+The best are:
 
-| obsid | frequency (1–64 s) | best ΔBIC | rms | rate (c/s) |
+| obsid | frequency (coherent scales) | best ΔBIC | rms | rate (c/s) |
 |---|---|---:|---:|---:|
-| 40047-02-05-00 | 851.9–853.5 Hz | 61 | 3.9–4.8 % | 1074 |
-| 50049-02-15-04 | 812.6–815.5 Hz | 64 | 5.0–6.6 % | 833 |
-| 50049-02-15-03 | 867.5–871.1 Hz | 60 | 4.0–5.0 % | 1125 |
-| 70069-03-03-14 | 759.8–768.0 Hz | 83 | 6.9–7.6 % | 617 |
+| 30072-01-01-01 | 676.0–680.1 Hz (1–64 s) | 173 | 4.8–6.1 % | 1447 |
+| 40047-02-05-00 | 851.9–853.5 Hz (1–16 s) | 61 | 3.9–4.8 % | 1074 |
+| 50049-02-15-04 | 812.6–815.5 Hz (1–8 s) | 64 | 5.0–6.6 % | 833 |
+| 50049-02-15-03 | 867.5–871.1 Hz (1–128 s) | 60 | 4.0–5.0 % | 1125 |
+| 70069-03-03-14 | 759.8–768.0 Hz (1–64 s) | 83 | 6.9–7.6 % | 617 |
 
-Each line is coherent across scales (within ~2 Hz), the signature of a real
-QPO rather than a single-window noise maximum.  The earlier "854.1 Hz" for
-40047 was a ~2 Hz binning artefact; the corrected value is ~852 Hz.  These
-ΔBIC values are uncorrected for trials (~3 peaks × 8 scales × N obs;
-2 ln N ≈ 9–14), so the strongest (70069, ~764 Hz) is ~5–7σ after a penalty
-and the weaker ones ~2–4σ.  The corrected 324-observation product is
-complete; the 2 ln N trials penalty (14.5–16 dB) leaves ΔBIC 34–67 for the
-four lines.
+The best line (30072) survives the survey-wide `2 ln(705267)` trials penalty
+(147) and a 3-peak × 13-scale penalty (139).  The other four survive
+`2 ln(N_seg)` and the global 7.3 dB penalty (corrected ΔBIC 30–68).
 
-The 256 s survey used `--event-bit 1`, i.e. PPS bit 1 = the PCU-field MSB =
-**PCU4 only**, while the multiscale scan uses bit 0 (good flag, all PCUs).
-The survey therefore has ~1/3 of the exposure; the "missed at 256 s"
-comparison is partly a PCU-selection effect, not only segment length.
+**Why short segments help:** at 2 s there are 352,559 segment PDS (1671
+independent PDS per observation on average) versus 13 at 256 s, so the
+√m coadd gain is the mechanism — not that 256 s smears the QPO.  The
+physical limit is source state/rate: every candidate is a bright pointing
+(median 1033 c/s), and there is no low-state detection at any scale.
+
+**The legacy 256 s survey missed them because it searched each window
+separately (no coadd) and used `--event-bit 1` = PCU4 only.**  A 256 s
+all-PCU re-check still finds 0/4 window-by-window, while a coadded 256 s
+PDS detects 3/4.  So 256 s is not intrinsically too long; the missing coadd
+and the PCU selection were.  Caveats: one event file per observation, so
+512 s+ is underpowered and 4096/8192 s were not reached; fmax 921.6 Hz, so
+upper-kHz QPOs >921.6 Hz were not searched; the top-3-peak preselection
+undercounts; ΔBIC is seed-sensitive by ~2–3×; the 40047 line is
+energy-concentrated (PHA 8–18) and PCU-dependent, so it needs a dedicated
+check.
 
 ## Paper settings and reproduction
 
