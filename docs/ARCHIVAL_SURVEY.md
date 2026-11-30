@@ -297,18 +297,16 @@ shortest scale used for QPO candidates.
 The archival free scan used a single narrow-line seed; for broad lines that
 seed is a noise spike (4U 1636 844 Hz: legacy ΔBIC −34.3 vs +42.7 with
 `pipeline/broadline.py`).  The bright-sample scan
-(`pipeline/broadline_scan.py`, 24 observations, 424 windows) finds the known
-lines everywhere and **three rows not already in the catalogue**:
-
-| obsid | frequency | windows | ΔBIC | Q | rms |
-|---|---|---:|---:|---:|---:|
-| 20083-01-04-02 | **871.9 Hz** | 22/25 | 128 | 164 | 6.7 % |
-| 20083-01-04-00 | 871.3 Hz | 1/25 | 35 | 77 | 6.9 % |
-| 50030-03-08-03 | 739.7 Hz | 8/25 | 44 | 32 | 9.7 % |
-
-The strong 871.9 Hz line is 19 Hz from the known 853 Hz line in the same
-observation and may be a second component; it is `broadline_provisional`.
-No new Aql or 4U 1608 lines survive the 2 % de-duplication.
+(`pipeline/broadline_scan.py`, 24 observations, 424 windows) confirms the
+known lines.  The three apparent new 4U 1728-34 rows are **drift components,
+not independent lines**: in 20083-01-04-02 the 871.9 Hz bump drifts
+842→872 Hz across the observation (r=0.83 with count rate) and a 256 s
+two-Lorentzian fit is rejected (ΔBIC −21.2; −11.9 with an independent
+optimizer), so it is the high-frequency end of the known 853 Hz line.  The
+871.3 and 739.7 Hz rows are the same effect and are de-duplicated.  One
+`broadline_provisional` row survives at 817.4 Hz in 60032-01-12-00
+(4U 1636-53).  The multi-seed module remains valuable for the 844 Hz fit;
+the full 256 s survey re-run is pending.
 
 ## Paper settings and reproduction
 

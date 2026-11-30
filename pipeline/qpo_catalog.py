@@ -143,6 +143,34 @@ def _cluster_lines(items):
     return clusters
 
 
+def _cluster_broad_detections(detections, frac=0.04):
+    """Re-cluster a sidecar's detections per observation (drift width)."""
+    by_obs = {}
+    for d in detections:
+        by_obs.setdefault(d.get("obsid"), []).append(d)
+    out = []
+    for _obsid, ds in by_obs.items():
+        clusters = []
+        for d in sorted(ds, key=lambda x: -x["delta_bic"]):
+            f = float(d["frequency_hz"])
+            for c in clusters:
+                if abs(f - c["f"]) <= frac * c["f"]:
+                    c["items"].append(d)
+                    c["f"] = float(np.mean([x["frequency_hz"] for x in c["items"]]))
+                    break
+            else:
+                clusters.append({"f": f, "items": [d]})
+        for c in clusters:
+            best = max(c["items"], key=lambda x: x["delta_bic"])
+            row = dict(best)
+            row["n_windows_detected"] = sum(int(x.get("n_windows_detected", 1))
+                                            for x in c["items"])
+            fs = [float(x["frequency_hz"]) for x in c["items"]]
+            row["freq_spread_hz"] = float(max(fs) - min(fs))
+            out.append(row)
+    return out
+
+
 def _broadline_rows(mapping, to_date, existing):
     """Broad-line multi-seed detections (single-window, provisional)."""
     rows = []
@@ -160,11 +188,14 @@ def _broadline_rows(mapping, to_date, existing):
         if ep.exists():
             for o in json.loads(ep.read_text())["observations"]:
                 expo[o["obsid"]] = o
-        for det in d.get("detections", []):
+        for det in _cluster_broad_detections(d.get("detections", []), 0.04):
             obsid = det.get("obsid")
             f = float(det["frequency_hz"])
+            # 4%: broad-line rows are often the drift/shoulder of a known
+            # line (the 871.9 Hz case drifts 842->872 Hz, r=0.83 with rate).
+            # kHz twin peaks are >=10% apart, so this cannot merge a real pair.
             if any(r["obsid"] == obsid
-                   and abs(r["frequency_hz"] - f) <= 0.02 * f
+                   and abs(r["frequency_hz"] - f) <= 0.04 * f
                    for r in existing):
                 continue
             info = expo.get(obsid, {})
