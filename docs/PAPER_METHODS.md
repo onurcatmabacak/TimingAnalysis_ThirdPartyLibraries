@@ -39,8 +39,12 @@ overflows, so the raw count per calendar second is capped and the earlier
 - both agree with the paper's >40,000 c/s; the event mode records only 39 %
   of the peak-second photons.
 
-No 813→776 Hz QPO is found in any public product, selection or segment
-length; the untruncated EDF raw telemetry is not public.  See
+The persistent 813→776 Hz QPO **is recovered** from the public event mode
+(64 s segments, 2–10 keV, all PCUs): PRE **814.2 ± 1.0 Hz** (~7σ
+look-elsewhere-corrected), POST **772.6 ± 0.7 Hz** (~4σ), drift
+**41.6 ± 1.2 Hz** vs the published 37 ± 5.  The earlier null was a
+1.7–2.0σ window-sensitivity limit.  The FS3f burst catcher independently
+recovers the published 549 Hz NCO.  See [`EDF_ACCESS.md`](EDF_ACCESS.md) and
 [`AQL_BURST.md`](AQL_BURST.md).
 
 ## Multi-file

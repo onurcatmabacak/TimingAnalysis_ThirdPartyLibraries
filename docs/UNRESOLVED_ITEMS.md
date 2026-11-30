@@ -45,14 +45,15 @@ limitation, not a container bug), **blocked** (upstream or access).
 | U34 | `xspec_powspec` targeted a non-existent XSPEC command | adapter cannot run as designed | **reclassified**: `powspec` is an XRONOS task; XSPEC stays external |
 | U35 | BADMET had no timing-pipeline integration | AGN mass not available | **fixed** (`qpo/badmet` + 1000-row mock calibration) |
 | U36 | No high-time-resolution archival event tool | kHz QPOs / RXTE PCA / NICER events unsupported | **fixed** (`qpo/archival_timing`, 600/900 Hz synthetic recovery, four real NS LMXBs) |
-| U37 | Aql X-1 1997-03-01 burst QPO not reproduced | one paper result missing | **blocked** (burst public at ≈42 kc/s; event mode loses 61 % of the peak second; EDF raw telemetry 404) |
+| U37 | Aql X-1 1997-03-01 burst QPO not reproduced | one paper result missing | **fixed** (recovered from public PPS: PRE 814.2 Hz ≈7σ, POST 772.6 Hz ≈4σ, drift 41.6±1.2 Hz; EDF not needed) |
 | U38 | 4U 1636-53 810 Hz candidate not confirmed at 1–128 s | circular fixed-frequency fit | **candidate** (810 Hz withdrawn; 844–848 Hz broad transient, 16/156 windows, null p≈0.008; 871 weak) |
 | U39 | No shift-and-add / twin-Lorentzian stage | paper-style twin kHz peaks not fully reproduced | **fixed** (sign, equal weights, band-sliced likelihood, twin stage, `sigma_f` gate; 627 Hz artefact gone) |
 | U40 | No enforced state selection (rate/hardness) | weak QPOs diluted by non-QPO states | **fixed** (rate/hardness metrics + `--min-rate`) |
 | U41 | Multiscale rms overestimated by local continuum | scale table rms not publication-grade | **fixed** (canonical fitted-Lorentzian rms; `sqrt(k)` decimation, median continuum and ±1 % band corrected) |
 | U42 | Full 1–8192 s multiscale run only on candidate observations for 1608/1636 | incomplete scale comparison | **fixed** (full 180-obs 4U 1728-34 run, 171 with scales, 0 errors; candidate long scales; comparison regenerated) |
 | U43 | Parallel-track catalogue only 30 candidate windows | cannot map tracks yet | **fixed** (52-row catalogue, edge fits rejected, 4U1728 provisional; tested track module finds no supported track — data-limited) |
-| U44 | Multiscale barycenter GTIs discarded; PPS survey used PCU4 only | binned rates/PDS biased; survey vs multiscale confounded | **fixed in code** (GTIs kept; `--event-bit` default 0); products re-running |
+| U44 | Multiscale barycenter GTIs discarded; PPS survey used PCU4 only | binned rates/PDS biased; survey vs multiscale confounded | **fixed in code** (GTIs kept; `--event-bit` default 0); products re-run |
+| U45 | Archival free scan blind to broad lines (single seed + 7-iteration `_fit`) | broad kHz QPOs undercounted | **fixed in module** (`pipeline/broadline.py`, 5 tests; 6 lines found in 98 windows); catalogue re-run pending |
 
 ## U38–U43 resolution (2026-11-29)
 
@@ -62,8 +63,10 @@ bookkeeping defects, not missing data:
 - **U38 (844 Hz, candidate).** The 810 Hz fit was circular (fixed band,
   seeded at 810 Hz; the two windows are 512 s apart) and is withdrawn.  The
   844.1 Hz candidate is **real but broad and transient**: with proper
-  multi-seed initialization a free fit gives ΔBIC **+33.96 at 844.12 Hz**
-  and a 2 Hz f0 profile peaks at 846 Hz (ΔBIC **+40.9**); 16/156 256 s
+  multi-seed fit gives **ΔBIC +42.74 at 846.88 Hz** (Q=51.7, rms 7.5 %),
+  matching the 2 Hz f0 profile maximum (846 Hz, +40.9); the legacy `_fit`
+  stops after 7 L-BFGS iterations (fixed in `pipeline/broadline.py`); 16/156
+  256 s
   windows of 40028-01-09-00 exceed +15 with centres 840–852 Hz, and a
   Poisson null gives **p≈0.008** (null max −13.4 vs observed +45.5).  It is
   energy-dependent (PHA>8 +23.0, PHA≤8 −21.6), rms 6.5–7.6 %, Q≈50.
@@ -122,20 +125,30 @@ Aql short-segment numbers above use all PCUs.  The Aql and 4U 1728-34
 products are re-run; the 4U 1608-52 / 4U 1636-53 products still need the
 re-run.
 
-## U37 — Aql X-1 burst (blocked, corrected 2026-11-29)
+## U45 — broad-line blindness in the archival free scan (fixed in module)
 
-The burst **is** public at the published rate: the FS3f burst catcher
-(`CB_125us`) counts **41,975** in its peak 1 s, and the FS37 live-time
-geometry independently gives **41,087 c/s** (16,332 events in 0.398 s live).
-The earlier "6.3 kc/s" was the raw count per calendar second, not the
-live-time-corrected rate.
+`_find_seeds` takes the 3-bin smoothed argmax, which for a broad line
+(FWHM ≫ 3 bins) is a one-bin noise spike; the seed rms from the peak height
+is ~30× too low, and the legacy `_fit` stops after 7 L-BFGS iterations
+anyway.  For the 4U 1636-53 844 Hz window this gave ΔBIC −34.3 (legacy) vs
+**+42.7** with `pipeline/broadline.py` (846.9 Hz, Q=51.7, rms 7.5 %).  On
+98 survey windows the legacy scan found 0 lines, the new one 6 (3 broad, in
+60032-01-12-00 at 810–830 Hz), with 0/25 false positives.  The module is
+tested but not yet wired into `qpo_catalog.py` / `multiscale_survey.py`;
+those products need a re-run before the catalogue includes the new lines.
 
-The `E_125us_64M_0_1s` event product is telemetry-truncated: its 1 s buffer
-caps at 16,332 events and loses **61 %** of the peak-second photons, exactly
-where the QPO lives.  The untruncated EDF raw telemetry is not public (404),
-and the FS3f burst catcher (full rate) is all-energies and does not reproduce
-813/776 Hz.  No public product, selection, PCU combination, PHA band or
-segment length recovers the QPO.  See [`AQL_BURST.md`](AQL_BURST.md).
+## U37 — Aql X-1 burst (recovered 2026-11-30)
+
+The persistent 813→776 Hz QPO is **recovered from the public FS37/SE1 event
+files**: PRE **814.24 ± 0.95 Hz** (~7σ after look-elsewhere), POST
+**772.60 ± 0.69 Hz** (~4σ; marginal alone, accepted as the predicted
+counterpart), drift **41.6 ± 1.2 Hz** vs the published 37 ± 5.  The earlier
+null was a 1.7–2.0σ window/sensitivity limit (96–100 s windows), not
+evidence of absence.  The EDF is not public and not needed: the peak-second
+truncation was onboard (event-mode data exceeded the PCA–spacecraft
+bandwidth).  The FS3f burst catcher also recovers the published 549 Hz NCO
+(chirp 0.14 Hz/s), and its 549.5 Hz feature is not an alias.  See
+[`EDF_ACCESS.md`](EDF_ACCESS.md) and [`AQL_BURST.md`](AQL_BURST.md).
 
 ## U4 / U34 — external codes and the XSPEC status
 

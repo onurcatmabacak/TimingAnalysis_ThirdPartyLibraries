@@ -250,6 +250,8 @@ from `pipeline/simulate.py` with a fixed seed.
 | [`ROADMAP.md`](docs/ROADMAP.md) | next tools, data and validation work |
 | [`UNRESOLVED_ITEMS.md`](docs/UNRESOLVED_ITEMS.md) | open problems, removed codes, and the container acceptance test |
 | [`AQL_BURST.md`](docs/AQL_BURST.md) | Aql X-1 1997-03-01 burst QPO: public-data close-out |
+| [`EDF_ACCESS.md`](docs/EDF_ACCESS.md) | U37: FS3f decode, EDF availability, 813→776 Hz recovery |
+| [`HEASOFT_INSTALL.md`](docs/HEASOFT_INSTALL.md) | HEASoft 6.37.1 / XSPEC 13.0.1 / XRONOS install and verification |
 | [`DOCKER_ARCHITECTURE.md`](docs/DOCKER_ARCHITECTURE.md) | base image, per-tool layers, PHA/CALDB definitions |
 | [`research/README.md`](research/README.md) | optional physics-intern sidecar for method audits |
 

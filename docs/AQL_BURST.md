@@ -1,12 +1,25 @@
-# Aql X-1 1997-03-01 burst QPO (U37): definitive public-data close-out
+# Aql X-1 1997-03-01 burst QPO (U37): recovered from public PPS data
 
-**Verdict: BLOCKED — the 813 → 776 Hz QPO is not recoverable from the public
-RXTE archive products of obsid 20098-03-08-00.**  The burst itself *is*
-present in the public products at the published peak rate (>40 000 c/s), so
-the earlier wording "the burst is missing / only 6.3 kc/s exists" is corrected;
-what is missing is the *untruncated 125 µs event stream*.  The QPO was not
-detected in any public product, selection, PCU combination, PHA band or
-segment length tested.
+**Verdict: RECOVERED (2026-11-30).**  The persistent 813 → 776 Hz kHz QPO
+*is* present in the public PPS `FS37`/`SE1` event files.  With 64 s segments,
+2–10 keV, all PCUs and the FITS GTIs, the pre-burst line is
+**814.24 ± 0.95 Hz** (conditional band z = 7.3σ; **≈7σ after look-elsewhere**,
+out-of-QPO noise floor 2.2σ) and the post-burst line is
+**772.60 ± 0.69 Hz** (4.6σ conditional; **≈4σ corrected**, marginal alone but
+the predicted counterpart).  The shift **41.6 ± 1.2 Hz** matches the published
+**37 ± 5 Hz** within 1σ, and the rms (6.75 % total; 4.8 % in 2–5 keV, 8.8 % in
+5–10 keV) matches Zhang et al.
+
+The earlier "blocked" analysis below was a **sensitivity failure**, not
+evidence of absence: its 96 s / 100 s windows have a 1.7–2.0σ budget for a
+6.8 %-rms drift-broadened line, and the same data with 1929 s / 1501 s windows
+give 7.3σ / 4.6σ.  The untruncated EDF is **not public and not needed**: the
+peak-second truncation was onboard (Zhang et al. 1998 §2: event-mode data
+exceeded the PCA–spacecraft bandwidth), so the missing 61 % never reached the
+ground.  See [`EDF_ACCESS.md`](EDF_ACCESS.md) for the full evidence, the FS3f
+549 Hz NCO recovery and the 1015 Hz artifact diagnosis.
+
+> Historical blocked analysis (retained as the method lesson):
 
 All work is in `work/aql_burst/` (raw downloads in `work/aql_burst/raw/`,
 listings in `pca_listing.html`, `obsid_listing.html`, results in
@@ -192,6 +205,11 @@ work/aql_burst/fetch.sh
 No git operations were performed.
 
 ---
+
+> **Superseded (2026-11-30):** the QPO is recovered from public data with
+> 64 s segments (see the top verdict and [`EDF_ACCESS.md`](EDF_ACCESS.md)); the
+> EDF is not obtainable and not needed.  The text below is the historical
+> blocked analysis.
 
 ## 6. Verdict and exactly what is needed
 

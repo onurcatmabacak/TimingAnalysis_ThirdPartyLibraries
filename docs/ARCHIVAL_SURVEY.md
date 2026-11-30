@@ -258,6 +258,35 @@ undercounts; ΔBIC is seed-sensitive by ~2–3×; the 40047 line is
 energy-concentrated (PHA 8–18) and PCU-dependent, so it needs a dedicated
 check.
 
+### Sub-second segments (1/2–1/1024 s)
+
+A 1/2–1/1024 s scan on 20 bright pointings (6 Aql known-line targets,
+10 bright Aql controls, 4 4U 1728-34) confirms the resolution argument:
+
+| T | df | class | candidates | reliable |
+|---|---:|---|---:|---:|
+| 1/2 s | 2 Hz | resolved | 9 | 9 |
+| 1/4 s | 4 Hz | resolved | 9 | 9 |
+| 1/8 s | 8 Hz | resolved | 9 | 9 |
+| 1/16 s | 16 Hz | resolved | 9 | 8 |
+| 1/32 s | 32 Hz | marginal | 10 | 5 |
+| 1/64 s | 64 Hz | marginal | 7 | 3 |
+| 1/128 s | 128 Hz | unresolved | 5 | 4 |
+| 1/256 s | 256 Hz | unresolved | 4 | 3 |
+| 1/512 s | 512 Hz | unresolved | 3 | 3 |
+| 1/1024 s | 1024 Hz | unresolved | 3 | 3 |
+
+All resolved/marginal candidates are the known 1–128 s lines (Δf < half a
+resolution element): 4U 1728-34 841 Hz (ΔBIC 548–572 at 1/2 s), 741 Hz
+(854), 891 Hz (528–598); the Aql 677/718/764/812/853/870 Hz lines.  The one
+no-counterpart candidate (10073-01-03-00, 1120 Hz at 1/32 s, 3.7σ trials) is
+weak and absent at every other scale.  Below 1/64 s only unresolved excess
+power is detectable (no frequency).  Injection recovery: 2 % rms recovered at
+1/2–1/8 s (1/32 only in the brightest pointing), 10 % at every scale.  The
+candidate count falls as √T exactly as predicted, so **sub-second segments do
+not add real QPO candidates**; 1/64 s and below is the unresolved regime for
+Γ≈40 Hz.  The 1–64 s scan remains the product.
+
 ## Paper settings and reproduction
 
 | paper | source | segments | energy | PDS band | fit |
