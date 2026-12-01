@@ -283,7 +283,8 @@ request:
   `verify-multiband`, `validate_outputs.py`, image digests).
 
 Push CI deliberately **does not build the HEASoft layer**: the canonical image
-is the official NASA/HEASARC build (`heasoft:v6.37.1`, ~12.5 GB, 45-120 min,
+is the official NASA/HEASARC build (`heasoft:v6.37.1`, official figure
+~12.5 GB / 7.8 GB measured, 45-120 min - 118 min observed,
 `Tools/heasoft/build_official.sh`), which exceeds a GitHub-hosted runner's
 disk/time budget.  `qpo/xronos_pds` is skipped accordingly and the acceptance
 sequence above does not need it.  Build the official image on demand with the

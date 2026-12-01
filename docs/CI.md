@@ -28,8 +28,9 @@ The `docker` job sets **`SKIP_HEASOFT=1`**.  Consequently:
 The canonical HEASoft image is the **official NASA/HEASARC build**,
 `heasoft:v6.37.1`, produced by `Tools/heasoft/build_official.sh`: it compiles
 HEASoft 6.37.1 (XRONOS 6.0 + XSPEC 13.0.1) from the pinned upstream source and
-is **~12.5 GB**; the build takes **45-120 min** and needs ~15 GB free disk plus
-network access to `heasarc.gsfc.nasa.gov`.  A GitHub-hosted runner has neither
+is **~12.5 GB** by the official HEASARC figure (7.81 GB measured on Docker 29
+for the 2026-12-01 build); the build takes **45-120 min** (118 min observed) and
+needs ~15 GB free disk plus network access to `heasarc.gsfc.nasa.gov`.  A GitHub-hosted runner has neither
 the disk nor the time budget.  `qpo/xronos_pds` is a thin child image of it, so
 it is equally impossible on push.
 
@@ -68,7 +69,7 @@ unused preinstalled SDKs, runs `bash Tools/heasoft/build_official.sh` with a
 Local equivalent (the canonical path; the script is idempotent and cached):
 
 ```bash
-bash Tools/heasoft/build_official.sh        # heasoft:v6.37.1 (~12.5 GB, 45-120 min)
+bash Tools/heasoft/build_official.sh        # heasoft:v6.37.1 (~12.5 GB official; 118 min observed)
 bash pipeline/runners/build_images.sh xronos_pds
 # optional end-to-end check on a real light curve
 bash pipeline/runners/run_tool_docker.sh xronos_pds \
@@ -78,6 +79,17 @@ bash pipeline/runners/run_tool_docker.sh xronos_pds \
 
 `bash pipeline/runners/build_images.sh heasoft` also calls the official script
 (kept for the manual path); the default `build_images.sh` invocation never does.
+
+Measured reference build (2026-12-01, Docker 29.10.1):
+
+- `heasoft:v6.37.1` id `sha256:884546dc...`, `docker image inspect .Size`
+  7,807,344,238 B (7.81 GB; the HEASARC page quotes ~12.5 GB, so size any disk
+  guard on the larger figure);
+- build wall time **118 min** (the 960,412,389 B source download alone took
+  13m35s), which is why the manual workflow uses `timeout-minutes: 240`;
+- `qpo/xronos_pds:latest` rebuilt FROM it (id `sha256:458ce5cd...`); the XRONOS
+  e2e on `work/heasoft/real_lc.fits` under `--network none` returns
+  f0 = 838.799 ± 0.613 Hz, Q ≈ 59.2, rms 4.60 %, ΔBIC = 252.13 (16.35σ).
 
 ## Reproducing the CI `docker` job locally
 

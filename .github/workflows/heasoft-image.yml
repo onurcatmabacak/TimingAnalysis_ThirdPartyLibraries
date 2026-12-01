@@ -1,7 +1,8 @@
 name: HEASoft official image (on demand)
 
 # Builds the OFFICIAL NASA/HEASARC HEASoft 6.37.1 image (heasoft:v6.37.1,
-# ~12.5 GB, 45-120 min) and, optionally, the qpo/xronos_pds child image.
+# official figure ~12.5 GB (7.81 GB measured), 45-120 min (118 min observed))
+# and, optionally, the qpo/xronos_pds child image.
 #
 # This workflow is MANUAL ONLY (workflow_dispatch).  It never runs on push:
 # a GitHub-hosted runner does not have the disk/time budget for the 12.5 GB
@@ -24,11 +25,12 @@ on:
 jobs:
   heasoft-official:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 240    # 118 min observed for the official build
     steps:
       - uses: actions/checkout@v4
 
-      # The 12.5 GB image (~25 GB including build cache) fits only after the
+      # The ~12.5 GB official image (~25 GB including build cache; 7.81 GB
+      # measured) fits only after the
       # preinstalled SDKs that this job never uses are removed.
       - name: Free disk space
         run: |

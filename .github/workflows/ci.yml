@@ -31,7 +31,8 @@ jobs:
   # Light docker stack only.  SKIP_HEASOFT=1 makes the policy explicit:
   # pipeline/runners/build_images.sh never builds the HEASoft-backed layers here
   # (qpo/heasoft is replaced by the ON-DEMAND official image heasoft:v6.37.1,
-  # ~12.5 GB / 45-120 min build; qpo/xronos_pds needs it and is skipped).
+  # ~12.5 GB official / 7.81 GB measured, 45-120 min (118 min observed) build;
+  # qpo/xronos_pds needs it and is skipped).
   # A GitHub-hosted runner does NOT have the disk/time budget: adding the
   # HEASoft layer to this job exhausted the runner disk and killed it with
   # "No space left on device" (runs 46536986509, 46537637182, 46537748283,
