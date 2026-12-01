@@ -82,3 +82,18 @@ def test_noise_only_returns_no_line():
         assert not res["new"]["detected"]
         assert res["old"]["delta_bic"] < 10.0
         assert not res["old_missed_line"]
+
+
+def test_mle_nll_matches_gamma_loglike_for_averaged_segments():
+    """Delta-BIC is only valid if the MLE and null use the same Gamma nll."""
+    import numpy as np
+
+    from pipeline import statistics
+    from pipeline.broadline import _fit_lorentzian, _model
+
+    f = 100.0 + 0.1 * np.arange(1, 5001)
+    true = (1.0, 250.0, 10.0, 0.1)
+    power = _model(f, true, 1)
+    res = _fit_lorentzian(f, power, 4, 200.0, 300.0, true)
+    expected = -statistics.psd_loglike(power, _model(f, res.x, 1), 4)
+    assert abs(float(res.fun) - expected) < 1e-6 * max(1.0, abs(expected))

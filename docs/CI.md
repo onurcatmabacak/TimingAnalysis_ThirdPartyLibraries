@@ -1,0 +1,127 @@
+# Continuous integration
+
+The default CI is **`.github/workflows/ci.yml`**, triggered on every push and
+pull request (and manually via *Run workflow*).  It has two jobs and must stay
+green on `master`:
+
+| job | runs on | what it does |
+|---|---|---|
+| `quality` | ubuntu-latest | ruff, compileall, pytest + coverage, audit_repo, check_docs, validate_outputs; uploads `coverage.xml` |
+| `docker` | ubuntu-latest, after `quality` | builds the **light** image stack, then runs the full synthetic acceptance sequence: `smoke_test.py`, `demo`, `control`, `phase`, `spectral-fit`, `verify-badmet`, `verify-archival`, `multiband`, `verify-multiband`, `validate_outputs.py`, `record_image_digests.sh` |
+
+## Policy: push CI builds the light stack only
+
+The `docker` job sets **`SKIP_HEASOFT=1`**.  Consequently:
+
+- it builds `qpo/base` plus the 24 **light** tool images (25 `qpo/*` images in total);
+- it **never** builds the HEASoft-backed layers: not the custom `qpo/heasoft`
+  layer (superseded by the official image) and not `qpo/xronos_pds`;
+- the HEASoft image is not requested by the acceptance sequence: `smoke_test.py`
+  has its own image list (no XRONOS), `demo` uses the planner (which excludes
+  tools whose image is missing, with a reason), `control` and `phase` pass
+  explicit tool lists that do not contain `xronos_pds`;
+- a guard step asserts that `qpo/xronos_pds:latest` and `heasoft:v6.37.1` are
+  absent, so the policy cannot silently regress.
+
+### Why the HEASoft layer is not in push CI
+
+The canonical HEASoft image is the **official NASA/HEASARC build**,
+`heasoft:v6.37.1`, produced by `Tools/heasoft/build_official.sh`: it compiles
+HEASoft 6.37.1 (XRONOS 6.0 + XSPEC 13.0.1) from the pinned upstream source and
+is **~12.5 GB**; the build takes **45-120 min** and needs ~15 GB free disk plus
+network access to `heasarc.gsfc.nasa.gov`.  A GitHub-hosted runner has neither
+the disk nor the time budget.  `qpo/xronos_pds` is a thin child image of it, so
+it is equally impossible on push.
+
+This was not theoretical.  Evidence from the Actions history:
+
+- runs **46536986509**, **46537637182**, **46537748283** and **46539473164**
+  (the four runs after the custom `qpo/heasoft` layer was added) failed in the
+  `docker` job at the `make ... images` step; the job annotations are
+  `System.IO.IOException: No space left on device` from the runner itself, the
+  step is left `in_progress`, and no step logs were uploaded (`gh run view
+  --job <id> --log` → `log not found`).  The runner died from disk exhaustion.
+- run **46378633023** failed at `make phase` (docker job step 10) even though
+  `images`, `smoke_test`, `demo` and `control` had passed.  Two causes were
+  found and fixed:
+  1. the `images` recipe in the `Makefile` used bash-only `[[ ... ]]`, but make
+     runs recipes through `/bin/sh` (dash on Ubuntu): every invocation printed
+     `/bin/sh: 1: [[: not found`, the "images already present" guard never
+     fired, and **every** target that depends on `images` (`demo`, `control`,
+     `phase`, `spectral-fit`, the verify targets, `multiband`, ...) re-ran the
+     whole build.  Under disk pressure the build cache was evicted and the
+     rebuilds re-downloaded packages until the runner hit
+     `ERROR: Could not install packages due to an OSError: [Errno 28] No space
+     left on device` in `make: *** [Makefile:36: images] Error 1`;
+  2. the guard is now POSIX (`[ ... ]`), so later targets reuse the images
+     built by the first step instead of rebuilding all 25 of them.
+
+### Building the official HEASoft image on demand
+
+Manual GitHub workflow: **`.github/workflows/heasoft-image.yml`**
+(*Actions → HEASoft official image (on demand) → Run workflow*).  It removes
+unused preinstalled SDKs, runs `bash Tools/heasoft/build_official.sh` with a
+240-minute timeout, verifies `heasoft:v6.37.1`, and optionally builds
+`qpo/xronos_pds:latest`.  It is deliberately `workflow_dispatch`-only: it is
+**never** part of push CI.
+
+Local equivalent (the canonical path; the script is idempotent and cached):
+
+```bash
+bash Tools/heasoft/build_official.sh        # heasoft:v6.37.1 (~12.5 GB, 45-120 min)
+bash pipeline/runners/build_images.sh xronos_pds
+# optional end-to-end check on a real light curve
+bash pipeline/runners/run_tool_docker.sh xronos_pds \
+  --lc work/heasoft/real_lc.fits --out outputs/xronos_pds/TEST_OFFICIAL \
+  --config configs/xronos_pds/default.json
+```
+
+`bash pipeline/runners/build_images.sh heasoft` also calls the official script
+(kept for the manual path); the default `build_images.sh` invocation never does.
+
+## Reproducing the CI `docker` job locally
+
+```bash
+python -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+
+# 1. light image stack, exactly as CI builds it
+SKIP_HEASOFT=1 make PYTHON=python RUFF=ruff images
+docker images --format '{{.Repository}}:{{.Tag}} {{.Size}}' | grep '^qpo/'
+#    expected: qpo/base + 24 light tool images, no qpo/xronos_pds
+
+# 2. the acceptance sequence, in the same order CI runs it
+python pipeline/smoke_test.py
+make PYTHON=python RUFF=ruff demo
+make PYTHON=python RUFF=ruff control
+make PYTHON=python RUFF=ruff phase
+make PYTHON=python RUFF=ruff spectral-fit
+make PYTHON=python RUFF=ruff verify-badmet
+make PYTHON=python RUFF=ruff verify-archival
+make PYTHON=python RUFF=ruff multiband
+make PYTHON=python RUFF=ruff verify-multiband
+python pipeline/validate_outputs.py
+bash pipeline/runners/record_image_digests.sh
+```
+
+The `quality` job is reproduced with:
+
+```bash
+pip install -r requirements.txt -r requirements-dev.txt
+ruff check pipeline Tools tests
+python -m compileall -q pipeline Tools
+python -m pytest --cov=pipeline --cov=Tools --cov-report=term
+python pipeline/audit_repo.py
+python pipeline/check_docs.py
+python pipeline/validate_outputs.py
+```
+
+## Troubleshooting
+
+| symptom | cause / fix |
+|---|---|
+| `docker` job dies with `No space left on device`, step stays `in_progress`, `gh run view --job <id> --log` says `log not found` | runner disk exhausted (classic sign: `##[warning]`/annotations on the job, no step log). Check whether a heavy image slipped into push CI: `grep -n SKIP_HEASOFT .github/workflows/ci.yml`; the guard step should fail before the acceptance sequence. |
+| `/bin/sh: 1: [[: not found` in `make images` / `make phase` | a Makefile recipe used bash-only syntax; keep recipes POSIX-sh or set `SHELL := /bin/bash` at the top of the Makefile. |
+| `make phase` fails inside the `images` prerequisite | the guard did not recognise the already-built images and rebuilt the stack; confirm `[ "${FORCE_IMAGES:-0}" != "1" ]` (POSIX) in the `images` recipe. |
+| `qpo/xronos_pds:latest is not built` locally | expected outside push CI: run `bash Tools/heasoft/build_official.sh` then `bash pipeline/runners/build_images.sh xronos_pds`. |
+| `make images` wants to rebuild although images exist | `FORCE_IMAGES=0` (default) and `qpo/base`, `qpo/badmet`, `qpo/spectral_fit` must exist; use `FORCE_IMAGES=1 make images` to force a rebuild. |

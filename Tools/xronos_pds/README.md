@@ -10,7 +10,7 @@ with the shared maximum-likelihood bent-null + Lorentzian model.
 | sampling | regular/events (the adapter bins to the prepared light curve) |
 | significance | boundary-corrected likelihood ratio + ΔBIC |
 | licence | HEASoft/XRONOS (NASA/GSFC; freely redistributable) |
-| image | `qpo/xronos_pds:latest` (from `qpo/heasoft:latest`) |
+| image | `qpo/xronos_pds:latest` (from the official `heasoft:v6.37.1` image) |
 | caveat | the PDS is XRONOS, the fit is the shared `pipeline.statistics` model; XSPEC itself remains external |
 
 ## What the adapter does
@@ -39,17 +39,19 @@ a warning, because that flag is scaled by the input ERROR column.
 ## Build and run
 
 ```bash
-bash pipeline/runners/build_images.sh xronos_pds     # builds qpo/base -> qpo/heasoft -> qpo/xronos_pds
+bash Tools/heasoft/build_official.sh                  # first: official heasoft:v6.37.1
+bash pipeline/runners/build_images.sh xronos_pds     # then qpo/xronos_pds
 bash pipeline/runners/run_xronos_pds_docker.sh \
   --lc work/heasoft/real_lc.fits \
   --out outputs/xronos_pds/TEST \
   --config configs/xronos_pds/default.json
 ```
 
-The HEASoft layer is large (~3.5 GB installed; the conda download is ~950 MB),
-so the first build is network-bound and cached afterwards.  `qpo/xronos_pds`
-inherits the HEASoft environment from `qpo/heasoft:latest`; it adds no package
-of its own.
+The official HEASoft image is large (~12.5 GB) and takes ~1.5-2 h to build
+from the pinned HEASARC kit, so it is built on demand
+(`bash Tools/heasoft/build_official.sh`).  `qpo/xronos_pds` inherits the
+HEASoft environment from `heasoft:v6.37.1`; it adds only the Python
+dependencies.
 
 ## Config keys
 

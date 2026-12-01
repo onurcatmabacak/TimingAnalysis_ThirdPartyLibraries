@@ -27,7 +27,7 @@ one raw FITS product in, many independent methods out, one auditable comparison.
   (MaLTPyNT, XSPEC) are documented as external because they need a NuSTAR
   CALDB mount and event files (MaLTPyNT) or a response and a spectral-fitter
   workflow (XSPEC).  The XRONOS `powspec` PDS that used to be described as
-  "HEASoft/XSPEC" now runs in the `qpo/heasoft` container as `xronos_pds`.
+  "HEASoft/XSPEC" now runs in the official `heasoft:v6.37.1` image as `xronos_pds`.
 - **A data-aware planner.** It refuses Fourier methods on unevenly sampled
   data, refuses Bayesian evidence on 200 bins, handles gapped regular X-ray
   light curves through GTIs, and reports every exclusion with a reason.
@@ -60,7 +60,8 @@ cd TimingAnalysis_ThirdPartyLibraries
 uv venv .venv
 uv pip install --python .venv/bin/python -r requirements.txt
 
-# 0. build the container images (qpo/base -> qpo/heasoft -> 25 tool images)
+# 0. build the light container images (qpo/base + 24 tool images);
+#    the official HEASoft image (~12.5 GB) is on-demand only (docs/CI.md)
 make images
 
 # 1. simulate a 20 ks X-ray light curve with a 1.5 Hz QPO (rms 15%, Q=8)
@@ -172,8 +173,8 @@ outputs/report/<source_key>/        # HTML + Markdown report
 tested on a NuSTAR event file (60002046002: 5.0 Hz, ΔBIC 459); it needs a
 NuSTAR CALDB mount and an event file, so it never runs on a light curve.
 `xspec_powspec` is the only registry entry with no image: `powspec` is the
-XRONOS PDS task (now containerised as `qpo/xronos_pds` on the `qpo/heasoft`
-layer, not an XSPEC command), and the response-aware alternative is
+XRONOS PDS task (now containerised as `qpo/xronos_pds` on the official
+`heasoft:v6.37.1` image, not an XSPEC command), and the response-aware alternative is
 `qpo/spectral_fit`.  Removed codes are
 listed in [`docs/UNRESOLVED_ITEMS.md`](docs/UNRESOLVED_ITEMS.md).  See
 [`docs/TOOL_MATRIX.md`](docs/TOOL_MATRIX.md) and
@@ -257,6 +258,7 @@ from `pipeline/simulate.py` with a fixed seed.
 | [`EDF_ACCESS.md`](docs/EDF_ACCESS.md) | U37: FS3f decode, EDF availability, 813→776 Hz recovery |
 | [`HEASOFT_INSTALL.md`](docs/HEASOFT_INSTALL.md) | HEASoft 6.37.1 / XRONOS 6.0 / XSPEC 13.0.1: container image, verification, native install |
 | [`DOCKER_ARCHITECTURE.md`](docs/DOCKER_ARCHITECTURE.md) | base → HEASoft → per-tool layers, PHA/CALDB definitions |
+| [`CI.md`](docs/CI.md) | push CI policy, docker acceptance sequence, on-demand HEASoft image, troubleshooting |
 | [`research/README.md`](research/README.md) | optional physics-intern sidecar for method audits |
 
 ## Tests and validation
@@ -267,6 +269,32 @@ python pipeline/validate_outputs.py    # JSON-schema + physics sanity
 python pipeline/audit_repo.py          # layout, registry wiring, data hygiene
 python pipeline/build_output_manifest.py
 ```
+
+## Continuous integration
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push and pull
+request:
+
+- **quality** — ruff, `compileall`, pytest + coverage, repository audit,
+  docs/registry drift check and output-schema validation;
+- **docker** — builds `qpo/base` plus the 24 **light** tool images and runs the
+  full synthetic acceptance sequence (`smoke_test.py`, `demo`, `control`,
+  `phase`, `spectral-fit`, `verify-badmet`, `verify-archival`, `multiband`,
+  `verify-multiband`, `validate_outputs.py`, image digests).
+
+Push CI deliberately **does not build the HEASoft layer**: the canonical image
+is the official NASA/HEASARC build (`heasoft:v6.37.1`, ~12.5 GB, 45-120 min,
+`Tools/heasoft/build_official.sh`), which exceeds a GitHub-hosted runner's
+disk/time budget.  `qpo/xronos_pds` is skipped accordingly and the acceptance
+sequence above does not need it.  Build the official image on demand with the
+manual *HEASoft official image (on demand)* workflow
+(`.github/workflows/heasoft-image.yml`), `make heasoft-official`, or
+`bash Tools/heasoft/build_official.sh`; then
+`bash pipeline/runners/build_images.sh xronos_pds`.
+
+See [`docs/CI.md`](docs/CI.md) for the exact step list, local reproduction
+commands and the failure history (runner disk exhaustion and the `make phase`
+rebuild bug).
 
 ## Licence and citation
 

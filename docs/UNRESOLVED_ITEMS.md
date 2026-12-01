@@ -53,7 +53,8 @@ limitation, not a container bug), **blocked** (upstream or access).
 | U42 | Full 1–8192 s multiscale run only on candidate observations for 1608/1636 | incomplete scale comparison | **fixed** (full 180-obs 4U 1728-34 run, 171 with scales, 0 errors; candidate long scales; comparison regenerated) |
 | U43 | Parallel-track catalogue only 30 candidate windows | cannot map tracks yet | **fixed** (54-row catalogue, edge fits rejected, 4U1728 and 2 broad-line rows provisional; tested track module finds no supported track — data-limited) |
 | U44 | Multiscale barycenter GTIs discarded; PPS survey used PCU4 only | binned rates/PDS biased; survey vs multiscale confounded | **fixed in code** (GTIs kept; `--event-bit` default 0); products re-run |
-| U45 | Archival free scan blind to broad lines (single seed + 7-iteration `_fit`) | broad kHz QPOs undercounted | **fixed for the fitting; one new candidate in the full 4U1728 scan** (`pipeline/broadline.py` + `broadline_scan.py`; 180 obs/3,270 windows; 30042-03-02-00 711.27 Hz, 7/27 windows, dBIC 22; the 871.9/871.3/739.7 rows de-duped as drift; one 4U1636 817 Hz provisional row; the other sources' 1,139 survey windows still need event files) |
+| U46 | Broad-line fit ΔBIC invalid for averaged PDS (m>1) | wrong ΔBIC in coadd fits | **fixed** (Gamma constants in `_fit_lorentzian`, 6 broad-line tests; m=1 scan unaffected) |
+| U45 | Archival free scan blind to broad lines (single seed + 7-iteration `_fit`) | broad kHz QPOs undercounted | **fixed for the fitting; one new candidate in the full 4U1728 scan** (`pipeline/broadline.py` + `broadline_scan.py`; 180 obs/3,270 windows; 30042-03-02-00 711.27 Hz, 7/27 windows, dBIC 22, confirmed genuine (orbit dBIC +133; parameters band-edge-biased); the 871.9/871.3/739.7 rows de-duped as drift; one 4U1636 817 Hz provisional row; the other sources' 1,139 survey windows still need event files) |
 
 ## U38–U43 resolution (2026-11-29)
 
@@ -148,8 +149,27 @@ observation; the only survivor is one `broadline_provisional` row at
 ΔBIC 22.3, Q=55, rms 9.7 %, broad).  The 853 Hz row's Q=20 is seed-frozen;
 the exact MLE gives Q≈35–40 / rms 7.0–7.5 % for the drift envelope.  The
 multi-seed fix still matters: it recovers the 4U 1636-53 844 Hz line that
-the legacy single seed missed (ΔBIC −34.3 → +42.7).  The remaining 1 139
-other-source survey windows still need event files.
+the legacy single seed missed (ΔBIC −34.3 → +42.7).
+
+The 711.27 Hz row is **genuine**: a 4×256 s episode fit gives f0=710.4 Hz,
+Q=76.9, rms 8.4 %, ΔBIC +128 (2L not preferred, −30.9); the whole-orbit
+envelope gives f0=702.3 Hz, Q=24.8, rms 9.1 %, ΔBIC +132.9, surrogate FAP
+<5×10⁻⁴, E(685–725)=13.4σ (100 surrogate orbits max 3.1σ).  It is present
+in PHA 0–8 and 8–18 keV and all five PCUs, recurs in 10/173 4U1728
+observations (this one strongest, 10.4σ), and drifts 678–713 Hz (r=0.61
+with rate).  The catalogue 711.27/Q55/rms 9.7 % is band-edge-biased (scan
+fmin=700 Hz); use f0≈702 Hz, Q≈25, rms≈9.1 %.  Coverage caveat: only
+180/352 event files are cached, so the 3 270-window scan is one orbit per
+observation.  The remaining 1 139 other-source survey windows still need
+event files.
+
+## U46 — broad-line ΔBIC invalid for m>1 (fixed)
+
+`_fit_lorentzian` omitted the Gamma(shape=m) constants that
+`statistics.psd_loglike` carries, so `fit_broad_line`'s ΔBIC was wrong for
+coadded PDS (m>1; a spurious 2.19×10⁶ was reproduced).  The scan uses m=1,
+which is unaffected.  Fixed by computing the nll with `psd_loglike`; test
+`test_mle_nll_matches_gamma_loglike_for_averaged_segments`.
 
 ## U37 — Aql X-1 burst (recovered 2026-11-30)
 

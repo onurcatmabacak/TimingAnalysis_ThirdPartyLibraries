@@ -371,7 +371,8 @@ def _fit_lorentzian(f, pwr, m, fmin, fmax, seed, *, qmax=1e6, rms_lo=1e-4,
     genuine multi-start MLE.  ``m`` is the number of averaged PDS segments.
 
     Returns a scipy ``OptimizeResult`` whose ``x`` is ``[A, f0, Q, rms]`` and
-    ``fun`` is the negative log-likelihood (up to a constant).
+    ``fun`` is the Gamma negative log-likelihood, identical in convention to
+    :func:`pipeline.statistics.psd_loglike` (so Delta-BIC is valid for m>1).
     """
     df = float(np.median(np.diff(f)))
     h_floor = 1.5 * df
@@ -393,8 +394,13 @@ def _fit_lorentzian(f, pwr, m, fmin, fmax, seed, *, qmax=1e6, rms_lo=1e-4,
         u = (f - f0) / h
         d = 1.0 + u * u
         peak = rms * rms / (np.pi * h)
-        model = np.maximum(float(y[0]) + peak / d, 1e-30)
-        nll = float(np.sum(m * (np.log(model) + pwr / model)))
+        model = np.maximum(float(y[0]) + peak / d, 1e-12)
+        # Full Gamma(shape=m, scale=model/m) negative log-likelihood, the same
+        # convention as ``statistics.psd_loglike``.  The (m-1) ln P, m ln m
+        # and gammaln(m) terms are constant in the parameters but MUST be
+        # included for a Delta-BIC against the null fit (m>1); the gradient
+        # below is unchanged by them.
+        nll = float(-statistics.psd_loglike(pwr, model, m))
         w = m * (1.0 / model - pwr / (model * model))
         dl_df0 = peak * (2.0 * (f - f0) / (h * h * d * d))
         if active:

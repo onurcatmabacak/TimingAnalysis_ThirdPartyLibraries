@@ -305,7 +305,14 @@ two-Lorentzian fit is rejected (ΔBIC −21.2; −11.9 with an independent
 optimizer), so it is the high-frequency end of the known 853 Hz line.  The
 871.3 and 739.7 Hz rows are the same effect and are de-duplicated.  One
 `broadline_provisional` row survives at 817.4 Hz in 60032-01-12-00
-(4U 1636-53).  The 853 Hz row's catalogue Q=20 is seed-frozen from the
+(4U 1636-53).  The full 180-observation 4U 1728-34 scan (3,270 windows) adds
+one genuinely new row, 30042-03-02-00 at 711.27 Hz (7/27 windows, ΔBIC 22.3,
+Q=55, rms 9.7 %, broad), also `broadline_provisional`; it is genuine
+(episode ΔBIC +128, orbit +133, surrogate FAP <5×10⁻⁴, 13.4σ, all PCUs,
+678–713 Hz drift, recurring in 10/173 observations), but the catalogue
+parameters are band-edge-biased: use f0≈702 Hz, Q≈25, rms≈9.1 %.  Coverage:
+180/352 event files cached, so the scan is one orbit per observation.  The
+853 Hz row's catalogue Q=20 is seed-frozen from the
 legacy fit; the exact-gradient MLE on the same coadd gives Q≈35–40 and
 rms 7.0–7.5 %, and the underlying line drifts 842→872 Hz (intrinsic
 Q≈120).  Quote the drift envelope, not Q=20.  The multi-seed module remains

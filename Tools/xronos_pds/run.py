@@ -1,7 +1,7 @@
 """XRONOS 6.0 ``powspec`` power density spectrum on the canonical light curve.
 
 This is the HEASoft/XRONOS reference PDS path, now container-first: the
-``powspec`` executable and its HEASoft runtime come from the ``qpo/heasoft``
+``powspec`` executable and its HEASoft runtime come from the official ``heasoft:v6.37.1``
 image layer, the adapter only prepares an XRONOS-compatible light curve, runs
 the task, averages the per-interval RESULTS tables, and fits the resulting
 fractional-rms PDS with the *shared* bent-null + Lorentzian maximum-likelihood

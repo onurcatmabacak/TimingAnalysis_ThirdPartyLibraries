@@ -2,7 +2,7 @@
 
 The runnable matrix is deliberately small.  The heavy codes below are the
 reference implementations the community uses.  HEASoft/XRONOS is now a verified
-container layer (`qpo/heasoft` → `qpo/xronos_pds`); the remaining heavy codes
+container layer (official `heasoft:v6.37.1` → `qpo/xronos_pds`); the remaining heavy codes
 are documented and wired in the registry as `external`, not shipped as
 unverified images.
 
@@ -97,36 +97,28 @@ free and needs **no account, membership or login** — its conda channel is an
 open download.  XRONOS is now part of the container matrix; XSPEC stays
 external.
 
-### `qpo/heasoft`: one layer for the whole HEASoft stack
+### `heasoft:v6.37.1`: the official HEASoft image (on demand)
 
-`Tools/heasoft/Dockerfile` builds `qpo/heasoft:latest` from `qpo/base:latest`
-with micromamba and the HEASARC conda channel:
+The HEASoft/XRONOS stack is the **official HEASoft Docker image**, built from
+the pinned HEASARC kit `heasoft-6.37.1docker1.05.tar`
+(sha256 `1f7c2ca3c791e60c890037ce6443870c63b640fa6fd65c89cb82ce77abe5ccd0`).
+It is built on demand, not by the default image loop and never by CI: the
+image is ~12.5 GB and the serial source build takes ~1.5-2 h.
 
 ```bash
-docker build -f Tools/heasoft/Dockerfile -t qpo/heasoft:latest .   # ~10 min, network-bound
+bash Tools/heasoft/build_official.sh          # pinned kit -> heasoft:v6.37.1
 # or: bash pipeline/runners/build_images.sh heasoft
+# or: make heasoft-official
 ```
 
-The install is one `ARG HEASOFT_VERSION=6.37.1`, so a new HEASoft release is a
-rebuild with a new argument, not a rewrite:
-
-```bash
-docker build --build-arg HEASOFT_VERSION=6.38.0 \
-  -f Tools/heasoft/Dockerfile -t qpo/heasoft:latest .
-```
-
-The image sets `HEADAS=/opt/henv/heasoft`, `PATH`, and
-`LD_LIBRARY_PATH=/opt/henv/lib:/opt/henv/heasoft/lib` (the conda prefix supplies
-gsl/fftw/X11, the HEASoft tree its own libraries), plus
-`XRDEFAULTS`/`PFILES` for the XRONOS parameter files.  The build runs the
-verification itself and fails unless the image prints `XSPEC version` and
-`powspec 1.0 (xronos6.0)`, so a broken layer cannot be tagged.  Measured:
-6.18 GB on the image store (3.5 GB of it is the HEASoft environment), digest
-`sha256:1ef2897481c524a7e494daeb6c8504fff922ef80b922155cbcd1dcb0650f15e0`.
+The script is idempotent (`FORCE=1` rebuilds) and records the digest/size under
+`work/heasoft_official/`.  `Tools/heasoft/README.md` and
+[`docs/HEASOFT_INSTALL.md`](HEASOFT_INSTALL.md) document the kit checksum and
+the upgrade path (change the pinned kit/version in the script).
 
 ### `qpo/xronos_pds`: the adapter
 
-`Tools/xronos_pds/Dockerfile` is `FROM qpo/heasoft:latest` plus one entry point.
+`Tools/xronos_pds/Dockerfile` is `FROM heasoft:v6.37.1` plus one entry point.
 `Tools/xronos_pds/run.py` writes an XRONOS-compatible light curve, runs
 
 ```text

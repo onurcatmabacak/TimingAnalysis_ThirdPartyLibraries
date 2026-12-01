@@ -58,13 +58,13 @@ containerised (section 3), while EzTao,
 REDFIT and pyLag are literature-only entries and are not in the registry.  Every
 tool in section 1 is built by `pipeline/runners/build_images.sh` and executed by
 `docker run --network none`; the host venv has no analysis dependencies.  The
-build produces the `qpo/base` image, the `qpo/heasoft` layer (HEASoft 6.37.1,
+build produces `qpo/base` and the light tool images; the official `heasoft:v6.37.1` image is built on demand (HEASoft 6.37.1,
 XRONOS 6.0, XSPEC 13.0.1) and 25 tool images, including `qpo/hendrics_pds`,
 `qpo/xronos_pds`, `qpo/vmd4qpo`, `qpo/phase_resolved`, `qpo/multiband_timing`,
 `qpo/spectral_timing`, `qpo/spectral_fit` and `qpo/badmet`.
 
 `powspec` is an XRONOS task, not an XSPEC command; it is containerised as
-`qpo/xronos_pds` (on the `qpo/heasoft` layer) with the shared Lorentzian fit, so
+`qpo/xronos_pds` (on the official `heasoft:v6.37.1` image) with the shared Lorentzian fit, so
 `xspec_powspec` stays a misnomer and remains external.  XSPEC is a spectral
 fitter and cannot turn a light curve into a PDS; `qpo/spectral_fit` supplies the
 RMF/ARF-aware phase-spectrum fit, so that capability is present too.
@@ -107,7 +107,7 @@ benchmarks:
 | `pds_lorentz` | no | NumPy/BLAS | 16 averaged segments, one fit |
 | `bayes_lorentz` | yes (dynesty pool) | multiprocessing | the adapter uses a serial pool by default for reproducibility |
 | `hendrics_pds` | no in this adapter | HENfspec serial; HENparfspec offers MPI | container |
-| `xronos_pds` | no | one XRONOS `powspec` process; fit is the shared MLE | container (`qpo/heasoft`) |
+| `xronos_pds` | no | one XRONOS `powspec` process; fit is the shared MLE | container (`heasoft:v6.37.1`) |
 | `maltpynt_pds` | no for one observation | `--nproc` is batch across files | external |
 | `xspec_powspec` | partial | parallel `error`/`steppar`/`goodness` | external |
 | `wwz_libwwz` | yes | joblib over time shifts | `parallel: true` |
@@ -143,9 +143,9 @@ pages, not from memory:
 - **PyLCSIM** 0.4.0, MIT.
 - **vmd4qpo** GPL-3.0, `ChynJin/vmd4qpo`; the local `vmd_qpo` is an independent
   BSD implementation of the published algorithm, not a copy.
-- **XRONOS 6.0** / **XSPEC 13.0.1**, HEASoft 6.37.1 conda build from the
+- **XRONOS 6.0** / **XSPEC 13.0.1**, HEASoft 6.37.1 official Docker kit from the
   HEASARC channel (no account); `powspec 1.0 (xronos6.0)` and
-  `XSPEC version: 13.0.1` verified inside `qpo/heasoft:latest` at build time.
+  `XSPEC version: 13.0.1` verified inside `heasoft:v6.37.1` at build time.
 - **XSPEC** 13.0.1 (HEASoft 6.37.1), NASA.
 
 If a URL or version moves, update this table and the registry together.

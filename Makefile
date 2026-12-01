@@ -1,8 +1,9 @@
-.PHONY: help venv images digests plan prepare smoke smoke-test tools compare score limits fixed-limits phase multiband report test test-cov lint check-docs validate audit catalog demo control clean
+.PHONY: help venv images heasoft-official digests plan prepare smoke smoke-test tools compare score limits fixed-limits phase multiband report test test-cov lint check-docs validate audit catalog demo control clean
 
 help:
 	@echo "make venv       - create .venv with host orchestration deps"
-	@echo "make images     - build qpo/base and every tool image"
+	@echo "make images     - build qpo/base and every light tool image (no HEASoft)"
+	@echo "make heasoft-official - ON-DEMAND official HEASoft 6.37.1 image (~12.5 GB, not in CI)"
 	@echo "make digests    - record image IDs/digests"
 	@echo "make demo       - simulate a QPO, run the planner's choice, compare and report"
 	@echo "make control    - pure-noise control: no QPO should reach consensus"
@@ -33,13 +34,19 @@ venv:
 	uv pip install --python $(PYTHON) -r requirements.txt -r requirements-dev.txt
 
 images:
-	@if [[ "${FORCE_IMAGES:-0}" != "1" ]] && docker image inspect qpo/base:latest >/dev/null 2>&1 \
+	@if [ "$${FORCE_IMAGES:-0}" != "1" ] \
+	   && docker image inspect qpo/base:latest >/dev/null 2>&1 \
 	   && docker image inspect qpo/badmet:latest >/dev/null 2>&1 \
 	   && docker image inspect qpo/spectral_fit:latest >/dev/null 2>&1; then \
 	  echo "qpo images present (FORCE_IMAGES=1 make images to rebuild)"; \
 	else \
 	  bash pipeline/runners/build_images.sh; \
 	fi
+
+# On demand only: the official HEASoft image is ~12.5 GB and is never built
+# by CI.  It is needed only for qpo/xronos_pds (see docs/CI.md).
+heasoft-official:
+	bash Tools/heasoft/build_official.sh
 
 digests:
 	bash pipeline/runners/record_image_digests.sh

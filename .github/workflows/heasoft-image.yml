@@ -1,0 +1,66 @@
+name: HEASoft official image (on demand)
+
+# Builds the OFFICIAL NASA/HEASARC HEASoft 6.37.1 image (heasoft:v6.37.1,
+# ~12.5 GB, 45-120 min) and, optionally, the qpo/xronos_pds child image.
+#
+# This workflow is MANUAL ONLY (workflow_dispatch).  It never runs on push:
+# a GitHub-hosted runner does not have the disk/time budget for the 12.5 GB
+# build, and the image only changes when upstream HEASoft does.
+#
+# Local equivalent (no GitHub, same script):
+#   bash Tools/heasoft/build_official.sh
+#   bash pipeline/runners/build_images.sh xronos_pds
+#
+# Policy and failure history: docs/CI.md.  Interface owned by Tools/heasoft.
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_xronos_pds:
+        description: "Also build qpo/xronos_pds from the official image"
+        type: boolean
+        default: true
+
+jobs:
+  heasoft-official:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+
+      # The 12.5 GB image (~25 GB including build cache) fits only after the
+      # preinstalled SDKs that this job never uses are removed.
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune -af || true
+          df -h /
+
+      - name: Build the official HEASoft image
+        run: bash Tools/heasoft/build_official.sh
+
+      - name: Verify the image
+        run: |
+          docker image inspect heasoft:v6.37.1 --format 'id={{.Id}} size={{.Size}}'
+          docker run --rm --entrypoint bash heasoft:v6.37.1 -lc '
+            command -v powspec xspec
+            printf "exit\n" | xspec 2>&1 | grep -m1 "XSPEC version"
+          '
+
+      - name: Build qpo/xronos_pds
+        if: ${{ inputs.build_xronos_pds }}
+        run: bash pipeline/runners/build_images.sh xronos_pds
+
+      - name: Record image info
+        run: |
+          docker images --format '{{.Repository}}:{{.Tag}} {{.Size}} {{.ID}}' \
+            | grep -E '^(heasoft|qpo/xronos_pds)' | tee heasoft-official-image-info.txt
+          df -h /
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: heasoft-official-image-info
+          path: |
+            heasoft-official-image-info.txt
+            work/heasoft_official/build.log
