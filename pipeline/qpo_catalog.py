@@ -212,6 +212,51 @@ def _broadline_rows(mapping, to_date, existing):
     return rows
 
 
+def _xronos_rows(mapping, to_date, existing):
+    """Vetted provisional XRONOS survey features (single 16 s-window detection).
+
+    Reads ``outputs/xronos_survey/<key>/xronos_scan.json`` (one entry per
+    detection vetted on the host and kept as *provisional*).  A row is added
+    only when no existing catalogue row for the same observation already sits
+    within 2% of the frequency (the 2% rule that de-duplicates 256 s windows).
+    """
+    rows = []
+    for key in KEYS:
+        path = io_layout.OUTPUT_ROOT / "xronos_survey" / key / "xronos_scan.json"
+        if not path.exists():
+            continue
+        d = json.loads(path.read_text())
+        seg = float(d.get("segment_s", 16.0))
+        df = 1.0 / max(seg, 1e-9)
+        f_min = float(d.get("fmin_hz", DEFAULT_F_MIN))
+        f_max = float(d.get("fmax_hz", DEFAULT_F_MAX))
+        expo = {}
+        ep = io_layout.OUTPUT_ROOT / "archival_survey" / key / "event_observations.json"
+        if ep.exists():
+            for o in json.loads(ep.read_text())["observations"]:
+                expo[o["obsid"]] = o
+        for det in d.get("detections", []):
+            obsid = det.get("obsid")
+            f = float(det["frequency_hz"])
+            if any(r["obsid"] == obsid
+                   and abs(r["frequency_hz"] - f) <= 0.02 * f
+                   for r in existing):
+                continue
+            info = expo.get(obsid, {})
+            mjd = info.get("time_mjd")
+            row = _base_row(obsid, mapping.get(obsid, key), mjd, to_date(mjd),
+                            info.get("exposure_s"), f,
+                            det.get("quality_factor"), det.get("rms_fraction"),
+                            det.get("delta_bic"), det.get("rate"), None,
+                            "xronos_pds_survey", seg, det.get("n_segments"),
+                            "lorentzian_fit")
+            row["admission"] = "xronos_provisional"
+            row["edge_reason"] = _edge_reason(row, f_min, f_max, df)
+            row["edge_flag"] = row["edge_reason"] is not None
+            rows.append(row)
+    return rows
+
+
 def _multiscale_rows(mapping, to_date, survey_rows, min_scales=3, min_dbic=50.0):
     rows = []
     for key in KEYS:
@@ -288,6 +333,7 @@ def main():
     survey = _survey_rows(mapping, to_date)
     multi = _multiscale_rows(mapping, to_date, survey)
     multi = multi + _broadline_rows(mapping, to_date, survey + multi)
+    multi = multi + _xronos_rows(mapping, to_date, survey + multi)
     # A strong coadded line may confirm a weak single-window survey row, and
     # that confirmed row may then confirm the coadded line.  A weak coadded
     # line (dBIC < 100) cannot confirm anything (the 871/865 leak).
@@ -338,7 +384,8 @@ def main():
             "n_provisional": sum(1 for r in sub
                                  if r["admission"] in ("survey_provisional",
                                                        "coadded_provisional",
-                                                       "broadline_provisional")),
+                                                       "broadline_provisional",
+                                                       "xronos_provisional")),
             "n_methods": {m: sum(1 for r in sub if r["method"] == m)
                           for m in sorted({r["method"] for r in sub})},
             "date_min": min(str(r["date_utc"]) for r in sub) if sub else None,

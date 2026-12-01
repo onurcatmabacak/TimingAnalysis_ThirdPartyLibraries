@@ -1,0 +1,15 @@
+{
+  "dtnb": null,
+  "nbint": 32768,
+  "nintfm": 1,
+  "n_segments": 16,
+  "norm": "frac",
+  "f_min_hz": 500.0,
+  "f_max_hz": 1000.0,
+  "null_model": "auto",
+  "n_starts": 4,
+  "n_candidates": 5,
+  "max_intervals": 5000,
+  "timeout_s": 3600,
+  "figure": true
+}

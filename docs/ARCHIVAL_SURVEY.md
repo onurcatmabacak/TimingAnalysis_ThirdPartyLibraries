@@ -74,8 +74,8 @@ samples different “parallel tracks” at different epochs/count rates
 and sidebands).  A survey therefore produces a *distribution* of frequencies,
 not one value.  `pipeline/qpo_catalog.py` writes every candidate window with
 its date, count rate, frequency, rms and ΔBIC to
-`outputs/archival_survey/qpo_frequency_catalog.csv`; the current partial
-catalogue has 26 4U 1608-52 measurements between 702 and 871 Hz.
+`outputs/archival_survey/qpo_frequency_catalog.csv`; the current catalogue
+has 32 4U 1608-52 rows between 658 and 874 Hz (26 survey-256 windows, 5 coadded and 1 vetted XRONOS provisional row).
 
 ## 4U 1636-53
 
@@ -317,6 +317,121 @@ legacy fit; the exact-gradient MLE on the same coadd gives Q≈35–40 and
 rms 7.0–7.5 %, and the underlying line drifts 842→872 Hz (intrinsic
 Q≈120).  Quote the drift envelope, not Q=20.  The multi-seed module remains
 valuable for the 844 Hz fit; the full 256 s survey re-run is pending.
+
+### XRONOS 6.0 official-container survey (2026-12-01)
+
+The full 1,139-observation survey of the four LMXBs was re-run with the **official HEASoft 6.37.1 / XRONOS 6.0** image (`qpo/xronos_pds:latest`, `FROM heasoft:v6.37.1`; see [`HEASOFT_INSTALL.md`](HEASOFT_INSTALL.md#01-xronos-pds-through-the-adapter)).  `pipeline/xronos_survey.py` reads the cached PCA event files (`Event` bit 0 / all PCUs, PHA 0-36, `TIMEZERO` and FITS GTIs), builds a `dt = 1/2048 s` light curve with the gap bins dropped, runs the adapter **once per observation** through `pipeline/runners/run_tool_docker.sh` and keeps only the `qpo_summary.json` envelope.  The PDS uses `nbint = 32768` newbins per interval (**16 s windows**), fractional-rms normalisation (`normalization=2`, no SNR weighting) and the shared bent-null + Lorentzian fit; per-source fit bands are Aql X-1 500-1000 Hz, 4U 1608-52 / 4U 1636-53 600-1000 Hz, 4U 1728-34 700-1000 Hz.  Detection requires `significance_sigma >= 3` and `Delta BIC > 0` against the null.  The products are `outputs/xronos_survey/<source>/survey.json`, `outputs/xronos_survey/analysis.md` and `outputs/xronos_survey/comparison.md`; `pipeline/xronos_survey_aggregate.py` rebuilds them from the envelopes.
+
+#### Coverage
+
+| source | event observations | analysed (envelope ok) | detected | <=3% line families |
+|---|---:|---:|---:|---:|
+| AQLX1 | 324 | 324 | 8 | 5 |
+| 4U1608 | 367 | 367 | 14 | 8 |
+| 4U1636 | 268 | 268 | 31 | 6 |
+| 4U1728 | 180 | 180 | 10 | 6 |
+| **total** | **1139** | **1139** | **63** | **25** |
+
+All 1,139 envelopes are `status = ok`; there are no failed observations.  This closes the "1,139 survey windows still need event files" caveat of U45.  Of the 1,139 observations, **63** yield a single-epoch line: **17 recovered-known** catalogue rows (within 2%, 0.00-0.57% in frequency) and **46 new candidates**.  Excluding the separately audited 4U 1728-34 sample (10 detections: 8 recovered-known + 2 new), the other three sources contribute **53** detections (9 recovered-known + 44 new); **11** catalogue rows are unconfirmed (all survey `ok`, so sensitivity/state, not missing data).
+
+#### Recovered-known QPOs (within 2% of the catalogue)
+
+| source | obsid | catalogue Hz | XRONOS Hz | rel. diff | sigma | Delta BIC |
+|---|---|---:|---:|---:|---:|---:|
+| AQLX1 | 20098-03-07-00 | 766.23 | 763.27 | 0.39% | 7.5 | 35 |
+| AQLX1 | 30072-01-01-01 | 676.00 | 677.33 | 0.20% | 14.9 | 204 |
+| AQLX1 | 30072-01-01-03 | 841.00 | 839.23 | 0.21% | 13.7 | 170 |
+| AQLX1 | 70069-03-02-01 | 772.87 | 769.44 | 0.44% | 12.4 | 134 |
+| 4U1608 | 70058-01-37-00 | 856.16 | 856.13 | 0.00% | 28.6 | 803 |
+| 4U1608 | 70059-01-20-00 | 704.48 | 705.02 | 0.08% | 19.3 | 357 |
+| 4U1608 | 70059-03-02-02 | 845.85 | 845.99 | 0.02% | 15.1 | 211 |
+| 4U1636 | 60032-01-12-00 | 817.45 | 822.00 | 0.56% | 13.6 | 168 |
+| 4U1636 | 60032-05-17-00 | 864.86 | 863.94 | 0.11% | 10.0 | 81 |
+| 4U1728 | 10073-01-03-00 | 741.00 | 741.43 | 0.06% | 17.0 | 274 |
+| 4U1728 | 20083-01-03-02 | 892.54 | 892.74 | 0.02% | 14.1 | 183 |
+| 4U1728 | 20083-01-04-00 | 843.63 | 838.80 | 0.57% | 14.6 | 197 |
+| 4U1728 | 20083-01-04-02 | 853.01 | 853.76 | 0.09% | 16.1 | 243 |
+| 4U1728 | 30042-03-02-00 | 711.27 | 708.05 | 0.45% | 6.8 | 27 |
+| 4U1728 | 50030-03-08-00 | 757.92 | 754.44 | 0.46% | 11.1 | 107 |
+| 4U1728 | 50030-03-08-01 | 771.80 | 770.02 | 0.23% | 11.9 | 125 |
+| 4U1728 | 50030-03-08-03 | 768.92 | 769.11 | 0.03% | 10.0 | 82 |
+
+Recovery rate per source: AQLX1 4/11, 4U1608 3/6, 4U1636 2/3, 4U1728 8/8 — **17 of 28** catalogue rows are reproduced in frequency, all within 0.57 % and at the 2% tolerance; the 11 unmatched rows are listed in `outputs/xronos_survey/comparison.md` (all survey `ok`, so these are sensitivity/state mismatches, not missing data: the catalogue rows come from the 256 s window-by-window numpy survey, several are single-window ΔBIC 11-46 candidates that the 16 s search does not confirm at >= 3σ).
+
+#### Line families
+
+Detected frequencies of each source are clustered into families no wider than 3% (anchor-relative); a family is matched to a catalogue family when the ranges overlap after the same widening.  `none` means the family exists in the survey but not in the catalogue (a genuinely new feature candidate).
+
+| family | range (Hz) | detections | catalogue family |
+|---|---:|---:|---|
+| AQLX1-F1 | 648.71-648.71 | 1 | **none — new** |
+| AQLX1-F2 | 677.33-677.33 | 1 | 676.0-676.0 Hz |
+| AQLX1-F3 | 701.84-701.84 | 1 | 717.0-717.0 Hz |
+| AQLX1-F4 | 763.27-777.45 | 3 | 764.0-772.9 Hz |
+| AQLX1-F5 | 839.23-854.49 | 2 | 841.0-853.5 Hz; 869.0-869.0 Hz |
+| 4U1608-F1 | 601.21-615.03 | 2 | **none — new** |
+| 4U1608-F2 | 658.52-658.52 | 1 | **none — new** |
+| 4U1608-F3 | 705.02-705.02 | 1 | 702.4-716.4 Hz; 726.7-727.9 Hz |
+| 4U1608-F4 | 735.55-735.55 | 1 | 702.4-716.4 Hz; 726.7-727.9 Hz |
+| 4U1608-F5 | 761.13-778.68 | 4 | 776.2-781.1 Hz |
+| 4U1608-F6 | 796.41-799.22 | 2 | 776.2-781.1 Hz |
+| 4U1608-F7 | 828.93-845.99 | 2 | 842.0-865.5 Hz; 870.7-874.0 Hz |
+| 4U1608-F8 | 856.13-856.13 | 1 | 842.0-865.5 Hz; 870.7-874.0 Hz |
+| 4U1636-F1 | 747.69-762.14 | 4 | **none — new** |
+| 4U1636-F2 | 775.40-783.27 | 2 | **none — new** |
+| 4U1636-F3 | 800.58-824.51 | 8 | 817.4-817.4 Hz; 844.1-864.9 Hz |
+| 4U1636-F4 | 825.30-847.36 | 5 | 817.4-817.4 Hz; 844.1-864.9 Hz |
+| 4U1636-F5 | 857.92-879.43 | 9 | 844.1-864.9 Hz |
+| 4U1636-F6 | 886.35-903.65 | 3 | 844.1-864.9 Hz |
+| 4U1728-F1 | 708.05-708.05 | 1 | 711.3-711.3 Hz |
+| 4U1728-F2 | 741.43-754.44 | 2 | 741.0-757.9 Hz; 768.9-771.8 Hz |
+| 4U1728-F3 | 769.11-770.02 | 2 | 741.0-757.9 Hz; 768.9-771.8 Hz |
+| 4U1728-F4 | 838.80-853.76 | 2 | 843.6-853.0 Hz |
+| 4U1728-F5 | 873.02-892.74 | 2 | 843.6-853.0 Hz; 892.5-892.5 Hz |
+| 4U1728-F6 | 923.89-923.89 | 1 | **none — new** |
+
+The families show the same parallel-track pattern as the earlier surveys: Aql X-1 677 Hz (known), 764-777 Hz (known 764-773 Hz family), 839-854 Hz (known 841-869 Hz family) and a single 648.7 Hz new feature; 4U 1608-52 the known 702-728 Hz, 776-781 Hz and 842-874 Hz families plus new 601/615 Hz and 658 Hz features; 4U 1636-53 the known 817 Hz and 844-865 Hz family extended by a 748-783 Hz group and a 903 Hz tail; 4U 1728-34 the known 741, 758-772, 843-853 and 892 Hz families plus a weak 923.9 Hz candidate.  For 4U 1636-53 the catalogue only holds three rows, so "new" there means not previously catalogued in this repository rather than new to the literature.
+
+#### Detections >3% outside every known family
+
+| source | obsid | f0 (Hz) | sigma | Delta BIC | nearest catalogue (Hz) | vetting verdict |
+|---|---|---:|---:|---:|---:|---|
+| 4U1608 | 30062-02-01-01 | 601.21 | 13.9 | 177 | 702.35 | **drop** — band-edge (0.2% from the 600-1000 Hz limit); candidate absorbed by the known 702.4 Hz line (two-Lorentzian vs one-Lorentzian dBIC -26.3) (single-band recovery (soft keV band)) |
+| 4U1608 | 90408-01-01-03 | 615.03 | 7.9 | 43 | 702.35 | not vetted (<10σ) |
+| 4U1608 | 30062-02-01-00 | 658.52 | 17.8 | 302 | 702.35 | **provisional** — recovered in soft, mid |
+| 4U1636 | 60032-01-05-00 | 747.69 | 10.4 | 91 | 817.45 | **provisional** — single-band recovery (mid keV band) |
+| 4U1636 | 60032-01-09-03 | 755.35 | 6.1 | 17 | 817.45 | not vetted (<10σ) |
+| 4U1636 | 60032-01-20-01 | 756.24 | 15.6 | 226 | 817.45 | **drop** — candidate absorbed by the known 817.4 Hz line (two-Lorentzian vs one-Lorentzian dBIC -26.3) (single-band recovery (mid keV band)) |
+| 4U1636 | 50030-02-10-00 | 762.14 | 17.7 | 297 | 817.45 | **drop** — candidate absorbed by the known 817.4 Hz line (two-Lorentzian vs one-Lorentzian dBIC -26.3) (single-band recovery (mid keV band)) |
+| 4U1636 | 60032-01-24-00 | 775.40 | 10.8 | 100 | 817.45 | **provisional** — single-band recovery (mid keV band) |
+| 4U1636 | 60032-05-04-00 | 783.27 | 5.5 | 9 | 817.45 | not vetted (<10σ) |
+| 4U1636 | 50030-02-05-00 | 903.05 | 7.5 | 37 | 864.86 | not vetted (<10σ) |
+| 4U1636 | 30053-02-01-01 | 903.65 | 9.9 | 80 | 864.86 | not vetted (<10σ) |
+| 4U1728 | 20083-01-04-01 | 923.89 | 5.7 | 13 | 892.54 | not vetted (<10σ) |
+| AQLX1 | 50049-02-15-05 | 648.71 | 7.8 | 41 | 676.00 | not vetted (<10σ) |
+
+Vetting (only the >=10σ rows; weaker rows stay listed but unvetted) re-derives the 16 s PDS on the host from the same events and checks (i) a forced-seed Lorentzian at the candidate frequency, (ii) 25 off-line forced fits at frequencies >=5% away, (iii) a two-Lorentzian fit against the nearest known catalogue line, and (iv) the fit in PHA 0-8, 8-18 and 18-36 keV.  In-family detections were not vetted, as instructed.
+
+#### Follow-up: 256 s windows and the broad-line seed blindness
+
+The original specification asked for 256 s averaging windows (`nbint = 524288`).  `pipeline/statistics.fit_qpo_psd` seeds the QPO Lorentzian from the top residual PDS bins; at `df = 1/256 Hz` a Q~59 line (FWHM ~14 Hz) spans thousands of bins and its per-bin signal is below the noise, so the seeds land on noise spikes and the fit collapses to Q=1 / rms=0.  Window scan on 20083-01-04-00 (same drop-mode light curve, same adapter):
+
+| nbint | interval | m | tool detects 838.8 Hz | tool f0 (Hz) | tool dBIC | forced-seed at 838.8 Hz: dlnL |
+|---:|---:|---:|---|---:|---:|---:|
+| 8192 | 4 s | 923 | yes | 838.80 | +199.7 | - |
+| 16384 | 8 s | 461 | yes | 838.77 | +196.4 | - |
+| 32768 | 16 s | 231 | yes | 838.80 | +197.3 | - |
+| 65536 | 32 s | 115 | **no** | 835.67 | -27.5 | 108.3 |
+| 524288 | 256 s | 14 | **no** | 819.15 | -33.7 | 99.6 |
+
+At 256 s the tool returns 819.15 Hz / Q=1 / rms=0 / ΔBIC -33.7, but a forced-seed Lorentzian at 838.8 Hz on the very same PDS gives Q=59, rms 0.043 and dlnL ~ +100 (ΔBIC ~ +165, ~14σ): the data and the PDS are fine, only the automatic seed search fails.  The survey therefore uses **16 s windows**, where the tool detects the line at ΔBIC +197 / 14.6σ (and 4 s, 8 s behave the same).  Pending follow-up: feed the multi-seed broad-line fit from `pipeline/broadline.py` into the adapter so that a 256 s pass becomes possible; the adapter is bind-mounted at `/work`, so the patch must land between survey runs, never during one.
+
+#### Caveats
+
+- One orbit event file per observation (the cached `url` product), so the 16 s PDS is per-orbit; multi-orbit coadds remain a follow-up.
+- No barycentric correction; frequencies can differ from barycentred literature values at the <0.01 % level, far below the 2% catalogue match.
+- `Delta BIC` is a single-epoch, single-trial value; the trials factor over the searched band is not applied to the new-candidate list.
+- The catalogue recovered-known rows are the validated sample; the 46 new candidates are a target list for epoch stacking and two-Lorentzian / energy-resolved vetting before any catalogue update.
 
 ## Paper settings and reproduction
 

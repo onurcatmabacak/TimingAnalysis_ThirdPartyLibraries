@@ -124,6 +124,20 @@ all envelopes valid).  The line and ΔBIC agree with the previous custom image
 within the fit errors, so the official image reproduces the result.  XSPEC
 remains external as a spectral fitter; see [`HEAVY_TOOLS.md`](HEAVY_TOOLS.md).
 
+The adapter is also the engine of the full **XRONOS 6.0 official-container
+survey** of the four LMXBs ([`pipeline/xronos_survey.py`](../pipeline/xronos_survey.py),
+2026-12-01): all **1,139** cached RXTE observations were analysed inside
+`qpo/xronos_pds:latest` (324 Aql X-1, 367 4U 1608-52, 268 4U 1636-53,
+180 4U 1728-34; every envelope `status = ok`) with per-source frequency bands and
+16 s windows (`nbint = 32768`, `normalization=2`).  The survey found 63
+single-epoch lines, recovers 17 of the 28 catalogue rows at ≤ 0.57 % in
+frequency (including 8/8 for 4U 1728-34) and leaves 46 new candidates; the
+products are `outputs/xronos_survey/<source>/survey.json`, `analysis.md` and
+`comparison.md` (see
+[`docs/ARCHIVAL_SURVEY.md`](ARCHIVAL_SURVEY.md#xronos-60-official-container-survey-2026-12-01)).
+The 256 s window variant is not used yet: at `df = 1/256` Hz the shared
+Lorentzian seed search is blind to broad lines, a documented follow-up.
+
 ### 0.2 Why the custom image was replaced
 
 An earlier iteration installed HEASoft from the HEASARC **conda** channel with
