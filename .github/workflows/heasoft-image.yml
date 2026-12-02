@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 240    # 118 min observed for the official build
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # The ~12.5 GB official image (~25 GB including build cache; 7.81 GB
       # measured) fits only after the
@@ -60,7 +60,7 @@ jobs:
             | grep -E '^(heasoft|qpo/xronos_pds)' | tee heasoft-official-image-info.txt
           df -h /
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: heasoft-official-image-info
           path: |

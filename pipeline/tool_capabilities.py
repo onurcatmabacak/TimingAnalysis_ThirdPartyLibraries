@@ -13,7 +13,6 @@ THREADS = {
     "stingray_dynamical": 1,
     "hendrics_pds": 4,          # MPI/multiprocessing over segments
     "maltpynt_pds": 4,          # --nproc is batch; single-obs path is serial
-    "xspec_powspec": 4,         # parallel error/steppar/goodness
     "xronos_pds": 1,            # XRONOS powspec is serial
     "astropy_lsp": 2,           # numpy/BLAS in the fast method
     "pyastronomy_glsp": 1,
@@ -34,7 +33,6 @@ THREADS = {
 
 LONG = {
     "qpo_estimation",      # GP nested sampling
-    "xspec_powspec",       # large image
     "hendrics_pds",        # HEASoft image
     "maltpynt_pds",        # HEASoft + CALDB image
     "xronos_pds",          # HEASoft image; ~100 s for a 7.5M-bin LC
@@ -48,7 +46,6 @@ FULL_CAPABILITY = {
     "stingray_dynamical": "time-frequency dynamical PDS with segment_size/sample_time control",
     "hendrics_pds": "HENfspec/HENlcurve on event lists or light curves; MPI segment parallelisation",
     "maltpynt_pds": "NuSTAR cross-PDS with dead-time treatment",
-    "xspec_powspec": "powspec + Lorentzian models in XSPEC; Delta chi-square",
     "xronos_pds": "XRONOS powspec fractional-rms PDS (normalization=2) + shared bent-null Lorentzian fit",
     "astropy_lsp": "fast/chi2 Lomb-Scargle, Baluev FAP, bootstrap, floating mean",
     "pyastronomy_glsp": "GLS with ZK normalisation and analytic FAP",

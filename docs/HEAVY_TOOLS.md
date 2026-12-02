@@ -151,13 +151,17 @@ averaged intervals, `--network none`): **838.8 ± 0.6 Hz**, Q ≈ 59, rms ≈ 4.
 ### XSPEC remains external
 
 XSPEC (13.0.1 inside HEASoft 6.37.1) is a spectral fitter: it needs a PHA
-spectrum plus a response, so `xspec_powspec` is a misnomer and stays `external`.
-`qpo/spectral_fit` provides the RMF/ARF-aware phase-resolved soft/hard rms and
-lag without HEASoft.  The XSPEC spectral model-data files (`ftgetmodeldata`,
-~22 GB for the current release) are not shipped in the image: the analytic
-models work, the data-driven ones need a mount.  SciServer and the HEASoft
-Docker image are hosted alternatives; SciServer needs a free account, this local
-image does not.
+spectrum plus a response.  It is available inside the official
+`heasoft:v6.37.1` image for manual spectral work, but the same image is not a
+general periodogram engine; the retired XSPEC registry placeholder is archived
+as U34.  `qpo/spectral_fit` is the containerised spectral tool, providing the
+RMF/ARF-aware phase-resolved soft/hard rms and lag without HEASoft.  The XSPEC
+spectral model-data files (`ftgetmodeldata`, ~22 GB for the current release) are
+not shipped in the image: the analytic models work, the data-driven ones need a
+mount (see
+[`HEASOFT_INSTALL.md`](HEASOFT_INSTALL.md#03-xspec-model-data-through-the-official-image)).
+SciServer and the HEASoft Docker image are hosted alternatives; SciServer needs
+a free account, this local image does not.
 
 ### Native user-level install (local convenience only)
 

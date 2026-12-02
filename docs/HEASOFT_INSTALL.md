@@ -151,6 +151,38 @@ Dockerfile/micromamba logic, and it ships the Ubuntu scientific Python stack
 itself.  The native micromamba notes in §1–§12 are kept only as a historical
 local convenience.
 
+### 0.3 XSPEC model data through the official image
+
+HEASoft 6.37.1 ships no XSPEC model data, so the data-driven models need
+`ftgetmodeldata`.  [`Tools/heasoft/fetch_model_data.sh`](../Tools/heasoft/fetch_model_data.sh)
+fetches one or more models into the repository through the official image with
+the model-data directory bind-mounted, so nothing is written inside the image:
+
+```bash
+bash Tools/heasoft/fetch_model_data.sh acisabs ezdiskbb   # small models
+bash Tools/heasoft/fetch_model_data.sh all                # ~22 GB, multi-hour
+```
+
+Mount contract — the only paths the helper mounts:
+
+```text
+-v "$PWD/work/heasoft_modeldata:/opt/heasoft/spectral/modelData:rw"
+-v "$PWD:/work:rw"
+```
+
+The helper refuses to run unless `heasoft:v6.37.1` already exists on demand
+(`bash Tools/heasoft/build_official.sh`).  It runs `ftgetmodeldata
+modelname=<m> modelversion=latest` inside the image, wraps each call in
+`script -q -c ... /dev/null` because `ftgetmodeldata` insists on a controlling
+tty, and chowns the downloaded files back to the invoking host user.
+`work/heasoft_modeldata/` is gitignored (under `work/`).
+
+Measured on 2026-12-02: `tbabs` has **0** associated data files (HEASoft
+answers "The model 'tbabs' doesn't have any associated files" — the analytic
+model needs no data), while `acisabs` downloaded **1** file,
+`acisabsdata.fits` (37,440 B), into `work/heasoft_modeldata/`.  The count is
+printed by the helper; fetch only the models a spectrum needs.
+
 ## 1. Native micromamba environment (historical, since removed from the host)
 
 > **Historical record.**  The native install below was executed on 2026-11-30
@@ -555,6 +587,7 @@ not committed):
 | path | purpose |
 |---|---|
 | [`Tools/heasoft/build_official.sh`](../Tools/heasoft/build_official.sh) | **current path**: pinned official HEASARC Docker kit (URL + sha256) → `heasoft:v6.37.1`, 12.5 GB, built on demand |
+| [`Tools/heasoft/fetch_model_data.sh`](../Tools/heasoft/fetch_model_data.sh) | fetch XSPEC model data through the official image into gitignored `work/heasoft_modeldata/` (mount contract in §0.3) |
 | [`Tools/heasoft/README.md`](../Tools/heasoft/README.md) | official provenance, 12.5 GB size, manual build, CI skip, upgrade procedure |
 | [`Tools/xronos_pds/Dockerfile`](../Tools/xronos_pds/Dockerfile) | `FROM heasoft:v6.37.1` + adapter entry point (no HEASoft rebuild) |
 | [`work/heasoft_official/official_image_info.txt`](../work/heasoft_official/official_image_info.txt) | generated build evidence: image id, size, versions (gitignored `work/`) |
@@ -576,7 +609,9 @@ not committed):
   env only two small files (207 KB + 37 KB) were downloaded and verified; models
   that need other data files (e.g. `apec`, 1.32 GB) report a missing data file
   until `ftgetmodeldata` fetches them.  The official image uses the HEASARC
-  **remote** CALDB setting and likewise ships no model data.
+  **remote** CALDB setting and likewise ships no model data; use
+  `Tools/heasoft/fetch_model_data.sh` (§0.3) to fetch models into gitignored
+  `work/heasoft_modeldata/`.
 * CALDB is not installed.
 * The official image is **12.5 GB** by the HEASARC figure (7.81 GB measured with
   Docker 29.10.1), needs network access to `heasarc.gsfc.nasa.gov` and a serial

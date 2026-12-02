@@ -172,10 +172,11 @@ outputs/report/<source_key>/        # HTML + Markdown report
 `maltpynt_pds` (MaLTPyNT 2.0.1) **is** built as `qpo/maltpynt_pds` and was
 tested on a NuSTAR event file (60002046002: 5.0 Hz, ΔBIC 459); it needs a
 NuSTAR CALDB mount and an event file, so it never runs on a light curve.
-`xspec_powspec` is the only registry entry with no image: `powspec` is the
-XRONOS PDS task (now containerised as `qpo/xronos_pds` on the official
-`heasoft:v6.37.1` image, not an XSPEC command), and the response-aware alternative is
-`qpo/spectral_fit`.  Removed codes are
+`powspec` is the XRONOS PDS task (containerised as `qpo/xronos_pds` on the
+official `heasoft:v6.37.1` image, not an XSPEC command), and the
+response-aware alternative is `qpo/spectral_fit`; the retired XSPEC placeholder
+is archived as U34.  Every registry entry now has a `Tools/<name>/Dockerfile`.
+Removed codes are
 listed in [`docs/UNRESOLVED_ITEMS.md`](docs/UNRESOLVED_ITEMS.md).  See
 [`docs/TOOL_MATRIX.md`](docs/TOOL_MATRIX.md) and
 [`docs/HEAVY_TOOLS.md`](docs/HEAVY_TOOLS.md).

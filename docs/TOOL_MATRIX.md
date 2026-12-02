@@ -46,14 +46,14 @@ Status legend:
 | tool | family | bands | why it matters | install | licence |
 |---|---|---|---|---|---|
 | `maltpynt_pds` | Fourier cross-PDS | X-ray (NuSTAR) | dead-time-corrected CPDS | `pip install maltpynt` (2.0.1) + CALDB | BSD-3 |
-| `xspec_powspec` | spectral fitting | X-ray | long-standing XSPEC reference; the XRONOS `powspec` PDS itself is now `qpo/xronos_pds` | HEASoft 6.37.1 / XSPEC 13.0.1 | NASA/HEASoft |
 | `eztao` | GP/DRW | optical/radio | AGN DRW + CARMA | `pip install eztao` (0.5.1) | MIT |
 | `redfit` | bias-corrected PDS | radio/γ | uneven-sampling PDS | Fortran source | unclear |
 | `pylag` | spectral timing | γ/X-ray | lags and covariance spectra | literature code | varies |
 
-The install recipes are in [`HEAVY_TOOLS.md`](HEAVY_TOOLS.md).  MaLTPyNT and
-XSPEC are the only registered `external` codes, so the planner never pretends
-they ran.  GHATS, QhX and BayesPSD were removed; QPOEstimation and QPOML are now
+The install recipes are in [`HEAVY_TOOLS.md`](HEAVY_TOOLS.md).  MaLTPyNT is the
+only registered `external` code, so the planner never pretends it ran; XSPEC is
+documented as an external spectral fitter but is not a registry entry.  GHATS,
+QhX and BayesPSD were removed; QPOEstimation and QPOML are now
 containerised (section 3), while EzTao,
 REDFIT and pyLag are literature-only entries and are not in the registry.  Every
 tool in section 1 is built by `pipeline/runners/build_images.sh` and executed by
@@ -64,10 +64,10 @@ XRONOS 6.0, XSPEC 13.0.1) and 25 tool images, including `qpo/hendrics_pds`,
 `qpo/spectral_timing`, `qpo/spectral_fit` and `qpo/badmet`.
 
 `powspec` is an XRONOS task, not an XSPEC command; it is containerised as
-`qpo/xronos_pds` (on the official `heasoft:v6.37.1` image) with the shared Lorentzian fit, so
-`xspec_powspec` stays a misnomer and remains external.  XSPEC is a spectral
-fitter and cannot turn a light curve into a PDS; `qpo/spectral_fit` supplies the
-RMF/ARF-aware phase-spectrum fit, so that capability is present too.
+`qpo/xronos_pds` (on the official `heasoft:v6.37.1` image) with the shared
+Lorentzian fit.  XSPEC is a spectral fitter and cannot turn a light curve into a
+PDS; `qpo/spectral_fit` supplies the RMF/ARF-aware phase-spectrum fit, so that
+capability is present too, and the retired XSPEC placeholder is archived as U34.
 
 ## 3. Which tool for which band?
 
@@ -109,7 +109,6 @@ benchmarks:
 | `hendrics_pds` | no in this adapter | HENfspec serial; HENparfspec offers MPI | container |
 | `xronos_pds` | no | one XRONOS `powspec` process; fit is the shared MLE | container (`heasoft:v6.37.1`) |
 | `maltpynt_pds` | no for one observation | `--nproc` is batch across files | external |
-| `xspec_powspec` | partial | parallel `error`/`steppar`/`goodness` | external |
 | `wwz_libwwz` | yes | joblib over time shifts | `parallel: true` |
 | `vmd4qpo` | no | PDS prefit + upstream VMD | container |
 | `phase_resolved` | no | two-band phase folding | container |

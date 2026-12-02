@@ -16,8 +16,19 @@ def test_every_runnable_tool_has_contract_files():
             assert (io_layout.ROOT / t.runner).exists(), t.name
 
 
+def test_every_registry_tool_has_a_docker_image():
+    # "Everything in a container": no registry entry, external or not, may
+    # exist without a Tools/<name>/Dockerfile.
+    missing = [
+        t.name
+        for t in TOOLS
+        if not (io_layout.ROOT / "Tools" / t.name / "Dockerfile").exists()
+    ]
+    assert not missing, f"registry tools without Tools/<name>/Dockerfile: {missing}"
+
+
 def test_tool_counts_and_detector_families():
-    assert len(TOOLS) == 26
+    assert len(TOOLS) == 25
     assert len(DETECTORS) == 17
     families = {t.family for t in DETECTORS}
     assert not ({"phase", "multiband", "spectral_timing", "spectral_fit", "mass", "archival_timing", "simulation"} & families)

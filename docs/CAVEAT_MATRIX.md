@@ -45,7 +45,6 @@ tool removes.
 | `vmd4qpo` | container | needs a PDS target; the IMF-variance Monte Carlo is only 2.1σ on the strong QPO; it is a decomposition, not an independent detection | high |
 | `hendrics_pds` | container | light-curve and event-list paths; event path uses HENreadevents→HENlcurve→HENfspec; CALDB must be mounted via `QPO_CALDB`; serial, despite upstream MPI support | medium |
 | `maltpynt_pds` | external | NuSTAR-specific; CALDB and mission event files required; `--npart` is batch, not intra-object | medium |
-| `xspec_powspec` | external | HEASoft/XSPEC 13.0.0 has no `powspec`; the response-aware path is `spectral_fit` (OGIP RMF/ARF forward folding), not XSPEC | medium |
 | `spectral_fit` | container | a synthetic diagonal response validates the machinery, not the instrument; real science needs the mission RMF/ARF and a physical continuum; phase bins need enough counts | medium |
 | `badmet` | container | a mass estimator, not a QPO detector; the NXV relation is XMM-calibrated and the timescale relation can be prior-dominated | medium |
 | `phase_resolved` | container | needs an event list and a known frequency; per-bin exposure now comes from the GTI overlap, not GTI/n_bins; a drifting QPO smears the curve | medium |
