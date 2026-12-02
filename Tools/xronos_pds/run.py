@@ -257,9 +257,30 @@ def analyse_pds(freq, power, *, m: int, mean_rate: float, f_min: float, f_max: f
         raise ValueError(f"only {int(keep.sum())} PDS bins in {f_min}..{f_max} Hz")
     freq, power = freq[keep], power[keep]
 
+    # Fine-resolution PDS (long FFT windows): a broad line is below the per-bin
+    # noise, so the residual-bin seeds are blind to it.  Use the multi-scale
+    # matched filter from pipeline.broadline to supply (f0, Q, rms) starts.
+    qpo_seeds = None
+    df = float(np.median(np.diff(freq))) if freq.size > 1 else 0.0
+    if df < 0.05:
+        try:
+            from pipeline.broadline import broad_excess
+            excess = broad_excess(freq, power, int(m), float(f_min), float(f_max),
+                                  n_candidates=3)
+            starts = [s for s in excess.get("seeds", [])
+                      if float(s.get("snr", 0.0) or 0.0) >= 5.0]
+            if starts:
+                qpo_seeds = [(float(s["frequency_hz"]), float(s["quality_factor"]),
+                              float(s["rms_fraction"])) for s in starts[:3]]
+                warnings.append(
+                    f"fine-df PDS (df={df:.5f} Hz): appended {len(qpo_seeds)} broad-line "
+                    "seeds from pipeline.broadline.broad_excess (SNR >= 5)")
+        except Exception as exc:  # noqa: BLE001 - seeding must never break the tool
+            warnings.append(f"broad-line seeding skipped: {type(exc).__name__}: {exc}")
+
     null_fit, qpo_fit, family = statistics.fit_qpo_psd(
         freq, power, m=int(m), null=cfg.get("null_model", "auto"),
-        n_starts=int(cfg.get("n_starts", 4)), floor=floor)
+        n_starts=int(cfg.get("n_starts", 4)), floor=floor, qpo_seeds=qpo_seeds)
     summary = statistics.qpo_summary_from_fits(null_fit, qpo_fit)
     if not qpo_fit.success or not null_fit.success:
         warnings.append("one of the PSD fits did not converge; treat the numbers as indicative")

@@ -332,7 +332,7 @@ The full 1,139-observation survey of the four LMXBs was re-run with the **offici
 | 4U1728 | 180 | 180 | 10 | 6 |
 | **total** | **1139** | **1139** | **63** | **25** |
 
-All 1,139 envelopes are `status = ok`; there are no failed observations.  This closes the "1,139 survey windows still need event files" caveat of U45.  Of the 1,139 observations, **63** yield a single-epoch line: **17 recovered-known** catalogue rows (within 2%, 0.00-0.57% in frequency) and **46 new candidates**.  Excluding the separately audited 4U 1728-34 sample (10 detections: 8 recovered-known + 2 new), the other three sources contribute **53** detections (9 recovered-known + 44 new); **11** catalogue rows are unconfirmed (all survey `ok`, so sensitivity/state, not missing data).
+All 1,139 envelopes are `status = ok`; there are no failed observations.  This closes the "1,139 survey windows still need event files" caveat of U45.  Of the 1,139 observations, **63** yield a single-epoch line: **17 recovered-known** catalogue rows (within 2%, 0.00-0.57% in frequency) and **46 new candidates**.  Excluding the separately audited 4U 1728-34 sample (10 detections: 8 recovered-known + 2 new), the other three sources contribute **53** detections (9 recovered-known + 44 new); **11** catalogue rows are not detected at 16 s (all survey `ok`), but with the 256 s broad-line seeding patch described below **all 11 are confirmed at 256 s** (2 % frequency match, ΔBIC 15–235) — the 16 s misses are a seeding/window effect, not missing data.
 
 #### Recovered-known QPOs (within 2% of the catalogue)
 
@@ -356,7 +356,7 @@ All 1,139 envelopes are `status = ok`; there are no failed observations.  This c
 | 4U1728 | 50030-03-08-01 | 771.80 | 770.02 | 0.23% | 11.9 | 125 |
 | 4U1728 | 50030-03-08-03 | 768.92 | 769.11 | 0.03% | 10.0 | 82 |
 
-Recovery rate per source: AQLX1 4/11, 4U1608 3/6, 4U1636 2/3, 4U1728 8/8 — **17 of 28** catalogue rows are reproduced in frequency, all within 0.57 % and at the 2% tolerance; the 11 unmatched rows are listed in `outputs/xronos_survey/comparison.md` (all survey `ok`, so these are sensitivity/state mismatches, not missing data: the catalogue rows come from the 256 s window-by-window numpy survey, several are single-window ΔBIC 11-46 candidates that the 16 s search does not confirm at >= 3σ).
+Recovery rate per source: AQLX1 4/11, 4U1608 3/6, 4U1636 2/3, 4U1728 8/8 — **17 of 28** catalogue rows are reproduced in frequency, all within 0.57 % and at the 2% tolerance; the 11 unmatched rows are listed in `outputs/xronos_survey/comparison.md`: the 16 s search does not confirm them (all survey `ok`), but **all 11 are recovered at 256 s with the patched broad-line seeding** (§256 s windows: broad-line seed fix and validation, below), so they are a window/seeding effect rather than missing data.
 
 #### Line families
 
@@ -412,11 +412,16 @@ The families show the same parallel-track pattern as the earlier surveys: Aql X-
 
 Vetting (only the >=10σ rows; weaker rows stay listed but unvetted) re-derives the 16 s PDS on the host from the same events and checks (i) a forced-seed Lorentzian at the candidate frequency, (ii) 25 off-line forced fits at frequencies >=5% away, (iii) a two-Lorentzian fit against the nearest known catalogue line, and (iv) the fit in PHA 0-8, 8-18 and 18-36 keV.  In-family detections were not vetted, as instructed.
 
-#### Follow-up: 256 s windows and the broad-line seed blindness
+#### 256 s windows: broad-line seed fix and validation
 
-The original specification asked for 256 s averaging windows (`nbint = 524288`).  `pipeline/statistics.fit_qpo_psd` seeds the QPO Lorentzian from the top residual PDS bins; at `df = 1/256 Hz` a Q~59 line (FWHM ~14 Hz) spans thousands of bins and its per-bin signal is below the noise, so the seeds land on noise spikes and the fit collapses to Q=1 / rms=0.  Window scan on 20083-01-04-00 (same drop-mode light curve, same adapter):
+The original specification asked for 256 s averaging windows (`nbint = 524288`).
+`pipeline/statistics.fit_qpo_psd` seeded the QPO Lorentzian from the top residual
+PDS bins; at `df = 1/256 Hz` a Q~59 line (FWHM ~14 Hz) spans thousands of bins and
+its per-bin signal is below the noise, so the seeds landed on noise spikes and the
+fit collapsed to Q=1 / rms=0.  Window scan on 20083-01-04-00 (same drop-mode
+light curve, same adapter, before the fix):
 
-| nbint | interval | m | tool detects 838.8 Hz | tool f0 (Hz) | tool dBIC | forced-seed at 838.8 Hz: dlnL |
+| nbint | interval | m | tool detected 838.8 Hz | tool f0 (Hz) | tool dBIC | forced-seed at 838.8 Hz: dlnL |
 |---:|---:|---:|---|---:|---:|---:|
 | 8192 | 4 s | 923 | yes | 838.80 | +199.7 | - |
 | 16384 | 8 s | 461 | yes | 838.77 | +196.4 | - |
@@ -424,7 +429,60 @@ The original specification asked for 256 s averaging windows (`nbint = 524288`).
 | 65536 | 32 s | 115 | **no** | 835.67 | -27.5 | 108.3 |
 | 524288 | 256 s | 14 | **no** | 819.15 | -33.7 | 99.6 |
 
-At 256 s the tool returns 819.15 Hz / Q=1 / rms=0 / ΔBIC -33.7, but a forced-seed Lorentzian at 838.8 Hz on the very same PDS gives Q=59, rms 0.043 and dlnL ~ +100 (ΔBIC ~ +165, ~14σ): the data and the PDS are fine, only the automatic seed search fails.  The survey therefore uses **16 s windows**, where the tool detects the line at ΔBIC +197 / 14.6σ (and 4 s, 8 s behave the same).  Pending follow-up: feed the multi-seed broad-line fit from `pipeline/broadline.py` into the adapter so that a 256 s pass becomes possible; the adapter is bind-mounted at `/work`, so the patch must land between survey runs, never during one.
+**Fix (2026-12-02).**  `fit_qpo_psd` now takes an optional
+`qpo_seeds: list[(f0, Q, rms)]` that appends explicit starting points after the
+historical residual-bin seeds; the default `None` leaves the historical start list
+and results bit-identical.  `Tools/xronos_pds/run.py::analyse_pds` uses it only at
+fine resolution (`df = median(diff(freq)) < 0.05 Hz`): it runs
+`pipeline.broadline.broad_excess` and passes the top 3 seeds with SNR >= 5.
+Regression tests in `tests/test_xronos_pds.py` cover a fine-df Gamma-noised PDS
+with a broad Q~60 840 Hz line (old seeds: ΔBIC -33.7, not detected; new seeds:
+detected, ΔBIC > 50) and the bit-identical coarse path.
+
+Real 256 s smoke on 20083-01-04-00: **f0 = 838.893 Hz, Q = 70.0, rms = 4.10 %,
+ΔBIC = +166.9** (previously 819.15 Hz / ΔBIC -33.7), ΔlnL = 100.3,
+13.8σ, m = 14.  The 16 s path is unchanged: 838.801 Hz / ΔBIC +197.31,
+the same values as before the patch.
+
+**256 s validation** (`configs/xronos_survey/256s/*.json`, products in
+`outputs/xronos_survey_256s/`; the 16 s survey products are untouched):
+
+*4U 1728-34, all 180 observations* (`--jobs 4`, 72.4 min): 175 envelopes `ok`,
+5 observations skipped because their light curve is shorter than one 256 s window
+(106k–259k bins < 524288; the tool cannot form one interval), 13 detections.
+**8/8 catalogue lines recovered:**
+
+| obsid | catalogue Hz | 256 s Hz | rel. diff | ΔBIC |
+|---|---:|---:|---:|---:|
+| 10073-01-03-00 | 741.00 | 741.38 | 0.05 % | 261.4 |
+| 20083-01-03-02 | 892.54 | 892.71 | 0.02 % | 174.7 |
+| 20083-01-04-00 | 843.63 | 838.89 | 0.56 % | 166.9 |
+| 20083-01-04-02 | 853.01 | 853.86 | 0.10 % | 242.2 |
+| 30042-03-02-00 | 711.27 | 708.04 | 0.45 % | 45.9 |
+| 50030-03-08-00 | 757.92 | 755.35 | 0.34 % | 123.1 |
+| 50030-03-08-01 | 771.80 | 769.72 | 0.27 % | 116.1 |
+| 50030-03-08-03 | 768.92 | 768.90 | 0.00 % | 89.5 |
+
+*The 11 catalogue rows left unconfirmed by the 16 s survey* — **11/11 confirmed
+at 256 s** (2 % match; the other 256 s runs — Aql X-1 7/7, 4U 1608-52 3/3,
+4U 1636-53 1/1 — are all `ok`; m = 3–80):
+
+| source | obsid | catalogue Hz | 256 s Hz | rel. diff | ΔBIC | m |
+|---|---|---:|---:|---:|---:|---:|
+| AQLX1 | 20092-01-02-03 | 848.4 | 848.62 | 0.02 % | 83.4 | 3 |
+| AQLX1 | 40047-02-05-00 | 853.5 | 853.69 | 0.02 % | 36.8 | 13 |
+| AQLX1 | 40047-03-03-00 | 845.0 | 844.83 | 0.02 % | 84.1 | 13 |
+| AQLX1 | 50049-02-15-03 | 869.0 | 870.15 | 0.13 % | 56.5 | 9 |
+| AQLX1 | 50049-02-15-04 | 812.6 | 811.92 | 0.08 % | 57.8 | 8 |
+| AQLX1 | 50049-02-15-06 | 717.0 | 718.16 | 0.16 % | 111.8 | 8 |
+| AQLX1 | 70069-03-03-14 | 764.0 | 764.50 | 0.07 % | 51.3 | 11 |
+| 4U1608 | 70059-03-02-03 | 780.1 | 778.80 | 0.17 % | 217.8 | 7 |
+| 4U1608 | 70059-03-02-07 | 861.8 | 872.51 | 1.24 % | 15.2 | 14 |
+| 4U1608 | 90408-01-01-01 | 870.7 | 869.74 | 0.11 % | 192.7 | 10 |
+| 4U1636 | 40028-01-09-00 | 855.2 | 849.89 | 0.63 % | 235.3 | 80 |
+
+The 256 s pass is validation only; the catalogue rows are unchanged and the
+16 s survey remains the catalogue source.
 
 #### Caveats
 
@@ -432,6 +490,8 @@ At 256 s the tool returns 819.15 Hz / Q=1 / rms=0 / ΔBIC -33.7, but a forced-se
 - No barycentric correction; frequencies can differ from barycentred literature values at the <0.01 % level, far below the 2% catalogue match.
 - `Delta BIC` is a single-epoch, single-trial value; the trials factor over the searched band is not applied to the new-candidate list.
 - The catalogue recovered-known rows are the validated sample; the 46 new candidates are a target list for epoch stacking and two-Lorentzian / energy-resolved vetting before any catalogue update.
+
+- The 256 s validation products (`outputs/xronos_survey_256s/`) are validation only and do not change the catalogue.
 
 ## Paper settings and reproduction
 

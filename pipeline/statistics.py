@@ -279,7 +279,9 @@ def fit_null_psd(freq, power, m: int = 1, model: str = "bent", floor: float = 1e
 
 
 def fit_qpo_psd(freq, power, m: int = 1, null: str = "auto", n_starts: int = 4,
-                floor: float = 1e-3) -> tuple[FitResult, FitResult, str]:
+                floor: float = 1e-3,
+                qpo_seeds: list[tuple[float, float, float]] | None = None
+                ) -> tuple[FitResult, FitResult, str]:
     """Fit the red-noise null, then a Lorentzian QPO with the null frozen.
 
     Freezing the continuum at its maximum-likelihood values is the standard
@@ -287,6 +289,14 @@ def fit_qpo_psd(freq, power, m: int = 1, null: str = "auto", n_starts: int = 4,
     from trading amplitude against the red-noise slope and turning into a broad
     absorber.  The QPO is parameterised by ``(f0, Q, rms)`` so its width is tied
     to its frequency.
+
+    ``qpo_seeds`` optionally appends explicit ``(f0, Q, rms)`` starting points to
+    the residual-bin seeds.  At fine frequency resolution a broad line adds only
+    a small fraction to any single PDS bin, so the residual-bin argmax is a noise
+    spike and the historical seed list cannot find the line; callers that have a
+    multi-scale matched-filter search (``pipeline.broadline.broad_excess``) pass
+    its seeds here.  ``None`` (the default) leaves the historical start list and
+    therefore the fitted result unchanged.
 
     Returns ``(null_fit, qpo_fit, null_family)``.
     """
@@ -328,11 +338,22 @@ def fit_qpo_psd(freq, power, m: int = 1, null: str = "auto", n_starts: int = 4,
         peak = rms ** 2 / (math.pi * hwhm) if hwhm > 0 else 0.0
         return floor + red + peak * lorentzian(freq, f0, hwhm)
 
+    # Historical start list: (f0 seed, Q seed, rms seed).  rms None means the
+    # local-excess estimate below; explicit qpo_seeds keep their supplied Q/rms.
+    starts: list[tuple[float, float, float | None]] = [(float(seed), 8.0, None) for seed in seeds]
+    if qpo_seeds:
+        for seed_f, seed_q, seed_r in qpo_seeds:
+            starts.append((float(seed_f),
+                           float(np.clip(float(seed_q), *bounds[1])),
+                           float(np.clip(float(seed_r), *bounds[2]))))
+
     best = None
-    for seed in seeds:
+    for seed, seed_q, seed_r in starts:
         local = np.abs(freq - seed) < max(5 * df, seed / 20.0)
         rms0 = float(np.clip(math.sqrt(max(np.sum(np.clip(resid[local], 0, None)) * df, 1e-10)), 0.002, 1.0))
-        p0 = [float(np.clip(seed, *bounds[0])), 8.0, rms0]
+        if seed_r is not None:
+            rms0 = seed_r
+        p0 = [float(np.clip(seed, *bounds[0])), seed_q, rms0]
         res = _fit(p0, bounds, lambda p: -psd_loglike(power, make_model(p), m))
         if best is None or res.fun < best.fun:
             best = res

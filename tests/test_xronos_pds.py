@@ -18,6 +18,7 @@ from astropy.io import fits
 
 from Tools import common
 from Tools.xronos_pds import run as xr
+from pipeline import statistics
 
 
 def _write_results(path, freq, frame_powers, rates, creator="powspec 1.0 (xronos6.0)"):
@@ -51,6 +52,27 @@ def _synthetic_psd(f0=30.0, rms=0.05, q=50.0, m=64, mean_rate=1000.0, n=4096, df
     hwhm = f0 / (2.0 * q)
     peak = rms ** 2 / (np.pi * hwhm)
     model = null + peak / (1.0 + ((freq - f0) / hwhm) ** 2)
+    power = rng.gamma(shape=m, scale=model / m)
+    return freq, power, m, mean_rate, floor
+
+
+def _synthetic_fine_psd(seed=0, m=14, mean_rate=1767.0):
+    """Gamma-noised fractional-rms PDS at df = 1/256 Hz with a broad Q~60 line.
+
+    At this resolution a Q~60 line at 840 Hz (FWHM ~14 Hz = ~3600 bins) adds
+    only ~8% to the continuum in any single bin, i.e. far below the per-bin
+    Gamma noise for m=14; this is the real 256 s XRONOS case that the historical
+    residual-bin seeding cannot detect (dBIC -33.7 on 20083-01-04-00).
+    """
+    rng = np.random.default_rng(seed)
+    df = 1.0 / 256.0
+    freq = 700.0 + (np.arange(int(round(300.0 / df))) + 0.5) * df
+    floor = 2.0 / mean_rate
+    fref = float(freq[0])
+    null = floor + 2.0e-5 * (freq / fref) ** -1.2
+    f0, q, rms = 840.0, 60.0, 0.046
+    hwhm = f0 / (2.0 * q)
+    model = null + (rms ** 2 / (np.pi * hwhm)) / (1.0 + ((freq - f0) / hwhm) ** 2)
     power = rng.gamma(shape=m, scale=model / m)
     return freq, power, m, mean_rate, floor
 
@@ -160,6 +182,44 @@ def test_analyse_pds_recovers_injected_lorentzian():
     # The frozen null must be evaluated on the same grid as the data.
     assert fit["null_curve"].shape == fit["freq"].shape
     assert np.all(np.isfinite(fit["model_curve"]))
+
+
+def test_analyse_pds_fine_df_broad_line_needs_multiscale_seeds():
+    """df = 1/256 Hz: the historical seeds fail, the broad_excess seeds recover it."""
+    freq, power, m, mean_rate, floor = _synthetic_fine_psd()
+    null_fit, qpo_fit, _ = statistics.fit_qpo_psd(
+        freq, power, m=m, null="auto", n_starts=4, floor=floor, qpo_seeds=None)
+    old = statistics.qpo_summary_from_fits(null_fit, qpo_fit)
+    assert old["detected"] is False
+    assert old["delta_bic"] < 0
+
+    warnings: list[str] = []
+    fit = xr.analyse_pds(freq, power, m=m, mean_rate=mean_rate,
+                         f_min=700.0, f_max=1000.0,
+                         cfg={"null_model": "auto", "n_starts": 4,
+                              "n_candidates": 5}, warnings=warnings)
+    summary = fit["summary"]
+    assert summary["detected"] is True
+    assert summary["delta_bic"] > 50.0
+    assert abs(summary["frequency_hz"] - 840.0) < 3.0
+    assert 0.02 < summary["rms_fraction"] < 0.08
+    assert any("broad-line seeds" in w for w in warnings)
+
+
+def test_analyse_pds_coarse_path_unchanged():
+    """df >= 0.05 Hz must not receive broad-line seeds: bit-identical results."""
+    freq, power, m, mean_rate, floor = _synthetic_psd()
+    warnings: list[str] = []
+    fit = xr.analyse_pds(freq, power, m=m, mean_rate=mean_rate,
+                         f_min=float(freq[0]), f_max=float(freq[-1]),
+                         cfg={"null_model": "auto", "n_starts": 4,
+                              "n_candidates": 5}, warnings=warnings)
+    null_fit, qpo_fit, _ = statistics.fit_qpo_psd(
+        freq, power, m=m, null="auto", n_starts=4, floor=floor, qpo_seeds=None)
+    direct = statistics.qpo_summary_from_fits(null_fit, qpo_fit)
+    assert fit["summary"]["frequency_hz"] == direct["frequency_hz"]
+    assert fit["summary"]["delta_bic"] == direct["delta_bic"]
+    assert not any("broad-line seeds" in w for w in warnings)
 
 
 def test_analyse_pds_rejects_impossible_band():

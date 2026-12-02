@@ -135,8 +135,11 @@ frequency (including 8/8 for 4U 1728-34) and leaves 46 new candidates; the
 products are `outputs/xronos_survey/<source>/survey.json`, `analysis.md` and
 `comparison.md` (see
 [`docs/ARCHIVAL_SURVEY.md`](ARCHIVAL_SURVEY.md#xronos-60-official-container-survey-2026-12-01)).
-The 256 s window variant is not used yet: at `df = 1/256` Hz the shared
-Lorentzian seed search is blind to broad lines, a documented follow-up.
+The adapter also handles fine-resolution PDSs: for
+`df = median(diff(freq)) < 0.05 Hz` it seeds the fit with the multi-scale
+broad-line candidates from `pipeline.broadline.broad_excess`, so 256 s windows
+now recover the 838.8 Hz line with ΔBIC +166.9 (previously -33.7), while the
+coarse 4-16 s path is bit-identical to the pre-patch results.
 
 ### 0.2 Why the custom image was replaced
 

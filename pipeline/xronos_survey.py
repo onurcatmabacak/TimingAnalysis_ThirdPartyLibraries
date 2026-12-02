@@ -253,9 +253,10 @@ def _prepare(key: str, obsid: str, mode: str, dt: float) -> dict:
     return info
 
 
-def _run_container(key: str, obsid: str, cfg_rel: str, timeout_s: float) -> dict:
+def _run_container(key: str, obsid: str, cfg_rel: str, timeout_s: float,
+                   out_root_rel: str = "outputs/xronos_survey") -> dict:
     lc_rel = f"work/xronos_survey_scratch/{key}/{obsid}/lightcurve.fits"
-    out_rel = f"outputs/xronos_survey/{key}/{obsid}"
+    out_rel = f"{out_root_rel.rstrip(chr(47))}/{key}/{obsid}"
     cmd = ["bash", RUNNER, "xronos_pds", "--lc", lc_rel, "--out", out_rel,
            "--config", cfg_rel, "--name", obsid]
     t0 = time.time()
@@ -313,9 +314,11 @@ def _prune_outputs(out_dir: Path) -> None:
 
 
 def _process(item: dict, key: str, cfg_rel: str, mode: str, dt: float,
-             timeout_s: float) -> dict:
+             timeout_s: float, out_root: Path = OUT_ROOT,
+             out_root_rel: str = "outputs/xronos_survey",
+             parts_root: Path = PARTS_ROOT) -> dict:
     obsid = str(item["obsid"])
-    out_dir = OUT_ROOT / key / obsid
+    out_dir = out_root / key / obsid
     scratch = SCRATCH_ROOT / key / obsid
     record: dict = {"obsid": obsid, "t_mjd": item.get("time_mjd"),
                     "exposure_s": item.get("exposure_s")}
@@ -323,7 +326,7 @@ def _process(item: dict, key: str, cfg_rel: str, mode: str, dt: float,
     try:
         info = _prepare(key, obsid, mode, dt)
         record.update(info)
-        run = _run_container(key, obsid, cfg_rel, timeout_s)
+        run = _run_container(key, obsid, cfg_rel, timeout_s, out_root_rel)
         record.update({"rc": run["rc"], "container_s": run["wall_s"]})
         envelope = _read_envelope(out_dir)
         record["envelope"] = envelope
@@ -348,8 +351,8 @@ def _process(item: dict, key: str, cfg_rel: str, mode: str, dt: float,
     return record
 
 
-def _write_part(key: str, record: dict) -> None:
-    parts = PARTS_ROOT / key
+def _write_part(key: str, record: dict, parts_root: Path = PARTS_ROOT) -> None:
+    parts = parts_root / key
     parts.mkdir(parents=True, exist_ok=True)
     tmp = parts / f".{record['obsid']}.tmp"
     tmp.write_text(json.dumps(record) + "\n")
@@ -377,6 +380,14 @@ def main() -> int:
                     help="per-observation container timeout (s)")
     ap.add_argument("--dry-run", action="store_true",
                     help="build the light curves but do not run the container")
+    ap.add_argument("--out-root", default="outputs/xronos_survey",
+                    help="repository-relative output root (mounted at /work)")
+    ap.add_argument("--parts-root", default="work/xronos_survey_parts",
+                    help="repository-relative per-observation checkpoint root")
+    ap.add_argument("--config", default=None,
+                    help="repository-relative config override (default: configs/xronos_survey/<key>.json)")
+    ap.add_argument("--tag", default="",
+                    help="suffix for the summary file (e.g. 256s)")
     args = ap.parse_args()
     key = args.key
     if args.jobs < 1:
@@ -396,12 +407,19 @@ def main() -> int:
         items = items[:args.limit]
 
     cfg_name = KEYS[key]
-    cfg_rel = f"configs/xronos_survey/{cfg_name}.json"
+    cfg_rel = args.config or f"configs/xronos_survey/{cfg_name}.json"
     if not (REPO / cfg_rel).exists():
         raise SystemExit(f"missing config: {REPO / cfg_rel}")
     cfg = json.loads((REPO / cfg_rel).read_text())
 
-    OUT_ROOT.joinpath(key).mkdir(parents=True, exist_ok=True)
+    out_root_path = Path(args.out_root)
+    if out_root_path.is_absolute():
+        raise SystemExit("--out-root must be repository-relative (the repo is mounted at /work)")
+    out_root_path = REPO / out_root_path
+    parts_root_path = Path(args.parts_root)
+    if not parts_root_path.is_absolute():
+        parts_root_path = REPO / parts_root_path
+    out_root_path.joinpath(key).mkdir(parents=True, exist_ok=True)
     if not args.dry_run and not _image_present():
         raise SystemExit(f"image {IMAGE} is not built yet; wait for the image build")
 
@@ -409,7 +427,7 @@ def main() -> int:
     if args.resume:
         before = len(items)
         items = [it for it in items
-                 if not (OUT_ROOT / key / str(it["obsid"]) / "qpo_summary.json").exists()]
+                 if not (out_root_path / key / str(it["obsid"]) / "qpo_summary.json").exists()]
         done = before - len(items)
         if done:
             _log(f"[{time.strftime('%H:%M:%S')}] {key}: --resume skips {done} "
@@ -455,11 +473,12 @@ def main() -> int:
     try:
         with cf.ThreadPoolExecutor(max_workers=args.jobs) as pool:
             futs = {pool.submit(_process, it, key, cfg_rel, args.gap_mode,
-                                args.dt, args.timeout): it for it in items}
+                                args.dt, args.timeout, out_root_path, args.out_root,
+                                parts_root_path): it for it in items}
             for i, fut in enumerate(cf.as_completed(futs), 1):
                 rec = fut.result()
                 result[rec["obsid"]] = rec
-                _write_part(key, rec)
+                _write_part(key, rec, parts_root_path)
                 env = rec.get("envelope") or {}
                 state = rec["status"]
                 if state == "ok":
@@ -509,7 +528,8 @@ def main() -> int:
     }
     log_dir = REPO / "work" / "logs"
     log_dir.mkdir(parents=True, exist_ok=True)
-    target = log_dir / f"xronos_survey_{key}.summary.json"
+    suffix = f"_{args.tag}" if args.tag else ""
+    target = log_dir / f"xronos_survey_{key}{suffix}.summary.json"
     target.write_text(json.dumps(summary, indent=2) + "\n")
     _log(f"[{time.strftime('%H:%M:%S')}] DONE {key} ok={ok} err={len(errors)} "
          f"detected={detected} elapsed={elapsed / 60:.1f}min -> {target}")

@@ -54,7 +54,7 @@ limitation, not a container bug), **blocked** (upstream or access).
 | U43 | Parallel-track catalogue only 30 candidate windows | cannot map tracks yet | **fixed** (57-row catalogue, edge fits rejected, 4U1728 and 2 broad-line rows provisional, 3 vetted XRONOS survey rows added as `xronos_provisional`; tested track module finds no supported track — data-limited) |
 | U44 | Multiscale barycenter GTIs discarded; PPS survey used PCU4 only | binned rates/PDS biased; survey vs multiscale confounded | **fixed in code** (GTIs kept; `--event-bit` default 0); products re-run |
 | U46 | Broad-line fit ΔBIC invalid for averaged PDS (m>1) | wrong ΔBIC in coadd fits | **fixed** (Gamma constants in `_fit_lorentzian`, 6 broad-line tests; m=1 scan unaffected) |
-| U45 | Archival free scan blind to broad lines (single seed + 7-iteration `_fit`) | broad kHz QPOs undercounted | **fixed for the fitting; one new candidate in the full 4U1728 scan** (`pipeline/broadline.py` + `broadline_scan.py`; 180 obs/3,270 windows; 30042-03-02-00 711.27 Hz, 7/27 windows, dBIC 22, confirmed genuine (orbit dBIC +133; parameters band-edge-biased); the 871.9/871.3/739.7 rows de-duped as drift; one 4U1636 817 Hz provisional row; all 1,139 survey windows are now covered by the XRONOS 6.0 official-container survey, 2026-12-01 — 16 s windows, 17 recovered-known, 46 new candidates; the 256 s seed patch is still pending) |
+| U45 | Archival free scan blind to broad lines (single seed + 7-iteration `_fit`) | broad kHz QPOs undercounted | **fixed for the fitting; one new candidate in the full 4U1728 scan** (`pipeline/broadline.py` + `broadline_scan.py`; 180 obs/3,270 windows; 30042-03-02-00 711.27 Hz, 7/27 windows, dBIC 22, confirmed genuine (orbit dBIC +133; parameters band-edge-biased); the 871.9/871.3/739.7 rows de-duped as drift; one 4U1636 817 Hz provisional row; all 1,139 survey windows are now covered by the XRONOS 6.0 official-container survey, 2026-12-01 — 16 s windows, 17 recovered-known, 46 new candidates; the 256 s broad-line seed patch has since landed and is validated (8/8 4U1728 lines and 11/11 unconfirmed rows recovered at 256 s, 16 s bit-identical) |
 
 ## U38–U43 resolution (2026-11-29)
 
@@ -181,12 +181,23 @@ recovers **17 of the 28** catalogue rows within 2 % at 0.00–0.57 % frequency
 46 new candidates; the detections that sit >3 % outside every known family were
 vetted on the host (forced-seed Lorentzian, 25-trial off-line null,
 two-Lorentzian vs the nearest known line, PHA 0–8/8–18/18–36 keV repeats) and the
-verdicts are recorded in `outputs/xronos_survey/analysis.md`.  The 256 s seeding
-patch is **still pending**: `pipeline/statistics.fit_qpo_psd` seeds from the top
-residual bins, which at `df = 1/256` Hz are noise spikes for a Q~59 line
-(FWHM ~14 Hz); a forced-seed fit at 838.8 Hz on the same PDS gives
-dlnL ≈ +100 (≈ 14σ).  Do not run a 256 s survey pass before that patch lands;
-16 s windows are the validated configuration.  Products:
+verdicts are recorded in `outputs/xronos_survey/analysis.md`.
+
+**256 s seeding fixed and validated (2026-12-02).**  `pipeline/statistics.fit_qpo_psd`
+now accepts explicit `qpo_seeds` (f0, Q, rms) starting points appended after the
+historical residual-bin seeds; `Tools/xronos_pds/run.py::analyse_pds` passes the
+top `pipeline.broadline.broad_excess` seeds with SNR >= 5 when the PDS is fine
+(`df = median(diff(freq)) < 0.05 Hz`).  Two synthetic regressions in
+`tests/test_xronos_pds.py` cover the fine-df broad line (old seeds ΔBIC -33.7 /
+not detected; new seeds detected at ΔBIC > 50) and the bit-identical coarse path.
+Real 256 s smoke on 20083-01-04-00: **838.893 Hz, ΔBIC +166.9** (was -33.7);
+16 s regression unchanged (838.801 Hz / ΔBIC +197.31).  256 s validation
+(`configs/xronos_survey/256s/`, products `outputs/xronos_survey_256s/`):
+4U 1728-34 **8/8** catalogue lines recovered (ΔBIC 45.9–261.4; 175/180 ok,
+5 observations shorter than one 256 s window skipped) and **11/11** previously
+unconfirmed catalogue rows confirmed at 256 s (ΔBIC 15.2–235.3).  The 16 s
+survey remains the catalogue source; the 256 s pass is validation only and does
+not change the catalogue.  Products:
 `outputs/xronos_survey/<source>/survey.json`,
 `outputs/xronos_survey/{analysis,comparison}.md`.
 
