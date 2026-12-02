@@ -332,7 +332,7 @@ The full 1,139-observation survey of the four LMXBs was re-run with the **offici
 | 4U1728 | 180 | 180 | 10 | 6 |
 | **total** | **1139** | **1139** | **63** | **25** |
 
-All 1,139 envelopes are `status = ok`; there are no failed observations.  This closes the "1,139 survey windows still need event files" caveat of U45.  Of the 1,139 observations, **63** yield a single-epoch line: **17 recovered-known** catalogue rows (within 2%, 0.00-0.57% in frequency) and **46 new candidates**.  Excluding the separately audited 4U 1728-34 sample (10 detections: 8 recovered-known + 2 new), the other three sources contribute **53** detections (9 recovered-known + 44 new); **11** catalogue rows are not detected at 16 s (all survey `ok`), but with the 256 s broad-line seeding patch described below **all 11 are confirmed at 256 s** (2 % frequency match, ΔBIC 15–235) — the 16 s misses are a seeding/window effect, not missing data.
+All 1,139 envelopes are `status = ok`; there are no failed observations.  This closes the "1,139 survey windows still need event files" caveat of U45.  Of the 1,139 observations, **63** yield a single-epoch line: **17 recovered-known** catalogue rows (within 2%, 0.00-0.57% in frequency) and **46 new candidates**.  Excluding the separately audited 4U 1728-34 sample (10 detections: 8 recovered-known + 2 new), the other three sources contribute **53** detections (9 recovered-known + 44 new); **11** catalogue rows are not detected at 16 s (all survey `ok`), but with the 256 s broad-line seeding patch described below **all 11 are confirmed at 256 s** (2 % frequency match, ΔBIC 15.2–235.3) — the 16 s misses are a seeding/window effect, not missing data.
 
 #### Recovered-known QPOs (within 2% of the catalogue)
 
@@ -356,7 +356,7 @@ All 1,139 envelopes are `status = ok`; there are no failed observations.  This c
 | 4U1728 | 50030-03-08-01 | 771.80 | 770.02 | 0.23% | 11.9 | 125 |
 | 4U1728 | 50030-03-08-03 | 768.92 | 769.11 | 0.03% | 10.0 | 82 |
 
-Recovery rate per source: AQLX1 4/11, 4U1608 3/6, 4U1636 2/3, 4U1728 8/8 — **17 of 28** catalogue rows are reproduced in frequency, all within 0.57 % and at the 2% tolerance; the 11 unmatched rows are listed in `outputs/xronos_survey/comparison.md`: the 16 s search does not confirm them (all survey `ok`), but **all 11 are recovered at 256 s with the patched broad-line seeding** (§256 s windows: broad-line seed fix and validation, below), so they are a window/seeding effect rather than missing data.
+Recovery rate per source: AQLX1 4/11, 4U1608 3/6, 4U1636 2/3, 4U1728 8/8 — **17 of 28** catalogue rows are reproduced in frequency, all within 0.57 % and at the 2% tolerance; the 11 unmatched rows are listed in `outputs/xronos_survey/comparison.md`: the 16 s search does not confirm them (all survey `ok`), but **all 11 are recovered at 256 s with the patched broad-line seeding** (§256 s windows: fixed, below), so they are a window/seeding effect rather than missing data.
 
 #### Line families
 
@@ -412,7 +412,7 @@ The families show the same parallel-track pattern as the earlier surveys: Aql X-
 
 Vetting (only the >=10σ rows; weaker rows stay listed but unvetted) re-derives the 16 s PDS on the host from the same events and checks (i) a forced-seed Lorentzian at the candidate frequency, (ii) 25 off-line forced fits at frequencies >=5% away, (iii) a two-Lorentzian fit against the nearest known catalogue line, and (iv) the fit in PHA 0-8, 8-18 and 18-36 keV.  In-family detections were not vetted, as instructed.
 
-#### 256 s windows: broad-line seed fix and validation
+#### 256 s windows: fixed
 
 The original specification asked for 256 s averaging windows (`nbint = 524288`).
 `pipeline/statistics.fit_qpo_psd` seeded the QPO Lorentzian from the top residual
@@ -463,7 +463,7 @@ the same values as before the patch.
 | 50030-03-08-01 | 771.80 | 769.72 | 0.27 % | 116.1 |
 | 50030-03-08-03 | 768.92 | 768.90 | 0.00 % | 89.5 |
 
-*The 11 catalogue rows left unconfirmed by the 16 s survey* — **11/11 confirmed
+*The 11 catalogue rows not detected at 16 s* — **11/11 confirmed
 at 256 s** (2 % match; the other 256 s runs — Aql X-1 7/7, 4U 1608-52 3/3,
 4U 1636-53 1/1 — are all `ok`; m = 3–80):
 

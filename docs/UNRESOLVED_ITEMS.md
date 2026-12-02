@@ -54,7 +54,7 @@ limitation, not a container bug), **blocked** (upstream or access).
 | U43 | Parallel-track catalogue only 30 candidate windows | cannot map tracks yet | **fixed** (57-row catalogue, edge fits rejected, 4U1728 and 2 broad-line rows provisional, 3 vetted XRONOS survey rows added as `xronos_provisional`; tested track module finds no supported track — data-limited) |
 | U44 | Multiscale barycenter GTIs discarded; PPS survey used PCU4 only | binned rates/PDS biased; survey vs multiscale confounded | **fixed in code** (GTIs kept; `--event-bit` default 0); products re-run |
 | U46 | Broad-line fit ΔBIC invalid for averaged PDS (m>1) | wrong ΔBIC in coadd fits | **fixed** (Gamma constants in `_fit_lorentzian`, 6 broad-line tests; m=1 scan unaffected) |
-| U45 | Archival free scan blind to broad lines (single seed + 7-iteration `_fit`) | broad kHz QPOs undercounted | **fixed for the fitting; one new candidate in the full 4U1728 scan** (`pipeline/broadline.py` + `broadline_scan.py`; 180 obs/3,270 windows; 30042-03-02-00 711.27 Hz, 7/27 windows, dBIC 22, confirmed genuine (orbit dBIC +133; parameters band-edge-biased); the 871.9/871.3/739.7 rows de-duped as drift; one 4U1636 817 Hz provisional row; all 1,139 survey windows are now covered by the XRONOS 6.0 official-container survey, 2026-12-01 — 16 s windows, 17 recovered-known, 46 new candidates; the 256 s broad-line seed patch has since landed and is validated (8/8 4U1728 lines and 11/11 unconfirmed rows recovered at 256 s, 16 s bit-identical) |
+| U45 | Archival free scan blind to broad lines (single seed + 7-iteration `_fit`) | broad kHz QPOs undercounted | **fixed for the fitting; one new candidate in the full 4U1728 scan** (`pipeline/broadline.py` + `broadline_scan.py`; 180 obs/3,270 windows; 30042-03-02-00 711.27 Hz, 7/27 windows, dBIC 22, confirmed genuine (orbit dBIC +133; parameters band-edge-biased); the 871.9/871.3/739.7 rows de-duped as drift; one 4U1636 817 Hz provisional row; all 1,139 survey windows are now covered by the XRONOS 6.0 official-container survey, 2026-12-01 — 16 s windows, 17 recovered-known, 46 new candidates; 256 s seeding **fixed/validated on 2026-12-02** (`qpo_seeds` + `broad_excess` seeds for df<0.05 Hz; tests; 256 s validation 8/8 + 11/11; 16 s path bit-identical) |
 
 ## U38–U43 resolution (2026-11-29)
 
@@ -173,8 +173,8 @@ XRONOS 6.0 `powspec` from the **official `heasoft:v6.37.1`** container once per
 observation — 1,139 observations across the four sources (324 Aql X-1,
 367 4U 1608-52, 268 4U 1636-53, 180 4U 1728-34), every envelope `status = ok`
 and no error rows.  The survey ran with 16 s windows (`nbint = 32768`,
-`dt = 1/2048` s) after a window-length scan showed the 256 s variant cannot
-pass the 838.8 Hz gateway (see below); `pipeline/xronos_survey_aggregate.py`
+`dt = 1/2048` s) after a window-length scan showed the 256 s variant could not
+pass the 838.8 Hz gateway before the seed patch (see below); `pipeline/xronos_survey_aggregate.py`
 clusters the 63 single-epoch detections into 25 families no wider than 3 %,
 recovers **17 of the 28** catalogue rows within 2 % at 0.00–0.57 % frequency
 (8/8 for 4U 1728-34, 4/11 Aql X-1, 3/6 4U 1608-52, 2/3 4U 1636-53) and lists
