@@ -44,7 +44,7 @@ end of this file).
 | U31 | Phase-bin exposure approximated as GTI/n_bins | biased phase rates for short/gappy data | **fixed** |
 | U32 | Fixed-frequency upper limits for WWZ/GP | TESS/radio non-detections lack a fixed-frequency line limit | **fixed** (`pipeline/run_fixed_limits.py`; docs updated) |
 | U33 | Multiband real test is same-instrument soft/hard | no multi-instrument simultaneous lag | **fixed as a capability**: gapped PN+OM-fast analysis of Mrk 766, 3C 120 and 1ES 1028+511 (34/211/151 segments) gives null results; RE J1034 is a labelled 99% candidate |
-| U34 | The retired XSPEC placeholder targeted a non-existent XSPEC command | adapter cannot run as designed | **retired** (2026-12-02): XSPEC remains external as a spectral fitter; XRONOS `powspec` is `qpo/xronos_pds`; `spectral_fit` is the containerised spectral tool |
+| U34 | The retired XSPEC placeholder targeted a non-existent XSPEC command | adapter cannot run as designed | **containerised** (2026-12-02): XSPEC 13.0.1 runs as `qpo/xspec_fit` on the official `heasoft:v6.37.1` image (PHA + response, real fit); XRONOS `powspec` is `qpo/xronos_pds`; `spectral_fit` is the no-HEASoft forward-folding alternative |
 | U35 | BADMET had no timing-pipeline integration | AGN mass not available | **fixed** (`qpo/badmet` + 1000-row mock calibration) |
 | U36 | No high-time-resolution archival event tool | kHz QPOs / RXTE PCA / NICER events unsupported | **fixed** (`qpo/archival_timing`, 600/900 Hz synthetic recovery, four real NS LMXBs) |
 | U37 | Aql X-1 1997-03-01 burst QPO not reproduced | one paper result missing | **fixed** (recovered from public PPS: PRE 814.2 Hz ≈7σ, POST 772.6 Hz ≈4σ, drift 41.6±1.2 Hz; EDF not needed) (archived 2026-12-02) |
@@ -232,7 +232,7 @@ Containerised: **HENDRICS**, **vmd4qpo**, **QPOEstimation**, **QPOML**,
 | tool | concrete status |
 |---|---|
 | MaLTPyNT | tested NuSTAR event adapter (60002046002: 5.0 Hz, ΔBIC 459); needs a CALDB mount and an event file |
-| XSPEC | **external, reclassified**: `powspec` is an XRONOS task, not XSPEC; the old `XSPEC> powspec` recipe was invalid. HEASoft is free (no membership) and ships XRONOS + XSPEC 13.0.0, but XSPEC cannot ingest a light curve/PDS without a response. **Solved functionally** by `qpo/spectral_fit`: an OGIP RMF/ARF forward-folding Poisson fit (Cash) that recovers soft/hard rms and the lag without HEASoft. No XSPEC number is fabricated. |
+| XSPEC | **containerised**: `powspec` is an XRONOS task, not XSPEC; the old `XSPEC> powspec` recipe was invalid. HEASoft is free (no membership) and ships XRONOS + XSPEC 13.0.1. `qpo/xspec_fit` now runs a real PyXspec fit on a PHA plus RMF/ARF in the official `heasoft:v6.37.1` image (3C 120: cstat 39,275.8 / 50 dof, PhoIndex 0.5160); `qpo/spectral_fit` remains the no-HEASoft RMF/ARF forward-folding alternative. No XSPEC number is fabricated. |
 
 ### Removed from the runnable matrix
 
@@ -242,8 +242,9 @@ Containerised: **HENDRICS**, **vmd4qpo**, **QPOEstimation**, **QPOML**,
 | QhX | heavy dashboard dependencies (panel/dask/hvplot); no stable single-light-curve API in the snapshot |
 | BayesPSD | Python-2-era API; superseded by the tested `bayes_lorentz` |
 
-The registry now has **25 tools**: 17 detectors + simulator + phase + multiband
-+ spectral timing + RMF/ARF spectral fit + BADMET + archival timing, plus the
+The registry now has **26 tools**: 17 detectors + simulator + phase + multiband
++ spectral timing + RMF/ARF spectral fit + XSPEC spectral fit + BADMET +
+archival timing, plus the
 tested MaLTPyNT event adapter (the only registered external tool).
 `plan_analysis` never recommends an external tool.
 
@@ -400,4 +401,3 @@ one-line rationale and the condition that would revive it are given inline.
 | U14 HEASARC generic | TESS/XMM have one-command datasets; the HEASARC archive path stays generic | a pinned HEASARC dataset recipe for one mission |
 | U4 heavy codes | MaLTPyNT/HEASoft stay external recipes, not redistributed | a redistributable image licence and a CI disk budget |
 | U24 public registry push | the push path exists but there are no public credentials or registry in this release | registry credentials and a release policy |
-| retired `xspec_powspec` placeholder | targeted a non-existent XSPEC command; XSPEC stays external as a spectral fitter | only if a real XSPEC periodogram task ever exists |

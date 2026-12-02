@@ -37,6 +37,7 @@ Status legend:
 | `multiband_timing` | coherence/lag | multi | both | Welch/gapped coherence + phase-randomised null | threads | BSD-3 (this repo) | local Welch CSD/coherence |
 | `spectral_timing` | rms/covariance/lag | X-ray/γ | events | diagnostic | threads | BSD-3 (this repo) | local spectral timing |
 | `spectral_fit` | RMF/ARF forward fit | X-ray/γ | events | phase-curve χ² | none | BSD-3 (this repo) | OGIP RMF/ARF + Cash 1979 |
+| `xspec_fit` | XSPEC/PyXspec spectral fit | X-ray | events | C-statistic / χ² (fit, no detection claim) | none (one serial fit) | HEASoft/XSPEC (NASA) | [XSPEC 13.0.1 / HEASoft 6.37.1](https://heasarc.gsfc.nasa.gov/docs/xspec/) |
 | `badmet` | black-hole mass | X-ray/optical/UV/radio | both | MCMC posterior | none | MIT (upstream) | [BADMET v1.0.0](https://github.com/xiaris/BADMET) |
 | `archival_timing` | kHz-QPO explorer | X-ray/γ | events | multi-Lorentzian ΔBIC | threads | BSD-3 (this repo) | local + Stingray PDS |
 | `pylcsim` | simulation | X-ray | regular/events | n/a | none | MIT | [PyLCSIM 0.4.0](https://github.com/pabell/pylcsim) |
@@ -52,22 +53,25 @@ Status legend:
 
 The install recipes are in [`HEAVY_TOOLS.md`](HEAVY_TOOLS.md).  MaLTPyNT is the
 only registered `external` code, so the planner never pretends it ran; XSPEC is
-documented as an external spectral fitter but is not a registry entry.  GHATS,
+now a registry entry (`xspec_fit`) on the official image, not an external
+recipe.  GHATS,
 QhX and BayesPSD were removed; QPOEstimation and QPOML are now
 containerised (section 3), while EzTao,
 REDFIT and pyLag are literature-only entries and are not in the registry.  Every
 tool in section 1 is built by `pipeline/runners/build_images.sh` and executed by
 `docker run --network none`; the host venv has no analysis dependencies.  The
 build produces `qpo/base` and the light tool images; the official `heasoft:v6.37.1` image is built on demand (HEASoft 6.37.1,
-XRONOS 6.0, XSPEC 13.0.1) and 25 tool images, including `qpo/hendrics_pds`,
-`qpo/xronos_pds`, `qpo/vmd4qpo`, `qpo/phase_resolved`, `qpo/multiband_timing`,
-`qpo/spectral_timing`, `qpo/spectral_fit` and `qpo/badmet`.
+XRONOS 6.0, XSPEC 13.0.1) and 26 tool images, including `qpo/hendrics_pds`,
+`qpo/xronos_pds`, `qpo/xspec_fit`, `qpo/vmd4qpo`, `qpo/phase_resolved`,
+`qpo/multiband_timing`, `qpo/spectral_timing`, `qpo/spectral_fit` and
+`qpo/badmet`.
 
 `powspec` is an XRONOS task, not an XSPEC command; it is containerised as
 `qpo/xronos_pds` (on the official `heasoft:v6.37.1` image) with the shared
 Lorentzian fit.  XSPEC is a spectral fitter and cannot turn a light curve into a
-PDS; `qpo/spectral_fit` supplies the RMF/ARF-aware phase-spectrum fit, so that
-capability is present too, and the retired XSPEC placeholder is archived as U34.
+PDS; `qpo/xspec_fit` now runs it on a PHA plus response in the same official
+image, and `qpo/spectral_fit` supplies the RMF/ARF-aware phase-spectrum fit
+without HEASoft.  The retired XSPEC periodogram placeholder is gone (U34).
 
 ## 3. Which tool for which band?
 
@@ -108,6 +112,7 @@ benchmarks:
 | `bayes_lorentz` | yes (dynesty pool) | multiprocessing | the adapter uses a serial pool by default for reproducibility |
 | `hendrics_pds` | no in this adapter | HENfspec serial; HENparfspec offers MPI | container |
 | `xronos_pds` | no | one XRONOS `powspec` process; fit is the shared MLE | container (`heasoft:v6.37.1`) |
+| `xspec_fit` | no | one serial PyXspec fit | container (`heasoft:v6.37.1`) |
 | `maltpynt_pds` | no for one observation | `--nproc` is batch across files | external |
 | `wwz_libwwz` | yes | joblib over time shifts | `parallel: true` |
 | `vmd4qpo` | no | PDS prefit + upstream VMD | container |
@@ -145,7 +150,11 @@ pages, not from memory:
 - **XRONOS 6.0** / **XSPEC 13.0.1**, HEASoft 6.37.1 official Docker kit from the
   HEASARC channel (no account); `powspec 1.0 (xronos6.0)` and
   `XSPEC version: 13.0.1` verified inside `heasoft:v6.37.1` at build time.
-- **XSPEC** 13.0.1 (HEASoft 6.37.1), NASA.
+- **XSPEC** 13.0.1 (HEASoft 6.37.1), NASA.  `qpo/xspec_fit` on
+  `work/heasoft/b2.pha` (RXTE PCA, 3C 120, 9,808 s) + `work/heasoft/stdprod.rsp`,
+  powerlaw, cstat, 3-20 keV: **39,275.8 / 50 dof**, PhoIndex **0.5160 ± 0.0028**,
+  norm **1.848e-3 ± 1.2e-5** — identical to a native PyXspec run in the same
+  image (archived reference 39,276.2 / 50 dof).
 
 If a URL or version moves, update this table and the registry together.
 

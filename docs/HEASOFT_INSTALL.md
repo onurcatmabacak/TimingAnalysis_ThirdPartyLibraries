@@ -407,6 +407,16 @@ and the file was restored afterwards (verified 207,360 B present).
 
 ### 6.3 pyxspec (XSPEC Python API)
 
+Inside the official image PyXspec needs no setup: the image already sets
+`PYTHONPATH=/opt/heasoft/lib/python:/opt/heasoft/lib` and
+`LD_LIBRARY_PATH=/opt/heasoft/lib`, so
+`docker run --rm heasoft:v6.37.1 python3 -c 'import xspec; print(xspec.Xset.version)'`
+prints `('2.2.0', '13.0.1')` without sourcing `headas-init.sh` (PyXspec still
+creates `$HOME/.xspec`, so give it a writable `HOME`).  That is the runtime
+behind the `xspec_fit` tool (`Tools/xspec_fit/`), which fits a PHA plus
+response; the historical host-install output below is from the deleted
+micromamba environment and is kept as evidence only.
+
 ```text
 pyxspec/XSPEC versions: ('2.2.0', '13.0.1')
 ezdiskbb nParameters = 2 -> [('T_max', 1.0), ('norm', 1.0)]
@@ -634,10 +644,15 @@ not committed):
 - **PyXspec / XSPEC 13.0.1 on a real RXTE PHA** (`~/rxte_work/b2_clean.pha`,
   9,808 s, 129 channels, `stdprod.rsp`): `powerlaw`, cstat =
   **39,276.2 / 50 dof**, PhoIndex 0.516, norm 1.85e-3.  No model data are
-  required for `powerlaw`; a `tbabs` fit would need its model data.
+  required for `powerlaw` (and `tbabs` is analytic too).  The same spectrum
+  and response live in gitignored `work/heasoft/b2.pha` +
+  `work/heasoft/stdprod.rsp` (RXTE PCA, 3C 120, obs 10339-02-01) and are now
+  reproduced exactly by the containerised `qpo/xspec_fit` adapter:
+  39,275.8 / 50 dof, PhoIndex 0.5160 ± 0.0028, norm 1.848e-3 (see
+  `Tools/xspec_fit/README.md`).
 - This closes the original U34 question functionally: XRONOS is the PDS task
-  and XSPEC fits real PHA data; XSPEC remains external to the pipeline
-  because it cannot ingest a light curve/PDS without a response.
+  and XSPEC fits real PHA data; XSPEC is now the containerised `xspec_fit`
+  tool (it fits a PHA plus response, not a light curve/PDS).
 - The `qpo/xronos_pds` container adapter reproduces the same line on the same
   light curve with the shared envelope: **838.8 ± 0.6 Hz, ΔBIC 252, 16.4σ**
   (§0.1), both on the earlier custom image and on the **official

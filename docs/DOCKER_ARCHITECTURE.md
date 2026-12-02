@@ -113,12 +113,13 @@ such as `CHANNEL`, `COUNTS` or `RATE`, `STAT_ERR`, `EXPOSURE`, plus a response
 (`RMF`/`ARF`).  It is a spectrum file, **not** an authentication or login.
 
 `powspec` is the XRONOS task, now containerised as `qpo/xronos_pds` on the
-official `heasoft:v6.37.1` image.  **XSPEC** stays external: it is a spectral
-fitter, so it needs a PHA spectrum plus an RMF/ARF response, and converting an
-arbitrary light curve or PDS into a physically meaningful PHA is not possible
-without an instrument response.  `qpo/spectral_fit` covers the response-aware
-phase-spectrum capability and `qpo/xronos_pds` covers the XRONOS PDS, so no XSPEC
-number is fabricated.
+official `heasoft:v6.37.1` image.  **XSPEC** is containerised too
+(`qpo/xspec_fit`): it is a spectral fitter, so it needs a PHA spectrum plus an
+RMF/ARF response, and converting an arbitrary light curve or PDS into a
+physically meaningful PHA is not possible without an instrument response.
+`qpo/xspec_fit` fits a real PHA on the same official image, `qpo/spectral_fit`
+covers the response-aware phase-spectrum capability without HEASoft, and
+`qpo/xronos_pds` covers the XRONOS PDS, so no XSPEC number is fabricated.
 
 ## What is CALDB?
 

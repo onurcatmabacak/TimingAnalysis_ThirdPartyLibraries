@@ -28,6 +28,7 @@ THREADS = {
     "pylcsim": 1,
     "badmet": 1,
     "spectral_fit": 1,
+    "xspec_fit": 1,            # one serial PyXspec fit
     "archival_timing": 4,
 }
 
@@ -36,6 +37,7 @@ LONG = {
     "hendrics_pds",        # HEASoft image
     "maltpynt_pds",        # HEASoft + CALDB image
     "xronos_pds",          # HEASoft image; ~100 s for a 7.5M-bin LC
+    "xspec_fit",           # official HEASoft image; fit itself is seconds
 }
 
 GPU = {"stingray_pds": "CUDA histogram path via numba (optional, large event lists)"}
@@ -61,6 +63,7 @@ FULL_CAPABILITY = {
     "pylcsim": "PSD-based light-curve simulation for injection/recovery",
     "badmet": "AGN mass from DRW timescale, X-ray luminosity and excess variance",
     "spectral_fit": "RMF/ARF forward-folded phase-resolved X-ray spectroscopy",
+    "xspec_fit": "XSPEC/PyXspec PHA+RMF/ARF fit: energy filter, model expression, C-statistic and 1-sigma errors",
     "archival_timing": "archival RXTE/XMM/NICER event-list kHz QPO search and diagnostics",
 }
 

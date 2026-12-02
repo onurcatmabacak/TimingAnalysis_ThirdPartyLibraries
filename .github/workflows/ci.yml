@@ -62,6 +62,7 @@ jobs:
       - name: Assert the HEASoft layers are absent (policy)
         run: |
           ! docker image inspect qpo/xronos_pds:latest >/dev/null 2>&1
+          ! docker image inspect qpo/xspec_fit:latest >/dev/null 2>&1
           ! docker image inspect heasoft:v6.37.1 >/dev/null 2>&1
       - run: python pipeline/smoke_test.py
       - run: make PYTHON=python RUFF=ruff demo

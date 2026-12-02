@@ -12,9 +12,10 @@ scientific value, not by tool count.
    `nicermastr`, `xmmmaster`, `numaster`, `xtemaster` and `swiftxrt`, with
    product selection and SHA-256 provenance.  The current `fetch_data.py`
    deliberately refuses to guess URLs.
-2. **XSPEC adapter (external).** `powspec` belongs to XRONOS, not XSPEC; the old
-   adapter targeted a non-existent command.  The capability is covered by
-   `spectral_fit` (OGIP RMF/ARF forward folding), which does not need XSPEC.
+2. **XSPEC adapter (done).** `powspec` belongs to XRONOS, not XSPEC; the old
+   adapter targeted a non-existent command.  XSPEC now runs as `xspec_fit` on
+   the official `heasoft:v6.37.1` image; `spectral_fit` (OGIP RMF/ARF forward
+   folding) remains the no-HEASoft alternative.
 3. **HENDRICS adapter.** `HENfspec` on an event list, parsed into the envelope;
    MPI segment parallelisation measured, not assumed.
 4. **MaLTPyNT adapter.** NuSTAR cross-PDS with CALDB; the dead-time correction

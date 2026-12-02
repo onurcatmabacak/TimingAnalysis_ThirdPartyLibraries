@@ -13,7 +13,8 @@ make images        # qpo/base + 24 light tool images; HEASoft is on demand (make
 ```
 
 Python 3.12 and Docker are required.  The host environment has no Stingray,
-celerite2, dynesty or HENDRICS: those live in the images.  XSPEC and MaLTPyNT remain external recipes (MaLTPyNT needs a CALDB mount); removed codes are listed in
+celerite2, dynesty or HENDRICS: those live in the images.  XSPEC and MaLTPyNT have their own images (`qpo/xspec_fit` on the official
+HEASoft image; MaLTPyNT needs a CALDB mount); removed codes are listed in
 [`UNRESOLVED_ITEMS.md`](UNRESOLVED_ITEMS.md).
 
 ## 1. The 2-minute tour: a synthetic QPO

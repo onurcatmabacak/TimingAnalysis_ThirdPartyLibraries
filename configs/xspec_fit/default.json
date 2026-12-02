@@ -1,0 +1,8 @@
+{
+  "pha": "work/heasoft/b2.pha",
+  "rsp": "work/heasoft/stdprod.rsp",
+  "model": "powerlaw",
+  "stat": "cstat",
+  "ignore": "**-3.0 20.0-**",
+  "param_defaults": {}
+}

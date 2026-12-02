@@ -2,11 +2,12 @@
 # Build the light image stack: qpo/base -> one image per detector.
 #
 # The HEASoft-backed tools are NOT part of the default build.  qpo/xronos_pds
-# needs the official HEASoft image (heasoft:v6.37.1, ~12.5 GB), which is built
-# ON DEMAND by Tools/heasoft/build_official.sh and is never built by CI: a
-# GitHub-hosted runner does not have the disk or the time budget for it (see
-# docs/CI.md).  The default loop skips xronos_pds with a message when the
-# official image is absent.
+# and qpo/xspec_fit need the official HEASoft image (heasoft:v6.37.1, 7.81 GB
+# measured / ~12.5 GB official figure), which is built ON DEMAND by
+# Tools/heasoft/build_official.sh and is never built by CI: a GitHub-hosted
+# runner does not have the disk or the time budget for it (see docs/CI.md).
+# The default loop skips both with a message when the official image is
+# absent.
 #
 #   bash pipeline/runners/build_images.sh              # qpo/base + every light tool
 #   bash pipeline/runners/build_images.sh stingray_pds # one tool (builds qpo/base first)
@@ -29,10 +30,10 @@ HEASOFT_IMAGE="${HEASOFT_IMAGE:-heasoft:v6.37.1}"
 TOOLS=(
   pds_lorentz stingray_pds stingray_dynamical astropy_lsp pyastronomy_glsp
   wwz_libwwz wavelet_morlet pdm_phase gp_celerite bayes_lorentz emd_hht
-  vmd_qpo pylcsim hendrics_pds phase_resolved multiband_timing spectral_timing vmd4qpo qpo_estimation qpoml maltpynt_pds badmet spectral_fit archival_timing xronos_pds
+  vmd_qpo pylcsim hendrics_pds phase_resolved multiband_timing spectral_timing vmd4qpo qpo_estimation qpoml maltpynt_pds badmet spectral_fit archival_timing xronos_pds xspec_fit
 )
 # Tools whose image is built on top of the ON-DEMAND official HEASoft image.
-HEASOFT_TOOLS=(xronos_pds)
+HEASOFT_TOOLS=(xronos_pds xspec_fit)
 
 EXTRA_ARGS=()
 if [[ "${FORCE:-0}" == "1" ]]; then EXTRA_ARGS+=(--no-cache); fi

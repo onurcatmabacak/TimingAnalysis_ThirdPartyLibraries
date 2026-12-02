@@ -23,11 +23,11 @@ one raw FITS product in, many independent methods out, one auditable comparison.
   black-hole masses from variability indicators.  The host Python environment
   only orchestrates; no analysis tool runs on the host.  Three codes (GHATS,
   QhX, BayesPSD) were deliberately removed after review: unavailable,
-  unlicensed/unmaintained, or not a stable single-light-curve API.  Two more
-  (MaLTPyNT, XSPEC) are documented as external because they need a NuSTAR
-  CALDB mount and event files (MaLTPyNT) or a response and a spectral-fitter
-  workflow (XSPEC).  The XRONOS `powspec` PDS that used to be described as
-  "HEASoft/XSPEC" now runs in the official `heasoft:v6.37.1` image as `xronos_pds`.
+  unlicensed/unmaintained, or not a stable single-light-curve API.  One more
+  (MaLTPyNT) is documented as external because it needs a NuSTAR CALDB mount and
+  event files.  XSPEC is no longer external: the XRONOS `powspec` PDS runs in
+  the official `heasoft:v6.37.1` image as `xronos_pds`, and the same image runs
+  the `xspec_fit` spectral fitter (PyXspec, XSPEC 13.0.1).
 - **A data-aware planner.** It refuses Fourier methods on unevenly sampled
   data, refuses Bayesian evidence on 200 bins, handles gapped regular X-ray
   light curves through GTIs, and reports every exclusion with a reason.
@@ -161,6 +161,7 @@ outputs/report/<source_key>/        # HTML + Markdown report
 | `multiband_timing` | coherence/lag | multi | both | Welch coherence + shift null | BSD-3 (this repo) |
 | `spectral_timing` | rms/covariance/lag | X-ray/γ | events | diagnostic | BSD-3 (this repo) |
 | `spectral_fit` | RMF/ARF forward fit | X-ray/γ | events | phase-curve χ² | BSD-3 (this repo) |
+| `xspec_fit` | XSPEC spectral fit | X-ray | events | C-statistic / χ² (fit only) | HEASoft/XSPEC (NASA) |
 | `badmet` | black-hole mass | X-ray/optical/radio | both | MCMC posterior | MIT (upstream) |
 | `archival_timing` | kHz-QPO explorer | X-ray/γ | events | multi-Lorentzian ΔBIC | BSD-3 (this repo) |
 | `qpo_estimation` | Whittle + bilby | all | regular/events | Bayes factor | MIT |
@@ -173,9 +174,12 @@ outputs/report/<source_key>/        # HTML + Markdown report
 tested on a NuSTAR event file (60002046002: 5.0 Hz, ΔBIC 459); it needs a
 NuSTAR CALDB mount and an event file, so it never runs on a light curve.
 `powspec` is the XRONOS PDS task (containerised as `qpo/xronos_pds` on the
-official `heasoft:v6.37.1` image, not an XSPEC command), and the
-response-aware alternative is `qpo/spectral_fit`; the retired XSPEC placeholder
-is archived as U34.  Every registry entry now has a `Tools/<name>/Dockerfile`.
+official `heasoft:v6.37.1` image, not an XSPEC command); the response-aware
+alternative is `qpo/spectral_fit`, and `qpo/xspec_fit` runs the real XSPEC
+fitter (PyXspec) on a PHA plus response in the same official image, so it never
+runs on a light curve.  The retired XSPEC periodogram placeholder has been
+removed (U34 records the resolution).  Every registry entry now has a
+`Tools/<name>/Dockerfile`.
 Removed codes are
 listed in [`docs/UNRESOLVED_ITEMS.md`](docs/UNRESOLVED_ITEMS.md).  See
 [`docs/TOOL_MATRIX.md`](docs/TOOL_MATRIX.md) and
@@ -287,12 +291,12 @@ Push CI deliberately **does not build the HEASoft layer**: the canonical image
 is the official NASA/HEASARC build (`heasoft:v6.37.1`, official figure
 ~12.5 GB / 7.8 GB measured, 45-120 min - 118 min observed,
 `Tools/heasoft/build_official.sh`), which exceeds a GitHub-hosted runner's
-disk/time budget.  `qpo/xronos_pds` is skipped accordingly and the acceptance
-sequence above does not need it.  Build the official image on demand with the
-manual *HEASoft official image (on demand)* workflow
+disk/time budget.  `qpo/xronos_pds` and `qpo/xspec_fit` are skipped accordingly
+and the acceptance sequence above does not need them.  Build the official image
+on demand with the manual *HEASoft official image (on demand)* workflow
 (`.github/workflows/heasoft-image.yml`), `make heasoft-official`, or
 `bash Tools/heasoft/build_official.sh`; then
-`bash pipeline/runners/build_images.sh xronos_pds`.
+`bash pipeline/runners/build_images.sh xronos_pds xspec_fit`.
 
 See [`docs/CI.md`](docs/CI.md) for the exact step list, local reproduction
 commands and the failure history (runner disk exhaustion and the `make phase`

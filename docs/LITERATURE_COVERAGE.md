@@ -26,7 +26,7 @@ result is the matrix in [`TOOL_MATRIX.md`](TOOL_MATRIX.md).
 
 | category | implemented or documented |
 |---|---|
-| Fourier PDS | `pds_lorentz`, Stingray, HENDRICS, MaLTPyNT, XSPEC `powspec` |
+| Fourier PDS | `pds_lorentz`, Stingray, HENDRICS, MaLTPyNT, XRONOS `xronos_pds` |
 | Periodograms | astropy Lomb-Scargle, PyAstronomy GLSP, PDM |
 | Wavelets | WWZ (libwwz), Morlet (PyWavelets) |
 | Gaussian processes | celerite2, EzTao |
@@ -77,19 +77,19 @@ next additions.  They are not silently claimed as implemented.
 
 | candidate | why it matters | licence/runtime | status |
 |---|---|---|---|
-| **XSPEC `powspec`** | the reference PDS fit for X-ray data | HEASoft, large | documented (`external`) |
+| **XSPEC spectral fit** | the reference X-ray spectral fitter | HEASoft, large | **containerised** (`qpo/xspec_fit` on the official HEASoft image) |
 | **HENDRICS** | event-list CLI suite with MPI segments | BSD-3, `qpo/hendrics_pds` | **containerised** (light curve + event path) |
 | **MaLTPyNT** | dead-time-corrected NuSTAR cross-PDS | BSD-3 + CALDB | documented (`external`) |
 | **vmd4qpo** | improved VMD phase-resolved analysis | GPL-3.0 | **containerised** (pinned upstream clone); independent BSD VMD is local |
 | **REDFIT** | bias-corrected PSD for uneven data | unclear | not implemented |
 | **pyLag** | spectral-timing lags/covariance | literature code | not implemented |
-| **phase-resolved spectroscopy** | QPO phase dependence | phase_resolved + spectral_timing containers | **implemented**; RMF/ARF-aware XSPEC fit open |
+| **phase-resolved spectroscopy** | QPO phase dependence | phase_resolved + spectral_timing + xspec_fit containers | **implemented**; RMF/ARF-aware XSPEC fit containerised |
 
 ## 5. Coverage by band
 
 | band | depth in this repository | comment |
 |---|---|---|
-| X-ray | high | PDS, GP, Bayes, dynamical; HENDRICS containerised; XSPEC/MaLTPyNT external |
+| X-ray | high | PDS, GP, Bayes, dynamical; HENDRICS and XSPEC containerised (`qpo/xspec_fit`); MaLTPyNT external |
 | gamma-ray | medium | LSP/WWZ/GP; no LAT-specific aperture photometry |
 | optical/UV | high | LSP/GLSP/WWZ/GP/PDM; TESS/MAST download is automated (`fetch_data.py`/`autonomous.py`) |
 | IR | medium | same methods; no WISE-specific pipeline |

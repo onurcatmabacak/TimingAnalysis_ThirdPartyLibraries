@@ -46,7 +46,7 @@ frequency, width and rms in one fit.
 - A QPO narrower than the resolution is not a QPO; the fit requires at least
   four resolution elements across the line.
 
-**Tools:** `pds_lorentz`, `stingray_pds`, `bayes_lorentz`, XSPEC `powspec`.
+**Tools:** `pds_lorentz`, `stingray_pds`, `bayes_lorentz`, XRONOS `xronos_pds`.
 
 ### 2.2 Lomb-Scargle periodogram
 

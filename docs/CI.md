@@ -15,13 +15,14 @@ The `docker` job sets **`SKIP_HEASOFT=1`**.  Consequently:
 
 - it builds `qpo/base` plus the 24 **light** tool images (25 `qpo/*` images in total);
 - it **never** builds the HEASoft-backed layers: not the custom `qpo/heasoft`
-  layer (superseded by the official image) and not `qpo/xronos_pds`;
+  layer (superseded by the official image), not `qpo/xronos_pds` and not
+  `qpo/xspec_fit`;
 - the HEASoft image is not requested by the acceptance sequence: `smoke_test.py`
   has its own image list (no XRONOS), `demo` uses the planner (which excludes
   tools whose image is missing, with a reason), `control` and `phase` pass
   explicit tool lists that do not contain `xronos_pds`;
-- a guard step asserts that `qpo/xronos_pds:latest` and `heasoft:v6.37.1` are
-  absent, so the policy cannot silently regress.
+- a guard step asserts that `qpo/xronos_pds:latest`, `qpo/xspec_fit:latest` and
+  `heasoft:v6.37.1` are absent, so the policy cannot silently regress.
 
 ### Why the HEASoft layer is not in push CI
 
@@ -31,8 +32,8 @@ HEASoft 6.37.1 (XRONOS 6.0 + XSPEC 13.0.1) from the pinned upstream source and
 is **~12.5 GB** by the official HEASARC figure (7.81 GB measured on Docker 29
 for the 2026-12-01 build); the build takes **45-120 min** (118 min observed) and
 needs ~15 GB free disk plus network access to `heasarc.gsfc.nasa.gov`.  A GitHub-hosted runner has neither
-the disk nor the time budget.  `qpo/xronos_pds` is a thin child image of it, so
-it is equally impossible on push.
+the disk nor the time budget.  `qpo/xronos_pds` and `qpo/xspec_fit` are thin
+child images of it, so they are equally impossible on push.
 
 This was not theoretical.  Evidence from the Actions history:
 
@@ -70,7 +71,7 @@ Local equivalent (the canonical path; the script is idempotent and cached):
 
 ```bash
 bash Tools/heasoft/build_official.sh        # heasoft:v6.37.1 (~12.5 GB official; 118 min observed)
-bash pipeline/runners/build_images.sh xronos_pds
+bash pipeline/runners/build_images.sh xronos_pds xspec_fit
 # optional end-to-end check on a real light curve
 bash pipeline/runners/run_tool_docker.sh xronos_pds \
   --lc work/heasoft/real_lc.fits --out outputs/xronos_pds/TEST_OFFICIAL \
@@ -100,7 +101,7 @@ pip install -r requirements.txt
 # 1. light image stack, exactly as CI builds it
 SKIP_HEASOFT=1 make PYTHON=python RUFF=ruff images
 docker images --format '{{.Repository}}:{{.Tag}} {{.Size}}' | grep '^qpo/'
-#    expected: qpo/base + 24 light tool images, no qpo/xronos_pds
+#    expected: qpo/base + 24 light tool images, no qpo/xronos_pds and no qpo/xspec_fit
 
 # 2. the acceptance sequence, in the same order CI runs it
 python pipeline/smoke_test.py
@@ -135,5 +136,5 @@ python pipeline/validate_outputs.py
 | `docker` job dies with `No space left on device`, step stays `in_progress`, `gh run view --job <id> --log` says `log not found` | runner disk exhausted (classic sign: `##[warning]`/annotations on the job, no step log). Check whether a heavy image slipped into push CI: `grep -n SKIP_HEASOFT .github/workflows/ci.yml`; the guard step should fail before the acceptance sequence. |
 | `/bin/sh: 1: [[: not found` in `make images` / `make phase` | a Makefile recipe used bash-only syntax; keep recipes POSIX-sh or set `SHELL := /bin/bash` at the top of the Makefile. |
 | `make phase` fails inside the `images` prerequisite | the guard did not recognise the already-built images and rebuilt the stack; confirm `[ "${FORCE_IMAGES:-0}" != "1" ]` (POSIX) in the `images` recipe. |
-| `qpo/xronos_pds:latest is not built` locally | expected outside push CI: run `bash Tools/heasoft/build_official.sh` then `bash pipeline/runners/build_images.sh xronos_pds`. |
+| `qpo/xronos_pds:latest` or `qpo/xspec_fit:latest` is not built locally | expected outside push CI: run `bash Tools/heasoft/build_official.sh` then `bash pipeline/runners/build_images.sh xronos_pds xspec_fit`. |
 | `make images` wants to rebuild although images exist | `FORCE_IMAGES=0` (default) and `qpo/base`, `qpo/badmet`, `qpo/spectral_fit` must exist; use `FORCE_IMAGES=1 make images` to force a rebuild. |

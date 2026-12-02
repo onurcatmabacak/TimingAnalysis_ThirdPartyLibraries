@@ -28,7 +28,7 @@ def test_every_registry_tool_has_a_docker_image():
 
 
 def test_tool_counts_and_detector_families():
-    assert len(TOOLS) == 25
+    assert len(TOOLS) == 26
     assert len(DETECTORS) == 17
     families = {t.family for t in DETECTORS}
     assert not ({"phase", "multiband", "spectral_timing", "spectral_fit", "mass", "archival_timing", "simulation"} & families)

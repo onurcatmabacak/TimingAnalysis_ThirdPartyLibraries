@@ -2,9 +2,9 @@
 
 The runnable matrix is deliberately small.  The heavy codes below are the
 reference implementations the community uses.  HEASoft/XRONOS is now a verified
-container layer (official `heasoft:v6.37.1` → `qpo/xronos_pds`); the remaining heavy codes
-are documented and wired in the registry as `external`, not shipped as
-unverified images.
+container layer (official `heasoft:v6.37.1` → `qpo/xronos_pds`, `qpo/xspec_fit`);
+the remaining heavy code is documented and wired in the registry as
+`external`, not shipped as an unverified image.
 
 ## Adapter contract
 
@@ -88,14 +88,13 @@ canonical regular FITS light curve, so the normal `run_tools.py --lc` path
 continues to use the other detectors.  `--nproc` parallelises **multiple files**,
 not one observation; do not claim intra-object speed-up.
 
-## XRONOS / HEASoft (containerised) and XSPEC (external)
+## XRONOS / HEASoft and XSPEC (containerised)
 
 **Correction, and the current architecture.** `powspec` is the **XRONOS**
 power-spectrum task, not an XSPEC command: XSPEC is a spectral fitter and does
 not ingest a light curve or PDS as a spectrum without a response.  HEASoft is
 free and needs **no account, membership or login** — its conda channel is an
-open download.  XRONOS is now part of the container matrix; XSPEC stays
-external.
+open download.  XRONOS and XSPEC are both part of the container matrix now.
 
 ### `heasoft:v6.37.1`: the official HEASoft image (on demand)
 
@@ -148,27 +147,45 @@ averaged intervals, `--network none`): **838.8 ± 0.6 Hz**, Q ≈ 59, rms ≈ 4.
 `sha256:155460aea996c5310302020e493a677d82a50a53deb02ab415673f0a934cdcd8`,
 6.18 GB.
 
-### XSPEC remains external
+### `qpo/xspec_fit`: the XSPEC adapter
 
 XSPEC (13.0.1 inside HEASoft 6.37.1) is a spectral fitter: it needs a PHA
-spectrum plus a response.  It is available inside the official
-`heasoft:v6.37.1` image for manual spectral work, but the same image is not a
-general periodogram engine; the retired XSPEC registry placeholder is archived
-as U34.  `qpo/spectral_fit` is the containerised spectral tool, providing the
-RMF/ARF-aware phase-resolved soft/hard rms and lag without HEASoft.  The XSPEC
-spectral model-data files (`ftgetmodeldata`, ~22 GB for the current release) are
-not shipped in the image: the analytic models work, the data-driven ones need a
-mount (see
+spectrum plus a response, not a light curve.  The official `heasoft:v6.37.1`
+image already ships XSPEC and PyXspec 2.2.0, so `qpo/xspec_fit` is a thin layer
+(`FROM heasoft:v6.37.1`, `ENV PYTHONPATH=/work${PYTHONPATH:+:$PYTHONPATH}`,
+`ENTRYPOINT ["python3","-m","Tools.xspec_fit.run"]`).  It is in
+`HEASOFT_TOOLS`, so the default `build_images.sh` loop skips it when the
+official image is absent and push CI never builds it.
+
+```bash
+bash Tools/heasoft/build_official.sh        # once, on demand (~7.81 GB)
+bash pipeline/runners/build_images.sh xspec_fit
+bash pipeline/runners/run_tool_docker.sh xspec_fit \
+  --out outputs/xspec_fit/TEST --config configs/xspec_fit/default.json
+```
+
+Real-data check (`work/heasoft/b2.pha`: RXTE PCA, 3C 120, 9,808 s, 129
+channels; `work/heasoft/stdprod.rsp`; `powerlaw`, `cstat`, 3-20 keV):
+**cstat 39,275.8 / 50 dof**, PhoIndex **0.5160 ± 0.0028**, norm
+**1.848e-3 ± 1.2e-5** — exactly what a native PyXspec run in the same image
+returns (the archived reference was 39,276.2 / 50 dof, 0.516, 1.85e-3).
+`tbabs*powerlaw` also runs (nH → 0, cstat 39,282.1 / 49 dof).
+
+The XSPEC spectral model-data files (`ftgetmodeldata`, ~22 GB for the current
+release) are not shipped in the image: the analytic models (`powerlaw`,
+`tbabs`) work, the data-driven ones need a mount (see
 [`HEASOFT_INSTALL.md`](HEASOFT_INSTALL.md#03-xspec-model-data-through-the-official-image)).
-SciServer and the HEASoft Docker image are hosted alternatives; SciServer needs
-a free account, this local image does not.
+`qpo/spectral_fit` remains the no-HEASoft forward-folding alternative for the
+RMF/ARF-aware phase-resolved soft/hard rms and lag.  A PDS still cannot be fit
+in XSPEC without staging it as a spectrum with an explicit response, which this
+repository does not do.
 
 ### Native user-level install (local convenience only)
 
-The original user-level micromamba install is kept for interactive XSPEC work;
-it is **not** the pipeline path and no tool result depends on it.  The exact
-commands, paths and verification evidence are in
-[`HEASOFT_INSTALL.md`](HEASOFT_INSTALL.md):
+The original user-level micromamba install is **historical** (it has been
+deleted); it is **not** the pipeline path and no tool result depends on it.
+XSPEC now runs only from the official image.  The exact commands, paths and
+verification evidence are in [`HEASOFT_INSTALL.md`](HEASOFT_INSTALL.md):
 
 ```bash
 mamba create -n henv heasoft=6.37.1 \
