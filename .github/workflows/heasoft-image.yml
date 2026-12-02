@@ -60,7 +60,7 @@ jobs:
             | grep -E '^(heasoft|qpo/xronos_pds)' | tee heasoft-official-image-info.txt
           df -h /
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: heasoft-official-image-info
           path: |

@@ -22,7 +22,7 @@ jobs:
       - run: python pipeline/audit_repo.py
       - run: python pipeline/check_docs.py
       - run: python pipeline/validate_outputs.py
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: coverage
