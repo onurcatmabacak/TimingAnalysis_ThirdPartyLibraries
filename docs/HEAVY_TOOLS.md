@@ -172,9 +172,11 @@ fractional counts.  The valid fit uses the net source spectrum `s2 - b2`
 `Tools/heasoft/make_net_spectrum.py`), `chi` with `STAT_ERR`, 3-10 keV:
 **chi2/dof = 18.47/21 (null probability 0.62)**, nH = 1.05e22 cm^-2,
 Gamma = 1.707, EW(Fe K-alpha) = 103 eV.  In 3-20 keV the same
-`tbabs*(powerlaw+gaussian)` model gives 67.69/48 (null 0.032, hard excess above
-10 keV); the raw-`b2` diagnostic gives chi2/dof = 683.  Full tables:
-`Tools/xspec_fit/README.md`.
+`tbabs*(powerlaw+gaussian)` model gives 67.69/48 (null 0.032); folding it
+through the response shows a high-energy *deficit* rather than a hard excess
+(data/model 0.87 at 15-20 keV), and a Compton-reflection fit drives rel_refl to
+zero.  The raw-`b2` diagnostic gives chi2/dof = 683.  Full tables and the
+reflection test: `Tools/xspec_fit/README.md`.
 
 The XSPEC spectral model-data files (`ftgetmodeldata`, ~22 GB for the current
 release) are not shipped in the image: the analytic models (`powerlaw`,

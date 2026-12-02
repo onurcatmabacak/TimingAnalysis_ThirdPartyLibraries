@@ -68,11 +68,19 @@ runner sets `HOME=/tmp`.
 * `ignore` — one XSPEC filter string, a list of ranges, or `null`.  The string
   form may use spaces or commas: `"**-3.0 20.0-**"` keeps 3-20 keV.
 * `param_defaults` — optional starting values keyed by name (`"PhoIndex"`),
-  component-qualified name (`"powerlaw.PhoIndex"`) or 1-based index (`"1"`).
+  component-qualified name (`"powerlaw.PhoIndex"`, `"pexrav.rel_refl"`) or
+  1-based index (`"1"`).  A component-qualified name is matched against the
+  component names PyXspec reports and disambiguates repeated names
+  (`pexrav.norm` vs `gaussian.norm`); a bare name still resolves to the first
+  parameter with that name.
 * `freeze` — optional `{name: true}` map, e.g. to fix a Gaussian to
   `LineE = 6.4`, `Sigma = 0.1` keV.
 * `systematic` — optional fractional model systematic error added in
   quadrature by XSPEC (default `0.0`; useful for PCA continuum fits).
+* `confidence` — optional.  `false` skips the 90% XSPEC error search (the
+  covariance 1-sigma errors are still reported).  Useful for expensive
+  convolution models such as `reflect`, where the full error scan is very
+  slow; the free-parameter list is otherwise scanned, not the frozen ones.
 * `flux_ranges` — optional list of XSPEC energy ranges for `AllModels.calcFlux`
   (default `["3.0 10.0"]`).
 
@@ -169,18 +177,71 @@ frozen, so the line has one free parameter (its normalisation).
 * M2 vs M0 (3-20 keV): dchi2 = 132.02 for 2 dof, p = 1.7e-14.
 * M3 vs M1: dchi2 = 24.01 for 2 dof, p = 6.1e-5; AIC 77.0, BIC 86.8.
 * M3 is not nested with M2 (a soft excess replaces the line), so AIC/BIC decide:
-  **M2 has the lowest AIC and BIC** in both bands.
+  **M2 has the lowest AIC and BIC of the M0-M3 set** in both bands.
 
-**Preferred model: M2**, an absorbed powerlaw plus a narrow 6.4 keV Fe K-alpha
+**Preferred physical model: M2**, an absorbed powerlaw plus a narrow 6.4 keV Fe K-alpha
 line.  In 3-10 keV it is statistically acceptable (chi2/dof = 0.88, null
 probability 0.62) and decisively better than M1 (dchi2 = 23.2 for one extra
-parameter).  In 3-20 keV it remains the best of the set by AIC/BIC but is only
-marginally acceptable (null probability 0.032): the 10-20 keV bins show a hard
-excess over the extrapolated powerlaw that neither the line (M2) nor a soft
-excess (M3) removes.  That is a known AGN signature (Compton reflection / hard
-tail) and also the energy range where residual PCA background systematics
-matter; a physical treatment needs a reflection model and HEXTE data above
-20 keV, which this check does not have.
+parameter).  In 3-20 keV it remains the best of the *absorbed-powerlaw* set by
+AIC/BIC but is only marginally acceptable (null probability 0.032).  The
+residual is **not** a hard excess: folding M2 through the response gives
+data/model = 1.03, 1.00 and 0.87 in 3-4, 10-15 and 15-20 keV, i.e. the data lie
+*below* the model above ~15 keV (chi2(10-20) = 38.5/27; the 15-20 keV bins alone
+contribute 22.2/8).  That is the opposite sign to a Compton-reflection hump and
+is consistent with the ~1-2% PCA background systematic (the 15-20 keV net rate
+is 1.29 cts/s against an 11.0 cts/s background).  The reflection test below
+confirms rel_refl = 0.
+
+### Reflection test (2026-12-02)
+
+`configs/xspec_fit/science_3c120_reflection_*.json`, same net spectrum,
+response, 3-20 keV filter and `chi` statistic as M2.  The two physically
+distinct implementations are `pexrav` (an exponentially cut-off powerlaw plus
+its Compton reflection) and `reflect` (the Magdziarz & Zdziarski convolution).
+Both already contain the direct powerlaw, so `powerlaw + pexrav` (or
+`powerlaw + reflect*powerlaw`) double-counts the continuum; `reflect` is a
+convolution model in XSPEC 13, not an additive one, so
+`tbabs*(powerlaw+gaussian+reflect)` is not valid syntax.  The last row is the
+literal requested additive form, kept as a diagnostic of that degeneracy.
+
+| model | chi2/dof | reduced | null | rel_refl | AIC | BIC |
+|---|---:|---:|---:|---|---:|---:|
+| M2 `tbabs*(powerlaw+gaussian)` | 67.69/48 | 1.41 | 0.032 | - | 75.7 | 83.5 |
+| `tbabs*(pexrav+gaussian)` | 60.67/47 | 1.29 | 0.087 | 7.2e-9 +/- 0.18; 90% upper 0.056 | 70.7 | 80.4 |
+| `tbabs*(reflect*powerlaw+gaussian)` | 67.85/47 | 1.44 | 0.025 | 1.0e-4 +/- 0.30 | 77.9 | 87.6 |
+| `tbabs*(powerlaw+gaussian+pexrav)` | 67.16/45 | 1.49 | 0.018 | 1.3e-4 +/- 19 (degenerate) | 81.2 | 94.8 |
+
+10-20 keV residuals (data/model from the folded model):
+
+| model | 10-15 keV | 15-20 keV | chi2(10-20) |
+|---|---:|---:|---:|
+| M2 | 0.995 | 0.874 | 38.5/27 |
+| `pexrav` | 0.999 | 0.904 | 30.0/27 |
+| `reflect` | 0.994 | 0.871 | 39.4/27 |
+| `powerlaw+gaussian+pexrav` | - | - | 37.6/27 |
+
+**Compton reflection is not detected.**  Both reflection fractions are zero
+within errors: `reflect` gives (1.0e-4 +/- 0.30) and does not improve the fit
+(dchi2 = -0.16 for one extra parameter, AIC/BIC worse than M2); `pexrav` gives
+7e-9 +/- 0.18 with a 90% upper limit of 0.056.  The `pexrav` chi2 improvement
+is not reflection: at rel_refl = 0 the model is an exponentially cut-off
+powerlaw, and its `foldE = 100 keV` (frozen; the 3-20 keV data cannot constrain
+it) suppresses the 15-20 keV model by ~10%, matching the deficit.  The fit
+surface is also fragile at rel_refl = 0: the free fit ends at 60.67/47 while
+fixing rel_refl = 0 gives 57.94/48 (same model, better minimum).
+
+A free-cutoff diagnostic, `configs/xspec_fit/science_3c120_cutoffpl_diag.json`
+(`tbabs*(cutoffpl+gaussian)`), gives **38.86/47 (null 0.80)**, HighECut =
+17.8 +/- 3.5 keV, nH = (0.09 +/- 0.47)e22 (consistent with zero), Gamma =
+1.29 +/- 0.10, AIC/BIC 48.9/58.6.  It confirms that the data prefer a
+high-energy deficit / downward curvature rather than a reflection hump.  It is
+not a physical claim: an 18 keV cutoff with nH ~ 0 is not a credible AGN
+corona, and the PCA background above 10 keV is the competing explanation.  A
+definitive answer needs HEXTE data above 20 keV and a proper background
+systematic, which this check does not have.
+
+The earlier description of the 3-20 keV residual as a "hard excess" is not
+reproduced by this residual analysis and is corrected here.
 
 ### Numbers
 

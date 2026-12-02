@@ -653,9 +653,17 @@ not committed):
   3-10 keV, `tbabs*(powerlaw+gaussian)` (narrow 6.4 keV line) gives
   **chi2/dof = 18.47/21 = 0.88, null probability 0.62**, nH = 1.05e22 cm^-2
   (90%: 0.43-1.66), Gamma = 1.707 (1.651-1.764), EW(Fe K-alpha) = 103 eV.  In
-  3-20 keV the same model gives 67.69/48 (null 0.032) because of a hard excess
-  above 10 keV; it is still the best of the tested set by AIC/BIC (75.7/83.5
-  vs 97.0/102.9 for `tbabs*powerlaw`).  The raw-`b2` fit is kept as
+  3-20 keV the same model gives 67.69/48 (null 0.032), but the residual is a
+  high-energy *deficit*, not a hard excess: data/model = 0.995 (10-15 keV) and
+  0.874 (15-20 keV), so the data lie below the model (chi2(10-20) = 38.5/27).
+  Compton reflection does not help: `tbabs*(reflect*powerlaw+gaussian)` gives
+  67.85/47 (null 0.025) with rel_refl = 1.0e-4 +/- 0.30, and
+  `tbabs*(pexrav+gaussian)` gives 60.67/47 with rel_refl ~ 0 (90% upper 0.056),
+  its apparent improvement coming from the frozen 100 keV exponential cutoff,
+  not from reflection.  A free-cutoff `tbabs*(cutoffpl+gaussian)` fit gives
+  38.86/47 (null 0.80, HighECut = 17.8 +/- 3.5 keV, nH ~ 0), confirming the
+  high-energy deficit, which is consistent with the ~1-2% PCA background
+  systematic.  The raw-`b2` fit is kept as
   `configs/xspec_fit/diagnostic_background_b2.json` (auto-selects `chi`,
   chi2/dof = 683, null 0).  No model data are required for `powerlaw` or
   `tbabs`; both are analytic.  Archived products (AO1, obs 10339-02-01-01):

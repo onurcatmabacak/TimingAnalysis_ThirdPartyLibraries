@@ -332,37 +332,86 @@ def null_hypothesis(stat: str, statistic: float, dof: int, xspec) -> tuple[float
 
 
 # --------------------------------------------------------- parameter plumbing
+def _parameter_index_map(model) -> tuple[dict, dict]:
+    """Map unqualified and component-qualified parameter names to indices.
+
+    PyXspec exposes every model component as an attribute whose
+    ``parameterNames`` lists that component's parameters in order, and the
+    parameters are numbered contiguously across components.  Building the map
+    from those two facts makes ``"pexrav.norm"`` unambiguous where a bare
+    ``"norm"`` collides with the powerlaw or Gaussian normalisation (the
+    reflection models need exactly this: pexrav has its own PhoIndex and norm).
+    """
+    n_par = int(model.nParameters)
+    by_name: dict[str, int] = {}
+    qualified: dict[str, int] = {}
+    index = 0
+    for component in list(getattr(model, "componentNames", []) or []):
+        try:
+            names = list(getattr(model, component).parameterNames)
+        except Exception:
+            names = []
+        for name in names:
+            index += 1
+            by_name.setdefault(str(name), index)
+            qualified[f"{str(component).lower()}.{str(name).lower()}"] = index
+    if index != n_par:
+        # Defensive fallback for a model object that does not expose its
+        # components (older PyXspec): names only, no component-qualified keys.
+        by_name = {}
+        for i in range(1, n_par + 1):
+            by_name.setdefault(model(i).name, i)
+        qualified = {}
+    return by_name, qualified
+
+
+def resolve_parameter_index(model, key: str, what: str) -> int:
+    """Resolve ``name``, ``component.name`` or a 1-based ``index`` to an index.
+
+    ``component.name`` is matched case-insensitively against the component
+    names PyXspec reports (``pexrav.rel_refl``, ``gaussian.norm``).  A bare
+    name keeps the historical behaviour and resolves to the first parameter
+    with that name; component-qualified names are how a caller disambiguates
+    repeated names in a multi-component model.
+    """
+    n_par = int(model.nParameters)
+    key = str(key)
+    if key.isdigit():
+        index = int(key)
+        if not 1 <= index <= n_par:
+            raise ValueError(f"{what} index {key} is outside 1..{n_par}")
+        return index
+    by_name, qualified = _parameter_index_map(model)
+    if "." in key:
+        component, _, name = key.rpartition(".")
+        index = qualified.get(f"{component.lower()}.{name.lower()}")
+        if index is not None:
+            return index
+        key = name  # fall back to the bare name
+    if key not in by_name:
+        raise ValueError(
+            f"{what} names unknown parameter {key!r}; "
+            f"model parameters: {sorted(by_name)}")
+    return by_name[key]
+
+
 def apply_param_defaults(model, defaults) -> list[dict]:
     """Set initial parameter values from a ``{name: value}`` mapping.
 
     Keys may be parameter names (``"PhoIndex"``), component-qualified names
-    (``"powerlaw.PhoIndex"``) or 1-based indices (``"1"``).  Values are only
-    starting points: every parameter stays free unless XSPEC freezes it.
+    (``"powerlaw.PhoIndex"``, ``"pexrav.rel_refl"``) or 1-based indices
+    (``"1"``).  Values are only starting points: every parameter stays free
+    unless XSPEC freezes it.
     """
     if not defaults:
         return []
     if not isinstance(defaults, dict):
         raise ValueError("`param_defaults` must be an object mapping names to numbers")
-    n_par = int(model.nParameters)
-    by_name: dict[str, int] = {}
-    for i in range(1, n_par + 1):
-        by_name.setdefault(model(i).name, i)
     applied: list[dict] = []
     for key, value in defaults.items():
-        key = str(key)
-        if key.isdigit():
-            index = int(key)
-            if not 1 <= index <= n_par:
-                raise ValueError(f"param_defaults index {key} is outside 1..{n_par}")
-        else:
-            name = key.split(".")[-1]
-            if name not in by_name:
-                raise ValueError(
-                    f"param_defaults names unknown parameter {key!r}; "
-                    f"model parameters: {sorted(by_name)}")
-            index = by_name[name]
+        index = resolve_parameter_index(model, key, "param_defaults")
         model(index).values = [float(value)]
-        applied.append({"parameter": key, "value": float(value)})
+        applied.append({"parameter": str(key), "value": float(value)})
     return applied
 
 
@@ -371,32 +420,19 @@ def apply_freezes(model, freeze) -> list[dict]:
 
     Names follow ``apply_param_defaults``: parameter name, component-qualified
     name or 1-based index.  Freezing is what turns e.g. a Gaussian into a
-    *narrow* 6.4 keV Fe K-alpha line instead of a continuum-shaped component.
+    *narrow* 6.4 keV Fe K-alpha line instead of a continuum-shaped component,
+    and what fixes the pexrav/reflect geometry and abundances that a 3-20 keV
+    PCA spectrum cannot constrain.
     """
     if not freeze:
         return []
     if not isinstance(freeze, dict):
         raise ValueError("`freeze` must be an object mapping names to booleans")
-    n_par = int(model.nParameters)
-    by_name: dict[str, int] = {}
-    for i in range(1, n_par + 1):
-        by_name.setdefault(model(i).name, i)
     applied: list[dict] = []
     for key, value in freeze.items():
-        key = str(key)
-        if key.isdigit():
-            index = int(key)
-            if not 1 <= index <= n_par:
-                raise ValueError(f"freeze index {key} is outside 1..{n_par}")
-        else:
-            name = key.split(".")[-1]
-            if name not in by_name:
-                raise ValueError(
-                    f"freeze names unknown parameter {key!r}; "
-                    f"model parameters: {sorted(by_name)}")
-            index = by_name[name]
+        index = resolve_parameter_index(model, key, "freeze")
         model(index).frozen = bool(value)
-        applied.append({"parameter": key, "frozen": bool(value)})
+        applied.append({"parameter": str(key), "frozen": bool(value)})
     return applied
 
 
@@ -450,6 +486,17 @@ def xspec_version(xspec) -> dict | None:
     except Exception:
         return None
     return {"pyxspec": str(pyxspec), "xspec": str(xspec_ver)}
+
+
+def free_parameter_indices(model) -> list[int]:
+    """1-based indices of the parameters that are not frozen.
+
+    The 90% confidence search is run only on these: scanning frozen
+    parameters is wasted work, and for a convolution model such as
+    ``reflect`` it is what made the search take minutes.
+    """
+    return [i for i in range(1, int(model.nParameters) + 1)
+            if not model(i).frozen]
 
 
 def noticed_bins(spec) -> int | None:
@@ -635,14 +682,22 @@ def run(lc, meta, cfg, warnings):
     null_hyp, null_source = null_hypothesis(stat, statistic, dof, xspec)
 
     ci_warning = None
-    try:
-        xspec.Fit.error(f"{DELTA_CHI2_90} 1-{int(model.nParameters)}")
-    except Exception as exc:
-        ci_warning = (
-            "90% confidence interval search (XSPEC `error 2.706`) failed: "
-            f"{type(exc).__name__}: {exc}; only the covariance 1-sigma errors "
-            "are reported")
-        warnings.append(ci_warning)
+    if cfg.get("confidence", True) is False:
+        warnings.append(
+            "90% confidence intervals skipped by config (confidence=false); "
+            "the covariance 1-sigma errors are still reported")
+    else:
+        free_indices = free_parameter_indices(model)
+        try:
+            if free_indices:
+                xspec.Fit.error(
+                    f"{DELTA_CHI2_90} " + " ".join(str(i) for i in free_indices))
+        except Exception as exc:
+            ci_warning = (
+                "90% confidence interval search (XSPEC `error 2.706`) failed: "
+                f"{type(exc).__name__}: {exc}; only the covariance 1-sigma errors "
+                "are reported")
+            warnings.append(ci_warning)
 
     parameters = parameter_payload(model)
     flux_entries = model_fluxes(xspec, spec, flux_ranges)

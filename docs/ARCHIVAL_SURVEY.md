@@ -488,10 +488,98 @@ The 256 s pass is validation only; the catalogue rows are unchanged and the
 
 - One orbit event file per observation (the cached `url` product), so the 16 s PDS is per-orbit; multi-orbit coadds remain a follow-up.
 - No barycentric correction; frequencies can differ from barycentred literature values at the <0.01 % level, far below the 2% catalogue match.
-- `Delta BIC` is a single-epoch, single-trial value; the trials factor over the searched band is not applied to the new-candidate list.
+- `Delta BIC` is a single-epoch, single-trial value.  The 6400-frequency
+  trials factor is applied in the null-calibration subsection below: all 46
+  new candidates survive at >=3.6 sigma (40/46 at >=5 sigma) and none is
+  demoted below 3 sigma; the full 1,139-observation multiplicity (7.3e6
+  frequencies) would demote the five weakest (5.46-6.11 sigma) to
+  1.0-2.7 sigma.  The off-line null is 0/60 per band (FAP < 6.0% at 95%).
 - The catalogue recovered-known rows are the validated sample; the 46 new candidates are a target list for epoch stacking and two-Lorentzian / energy-resolved vetting before any catalogue update.
 
 - The 256 s validation products (`outputs/xronos_survey_256s/`) are validation only and do not change the catalogue.
+
+#### Survey-wide null calibration and trials (2026-12-02)
+
+The 16 s survey searches one band per observation and records a single-epoch,
+single-trial `Delta BIC` and significance.  Two corrections are needed before
+the candidate list can be read as a survey result: an empirical null measured
+where no QPO can be present, and the look-elsewhere factor over the searched
+band.  `pipeline/xronos_null_calibration.py` does both with the *same* detection
+machinery as the survey.
+
+**Design.**  It runs `pipeline/xronos_survey.py` -> `qpo/xronos_pds` (16 s
+windows, fractional-rms normalisation, the same bent-powerlaw null plus
+Lorentzian fit) on a representative subsample of the 180 4U 1728-34
+observations, rebuilding every light curve from the cached events, in two
+off-line 300 Hz bands: **200-500 Hz** and **1100-1400 Hz**.  The second band is
+above the 1024 Hz Nyquist of the survey's 1/2048 s sampling, so its light curve
+is rebuilt at 1/4096 s with `nbint = 65536`; the 16 s window and the 1/16 Hz
+frequency grid are preserved.  The subsample is 60 observations (every third entry of the 180-entry survey
+list, a representative spread of epochs and count rates); both bands completed
+**60/60 `ok`** light curves.
+
+| band | N_obs | N(dBIC>=10) | FAP | 95% Wilson | expected FP in 1139 obs (point / 95% upper) |
+|---|---:|---:|---:|---|---:|
+| 200-500 Hz | 60 | 0 | 0.000 | [0, 0.060] | 0.0 / 68.5 |
+| 1100-1400 Hz | 60 | 0 | 0.000 | [0, 0.060] | 0.0 / 68.5 |
+| pooled | 120 | 0 | 0.000 | [0, 0.031] | 0.0 / 137.1 |
+
+Every null fit returned the rms = 0 solution (`Delta BIC = -25.43`): in clean
+off-line data the Lorentzian is not preferred, so the empirical FAP is 0/60 per
+band.  The 95% upper limit is **6.0% per observation per band** (3.1% pooled),
+i.e. <137 false threshold crossings in 1,139 observations x 2 bands, and <3.2
+false lines among the 53 detections.  A 60-observation null therefore cannot
+certify the weakest lines, but it does show that the machinery does not
+manufacture `Delta BIC >= 10` lines in clean off-line data.  Two caveats:
+4U 1728-34 has a literature ~363 Hz QPO inside the 200-500 Hz band (a real
+signal there makes the null conservative), and the null is measured on one
+source only.
+
+**Trials.**  The trials factor is `p_trials = 1 - (1 - p)^N_ind` with
+`N_ind = 6400` (400 Hz / (1/16 Hz)).  It is applied to the stored
+`significance_sigma` of each of the **46 new single-epoch candidates** (the 63
+detections minus the 17 within 2% of a pre-provisional catalogue row; the three
+`xronos_provisional` rows are among the 46):
+
+* 46/46 survive at >=3 sigma after the 6400-trial penalty; the weakest is
+  783.27 Hz in 60032-05-04-00 at 3.61 sigma;
+* 40/46 survive at >=5 sigma;
+* the penalty is 1.5-1.9 sigma for the weakest rows and <0.2 sigma for the
+  strongest; **no candidate is demoted below 3 sigma**.
+
+| provisional row | f0 (Hz) | Delta BIC | sigma (single) | p_trials | sigma (trials) |
+|---|---:|---:|---:|---:|---:|
+| 4U 1608-52 30062-02-01-00 | 658.52 | 302 | 17.84 | 1.2e-67 | 17.34 |
+| 4U 1636-53 60032-01-05-00 | 747.69 | 91 | 10.44 | 5.1e-22 | 9.58 |
+| 4U 1636-53 60032-01-24-00 | 775.40 | 100 | 10.84 | 6.8e-24 | 10.01 |
+
+If the *full survey* multiplicity is included instead (1,139 observations,
+`N = 7.3e6` independent frequencies), 41/46 remain at >=3 sigma and the five
+weakest (5.46-6.11 sigma single-trial) fall to 1.00-2.68 sigma.  That is the
+correct factor for a blind survey claim; `N_ind = 6400` is the per-candidate
+look-elsewhere over the band.  The difference is the dominant systematic in the
+46-row new-candidate list.
+
+**Dead time.**  The RXTE PCA has a non-paralyzable dead time `td ~ 10 us`
+(Belloni's timing lectures).  At the 0.50-3.07 kcts/s rates of the 63 detections
+the dead-time fraction is **0.50-2.98%**, the low-frequency white-noise level is
+suppressed by `2 r td = 1.0-6.1%`, and `sinc^2(pi nu td) > 0.999` across
+600-1000 Hz.  The dead-time notch at `1/td ~ 100 kHz` is two orders of
+magnitude above the band, and the QPO rms is unaffected at the <0.2% level, far
+below the 1-2% rms errors; the few-percent Poisson-level change is absorbed by
+the null model.  Only the brightest non-detections (~11 kcts/s) reach a ~10%
+dead-time fraction.  Dead time is therefore negligible for these detections, as
+prescribed by Belloni: it modifies the Poisson component (low-frequency
+depression plus the `1/td` feature), not the QPO.
+
+Reproduce with::
+
+    .venv/bin/python pipeline/xronos_null_calibration.py --key 4U1728 \
+        --n-obs 60 --jobs 8
+    # report only, using the existing envelopes:
+    .venv/bin/python pipeline/xronos_null_calibration.py --report-only
+
+Products: `outputs/xronos_null_calibration/summary.json` and `summary.md`.
 
 ## Paper settings and reproduction
 

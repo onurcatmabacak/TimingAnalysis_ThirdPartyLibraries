@@ -31,12 +31,24 @@ class FakePar:
         self.unit = unit
 
 
+class FakeComponent:
+    """Stand-in for a PyXspec Component: its parameters in model order."""
+
+    def __init__(self, parameter_names):
+        self.parameterNames = list(parameter_names)
+
+
 class FakeModel:
     """Stand-in for a PyXspec Model: 1-based parameter access."""
 
-    def __init__(self, parameters):
+    def __init__(self, parameters, components=None):
         self._parameters = parameters
         self.nParameters = len(parameters)
+        # ``components`` mirrors PyXspec's ``componentNames`` plus one
+        # attribute per component exposing ``parameterNames``.
+        self.componentNames = [name for name, _ in (components or [])]
+        for name, names in (components or []):
+            setattr(self, name, FakeComponent(names))
 
     def __call__(self, index):
         return self._parameters[index - 1]
@@ -268,6 +280,42 @@ def test_apply_param_defaults_by_index_and_component_name():
     assert model(2).values == [3.0]
 
 
+def test_component_qualified_names_disambiguate_duplicate_parameters():
+    model = FakeModel(
+        [FakePar("nH"), FakePar("PhoIndex"), FakePar("norm"),
+         FakePar("rel_refl"), FakePar("norm"), FakePar("norm")],
+        components=[("TBabs", ["nH"]),
+                    ("powerlaw", ["PhoIndex", "norm"]),
+                    ("pexrav", ["rel_refl", "norm"]),
+                    ("gaussian", ["norm"])])
+    xf.apply_param_defaults(model, {
+        "pexrav.norm": 7.0, "gaussian.norm": 8.0, "pexrav.rel_refl": 0.5})
+    assert model(4).values == [0.5]
+    assert model(5).values == [7.0]      # pexrav.norm, not powerlaw.norm
+    assert model(6).values == [8.0]      # gaussian.norm
+    assert model(3).values == [1.0]      # bare "norm" still means the first one
+    xf.apply_param_defaults(model, {"norm": 3.0})
+    assert model(3).values == [3.0]
+
+
+def test_component_qualified_freeze_disambiguates_duplicate_parameters():
+    model = FakeModel(
+        [FakePar("rel_refl"), FakePar("Redshift"), FakePar("norm"),
+         FakePar("norm")],
+        components=[("pexrav", ["rel_refl", "Redshift", "norm"]),
+                    ("gaussian", ["norm"])])
+    xf.apply_freezes(model, {"pexrav.Redshift": True, "gaussian.norm": True})
+    assert model(2).frozen is True
+    assert model(4).frozen is True
+    assert model(1).frozen is False and model(3).frozen is False
+
+
+def test_component_qualified_name_falls_back_to_known_parameter():
+    model = _powerlaw()
+    xf.apply_param_defaults(model, {"nosuchcomponent.norm": 2.5})
+    assert model(2).values == [2.5]
+
+
 def test_apply_param_defaults_rejects_unknown_parameter():
     with pytest.raises(ValueError, match="unknown parameter"):
         xf.apply_param_defaults(_powerlaw(), {"nH": 0.1})
@@ -416,3 +464,9 @@ def test_load_fit_counts_free_parameters(tmp_path):
     assert fit["n_free"] == 1
     assert fit["aic"] == pytest.approx(22.0)
     assert fit["bic"] == pytest.approx(20.0 + 2.302585, abs=1e-4)
+
+def test_free_parameter_indices_skips_frozen_parameters():
+    model = FakeModel([FakePar("nH"), FakePar("PhoIndex", frozen=True),
+                       FakePar("norm")])
+    assert xf.free_parameter_indices(model) == [1, 3]
+
