@@ -641,15 +641,28 @@ not committed):
   the local median** — the known 841 Hz QPO (mean `P(841)/median` = 1.60
   over all intervals).  Output: `work/heasoft/real_powspec.fits`; light curve
   builder `pipeline/make_heasoft_lc.py`.
-- **PyXspec / XSPEC 13.0.1 on a real RXTE PHA** (`~/rxte_work/b2_clean.pha`,
-  9,808 s, 129 channels, `stdprod.rsp`): `powerlaw`, cstat =
-  **39,276.2 / 50 dof**, PhoIndex 0.516, norm 1.85e-3.  No model data are
-  required for `powerlaw` (and `tbabs` is analytic too).  The same spectrum
-  and response live in gitignored `work/heasoft/b2.pha` +
-  `work/heasoft/stdprod.rsp` (RXTE PCA, 3C 120, obs 10339-02-01) and are now
-  reproduced exactly by the containerised `qpo/xspec_fit` adapter:
-  39,275.8 / 50 dof, PhoIndex 0.5160 ± 0.0028, norm 1.848e-3 (see
-  `Tools/xspec_fit/README.md`).
+- **PyXspec / XSPEC 13.0.1 on a real RXTE PHA** (corrected 2026-12-02).  The
+  previous entry fitted `work/heasoft/b2.pha` with `cstat` and reported
+  39,275.8 / 50 dof, PhoIndex 0.516.  Both choices were wrong.  `b2` is the
+  HEASARC standard-product **background** spectrum (`M = b` in the stdprod
+  naming); it is byte-identical to `xp10339020101_b2.pha`.  And `cstat` is
+  invalid for `POISSERR = False`, fractional counts.  The valid analysis uses
+  the net source spectrum `s2 - b2` (30.0 cts/s, errors sqrt(s2+b2), built by
+  `Tools/heasoft/make_net_spectrum.py`), `chi` with `STAT_ERR` and
+  `stdprod.rsp` — see `Tools/xspec_fit/README.md` for the full tables.  In
+  3-10 keV, `tbabs*(powerlaw+gaussian)` (narrow 6.4 keV line) gives
+  **chi2/dof = 18.47/21 = 0.88, null probability 0.62**, nH = 1.05e22 cm^-2
+  (90%: 0.43-1.66), Gamma = 1.707 (1.651-1.764), EW(Fe K-alpha) = 103 eV.  In
+  3-20 keV the same model gives 67.69/48 (null 0.032) because of a hard excess
+  above 10 keV; it is still the best of the tested set by AIC/BIC (75.7/83.5
+  vs 97.0/102.9 for `tbabs*powerlaw`).  The raw-`b2` fit is kept as
+  `configs/xspec_fit/diagnostic_background_b2.json` (auto-selects `chi`,
+  chi2/dof = 683, null 0).  No model data are required for `powerlaw` or
+  `tbabs`; both are analytic.  Archived products (AO1, obs 10339-02-01-01):
+  `https://heasarc.gsfc.nasa.gov/FTP/xte/data/archive/AO1/P10339/10339-02-01-01/stdprod/`
+  with `xp10339020101_s2.pha.gz` (source), `xp10339020101_b2.pha.gz`
+  (background) and `xp10339020101.rsp.gz` (response);
+  `Tools/heasoft/make_net_spectrum.py --fetch` downloads and combines them.
 - This closes the original U34 question functionally: XRONOS is the PDS task
   and XSPEC fits real PHA data; XSPEC is now the containerised `xspec_fit`
   tool (it fits a PHA plus response, not a light curve/PDS).

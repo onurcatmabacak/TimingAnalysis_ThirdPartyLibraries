@@ -1,8 +1,9 @@
 {
-  "pha": "work/heasoft/b2.pha",
+  "pha": "work/heasoft/3c120_net.pha",
   "rsp": "work/heasoft/stdprod.rsp",
   "model": "powerlaw",
-  "stat": "cstat",
   "ignore": "**-3.0 20.0-**",
-  "param_defaults": {}
+  "param_defaults": {
+    "PhoIndex": 1.8
+  }
 }

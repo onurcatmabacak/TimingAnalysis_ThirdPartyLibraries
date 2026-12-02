@@ -232,7 +232,7 @@ Containerised: **HENDRICS**, **vmd4qpo**, **QPOEstimation**, **QPOML**,
 | tool | concrete status |
 |---|---|
 | MaLTPyNT | tested NuSTAR event adapter (60002046002: 5.0 Hz, ΔBIC 459); needs a CALDB mount and an event file |
-| XSPEC | **containerised**: `powspec` is an XRONOS task, not XSPEC; the old `XSPEC> powspec` recipe was invalid. HEASoft is free (no membership) and ships XRONOS + XSPEC 13.0.1. `qpo/xspec_fit` now runs a real PyXspec fit on a PHA plus RMF/ARF in the official `heasoft:v6.37.1` image (3C 120: cstat 39,275.8 / 50 dof, PhoIndex 0.5160); `qpo/spectral_fit` remains the no-HEASoft RMF/ARF forward-folding alternative. No XSPEC number is fabricated. |
+| XSPEC | **containerised**: `powspec` is an XRONOS task, not XSPEC; the old `XSPEC> powspec` recipe was invalid. HEASoft is free (no membership) and ships XRONOS + XSPEC 13.0.1. `qpo/xspec_fit` runs a real PyXspec fit on a PHA plus RMF/ARF in the official `heasoft:v6.37.1` image, now with statistic auto-selection. 3C 120 (net s2-b2 spectrum): `tbabs*(powerlaw+gaussian)`, chi2/dof = 18.47/21, null 0.62 (3-10 keV), nH = 1.05e22, Gamma = 1.707, EW = 103 eV; 3-20 keV 67.69/48 (null 0.032). The earlier "cstat 39,275.8, PhoIndex 0.5160" was the PCA background (`b2.pha`) fitted with a statistic invalid for `POISSERR=False`; that diagnostic is retained in `configs/xspec_fit/diagnostic_background_b2.json`. `qpo/spectral_fit` remains the no-HEASoft RMF/ARF forward-folding alternative. No XSPEC number is fabricated. |
 
 ### Removed from the runnable matrix
 

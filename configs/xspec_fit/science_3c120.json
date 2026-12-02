@@ -1,0 +1,13 @@
+{
+  "pha": "work/heasoft/3c120_net.pha",
+  "rsp": "work/heasoft/stdprod.rsp",
+  "model": "powerlaw",
+  "stat": "chi",
+  "ignore": "**-3.0 20.0-**",
+  "systematic": 0.0,
+  "flux_ranges": ["3.0 10.0"],
+  "param_defaults": {
+    "PhoIndex": 1.8,
+    "norm": 0.01
+  }
+}

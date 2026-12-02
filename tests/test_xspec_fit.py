@@ -2,10 +2,11 @@
 
 The scientific risk in this tool is the translation between the project config
 and XSPEC's Python API: the energy filter, the model expression, the starting
-values and the parameter/error payload.  Those pure helpers are tested here
-with a small fake model, so the tests run on the host even though PyXspec only
-exists inside the official HEASoft image.  The end-to-end fit on the real
-RXTE PHA is evidence in the task report and in ``Tools/xspec_fit/README.md``.
+values, the choice of fit statistic and the parameter/error payload.  Those
+pure helpers are tested here with a small fake model, so the tests run on the
+host even though PyXspec only exists inside the official HEASoft image.  The
+end-to-end fits on the real RXTE PHA are evidence in the task report and in
+``Tools/xspec_fit/README.md``.
 """
 from __future__ import annotations
 
@@ -15,6 +16,7 @@ import pytest
 
 from Tools import common
 from Tools.xspec_fit import run as xf
+from Tools.xspec_fit import model_comparison as mc
 
 
 class FakePar:
@@ -42,6 +44,28 @@ class FakeModel:
 
 def _powerlaw():
     return FakeModel([FakePar("PhoIndex", 1.0), FakePar("norm", 1.0)])
+
+
+def _write_pha(path, counts, poisserr, stat_err=True):
+    """Write a minimal OGIP PHA so the metadata reader is exercised for real."""
+    import numpy as np
+    from astropy.io import fits
+
+    columns = [
+        fits.Column(name="CHANNEL", format="1I",
+                    array=np.arange(len(counts), dtype=np.int16)),
+        fits.Column(name="COUNTS", format="1D", array=np.asarray(counts, float)),
+    ]
+    if stat_err:
+        columns.append(fits.Column(name="STAT_ERR", format="1D",
+                                   array=np.sqrt(np.abs(np.asarray(counts, float)))))
+    header = fits.Header()
+    header["EXTNAME"] = "SPECTRUM"
+    header["POISSERR"] = poisserr
+    header["EXPOSURE"] = 100.0
+    header["DETCHANS"] = len(counts)
+    table = fits.BinTableHDU.from_columns(columns, header=header, name="SPECTRUM")
+    fits.HDUList([fits.PrimaryHDU(), table]).writeto(path)
 
 
 # ------------------------------------------------------------------- filters
@@ -87,6 +111,103 @@ def test_statistic_name_rejects_empty():
         xf.statistic_name({"stat": " "})
 
 
+# ------------------------------------------------- statistic auto-selection
+def test_auto_selects_chi_for_a_non_poisson_spectrum():
+    """POISSERR=False (background-subtracted data) must never use cstat."""
+    meta = {"poisserr": False, "counts_integer": False, "has_stat_err": True}
+    decision = xf.statistic_decision({}, meta)
+    assert decision["stat"] == "chi"
+    assert decision["auto"] is True
+    assert "POISSERR=False" in decision["reason"]
+    assert "cstat" in decision["warning"]
+    assert "invalid" in decision["warning"]
+
+
+def test_auto_selects_chi_for_fractional_counts_even_without_poisserr():
+    decision = xf.statistic_decision({}, {"poisserr": None, "counts_integer": False})
+    assert decision["stat"] == "chi"
+    assert "not integer" in decision["reason"]
+
+
+def test_auto_selects_cstat_for_poisson_counts():
+    decision = xf.statistic_decision({}, {"poisserr": True, "counts_integer": True})
+    assert decision["stat"] == "cstat"
+    assert decision["auto"] is True
+    assert decision["warning"] is None
+
+
+def test_explicit_stat_is_never_overridden():
+    decision = xf.statistic_decision({"stat": "CSTAT"}, {"poisserr": False})
+    assert decision["stat"] == "cstat"
+    assert decision["auto"] is False
+    assert decision["warning"] is None
+
+
+def test_metadata_reader_detects_a_fractional_non_poisson_pha(tmp_path):
+    path = tmp_path / "net.pha"
+    _write_pha(path, [10.5, 3.25, -1.5], poisserr=False)
+    meta = xf.spectrum_metadata(path)
+    assert meta["poisserr"] is False
+    assert meta["counts_integer"] is False
+    assert meta["has_stat_err"] is True
+    assert meta["n_channels"] == 3
+    assert meta["exposure"] == 100.0
+    assert meta["error"] is None
+
+
+def test_metadata_reader_detects_integer_poisson_counts(tmp_path):
+    path = tmp_path / "src.pha"
+    _write_pha(path, [10, 3, 1], poisserr=True)
+    meta = xf.spectrum_metadata(path)
+    assert meta["poisserr"] is True
+    assert meta["counts_integer"] is True
+
+
+def test_metadata_reader_reports_a_missing_file(tmp_path):
+    meta = xf.spectrum_metadata(tmp_path / "nope.pha")
+    assert meta["poisserr"] is None
+    assert meta["error"]
+
+
+# --------------------------------------------------- chi-square probability
+def test_chi2_survival_function_matches_the_05_critical_values():
+    assert xf.chi2_sf(3.8414588, 1) == pytest.approx(0.05, abs=1e-6)
+    assert xf.chi2_sf(11.0705, 5) == pytest.approx(0.05, abs=1e-5)
+    assert xf.chi2_sf(0.0, 5) == 1.0
+    assert xf.chi2_sf(1e6, 5) == pytest.approx(0.0, abs=1e-12)
+
+
+def test_chi2_survival_function_rejects_a_bad_dof():
+    with pytest.raises(ValueError):
+        xf.chi2_sf(1.0, 0)
+
+
+def test_null_hypothesis_uses_the_chi_square_tail_for_chi():
+    class FakeFit:
+        @property
+        def nullhyp(self):
+            raise AssertionError("chi must not use the XSPEC nullhyp")
+
+    class FakeXspec:
+        Fit = FakeFit()
+
+    value, source = xf.null_hypothesis("chi", 3.8414588, 1, FakeXspec)
+    assert value == pytest.approx(0.05, abs=1e-6)
+    assert "chi-square" in source
+
+
+def test_null_hypothesis_uses_xspec_nullhyp_for_cstat():
+    class FakeFit:
+        nullhyp = 0.42
+
+    class FakeXspec:
+        Fit = FakeFit()
+
+    value, source = xf.null_hypothesis("cstat", 10.0, 5, FakeXspec)
+    assert value == 0.42
+    assert source == "XSPEC Fit.nullhyp"
+
+
 # --------------------------------------------------------------------- paths
 def test_resolve_path_is_repository_relative():
     assert xf.resolve_path("work/heasoft/b2.pha", "pha") == common.ROOT / "work/heasoft/b2.pha"
@@ -112,15 +233,22 @@ def test_require_file_reports_a_directory(tmp_path):
         xf.require_file(tmp_path, "response (RMF/ARF)")
 
 
-def test_default_config_is_valid_json_with_the_documented_keys():
+def test_default_config_points_at_the_net_source_spectrum():
     cfg = json.loads((common.ROOT / "configs/xspec_fit/default.json").read_text())
-    for key in ("pha", "rsp", "model", "stat", "ignore"):
+    for key in ("pha", "rsp", "model", "ignore"):
         assert key in cfg
     assert cfg["model"] == "powerlaw"
-    assert cfg["stat"] == "cstat"
+    assert "stat" not in cfg, "the default must let the tool choose the statistic"
     assert xf.parse_ignore(cfg["ignore"]) == ["**-3.0", "20.0-**"]
-    assert str(common.ROOT / cfg["pha"]).endswith("work/heasoft/b2.pha")
+    assert str(common.ROOT / cfg["pha"]).endswith("work/heasoft/3c120_net.pha")
     assert str(common.ROOT / cfg["rsp"]).endswith("work/heasoft/stdprod.rsp")
+
+
+def test_science_config_is_valid_and_uses_chi():
+    cfg = json.loads((common.ROOT / "configs/xspec_fit/science_3c120.json").read_text())
+    assert cfg["stat"] == "chi"
+    assert cfg["pha"].endswith("3c120_net.pha")
+    assert xf.parse_ignore(cfg["ignore"]) == ["**-3.0", "20.0-**"]
 
 
 # --------------------------------------------------------- parameter defaults
@@ -160,6 +288,25 @@ def test_apply_param_defaults_is_optional():
     assert xf.apply_param_defaults(_powerlaw(), {}) == []
 
 
+def test_apply_freezes_by_name_and_index():
+    model = FakeModel([FakePar("LineE", 6.4), FakePar("Sigma", 0.1), FakePar("norm", 1.0)])
+    applied = xf.apply_freezes(model, {"LineE": True, "2": True})
+    assert model(1).frozen is True
+    assert model(2).frozen is True
+    assert model(3).frozen is False
+    assert len(applied) == 2
+
+
+def test_apply_freezes_rejects_unknown_parameter():
+    with pytest.raises(ValueError, match="unknown parameter"):
+        xf.apply_freezes(_powerlaw(), {"nH": True})
+
+
+def test_apply_freezes_is_optional():
+    assert xf.apply_freezes(_powerlaw(), None) == []
+    assert xf.apply_freezes(_powerlaw(), {}) == []
+
+
 # ------------------------------------------------------------- output payload
 def test_parameter_payload_keeps_values_errors_and_units():
     model = FakeModel([
@@ -171,16 +318,24 @@ def test_parameter_payload_keeps_values_errors_and_units():
     assert [r["name"] for r in rows] == ["nH", "PhoIndex", "norm"]
     assert rows[0]["value"] == 0.05 and rows[0]["sigma"] == 0.01
     assert rows[0]["unit"] == "10^22"
-    # sigma == 0 falls back to the error estimate; absent both stays None.
+    # sigma == 0 stays None; absent both stays None.
     assert rows[1]["sigma"] == 0.02
     assert rows[2]["sigma"] is None
     assert rows[2]["frozen"] is True
     assert [r["index"] for r in rows] == [1, 2, 3]
+    assert rows[0]["ci90"] is None
 
 
-def test_parameter_payload_uses_error_when_sigma_is_missing():
-    model = FakeModel([FakePar("norm", 1.0, sigma=0.0, error=0.25)])
-    assert xf.parameter_payload(model)[0]["sigma"] == 0.25
+def test_parameter_payload_keeps_the_90_percent_interval():
+    model = FakeModel([FakePar("PhoIndex", 1.7, sigma=0.02,
+                               error=(1.65, 1.75, "FFFFFFFFF"))])
+    row = xf.parameter_payload(model)[0]
+    assert row["ci90"] == {"low": 1.65, "high": 1.75, "status": "FFFFFFFFF"}
+
+
+def test_parameter_payload_ignores_an_empty_error_tuple():
+    model = FakeModel([FakePar("norm", 1.0, sigma=0.0, error=(0.0, 0.0, "FFFFFFFFF"))])
+    assert xf.parameter_payload(model)[0]["ci90"] is None
 
 
 def test_xspec_version_reads_the_official_image_tuple():
@@ -228,3 +383,36 @@ def _has_xspec():
         return True
     except Exception:
         return False
+
+
+# --------------------------------------------------------- model comparison
+def test_f_survival_matches_the_95_percent_critical_value():
+    assert mc.f_survival(4.9646, 1, 10) == pytest.approx(0.05, abs=1e-3)
+    assert mc.f_survival(4.1030, 2, 10) == pytest.approx(0.05, abs=1e-3)
+    assert mc.f_survival(0.0, 1, 10) == 1.0
+
+
+def test_f_survival_is_monotonic_in_the_statistic():
+    assert mc.f_survival(1.0, 1, 20) > mc.f_survival(5.0, 1, 20)
+
+
+def test_information_criteria_penalise_extra_parameters():
+    criteria = mc.info_criteria(50.0, 2, 50)
+    assert criteria["aic"] == pytest.approx(54.0)
+    assert criteria["bic"] == pytest.approx(50.0 + 2 * 3.912023)
+    assert criteria["n_free"] == 2 and criteria["n_points"] == 50
+
+
+def test_load_fit_counts_free_parameters(tmp_path):
+    payload = {
+        "statistic": 20.0, "dof": 8, "n_points": 10, "statistic_per_dof": 2.5,
+        "parameters": [
+            {"name": "a", "value": 1.0, "frozen": False},
+            {"name": "b", "value": 2.0, "frozen": True},
+        ],
+    }
+    (tmp_path / "xspec_fit.json").write_text(json.dumps(payload))
+    fit = mc.load_fit(tmp_path)
+    assert fit["n_free"] == 1
+    assert fit["aic"] == pytest.approx(22.0)
+    assert fit["bic"] == pytest.approx(20.0 + 2.302585, abs=1e-4)

@@ -1,0 +1,10 @@
+{
+  "pha": "work/heasoft/b2.pha",
+  "rsp": "work/heasoft/stdprod.rsp",
+  "model": "powerlaw",
+  "ignore": "**-3.0 20.0-**",
+  "flux_ranges": ["3.0 10.0"],
+  "param_defaults": {
+    "PhoIndex": 1.8
+  }
+}

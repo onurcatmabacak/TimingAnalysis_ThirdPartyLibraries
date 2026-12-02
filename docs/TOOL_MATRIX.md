@@ -150,11 +150,14 @@ pages, not from memory:
 - **XRONOS 6.0** / **XSPEC 13.0.1**, HEASoft 6.37.1 official Docker kit from the
   HEASARC channel (no account); `powspec 1.0 (xronos6.0)` and
   `XSPEC version: 13.0.1` verified inside `heasoft:v6.37.1` at build time.
-- **XSPEC** 13.0.1 (HEASoft 6.37.1), NASA.  `qpo/xspec_fit` on
-  `work/heasoft/b2.pha` (RXTE PCA, 3C 120, 9,808 s) + `work/heasoft/stdprod.rsp`,
-  powerlaw, cstat, 3-20 keV: **39,275.8 / 50 dof**, PhoIndex **0.5160 ± 0.0028**,
-  norm **1.848e-3 ± 1.2e-5** — identical to a native PyXspec run in the same
-  image (archived reference 39,276.2 / 50 dof).
+- **XSPEC** 13.0.1 (HEASoft 6.37.1), NASA.  `qpo/xspec_fit` on the net RXTE
+  PCA spectrum of 3C 120 (`work/heasoft/3c120_net.pha`, s2-b2, 9,808 s) +
+  `work/heasoft/stdprod.rsp`, `chi`, 3-10 keV: `tbabs*(powerlaw+gaussian)` at
+  **18.47/21 dof (null probability 0.62)**, nH = 1.05e22 cm^-2, Gamma = 1.707,
+  EW(Fe K-alpha) = 103 eV; 3-20 keV: 67.69/48 (null 0.032).  The old
+  "cstat 39,275.8 / PhoIndex 0.5160" was the PCA **background** (`b2.pha`) and
+  an invalid statistic; the tool now auto-selects `chi` for
+  `POISSERR = False` data.
 
 If a URL or version moves, update this table and the registry together.
 
