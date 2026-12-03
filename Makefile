@@ -1,4 +1,4 @@
-.PHONY: help venv images heasoft-official digests plan prepare smoke smoke-test tools compare score limits fixed-limits phase multiband report test test-cov lint check-docs validate audit catalog demo control clean
+.PHONY: help venv images heasoft-official digests plan prepare smoke smoke-test tools compare score limits fixed-limits phase multiband report test test-cov lint check-docs validate audit catalog release-bundle survey-products demo control clean
 
 help:
 	@echo "make venv       - create .venv with host orchestration deps"
@@ -14,11 +14,13 @@ help:
 	@echo "make limits     - 90% upper limits for non-detections"
 	@echo "make fixed-limits - fixed-frequency WWZ/GP upper limits"
 	@echo "make phase      - phase-resolved event analysis"
-	@echo "make multiband  - cross-band coherence/lag
+	@echo "make multiband  - cross-band coherence/lag"
 	@echo "make report     - HTML/Markdown report"
 	@echo "make validate   - JSON-schema validation of every tool result"
 	@echo "make audit      - repository layout and data-hygiene audit"
 	@echo "make catalog    - SHA-256 catalogue of outputs"
+	@echo "make release-bundle - deterministic text-only bundle under dist/ (zstd + SHA256SUMS)"
+	@echo "make survey-products - offline survey aggregate + null-calibration report (no Docker)"
 	@echo "make test       - pytest"
 	@echo "make smoke-test - Docker CI smoke test (images + tools + consensus + limit)"
 	@echo "make lint       - ruff error checks"
@@ -158,6 +160,15 @@ audit:
 
 catalog:
 	$(PYTHON) pipeline/build_output_manifest.py
+
+release-bundle:
+	PYTHON="$(PYTHON)" bash pipeline/runners/make_release_bundle.sh
+
+# Offline only: re-aggregate the available survey products and print the
+# null-calibration report from cached envelopes.  No Docker, no new runs.
+survey-products:
+	$(PYTHON) pipeline/xronos_survey_aggregate.py
+	$(PYTHON) pipeline/xronos_null_calibration.py --report-only
 
 smoke: images smoke-test audit validate test
 

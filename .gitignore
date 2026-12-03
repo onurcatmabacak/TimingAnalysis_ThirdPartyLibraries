@@ -47,3 +47,6 @@ configs/*/_fixed_auto.json
 docs/image_digests.json
 
 work/heasoft_modeldata/
+
+# deterministic release bundles (make release-bundle)
+dist/

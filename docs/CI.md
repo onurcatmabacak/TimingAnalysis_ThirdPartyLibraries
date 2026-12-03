@@ -7,7 +7,7 @@ green on `master`:
 | job | runs on | what it does |
 |---|---|---|
 | `quality` | ubuntu-latest | ruff, compileall, pytest + coverage, audit_repo, check_docs, validate_outputs; uploads `coverage.xml` |
-| `docker` | ubuntu-latest, after `quality` | builds the **light** image stack, then runs the full synthetic acceptance sequence: `smoke_test.py`, `demo`, `control`, `phase`, `spectral-fit`, `verify-badmet`, `verify-archival`, `multiband`, `verify-multiband`, `validate_outputs.py`, `record_image_digests.sh` |
+| `docker` | ubuntu-latest, after `quality` | builds the **light** image stack, then runs the full synthetic acceptance sequence: `smoke_test.py`, `demo`, `control`, `phase`, `spectral-fit`, `verify-badmet`, `verify-archival`, `multiband`, `verify-multiband`, `validate_outputs.py`, `record_image_digests.sh`; finally builds and uploads the text-only release bundle (`qpo-analysis-release`) |
 
 ## Policy: push CI builds the light stack only
 
@@ -67,6 +67,15 @@ unused preinstalled SDKs, runs `bash Tools/heasoft/build_official.sh` with a
 `qpo/xronos_pds:latest`.  It is deliberately `workflow_dispatch`-only: it is
 **never** part of push CI.
 
+Dispatch it with **`dry_run: true`** to test the manual path in under five
+minutes: the workflow then runs only
+`bash Tools/heasoft/build_official.sh --preflight`, which checks Docker, free
+disk (>= 15 GB), `HEAD` and the sha256 of the pinned build-kit URL, tcsh
+detection and the assertion that the official `make -e SHELL=/bin/sh -n image`
+recipe equals the explicit `docker build` argv.  It builds no image and
+therefore exercises the same checks a real dispatch would hit before the
+118-minute compile.
+
 Local equivalent (the canonical path; the script is idempotent and cached):
 
 ```bash
@@ -91,6 +100,24 @@ Measured reference build (2026-12-01, Docker 29.10.1):
 - `qpo/xronos_pds:latest` rebuilt FROM it (id `sha256:458ce5cd...`); the XRONOS
   e2e on `work/heasoft/real_lc.fits` under `--network none` returns
   f0 = 838.799 ± 0.613 Hz, Q ≈ 59.2, rms 4.60 %, ΔBIC = 252.13 (16.35σ).
+
+### Release bundle from CI
+
+The last steps of the `docker` job (after `record_image_digests.sh`) build the
+text-only release bundle:
+
+```bash
+make PYTHON=python RUFF=ruff release-bundle
+```
+
+`make release-bundle` calls `pipeline/runners/make_release_bundle.sh`; it runs
+only when `outputs/*/*/qpo_summary.json` exists (`find … -print -quit`), writes
+`MANIFEST.json` + `SHA256SUMS` inside a deterministic archive, verifies the
+checksums and the archive listing itself, and fails the step on a mismatch.
+The `qpo-analysis-release` artifact is uploaded with `if: always()`, so a run
+whose earlier acceptance step failed still publishes the products it produced.
+Building and verifying a bundle by hand, and creating a GitHub release with
+`gh release create`, are documented in [`RELEASING.md`](RELEASING.md).
 
 ## Reproducing the CI `docker` job locally
 

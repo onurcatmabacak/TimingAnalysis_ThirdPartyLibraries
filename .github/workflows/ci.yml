@@ -75,3 +75,27 @@ jobs:
       - run: make PYTHON=python RUFF=ruff verify-multiband
       - run: python pipeline/validate_outputs.py
       - run: bash pipeline/runners/record_image_digests.sh
+      # Text-only release bundle: MANIFEST.json + SHA256SUMS inside a
+      # deterministic tar.zst.  The script verifies sha256sum -c and the archive
+      # listing itself, so a failure here fails the step.  It is a no-op when no
+      # qpo_summary.json exists (for example an early failed run).
+      - name: Build release bundle (text products only)
+        if: always()
+        run: |
+          if [ -z "$(find outputs -mindepth 3 -maxdepth 3 -name qpo_summary.json -print -quit)" ]; then
+            echo "no outputs/*/*/qpo_summary.json; skipping the release bundle"
+            exit 0
+          fi
+          make PYTHON=python RUFF=ruff release-bundle
+      - name: Upload release bundle
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: qpo-analysis-release
+          path: |
+            dist/*.tar.zst
+            dist/*.tar.zst.sha256
+            dist/*.tar.gz
+            dist/*.tar.gz.sha256
+          if-no-files-found: warn
+          retention-days: 30

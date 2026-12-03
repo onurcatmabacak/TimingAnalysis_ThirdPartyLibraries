@@ -8,6 +8,10 @@ name: HEASoft official image (on demand)
 # a GitHub-hosted runner does not have the disk/time budget for the 12.5 GB
 # build, and the image only changes when upstream HEASoft does.
 #
+# Dispatch with dry_run=true to test the manual path in <5 min: it runs only
+# `build_official.sh --preflight` (docker, >=15 GB disk, kit HEAD + sha256, tcsh
+# detection, recipe equivalence) and builds no image.
+#
 # Local equivalent (no GitHub, same script):
 #   bash Tools/heasoft/build_official.sh
 #   bash pipeline/runners/build_images.sh xronos_pds
@@ -21,6 +25,10 @@ on:
         description: "Also build qpo/xronos_pds from the official image"
         type: boolean
         default: true
+      dry_run:
+        description: "Only run the fast preflight (PASS/FAIL, no image build; <5 min)"
+        type: boolean
+        default: false
 
 jobs:
   heasoft-official:
@@ -39,10 +47,20 @@ jobs:
           sudo docker image prune -af || true
           df -h /
 
+      # dry_run tests the manual path without the 118-min build: docker, disk,
+      # kit HEAD + sha256, tcsh detection and the recipe equivalence assertion.
+      - name: Preflight (dry run only)
+        if: ${{ inputs.dry_run }}
+        run: |
+          set -o pipefail
+          bash Tools/heasoft/build_official.sh --preflight 2>&1 | tee heasoft-preflight.txt
+
       - name: Build the official HEASoft image
+        if: ${{ !inputs.dry_run }}
         run: bash Tools/heasoft/build_official.sh
 
       - name: Verify the image
+        if: ${{ !inputs.dry_run }}
         run: |
           docker image inspect heasoft:v6.37.1 --format 'id={{.Id}} size={{.Size}}'
           docker run --rm --entrypoint bash heasoft:v6.37.1 -lc '
@@ -51,18 +69,22 @@ jobs:
           '
 
       - name: Build qpo/xronos_pds
-        if: ${{ inputs.build_xronos_pds }}
+        if: ${{ !inputs.dry_run && inputs.build_xronos_pds }}
         run: bash pipeline/runners/build_images.sh xronos_pds
 
       - name: Record image info
+        if: ${{ !inputs.dry_run }}
         run: |
           docker images --format '{{.Repository}}:{{.Tag}} {{.Size}} {{.ID}}' \
             | grep -E '^(heasoft|qpo/xronos_pds)' | tee heasoft-official-image-info.txt
           df -h /
 
       - uses: actions/upload-artifact@v6
+        if: always()
         with:
           name: heasoft-official-image-info
+          if-no-files-found: warn
           path: |
+            heasoft-preflight.txt
             heasoft-official-image-info.txt
             work/heasoft_official/build.log

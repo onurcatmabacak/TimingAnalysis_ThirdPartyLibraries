@@ -671,6 +671,15 @@ not committed):
   with `xp10339020101_s2.pha.gz` (source), `xp10339020101_b2.pha.gz`
   (background) and `xp10339020101.rsp.gz` (response);
   `Tools/heasoft/make_net_spectrum.py --fetch` downloads and combines them.
+- **Systematic-error scan of that residual (2026-12-03).**  Re-running the
+  same 3-20 keV `tbabs*(powerlaw+gaussian)` fit with XSPEC `systematic` =
+  1%, 2% and 3% (global, so conservative) gives chi2/dof 61.67/48, 50.63/48
+  and 40.86/48, null probabilities **0.089, 0.370 and 0.758** (from 0.032),
+  nH = 2.05-2.56e22 cm^-2 and Gamma = 1.824-1.866.  The 0.032 therefore
+  survives as a systematic-limited residual, not as evidence for an extra
+  spectral component.  Configs `configs/xspec_fit/science_3c120_m2_sys{1,2,3}.json`;
+  products `outputs/xspec_fit/SCIENCE_3C120_SYS{1,2,3}` (gitignored); details
+  in `Tools/xspec_fit/README.md`.
 - This closes the original U34 question functionally: XRONOS is the PDS task
   and XSPEC fits real PHA data; XSPEC is now the containerised `xspec_fit`
   tool (it fits a PHA plus response, not a light curve/PDS).

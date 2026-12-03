@@ -243,6 +243,32 @@ systematic, which this check does not have.
 The earlier description of the 3-20 keV residual as a "hard excess" is not
 reproduced by this residual analysis and is corrected here.
 
+### Systematic-error scan of the 3-20 keV residual (2026-12-03)
+
+The 3-20 keV M2 residual had null probability 0.032 and the high-energy
+deficit is consistent with the ~1-2% PCA background systematic.
+`configs/xspec_fit/science_3c120_m2_sys{1,2,3}.json` re-run the same
+`tbabs*(powerlaw+gaussian)` fit (3-20 keV, `chi`, narrow 6.4 keV line frozen)
+with `systematic = 0.01`, `0.02` and `0.03`.  XSPEC's `systematic` is a
+**global** fractional model error added in quadrature at every energy; the
+adapter does not implement a >10 keV-only systematic, so this test is
+conservative (it also relaxes the well-fitting 3-10 keV bins).
+
+| systematic | chi2/dof | reduced | null prob. | nH (1e22) | Gamma | EW (eV) |
+|---|---:|---:|---:|---:|---:|---:|
+| 0 (published M2) | 67.69/48 | 1.41 | 0.032 | 1.94 | 1.815 | 103 |
+| 1% | 61.67/48 | 1.285 | 0.089 | 2.05 +/- 0.36 | 1.824 +/- 0.025 | 99 |
+| 2% | 50.63/48 | 1.055 | 0.370 | 2.29 +/- 0.44 | 1.844 +/- 0.030 | 89 |
+| 3% | 40.86/48 | 0.851 | 0.758 | 2.56 +/- 0.56 | 1.866 +/- 0.037 | 77 |
+
+The null probability **0.032 does survive**: it rises monotonically to
+0.089-0.758, i.e. the 3-20 keV residual is absorbed by a 1-3% model
+systematic.  nH moves by +0.4-1.0e22 cm^-2 and Gamma by +0.01-0.05 over the
+scan, both inside the 90% intervals of the no-systematic fit.  The Fe K-alpha
+equivalent width stays at 77-103 eV.  Logs/JSON: gitignored
+`outputs/xspec_fit/SCIENCE_3C120_SYS{1,2,3}`.  Reproduce with
+`pipeline/runners/run_tool_docker.sh xspec_fit --config configs/xspec_fit/science_3c120_m2_sys1.json`.
+
 ### Numbers
 
 * 3-10 keV absorbed flux (M2): 3.78e-11 erg cm^-2 s^-1; intrinsic powerlaw
