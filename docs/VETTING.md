@@ -105,6 +105,18 @@ Demoted because: joint 0-36 PHA fit is below Delta-BIC 10; detected in only 0 PH
 * A demotion is a **status** change, not a claim that the 16 s
   detection is false: the line can be real but confined to one PHA
   band.  The three `xronos_provisional` rows return to the
-  46-candidate target list; they are not deleted from it.
+  candidate target list (46 pre-veto; 47 against the rebuilt
+  catalogue); they are not deleted from it.
+* Catalogue consequence (`pipeline/qpo_catalog.py` ingests these
+  verdicts): the three `xronos_provisional` rows and the 817.40 Hz
+  `broadline_provisional` row are demoted out of the accepted
+  catalogue table (`status = demoted`); the 4U 1728-34 923.89/873.02 Hz
+  features were not catalogue rows.  The XRONOS candidate funnel is
+  **46 -> 41** after the per-source trials correction and **38** after
+  this energy-coherence veto; against the rebuilt catalogue the freed
+  60032-01-12-00 822.00 Hz detection (covered by the same 817.40 Hz
+  verdict) gives **47 -> 42 -> 38**.  The 4U 1728-34 711.27 Hz
+  `broadline_provisional` row was not part of this veto and remains
+  accepted.
 * 4U 1608-52 30062-02-01-00 is the closest to surviving: only the 0-8 band is detected at `Delta BIC >= 10`; the 8-18 fit has `Delta BIC = 9.9` (below 10) and so does not count toward the two-band rule.  Were the 8-18 fit counted, its `f0 = 662.1 +/- 1.0 Hz` would differ from the 0-8 value (658.4 +/- 0.5 Hz) by 3.4 combined sigma; the pre-registered rule does not apply that comparison because 8-18 is not a detected band.
   Poisson-floor guard on the joint 0-36 fit: floor/median = 1.033, floor/tail-mean = 0.996, warn = False (floor used = 1.24365e-03; dead-time rate = R/n_pcu).  The null fit converged, so the per-PCU floor does not drive the 0-36 fit.

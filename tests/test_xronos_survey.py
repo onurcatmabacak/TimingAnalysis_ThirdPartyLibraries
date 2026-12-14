@@ -143,6 +143,91 @@ def test_load_vet_handles_missing_file(tmp_path):
     assert vet["4U1608|x"]["verdict"] == "drop"
 
 
+def test_load_band_vet_reads_rows_and_summary(tmp_path):
+    (tmp_path / "4U1636").mkdir()
+    (tmp_path / "4U1636" / "A.json").write_text(
+        '{"source": "4U1636", "obsid": "A", "verdict": "demote"}')
+    (tmp_path / "summary.json").write_text(
+        '{"rows": [{"source": "4U1608", "obsid": "B", "verdict": "demote"}]}')
+    vet = agg._load_band_vet(tmp_path)
+    assert vet["4U1636|A"]["verdict"] == "demote"
+    assert vet["4U1608|B"]["verdict"] == "demote"
+
+
+def _write_catalogue(path, rows):
+    header = "source,obsid,date_mjd,date_utc,frequency_hz,admission,method,status\n"
+    body = "".join(",".join(str(v) for v in r) + "\n" for r in rows)
+    path.write_text(header + body)
+    return path
+
+
+def test_catalogue_loader_excludes_survey_origin_and_non_accepted(tmp_path, monkeypatch):
+    path = _write_catalogue(tmp_path / "cat.csv", [
+        ("4U1608", "OBS1", 52000, "2001-01-01", 800.0, "survey", "survey_256", "accepted"),
+        ("4U1608", "OBS2", 52001, "2001-01-02", 820.0, "coadded_provisional", "coadded_pds", "accepted"),
+        ("4U1608", "OBS3", 52002, "2001-01-03", 840.0, "xronos_provisional", "xronos_pds_survey", "accepted"),
+        ("4U1608", "OBS4", 52003, "2001-01-04", 860.0, "survey", "survey_256", "demoted"),
+    ])
+    monkeypatch.setattr(agg, "CATALOGUE", path)
+    agg._reset_catalogue_cache()
+    try:
+        lines = agg._catalogue_lines()
+        assert [(r["obsid"], r["admission"]) for r in lines] == [
+            ("OBS1", "survey"), ("OBS2", "coadded_provisional")]
+        info = agg._CATALOGUE_INFO
+        assert info["n_rows"] == 4
+        assert info["n_excluded_survey_origin"] == 1
+        assert info["n_excluded_non_accepted"] == 1
+    finally:
+        agg._reset_catalogue_cache()
+
+
+def test_compare_is_line_level_and_uses_only_known_lines(tmp_path, monkeypatch):
+    path = _write_catalogue(tmp_path / "cat.csv", [
+        ("4U1608", "OBS1", 52000, "2001-01-01", 800.0, "survey", "survey_256", "accepted"),
+        ("4U1608", "OBS1", 52000, "2001-01-01", 725.0, "survey", "survey_256", "accepted"),
+        ("4U1636", "OBS9", 52010, "2001-01-11", 850.0, "coadded_provisional", "coadded_pds", "accepted"),
+        ("4U1636", "OBS8", 52011, "2001-01-12", 855.0, "xronos_provisional", "xronos_pds_survey", "accepted"),
+    ])
+    monkeypatch.setattr(agg, "CATALOGUE", path)
+    agg._reset_catalogue_cache()
+    try:
+        survey = {
+            "4U1608": [
+                {"obsid": "OBS1", "detected": True, "frequency_hz": 801.0,
+                 "status": "ok", "significance_sigma": 10.0, "delta_bic": 100.0,
+                 "rate": 1000.0},
+                {"obsid": "OBS2", "detected": True, "frequency_hz": 900.0,
+                 "status": "ok", "significance_sigma": 8.0, "delta_bic": 60.0,
+                 "rate": 900.0},
+            ],
+            "4U1636": [
+                {"obsid": "OBS9", "detected": False, "frequency_hz": None,
+                 "status": "ok", "significance_sigma": 1.0, "delta_bic": 0.0,
+                 "rate": 800.0},
+            ],
+        }
+        comp = agg._compare(survey, {}, 0.02)
+        s = comp["summary"]
+        # OBS1 has two catalogue lines: 800 matched by 801, 725 unmatched.
+        assert s["4U1608"]["n_catalogue_lines"] == 2
+        assert s["4U1608"]["n_recovered_known"] == 1
+        assert s["4U1608"]["n_missing_vs_catalogue"] == 1
+        assert s["4U1608"]["n_new_candidate"] == 1
+        # the xronos_provisional row (OBS8) is not a known line
+        assert s["4U1636"]["n_catalogue_lines"] == 1
+        assert s["4U1636"]["n_recovered_known"] == 0
+        assert s["4U1636"]["n_missing_vs_catalogue"] == 1
+        assert comp["totals"]["n_recovered_known"] == 1
+        assert comp["totals"]["n_new_candidate"] == 1
+        assert comp["totals"]["n_missing_vs_catalogue"] == 2
+        assert comp["catalogue_filter"]["excluded_survey_origin"] == 1
+        assert comp["recovered_known"][0]["catalogue_admission"] == "survey"
+        assert comp["missing_vs_catalogue"][0]["catalogue_hz"] == 725.0
+    finally:
+        agg._reset_catalogue_cache()
+
+
 # --------------------------------------------------------- artefact pruning
 def _write_env(out_dir, artifacts):
     out_dir.mkdir(parents=True, exist_ok=True)

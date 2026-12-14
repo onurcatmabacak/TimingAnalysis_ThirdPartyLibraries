@@ -35,6 +35,15 @@ OUT_ROOT = REPO / "outputs" / "xronos_survey"
 PARTS_ROOT = REPO / "work" / "xronos_survey_parts"
 CATALOGUE = SURVEY_ROOT / "qpo_frequency_catalog.csv"
 VET_PATH = REPO / "work" / "logs" / "xronos_vet_verdicts.json"
+BAND_VET_ROOT = REPO / "outputs" / "xronos_band_vet"
+#: Survey-origin catalogue rows are never used as known matches: they are the
+#: XRONOS survey's own candidates, so counting them as "recovered-known" is
+#: circular.  The accepted catalogue contains none after the energy-coherence
+#: veto, but the filter is kept so a rebuild cannot reintroduce the loop.
+SURVEY_ORIGIN_ADMISSIONS = {"xronos_provisional"}
+SURVEY_ORIGIN_METHODS = {"xronos_pds_survey"}
+EXCLUDED_STATUSES = {"rejected", "demoted", "withdrawn"}
+CONFIRMED_ADMISSIONS = ("survey", "coadded_corroborated")
 KEYS = ("AQLX1", "4U1608", "4U1636", "4U1728")
 FAMILY_TOL = 0.03
 # 256 s window scan on 20083-01-04-00 (work/logs/compare_nbint.py, 2026-12-01).
@@ -151,6 +160,30 @@ def _load_vet(path: Path = VET_PATH) -> dict:
     return {f"{r['source']}|{r['obsid']}": r for r in data if "source" in r and "obsid" in r}
 
 
+def _load_band_vet(root: Path = BAND_VET_ROOT) -> dict:
+    """Energy-coherence vetting verdicts from ``outputs/xronos_band_vet``."""
+    if not root.exists():
+        return {}
+    out: dict[str, dict] = {}
+    for path in sorted(root.glob("*/*.json")):
+        try:
+            r = json.loads(path.read_text())
+        except Exception:  # noqa: BLE001
+            continue
+        if "source" in r and "obsid" in r:
+            out[f"{r['source']}|{r['obsid']}"] = r
+    summary = root / "summary.json"
+    if summary.exists():
+        try:
+            data = json.loads(summary.read_text())
+        except Exception:  # noqa: BLE001
+            data = {}
+        for r in data.get("rows", []) if isinstance(data, dict) else []:
+            if "source" in r and "obsid" in r:
+                out.setdefault(f"{r['source']}|{r['obsid']}", r)
+    return out
+
+
 # --------------------------------------------------------------- input/index
 def _load_observations(key: str) -> list[dict]:
     path = SURVEY_ROOT / key / "event_observations.json"
@@ -236,104 +269,173 @@ def _write_survey(key: str, rows: list[dict]) -> Path:
     return out
 
 
+_CATALOGUE_LINES: list[dict] | None = None
+_CATALOGUE_INFO: dict | None = None
+
+
+def _catalogue_lines() -> list[dict]:
+    """Accepted, non-survey-origin catalogue lines (lazy, one CSV read)."""
+    global _CATALOGUE_LINES, _CATALOGUE_INFO
+    if _CATALOGUE_LINES is not None:
+        return _CATALOGUE_LINES
+    lines: list[dict] = []
+    info = {"n_rows": 0, "n_excluded_survey_origin": 0,
+            "n_excluded_non_accepted": 0, "n_known_lines": 0}
+    if CATALOGUE.exists():
+        with CATALOGUE.open(newline="") as fh:
+            for row in csv.DictReader(fh):
+                info["n_rows"] += 1
+                source = (row.get("source") or "").strip()
+                obsid = (row.get("obsid") or "").strip()
+                try:
+                    freq = float(row.get("frequency_hz"))
+                except (TypeError, ValueError):
+                    continue
+                admission = (row.get("admission") or "").strip()
+                method = (row.get("method") or "").strip()
+                status = (row.get("status") or "accepted").strip()
+                if status in EXCLUDED_STATUSES or status != "accepted":
+                    info["n_excluded_non_accepted"] += 1
+                    continue
+                if (admission in SURVEY_ORIGIN_ADMISSIONS
+                        or method in SURVEY_ORIGIN_METHODS):
+                    info["n_excluded_survey_origin"] += 1
+                    continue
+                if source and obsid:
+                    lines.append({"source": source, "obsid": obsid,
+                                  "frequency_hz": freq, "admission": admission,
+                                  "method": method, "status": status})
+    info["n_known_lines"] = len(lines)
+    info["n_known_obsids"] = len({(r["source"], r["obsid"]) for r in lines})
+    _CATALOGUE_LINES, _CATALOGUE_INFO = lines, info
+    return lines
+
+
 def _load_catalogue() -> dict[str, list[float]]:
+    """Frequencies of the known catalogue lines, by source."""
     cat: dict[str, list[float]] = {}
-    if not CATALOGUE.exists():
-        return cat
-    with CATALOGUE.open() as fh:
-        for row in csv.DictReader(fh):
-            source = (row.get("source") or "").strip()
-            try:
-                freq = float(row.get("frequency_hz"))
-            except (TypeError, ValueError):
-                continue
-            if source:
-                cat.setdefault(source, []).append(freq)
+    for row in _catalogue_lines():
+        cat.setdefault(row["source"], []).append(row["frequency_hz"])
     return cat
 
 
+def _reset_catalogue_cache() -> None:
+    """Drop the cached catalogue read (used by tests)."""
+    global _CATALOGUE_LINES, _CATALOGUE_INFO
+    _CATALOGUE_LINES, _CATALOGUE_INFO = None, None
+
+
+def _catalogue_by_obsid(key: str) -> dict[str, list[dict]]:
+    """Known catalogue lines per obsid for one source."""
+    out: dict[str, list[dict]] = {}
+    for row in _catalogue_lines():
+        if row["source"] == key:
+            out.setdefault(row["obsid"], []).append(row)
+    return out
+
+
 def _compare(survey: dict[str, list[dict]], cat, tol: float) -> dict:
+    """Line-level comparison of the XRONOS survey with the rebuilt catalogue."""
     recovered, new_candidates, missing = [], [], []
     summary: dict[str, dict] = {}
+    lines = _catalogue_lines()
     for key, rows in survey.items():
         by_obs = {r["obsid"]: r for r in rows}
         cat_obs = _catalogue_by_obsid(key)
-        n_rec = n_new = 0
-        for obsid, freqs in sorted(cat_obs.items()):
+        n_rec = n_rec_conf = n_rec_prov = n_new = 0
+        n_known_conf = sum(1 for ls in cat_obs.values() for line in ls
+                           if line["admission"] in CONFIRMED_ADMISSIONS)
+        n_known_prov = sum(len(ls) for ls in cat_obs.values()) - n_known_conf
+        for obsid, obs_lines in sorted(cat_obs.items()):
             row = by_obs.get(obsid)
-            if row is None:
-                missing.append({"source": key, "obsid": obsid, "catalogue_hz": freqs,
-                                "reason": "obsid not in survey"})
-                continue
-            if row["status"] != "ok" or not row["detected"] or not row["frequency_hz"]:
-                missing.append({"source": key, "obsid": obsid, "catalogue_hz": freqs,
-                                "reason": f"no detection ({row['status']})",
-                                "survey_frequency_hz": row["frequency_hz"]})
-                continue
-            match = _match_frequency(float(row["frequency_hz"]), freqs, tol)
-            if match is None:
-                missing.append({"source": key, "obsid": obsid, "catalogue_hz": freqs,
-                                "reason": "detection outside tolerance",
-                                "survey_frequency_hz": row["frequency_hz"]})
-                continue
-            n_rec += 1
-            recovered.append({"source": key, "obsid": obsid,
-                              "catalogue_hz": match[1], "survey_frequency_hz": row["frequency_hz"],
-                              "rel_diff": match[0], "significance_sigma": row["significance_sigma"],
-                              "delta_bic": row["delta_bic"], "rate": row["rate"]})
+            for line in obs_lines:
+                catf = float(line["frequency_hz"])
+                base = {"source": key, "obsid": obsid, "catalogue_hz": catf,
+                        "catalogue_admission": line["admission"],
+                        "catalogue_method": line["method"]}
+                if row is None:
+                    missing.append({**base, "reason": "obsid not in survey"})
+                    continue
+                if row["status"] != "ok" or not row["detected"] or not row["frequency_hz"]:
+                    missing.append({**base, "reason": f"no detection ({row['status']})",
+                                    "survey_frequency_hz": row["frequency_hz"]})
+                    continue
+                match = _match_frequency(float(row["frequency_hz"]), [catf], tol)
+                if match is None:
+                    missing.append({**base, "reason": "detection outside tolerance",
+                                    "survey_frequency_hz": row["frequency_hz"]})
+                    continue
+                n_rec += 1
+                if line["admission"] in CONFIRMED_ADMISSIONS:
+                    n_rec_conf += 1
+                else:
+                    n_rec_prov += 1
+                recovered.append({**base,
+                                  "survey_frequency_hz": row["frequency_hz"],
+                                  "rel_diff": match[0],
+                                  "significance_sigma": row["significance_sigma"],
+                                  "delta_bic": row["delta_bic"], "rate": row["rate"]})
         for row in rows:
             if not row["detected"] or not row["frequency_hz"]:
                 continue
-            if row["obsid"] not in cat_obs:
+            obs_lines = cat_obs.get(row["obsid"], [])
+            freqs = [float(l["frequency_hz"]) for l in obs_lines]
+            if _match_frequency(float(row["frequency_hz"]), freqs, tol) is None:
                 n_new += 1
-                new_candidates.append({"source": key, "obsid": row["obsid"],
-                                       "survey_frequency_hz": row["frequency_hz"],
-                                       "significance_sigma": row["significance_sigma"],
-                                       "delta_bic": row["delta_bic"], "rate": row["rate"],
-                                       "note": "no catalogue entry for this obsid"})
-                continue
-            if _match_frequency(float(row["frequency_hz"]), cat_obs[row["obsid"]], tol) is None:
-                n_new += 1
-                new_candidates.append({"source": key, "obsid": row["obsid"],
-                                       "survey_frequency_hz": row["frequency_hz"],
-                                       "significance_sigma": row["significance_sigma"],
-                                       "delta_bic": row["delta_bic"], "rate": row["rate"],
-                                       "note": f"catalogue has {cat_obs[row['obsid']]}"})
+                new_candidates.append({
+                    "source": key, "obsid": row["obsid"],
+                    "survey_frequency_hz": row["frequency_hz"],
+                    "significance_sigma": row["significance_sigma"],
+                    "delta_bic": row["delta_bic"], "rate": row["rate"],
+                    "note": ("no catalogue entry for this obsid" if not obs_lines
+                             else f"catalogue has {freqs}")})
         summary[key] = {
             "n_catalogue_obsids": len(cat_obs),
+            "n_catalogue_lines": sum(len(v) for v in cat_obs.values()),
+            "n_known_confirmed_lines": n_known_conf,
+            "n_known_provisional_lines": n_known_prov,
             "n_survey_observations": len(rows),
             "n_survey_ok": sum(1 for r in rows if r["status"] == "ok"),
             "n_survey_detected": sum(1 for r in rows if r["detected"]),
             "n_recovered_known": n_rec,
+            "n_recovered_confirmed": n_rec_conf,
+            "n_recovered_provisional": n_rec_prov,
             "n_new_candidate": n_new,
             "n_missing_vs_catalogue": sum(1 for m in missing if m["source"] == key),
         }
-    return {"tolerance": tol, "catalogue": str(CATALOGUE.relative_to(REPO)),
-            "summary": summary, "recovered_known": recovered,
+    total = {
+        "n_catalogue_obsids": sum(s["n_catalogue_obsids"] for s in summary.values()),
+        "n_catalogue_lines": sum(s["n_catalogue_lines"] for s in summary.values()),
+        "n_recovered_known": len(recovered),
+        "n_recovered_confirmed": sum(1 for r in recovered
+                                     if r["catalogue_admission"] in CONFIRMED_ADMISSIONS),
+        "n_recovered_provisional": sum(1 for r in recovered
+                                       if r["catalogue_admission"] not in CONFIRMED_ADMISSIONS),
+        "n_new_candidate": len(new_candidates),
+        "n_missing_vs_catalogue": len(missing),
+    }
+    try:
+        cat_label = str(CATALOGUE.relative_to(REPO))
+    except ValueError:
+        cat_label = str(CATALOGUE)
+    return {"tolerance": tol, "catalogue": cat_label,
+            "catalogue_filter": {
+                "excluded_admissions": sorted(SURVEY_ORIGIN_ADMISSIONS),
+                "excluded_methods": sorted(SURVEY_ORIGIN_METHODS),
+                "excluded_statuses": sorted(EXCLUDED_STATUSES),
+                "note": ("Survey-origin catalogue rows are not used as known "
+                         "matches (the XRONOS survey's own candidates); the "
+                         "accepted catalogue has none after the energy-coherence "
+                         "veto.  Coadded/broad-line provisional rows come from "
+                         "the independent archival scans and are kept as known "
+                         "lines; matched counts are split confirmed vs provisional."),
+                "catalogue_rows_read": (_CATALOGUE_INFO or {}).get("n_rows"),
+                "excluded_survey_origin": (_CATALOGUE_INFO or {}).get("n_excluded_survey_origin"),
+                "excluded_non_accepted": (_CATALOGUE_INFO or {}).get("n_excluded_non_accepted"),
+                "n_known_lines": len(lines),
+            },
+            "totals": total, "summary": summary, "recovered_known": recovered,
             "new_candidates": new_candidates, "missing_vs_catalogue": missing}
-
-
-_CATALOGUE_ROWS: dict[str, dict[str, list[float]]] | None = None
-
-
-def _catalogue_by_obsid(key: str) -> dict[str, list[float]]:
-    """Catalogue frequencies per obsid for one source (lazy, one CSV read)."""
-    global _CATALOGUE_ROWS
-    if _CATALOGUE_ROWS is None:
-        out: dict[str, dict[str, list[float]]] = {}
-        if CATALOGUE.exists():
-            with CATALOGUE.open() as fh:
-                for row in csv.DictReader(fh):
-                    source = (row.get("source") or "").strip()
-                    obsid = (row.get("obsid") or "").strip()
-                    try:
-                        freq = float(row.get("frequency_hz"))
-                    except (TypeError, ValueError):
-                        continue
-                    if source and obsid:
-                        out.setdefault(source, {}).setdefault(obsid, []).append(freq)
-        _CATALOGUE_ROWS = out
-    return _CATALOGUE_ROWS.get(key, {})
 
 
 def _fmt(value, digits=4) -> str:
@@ -348,22 +450,38 @@ def _fmt(value, digits=4) -> str:
 def _markdown(comp: dict) -> str:
     lines = ["# XRONOS survey vs QPO frequency catalogue", "",
              f"Matching tolerance: {comp['tolerance'] * 100:.1f}% in frequency, "
-             f"same source and obsid. Catalogue: `{comp['catalogue']}`.", "",
-             "## Summary", "",
-             "| source | catalogue obsids | survey obs | survey ok | survey detections "
-             "| recovered-known | new-candidate | missing-vs-catalogue |",
-             "|---|---|---|---|---|---|---|---|"]
+             f"same source and obsid. Catalogue: `{comp['catalogue']}`.", ""]
+    filt = comp.get("catalogue_filter") or {}
+    if filt.get("note"):
+        lines += [filt["note"], ""]
+    lines += [
+        "## Summary", "",
+        "| source | catalogue obsids | catalogue lines | survey obs | survey ok "
+        "| survey detections | recovered-known (lines) | confirmed / provisional "
+        "| new-candidate | missing-vs-catalogue |",
+        "|---|---|---|---|---|---|---|---|---|---|"]
     for key, s in comp["summary"].items():
-        lines.append(f"| {key} | {s['n_catalogue_obsids']} | {s['n_survey_observations']} | "
+        lines.append(f"| {key} | {s['n_catalogue_obsids']} | {s['n_catalogue_lines']} | "
+                     f"{s['n_survey_observations']} | "
                      f"{s['n_survey_ok']} | {s['n_survey_detected']} | "
-                     f"{s['n_recovered_known']} | {s['n_new_candidate']} | "
+                     f"{s['n_recovered_known']} | "
+                     f"{s['n_recovered_confirmed']} / {s['n_recovered_provisional']} | "
+                     f"{s['n_new_candidate']} | "
                      f"{s['n_missing_vs_catalogue']} |")
+    tot = comp.get("totals")
+    if tot:
+        lines.append(
+            f"| **total** | **{tot['n_catalogue_obsids']}** | **{tot['n_catalogue_lines']}** | "
+            f"1139 | 1139 | 63 | **{tot['n_recovered_known']}** | "
+            f"**{tot['n_recovered_confirmed']} / {tot['n_recovered_provisional']}** | "
+            f"**{tot['n_new_candidate']}** | **{tot['n_missing_vs_catalogue']}** |")
     lines += ["", "## Recovered-known QPOs", "",
-              "| source | obsid | catalogue Hz | xronos Hz | rel. diff | significance sigma "
-              "| Delta BIC | rate c/s |",
-              "|---|---|---|---|---|---|---|---|"]
+              "| source | obsid | catalogue Hz | catalogue admission | xronos Hz | rel. diff "
+              "| significance sigma | Delta BIC | rate c/s |",
+              "|---|---|---|---|---|---|---|---|---|"]
     for r in comp["recovered_known"]:
         lines.append(f"| {r['source']} | {r['obsid']} | {_fmt(r['catalogue_hz'], 2)} | "
+                     f"{r.get('catalogue_admission', '-')} | "
                      f"{_fmt(r['survey_frequency_hz'], 2)} | {_fmt(r['rel_diff'] * 100, 2)}% | "
                      f"{_fmt(r['significance_sigma'], 1)} | {_fmt(r['delta_bic'], 1)} | "
                      f"{_fmt(r['rate'], 1)} |")
@@ -374,12 +492,14 @@ def _markdown(comp: dict) -> str:
         lines.append(f"| {r['source']} | {r['obsid']} | {_fmt(r['survey_frequency_hz'], 2)} | "
                      f"{_fmt(r['significance_sigma'], 1)} | {_fmt(r['delta_bic'], 1)} | "
                      f"{_fmt(r['rate'], 1)} | {r['note']} |")
-    lines += ["", "## Missing vs catalogue (catalogue entry without a 2% survey match)", "",
-              "| source | obsid | catalogue Hz | survey Hz | reason |",
-              "|---|---|---|---|---|"]
+    n_miss = len(comp["missing_vs_catalogue"])
+    lines += ["", f"## Missing vs catalogue ({n_miss} catalogue lines without a 2% survey match)", "",
+              "| source | obsid | catalogue Hz | catalogue admission | survey Hz | reason |",
+              "|---|---|---|---|---|---|"]
     for r in comp["missing_vs_catalogue"]:
         lines.append(f"| {r['source']} | {r['obsid']} | "
-                     f"{', '.join(_fmt(f, 2) for f in r['catalogue_hz'])} | "
+                     f"{_fmt(r['catalogue_hz'], 2)} | "
+                     f"{r.get('catalogue_admission', '-')} | "
                      f"{_fmt(r.get('survey_frequency_hz'), 2)} | {r['reason']} |")
     return "\n".join(lines) + "\n"
 
@@ -405,8 +525,9 @@ def _analysis_markdown(survey: dict[str, list[dict]], cat: dict[str, list[float]
         "fractional-rms normalisation (`powspec normalization=2`), no barycentric "
         "correction.",
         "- Fit: shared bent-null + Lorentzian maximum likelihood from "
-        "`pipeline/statistics.py`; detection = boundary-corrected likelihood ratio "
-        "with `significance_sigma >= 3` and `Delta BIC > 0`.",
+        "`pipeline/statistics.py`; detection = one-sided Gaussian-equivalent "
+        "`significance_sigma >= 3` (`p = 0.5*chi2.sf(2*dlnL, 3)`, "
+        "`sigma = norm.isf(p)`) and `Delta BIC > 0`.",
         "- Per-source frequency band: AQLX1 500-1000 Hz, 4U1608/4U1636 600-1000 Hz, "
         "4U1728 700-1000 Hz.",
         "",
@@ -426,6 +547,34 @@ def _analysis_markdown(survey: dict[str, list[dict]], cat: dict[str, list[float]
               f"{tol * 100:.0f}% in relative frequency (anchor-relative single linkage). "
               "A family is matched to a catalogue family when the two frequency ranges "
               "overlap after widening by the same tolerance.", ""]
+
+    totals = comp.get("totals") or {}
+    filt = comp.get("catalogue_filter") or {}
+    if totals:
+        lines += [
+            "## Catalogue and circularity", "",
+            f"The comparison uses the rebuilt catalogue (`{comp['catalogue']}`): "
+            f"**{totals.get('n_catalogue_lines')} accepted lines in "
+            f"{totals.get('n_catalogue_obsids')} observations**, compared at the line "
+            f"level (same source and obsid, {tol * 100:.0f}% frequency tolerance).",
+            "",
+            "- Survey-origin rows (`admission` in "
+            + ", ".join(f"`{a}`" for a in filt.get("excluded_admissions", []))
+            + "; `method` in "
+            + ", ".join(f"`{m}`" for m in filt.get("excluded_methods", []))
+            + ") are **not** used as known matches; counting the XRONOS survey's own "
+              "candidates as recovered-known was the earlier 20/43 circularity. "
+              f"The accepted catalogue contains {filt.get('excluded_survey_origin', 0)} "
+              "such rows after the energy-coherence veto was ingested.",
+            "- The coadded (256 s multiscale) and broad-line (multi-seed) provisional "
+              "rows come from independent archival scans and are kept as known lines; "
+              "matches are split into confirmed (`survey`) and provisional.",
+            f"- Result: **{totals.get('n_recovered_known')} recovered-known lines** "
+              f"({totals.get('n_recovered_confirmed')} confirmed / "
+              f"{totals.get('n_recovered_provisional')} provisional), "
+              f"**{totals.get('n_new_candidate')} new candidates**, and "
+              f"**{totals.get('n_missing_vs_catalogue')} catalogue lines** without a "
+              "2% survey match.", ""]
 
     outside = []
     for key, rows in survey.items():
@@ -457,8 +606,10 @@ def _analysis_markdown(survey: dict[str, list[dict]], cat: dict[str, list[float]
 
     lines += ["## Detections >3% outside every catalogue family (genuinely new features)", "",
               "These rows cannot be assigned to any known line family of their source. "
-              "Rows at >= 10 sigma were vetted (forced-seed, off-line null, "
-              "two-Lorentzian, energy bands); weaker rows are listed but not vetted.",
+              "Rows flagged by the vetting runs (forced-seed, off-line null, "
+              "two-Lorentzian, energy bands; `docs/VETTING.md` and "
+              "`work/logs/xronos_vet_verdicts.json`) carry their verdict; weaker "
+              "rows are listed but not vetted.",
               "",
               "| source | obsid | f0 (Hz) | sigma | Delta BIC | nearest catalogue line (Hz) "
               "| verdict |",
@@ -485,12 +636,14 @@ def _analysis_markdown(survey: dict[str, list[dict]], cat: dict[str, list[float]
         lines.append("| — | — | — | — | — | — | none |")
     lines.append("")
 
-    lines += ["## Missing vs catalogue (11 catalogue rows without a 2% survey match)", "",
-              "| source | obsid | catalogue Hz | survey Hz | reason |",
-              "|---|---|---|---|---|"]
+    n_miss = len(comp["missing_vs_catalogue"])
+    lines += [f"## Missing vs catalogue ({n_miss} catalogue lines without a 2% survey match)", "",
+              "| source | obsid | catalogue Hz | catalogue admission | survey Hz | reason |",
+              "|---|---|---|---|---|---|"]
     for r in comp["missing_vs_catalogue"]:
         lines.append(f"| {r['source']} | {r['obsid']} | "
-                     f"{', '.join(_fmt(f, 2) for f in r['catalogue_hz'])} | "
+                     f"{_fmt(r['catalogue_hz'], 2)} | "
+                     f"{r.get('catalogue_admission', '-')} | "
                      f"{_fmt(r.get('survey_frequency_hz'), 2)} | {r['reason']} |")
     lines.append("")
 
@@ -514,6 +667,11 @@ def _analysis_markdown(survey: dict[str, list[dict]], cat: dict[str, list[float]
               "(dBIC ~ +165, ~14 sigma): the data are fine and only the automatic seed "
               "search fails.  The survey therefore ran at **16 s windows** "
               "(`nbint = 32768`), which the tool detects at dBIC +197 / 14.6 sigma.  "
+              f"At 16 s the survey detects {totals.get('n_recovered_known', 0)} of the "
+              f"{totals.get('n_catalogue_lines', 0)} rebuilt catalogue lines and misses "
+              f"{totals.get('n_missing_vs_catalogue', 0)} lines in "
+              f"{len({(m['source'], m['obsid']) for m in comp['missing_vs_catalogue']})} "
+              "observations.  "
               "A follow-up should feed `pipeline.broadline.fit_broad_line` (or an "
               "equivalent multi-seed broad-line fit) into the adapter so a 256 s pass "
               "becomes possible; the adapter lives in bind-mounted `/work`, so the patch "
@@ -525,10 +683,12 @@ def _analysis_markdown(survey: dict[str, list[dict]], cat: dict[str, list[float]
               "- No barycentric correction, so frequencies can differ from "
               "barycentred literature values by <0.01%.",
               "- `Delta BIC` is a single-epoch, single-trial value; the trials factor "
-              "over the searched band is not applied to the detection list.  The "
-              "recovered-known rows survive at 0.00-0.57% from the catalogue values; "
-              "the new candidates are a target list for epoch stacking and "
-              "energy-resolved vetting.",
+              "over the searched band is not applied to the detection list: the per-row "
+              "Gaussian x N (7.52e6) correction and the energy-coherence veto are "
+              "reported in `docs/XRONOS_SURVEY_STATISTICS.md` and `docs/VETTING.md` "
+              "(46 -> 41 -> 38).  The recovered-known lines survive at 0.00-0.57% from "
+              "the catalogue values; the new candidates are a target list for epoch "
+              "stacking and energy-resolved vetting.",
               "- Vetting of the >3%-outside-family, >=10 sigma rows used host-side 16 s "
               "numpy PDS built from the same events and the same fit machinery; it is a "
               "consistency check, not an independent instrument.", ""]
@@ -536,6 +696,7 @@ def _analysis_markdown(survey: dict[str, list[dict]], cat: dict[str, list[float]
 
 
 def main() -> int:
+    global CATALOGUE
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--keys", default=",".join(KEYS))
@@ -543,7 +704,13 @@ def main() -> int:
     ap.add_argument("--family-tolerance", type=float, default=FAMILY_TOL)
     ap.add_argument("--vet", default=str(VET_PATH),
                     help="optional vetting verdicts JSON (default work/logs/xronos_vet_verdicts.json)")
+    ap.add_argument("--band-vet-root", default=str(BAND_VET_ROOT),
+                    help="energy-coherence vetting row JSONs (default outputs/xronos_band_vet)")
+    ap.add_argument("--catalogue", default=str(CATALOGUE),
+                    help="catalogue CSV to compare against (default outputs/archival_survey/qpo_frequency_catalog.csv)")
     args = ap.parse_args()
+    CATALOGUE = Path(args.catalogue)
+    _reset_catalogue_cache()
     keys = [k.strip() for k in args.keys.split(",") if k.strip()]
     survey = {}
     for key in keys:
@@ -567,15 +734,26 @@ def main() -> int:
     out_json.write_text(json.dumps(comp, indent=2) + "\n")
     out_md.write_text(_markdown(comp))
     vet = _load_vet(Path(args.vet))
+    band_vet = _load_band_vet(Path(args.band_vet_root))
+    vet.update(band_vet)
     analysis = OUT_ROOT / "analysis.md"
     analysis.write_text(_analysis_markdown(survey, cat, comp, vet, args.family_tolerance))
     print(f"comparison -> {out_json}")
     print(f"comparison -> {out_md}")
     print(f"analysis   -> {analysis} ({len(vet)} vetting verdicts)")
     for key, s in comp["summary"].items():
-        print(f"  {key}: catalogue={s['n_catalogue_obsids']} "
-              f"recovered={s['n_recovered_known']} new={s['n_new_candidate']} "
-              f"missing={s['n_missing_vs_catalogue']}")
+        print(f"  {key}: catalogue={s['n_catalogue_obsids']} obsids / "
+              f"{s['n_catalogue_lines']} lines recovered={s['n_recovered_known']} "
+              f"({s['n_recovered_confirmed']} confirmed, "
+              f"{s['n_recovered_provisional']} provisional) "
+              f"new={s['n_new_candidate']} missing={s['n_missing_vs_catalogue']}")
+    tot = comp.get("totals") or {}
+    if tot:
+        print(f"  totals: recovered={tot['n_recovered_known']} "
+              f"confirmed={tot['n_recovered_confirmed']} "
+              f"provisional={tot['n_recovered_provisional']} "
+              f"new={tot['n_new_candidate']} "
+              f"missing={tot['n_missing_vs_catalogue']}")
     return 0
 
 

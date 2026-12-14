@@ -557,7 +557,19 @@ def render_doc(rows: list[dict]) -> str:
         "* A demotion is a **status** change, not a claim that the 16 s",
         "  detection is false: the line can be real but confined to one PHA",
         "  band.  The three `xronos_provisional` rows return to the",
-        "  46-candidate target list; they are not deleted from it.",
+        "  candidate target list (46 pre-veto; 47 against the rebuilt",
+        "  catalogue); they are not deleted from it.",
+        "* Catalogue consequence (`pipeline/qpo_catalog.py` ingests these",
+        "  verdicts): the three `xronos_provisional` rows and the 817.40 Hz",
+        "  `broadline_provisional` row are demoted out of the accepted",
+        "  catalogue table (`status = demoted`); the 4U 1728-34 923.89/873.02 Hz",
+        "  features were not catalogue rows.  The XRONOS candidate funnel is",
+        "  **46 -> 41** after the per-source trials correction and **38** after",
+        "  this energy-coherence veto; against the rebuilt catalogue the freed",
+        "  60032-01-12-00 822.00 Hz detection (covered by the same 817.40 Hz",
+        "  verdict) gives **47 -> 42 -> 38**.  The 4U 1728-34 711.27 Hz",
+        "  `broadline_provisional` row was not part of this veto and remains",
+        "  accepted.",
     ]
     for row in rows:
         if row["source"] != "4U1608":
@@ -593,6 +605,30 @@ def render_doc(rows: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def write_summary(rows: list[dict]) -> Path:
+    """Write the machine-readable vetting summary read by ``qpo_catalog``."""
+    payload = {
+        "generated": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "criterion": "pre-registered energy-coherence veto (docs/VETTING.md)",
+        "n_rows": len(rows),
+        "n_keep": sum(1 for r in rows if r.get("verdict") == "keep-provisional"),
+        "n_demote": sum(1 for r in rows if r.get("verdict") != "keep-provisional"),
+        "rows": [{
+            "source": r.get("source"),
+            "obsid": r.get("obsid"),
+            "survey_frequency_hz": r.get("survey_frequency_hz"),
+            "admission": r.get("admission"),
+            "verdict": r.get("verdict"),
+            "reasons": r.get("reasons") or [],
+            "n_detected_bands": r.get("n_detected_bands"),
+        } for r in rows],
+    }
+    path = OUT_ROOT / "summary.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2) + "\n")
+    return path
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -612,6 +648,7 @@ def main() -> int:
                 raise SystemExit(f"--report-only is missing stored row {path}")
             by_obsid[obsid] = json.loads(path.read_text())
         rows = [by_obsid[obsid] for _k, obsid, _f, _a in ROWS]
+        write_summary(rows)
         DOC.write_text(render_doc(rows))
         _log(f"re-rendered {DOC} from {len(rows)} rows")
         return 0
@@ -626,6 +663,7 @@ def main() -> int:
         path.write_text(json.dumps(row, indent=2) + "\n")
         by_obsid[obsid] = row
     rows = [by_obsid[obsid] for _k, obsid, _f, _a in ROWS]
+    write_summary(rows)
     DOC.write_text(render_doc(rows))
     keep = sum(1 for r in rows if r["verdict"] == "keep-provisional")
     _log(f"{keep}/{len(rows)} keep-provisional -> {DOC}")

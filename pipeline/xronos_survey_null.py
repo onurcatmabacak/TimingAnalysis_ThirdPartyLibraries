@@ -98,6 +98,7 @@ from pipeline.xronos_survey import DEFAULT_N_PCU, _load_events  # noqa: E402
 
 DEFAULT_OUT = "outputs/xronos_survey_null"
 DEFAULT_PARTS = "work/xronos_survey_null_parts"
+VET_ROOT = REPO / "outputs" / "xronos_band_vet"
 KEYS = ("AQLX1", "4U1608", "4U1636", "4U1728")
 #: Total independent frequency trials over the whole survey, derived per
 #: source: 324x8000 + 367x6400 + 268x6400 + 180x4800 = 7,520,000.  Applied
@@ -121,6 +122,30 @@ def _finite(value) -> bool:
         return math.isfinite(float(value))
     except (TypeError, ValueError):
         return False
+
+
+def _load_band_vet_verdicts(root: Path = VET_ROOT) -> dict[str, dict]:
+    """Energy-coherence vetting verdicts keyed ``source|obsid``."""
+    if not root.exists():
+        return {}
+    out: dict[str, dict] = {}
+    for path in sorted(root.glob("*/*.json")):
+        try:
+            d = json.loads(path.read_text())
+        except Exception:  # noqa: BLE001
+            continue
+        if "source" in d and "obsid" in d:
+            out[f"{d['source']}|{d['obsid']}"] = d
+    summary = root / "summary.json"
+    if summary.exists():
+        try:
+            data = json.loads(summary.read_text())
+        except Exception:  # noqa: BLE001
+            data = {}
+        for d in data.get("rows", []) if isinstance(data, dict) else []:
+            if "source" in d and "obsid" in d:
+                out.setdefault(f"{d['source']}|{d['obsid']}", d)
+    return out
 
 
 # ------------------------------------------------------------------- PDS rebuild
@@ -446,6 +471,7 @@ def fp_validation(check_root: Path, parts_root: Path) -> list[dict]:
             row = {"key": key, "obsid": obsid, "band": band,
                    "host_dbic": rec.get("delta_bic"),
                    "host_frequency_hz": rec.get("frequency_hz"),
+                   "host_significance_sigma": rec.get("significance_sigma"),
                    "host_rms_fraction": rec.get("rms_fraction"),
                    "host_quality_factor": rec.get("quality_factor"),
                    "host_m": rec.get("m"), "container_available": False}
@@ -466,6 +492,106 @@ def fp_validation(check_root: Path, parts_root: Path) -> list[dict]:
                 })
             out.append(row)
     return out
+
+
+def build_funnel(trials: list[dict], vet: dict[str, dict]) -> dict:
+    """The 46 -> 41 -> 38 candidate funnel, including the veto-demoted rows."""
+    for row in trials:
+        row.setdefault("veto_verdict", None)
+        row.setdefault("veto_reasons", [])
+    kept = [r for r in trials if r["verdict"] == "keep"]
+    demoted = [r for r in trials if r["verdict"] == "demote"]
+    veto_rows: list[dict] = []
+    for key, v in sorted(vet.items()):
+        if v.get("verdict") == "keep-provisional":
+            continue
+        matched = None
+        for row in trials:
+            if f"{row['source']}|{row['obsid']}" != key:
+                continue
+            vf = v.get("survey_frequency_hz")
+            if vf is None or abs(row["frequency_hz"] - float(vf)) <= 0.02 * float(vf):
+                matched = row
+                break
+        reasons = v.get("reasons") or []
+        rec = {"source": v.get("source"), "obsid": v.get("obsid"),
+               "survey_frequency_hz": v.get("survey_frequency_hz"),
+               "xronos_frequency_hz": (matched["frequency_hz"]
+                                       if matched is not None else None),
+               "reasons": reasons,
+               "xronos_candidate": matched is not None,
+               "trials_verdict": matched["verdict"] if matched else None}
+        veto_rows.append(rec)
+        if matched is not None and matched["verdict"] == "keep":
+            matched["veto_verdict"] = "demote"
+            matched["veto_reasons"] = reasons
+    veto_kept = [v for v in veto_rows
+                 if v["xronos_candidate"] and v["trials_verdict"] == "keep"]
+    veto_already = [v for v in veto_rows
+                    if v["xronos_candidate"] and v["trials_verdict"] == "demote"]
+    veto_not_xronos = [v for v in veto_rows if not v["xronos_candidate"]]
+    n_after_trials = len(kept)
+    n_after_veto = n_after_trials - len(veto_kept)
+    return {
+        "n_candidates": len(trials),
+        "n_trials_demoted": len(demoted),
+        "trials_demoted": [
+            {"source": r["source"], "obsid": r["obsid"],
+             "frequency_hz": r["frequency_hz"],
+             "significance_sigma": r["significance_sigma"],
+             "sigma_trials": r.get("sigma_trials"),
+             "verdict": r["verdict"]} for r in demoted],
+        "n_after_trials": n_after_trials,
+        "n_veto_demoted_from_kept": len(veto_kept),
+        "veto_demoted_from_kept": veto_kept,
+        "veto_already_trials_demoted": veto_already,
+        "veto_not_xronos_candidate": veto_not_xronos,
+        "n_after_veto": n_after_veto,
+        "n_vetting_rows": len(veto_rows),
+        "vetting_rows": veto_rows,
+    }
+
+
+def reconcile_null(fpv: list[dict]) -> dict:
+    """Reconcile the Gaussian x N keep rule with the empirical off-line null."""
+    rows = []
+    n_keep = 0
+    for r in fpv:
+        sig = r.get("host_significance_sigma")
+        if sig is None or not _finite(sig):
+            continue
+        p_single = gaussian_p(float(sig))
+        p_trials = trials_probability(p_single, SURVEY_TRIALS)
+        sigma_trials = sigma_from_p(p_trials)
+        keep = bool(sigma_trials >= 3.0)
+        n_keep += int(keep)
+        rows.append({
+            "key": r.get("key"), "obsid": r.get("obsid"), "band": r.get("band"),
+            "host_dbic": r.get("host_dbic"),
+            "host_frequency_hz": r.get("host_frequency_hz"),
+            "local_sigma": float(sig),
+            "p_single": p_single, "p_trials": p_trials,
+            "sigma_trials": sigma_trials, "gaussian_x_n_verdict": "keep" if keep else "demote",
+        })
+    return {
+        "gaussian_x_n": {
+            "rule": (f"one-sided local p x N = {int(SURVEY_TRIALS):,}; keep if "
+                     "sigma_trials >= 3"),
+            "n_trials": int(SURVEY_TRIALS),
+        },
+        "empirical_null": {
+            "n_false_positives": len(fpv),
+            "fap_per_unit": (len(fpv) / 2270.0) if fpv else None,
+            "expected_fp_in_2278_units_point": 4.0,
+            "expected_fp_in_2278_units_upper95": 10.3,
+            "note": ("4/2,270 off-line (observation, band) units cross dBIC >= 10: "
+                     "per-unit FAP 0.176% (95% upper 0.452%); expected 4.0 false "
+                     "positives per 2,278 units (95% upper 10.3)."),
+        },
+        "null_fp_under_gaussian_x_n": rows,
+        "n_null_fp_kept_by_gaussian_x_n": n_keep,
+        "n_null_fp": len(rows),
+    }
 
 
 def build_report(args) -> dict:
@@ -494,6 +620,11 @@ def build_report(args) -> dict:
         for band in ("low", "high"):
             cross[band] = container_cross_check(check_root, parts_root, band)
 
+    fpv = fp_validation(
+        REPO / args.fp_check_root if args.fp_check_root else None, parts_root)
+    vet = _load_band_vet_verdicts(REPO / args.band_vet_root)
+    funnel = build_funnel(trials, vet)
+    reconciliation = reconcile_null(fpv)
     return {
         "generated": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "design": {
@@ -541,14 +672,16 @@ def build_report(args) -> dict:
             "demoted": demoted,
             "rows": trials,
         },
+        "funnel": funnel,
+        "null_reconciliation": reconciliation,
         "cross_check_60obs": cross,
-        "fp_validation": fp_validation(
-            REPO / args.fp_check_root if args.fp_check_root else None, parts_root),
+        "fp_validation": fpv,
         "caveats": [
             "One orbit event file per observation: each 16 s PDS is single-orbit; "
             "multi-orbit coadds are not part of this null.",
-            "The 46 candidates collapse into 25 families no wider than 3%; the "
-            "reported multiplicity is per row, so families are not independent.",
+            "The 46 pre-veto candidates (47 against the rebuilt catalogue) "
+            "collapse into 25 families no wider than 3%; the reported "
+            "multiplicity is per row, so families are not independent.",
             "The off-line bands are 300 Hz wide (4,800 independent frequencies). "
             "The survey bands are 400/400/400/300 Hz for AQLX1/4U1608/4U1636/"
             "4U1728 (8,000/6,400/6,400/4,800 independent frequencies at "
@@ -851,7 +984,7 @@ def render_doc(report: dict) -> str:
                       "different window alignment of the two light-curve builders."]
     lines += [
         "",
-        "## Per-row FAP and trials (46 candidates, 3 provisional inside)",
+        "## Per-row FAP and trials (47 current candidates, 46 pre-veto; 3 provisional inside)",
         "",
         f"`N = {SURVEY_TRIALS:,}` applied once to every row.  Verdict is",
         "*demote* when the survey-wide `sigma_trials < 3`; the per-source survey",
@@ -891,6 +1024,123 @@ def render_doc(report: dict) -> str:
                         for r in trials["rows"] if r["xronos_provisional"]) + ")",
         "remain far above threshold.",
         "",
+    ]
+    funnel = report.get("funnel") or {}
+    if funnel:
+        lines += [
+            "## Candidate funnel: 46 -> 41 -> 38 (pre-veto list); 47 -> 42 -> 38 (rebuilt catalogue)",
+            "",
+            "The XRONOS target list was **46** new candidates against the pre-veto "
+            "catalogue (17 recovered-known).  Rebuilding the catalogue demotes the "
+            "817.45 Hz broad-line row, so the XRONOS detection of 60032-01-12-00 "
+            "(822.00 Hz, 0.56% from 817.40 Hz) is no longer a *recovered-known* match "
+            "and joins the unmatched list: the current target list is **47** "
+            "candidates (16 recovered-known).  The same 60032-01-12-00 veto verdict "
+            "covers 822.00 Hz, so both bookkeepings end at **38** survivors.",
+            "",
+            f"1. Against the current {funnel['n_candidates']}-candidate list, the "
+            f"per-row Gaussian x N rule (`N = {int(SURVEY_TRIALS):,}`) keeps "
+            f"**{funnel['n_after_trials']}** and demotes "
+            f"**{funnel['n_trials_demoted']}** (local sigma 5.34-5.99, one-sided; "
+            "trials-corrected sigma 0.53-2.42); the pre-veto list keeps 41 of 46:",
+            "",
+            "| source | obsid | f0 (Hz) | local sigma | sigma_trials |",
+            "|---|---|---:|---:|---:|",
+        ]
+        for r in funnel.get("trials_demoted", []):
+            lines.append(
+                f"| {r['source']} | {r['obsid']} | {_fmt(r['frequency_hz'], '.2f')} | "
+                f"{_fmt(r['significance_sigma'], '.2f')} | "
+                f"{_fmt(r['sigma_trials'], '.2f')} |")
+        lines += [
+            "",
+            f"2. The pre-registered energy-coherence veto (`docs/VETTING.md`) "
+            f"demotes **{funnel['n_veto_demoted_from_kept']}** of the "
+            f"{funnel['n_after_trials']} survivors, leaving "
+            f"**{funnel['n_after_veto']}** (pre-veto bookkeeping: "
+            "3 of 41 demoted, leaving 38):",
+            "",
+            "| source | obsid | vetted f0 (Hz) | XRONOS f0 (Hz) | reason |",
+            "|---|---|---:|---:|---|",
+        ]
+        for r in funnel.get("veto_demoted_from_kept", []):
+            lines.append(
+                f"| {r['source']} | {r['obsid']} | "
+                f"{_fmt(r['survey_frequency_hz'], '.2f')} | "
+                f"{_fmt(r.get('xronos_frequency_hz'), '.2f')} | "
+                + "; ".join(str(x) for x in r.get("reasons") or []) + " |")
+        already = funnel.get("veto_already_trials_demoted", [])
+        extra = funnel.get("veto_not_xronos_candidate", [])
+        if already or extra:
+            bits = []
+            if already:
+                bits.append(
+                    "already demoted by the trials correction: "
+                    + ", ".join(f"{r['source']} {r['obsid']} "
+                                f"{_fmt(r['survey_frequency_hz'], '.2f')} Hz"
+                                for r in already))
+            if extra:
+                bits.append(
+                    "not a XRONOS 16 s candidate (a broad-line catalogue row): "
+                    + ", ".join(f"{r['source']} {r['obsid']} "
+                                f"{_fmt(r['survey_frequency_hz'], '.2f')} Hz"
+                                for r in extra))
+            lines += ["", "The other vetting rows do not change the funnel: "
+                      + "; ".join(bits) + "."]
+        lines += ["",
+                  f"**Funnel: 46 -> 41 -> 38** on the pre-veto target list, and "
+                  f"**{funnel['n_candidates']} -> {funnel['n_after_trials']} -> "
+                  f"{funnel['n_after_veto']}** on the rebuilt-catalogue list (the "
+                  "extra entry is 60032-01-12-00 822.00 Hz, vetoed with the same "
+                  "verdict).  A demotion is a status change, "
+                  "not a claim that the 16 s detection is false; the demoted rows "
+                  "return to the candidate target list.", ""]
+    recon = report.get("null_reconciliation") or {}
+    if recon:
+        en = recon.get("empirical_null") or {}
+        gx = recon.get("gaussian_x_n") or {}
+        lines += [
+            "## Gaussian x N vs the empirical null",
+            "",
+            "Two different false-positive statements are made in this repository "
+            "and they are not equivalent:",
+            "",
+            f"* **Gaussian x N per-row rule** ({gx.get('rule', '')}): keeps "
+            f"{funnel.get('n_after_trials', '?')}/{funnel.get('n_candidates', '?')} "
+            "candidates and, after the veto, "
+            f"{funnel.get('n_after_veto', '?')}.  It is a per-row candidate filter.",
+            f"* **Empirical off-line null**: {en.get('n_false_positives', '?')}/2,270 "
+            "units cross `dBIC >= 10` (FAP 0.176%, 95% upper 0.452%; expected "
+            "4.0 false positives per 2,278 units, 95% upper 10.3; clean high band "
+            "0/1,135).  This measures the real scan-statistic tail, including the "
+            "look-elsewhere within each 300 Hz band.",
+            "",
+            "The null's own false positives show why the Gaussian x N rule is not a "
+            "survey-wide false-positive control:",
+            "",
+            "| source | obsid | band | dBIC | local sigma | sigma_trials (7.52e6) | Gaussian x N |",
+            "|---|---|---|---:|---:|---:|---|",
+        ]
+        for r in recon.get("null_fp_under_gaussian_x_n", []):
+            lines.append(
+                f"| {r['key']} | {r['obsid']} | {r['band']} | "
+                f"{_fmt(r['host_dbic'], '.1f')} | {_fmt(r['local_sigma'], '.2f')} | "
+                f"{_fmt(r['sigma_trials'], '.2f')} | **{r['gaussian_x_n_verdict']}** |")
+        lines += [
+            "",
+            f"**{recon.get('n_null_fp_kept_by_gaussian_x_n', '?')}/"
+            f"{recon.get('n_null_fp', '?')}** of the empirical null's false positives "
+            "would be **kept** by the Gaussian x N rule, so a `keep` is not evidence "
+            "that a line survives the survey-wide false-alarm rate.  Conversely, the "
+            "empirical null's expected 4.0 false positives (95% upper 10.3) per 2,278 "
+            "units is small compared with the 47 current candidates (46 pre-veto) but "
+            "not zero.  The honest survey-level claim is therefore: the 38 survivors "
+            "are a **target list with a controlled but non-zero false-positive "
+            "rate**, not 38 confirmed QPOs; the 16 recovered-known lines are validated "
+            "by external catalogue matches, and the new candidates need follow-up.",
+            "",
+        ]
+    lines += [
         "## Caveats",
         "",
     ]
@@ -917,6 +1167,8 @@ def main() -> int:
     ap.add_argument("--fp-check-root",
                     default="outputs/xronos_survey_null/check_fp",
                     help="container re-runs of the low-band false positives")
+    ap.add_argument("--band-vet-root", default="outputs/xronos_band_vet",
+                    help="energy-coherence vetting rows for the 46->41->38 funnel")
     ap.add_argument("--report-only", action="store_true")
     ap.add_argument("--write-doc", action="store_true",
                     help="also write docs/XRONOS_SURVEY_STATISTICS.md")

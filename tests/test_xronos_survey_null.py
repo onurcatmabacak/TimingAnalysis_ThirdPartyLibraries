@@ -163,3 +163,60 @@ def test_window_starts_respects_gti_edges():
     assert svn.window_starts([(0.0, 40.0)], 16.0) == [0.0, 16.0]
     assert svn.window_starts([(0.0, 15.0), (100.0, 140.0)], 16.0) == [100.0, 116.0]
     assert svn.window_starts([], 16.0) == []
+
+
+def _trial_row(source, obsid, f0, verdict="keep", sigma=10.0, sigma_trials=8.0):
+    return {"source": source, "obsid": obsid, "frequency_hz": f0,
+            "significance_sigma": sigma, "sigma_trials": sigma_trials,
+            "verdict": verdict, "xronos_provisional": False}
+
+
+def test_build_funnel_splits_trials_and_veto_demotions():
+    trials = [
+        _trial_row("4U1608", "A", 658.52),
+        _trial_row("4U1636", "B", 747.69),
+        _trial_row("4U1728", "C", 873.02, verdict="demote", sigma=5.5,
+                   sigma_trials=1.15),
+        _trial_row("4U1608", "D", 800.0),
+    ]
+    vet = {
+        "4U1608|A": {"source": "4U1608", "obsid": "A", "verdict": "demote",
+                     "survey_frequency_hz": 658.52, "reasons": ["one band"]},
+        "4U1636|B": {"source": "4U1636", "obsid": "B", "verdict": "demote",
+                     "survey_frequency_hz": 747.69, "reasons": ["one band"]},
+        "4U1728|C": {"source": "4U1728", "obsid": "C", "verdict": "demote",
+                     "survey_frequency_hz": 873.02, "reasons": ["joint < 10"]},
+        "4U1636|E": {"source": "4U1636", "obsid": "E", "verdict": "demote",
+                     "survey_frequency_hz": 817.4, "reasons": ["one band"]},
+    }
+    funnel = svn.build_funnel(trials, vet)
+    assert funnel["n_candidates"] == 4
+    assert funnel["n_trials_demoted"] == 1
+    assert funnel["n_after_trials"] == 3
+    assert funnel["n_veto_demoted_from_kept"] == 2
+    assert funnel["n_after_veto"] == 1
+    assert [r["obsid"] for r in funnel["veto_demoted_from_kept"]] == ["A", "B"]
+    assert [r["obsid"] for r in funnel["veto_already_trials_demoted"]] == ["C"]
+    assert [r["obsid"] for r in funnel["veto_not_xronos_candidate"]] == ["E"]
+    assert trials[0]["veto_verdict"] == "demote"
+    assert trials[3]["veto_verdict"] is None
+
+
+def test_reconcile_null_applies_gaussian_x_n_to_empirical_false_positives():
+    fpv = [
+        {"key": "AQLX1", "obsid": "60429-01-06-00", "band": "low",
+         "host_dbic": 25.1, "host_frequency_hz": 210.6,
+         "host_significance_sigma": 6.54},
+        {"key": "AQLX1", "obsid": "30188-03-11-00", "band": "low",
+         "host_dbic": 12.6, "host_frequency_hz": 276.3,
+         "host_significance_sigma": 5.56},
+    ]
+    rec = svn.reconcile_null(fpv)
+    verdicts = {r["obsid"]: r["gaussian_x_n_verdict"]
+                for r in rec["null_fp_under_gaussian_x_n"]}
+    assert verdicts["60429-01-06-00"] == "keep"
+    assert verdicts["30188-03-11-00"] == "demote"
+    assert rec["n_null_fp_kept_by_gaussian_x_n"] == 1
+    assert rec["n_null_fp"] == 2
+    assert rec["empirical_null"]["expected_fp_in_2278_units_point"] == 4.0
+    assert rec["empirical_null"]["expected_fp_in_2278_units_upper95"] == 10.3

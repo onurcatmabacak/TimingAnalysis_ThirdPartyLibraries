@@ -277,6 +277,10 @@ def test_cli_prints_json_with_permutation_flag(tmp_path, capsys):
 def test_rebuilt_catalogue_smoke():
     result = ta.build_result(ta.DEFAULT_CATALOGUE, permutations=20, seed=11,
                              bootstrap=10)
-    assert result["catalogue"]["confirmed_rows"] >= 30
+    # The Wave-2 de-duplicated catalogue has 28 accepted lines (27 obsids) and
+    # 7 confirmed survey line entries in 6 epochs; the old >=30 threshold
+    # counted individual windows, not lines.
+    assert result["catalogue"]["confirmed_rows"] >= 5
+    assert result["catalogue"]["accepted_rows"] >= 20
     assert isinstance(result["verdict"]["track_supported"], bool)
     assert result["catalogue"]["rejected"]["n_rows"] >= 0

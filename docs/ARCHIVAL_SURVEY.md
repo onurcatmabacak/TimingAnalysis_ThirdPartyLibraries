@@ -72,10 +72,23 @@ one day later at 854 Hz, and on 2002-09-14 at 776 and 842 Hz — the same source
 samples different “parallel tracks” at different epochs/count rates
 (Mendez et al.; Jonker, Mendez & van der Klis 2000 for the multiple kHz peaks
 and sidebands).  A survey therefore produces a *distribution* of frequencies,
-not one value.  `pipeline/qpo_catalog.py` writes every candidate window with
-its date, count rate, frequency, rms and ΔBIC to
-`outputs/archival_survey/qpo_frequency_catalog.csv`; the current catalogue
-has 32 4U 1608-52 rows between 658 and 874 Hz (26 survey-256 windows, 5 coadded and 1 vetted XRONOS provisional row).
+not one value.  `pipeline/qpo_catalog.py` collapses all components in the same
+(source, observation) within an anchor-relative 3 % line cluster into **one
+line entry** with its date, count rate, strongest-window fit, window support,
+coadded support, admission tier and status, written to
+`outputs/archival_survey/qpo_frequency_catalog.csv`.  The rebuilt catalogue has
+**28 accepted lines in 27 observations**: 7 confirmed 4U 1608-52 `survey`
+lines (26 survey-256 windows collapsed into 7 entries in 6 observations, five
+with coadded support), 2 4U 1636-53 coadded provisional lines, 8 4U 1728-34
+lines (7 coadded + 711.27 Hz broadline provisional) and 11 Aql X-1 coadded
+provisional lines.  Admission uses a trials-corrected single-window threshold
+(σ_trials ≥ 5; ΔBIC ≈ 40 for the live windows) or **same-observation**
+corroboration (≥ 2 windows in the line, or a coadded line with ΔBIC ≥ 100 in
+the same line); **cross-epoch 3 % promotion is removed**.  Four rows are
+`demoted` by the energy-coherence veto, one is `withdrawn` (U38), and 3 remain
+rejected (two Aql X-1 100 Hz edge fits, 4U 1636 871.49 Hz weak).  The
+per-window components are kept in `qpo_frequency_catalog_all.csv` and the
+demoted/withdrawn rows in `qpo_frequency_catalog_demoted.csv`.
 
 ## 4U 1636-53
 
@@ -98,16 +111,27 @@ the line at 810 Hz, so the centroid and Q never left the seed.  Its ΔBIC 186 is
 not reproducible from any stored survey output, and the two windows are 512 s
 apart (a 256 s gap), not adjacent.  The survey itself finds only two candidates
 in 2673 windows: **844.1 Hz (ΔBIC 46)** and **871.5 Hz (ΔBIC 11)**, both
-single-window and uncorrected.  The 844 Hz candidate was then tested against a
-frequency-shift look-elsewhere null (`pipeline/broad_transient.py`,
-`docs/U38_BROAD_TRANSIENT.md`, 2026-12-03): the excess is **real in the hard
-band** (6 episodes / 19 windows in PHA>8, each episode `Delta BIC` 50-289, a
-coadded line at 844.5 Hz / Q=71 / rms 9.7 % / `Delta BIC` 909) but the
-all-energy episode-count statistic gives p=0.0355 (**1.81 sigma** one-sided;
-the stored U38 report predates the one-sided convention and quotes 2.10), and
-the PHA>8 count gives p=0.0051 (**2.57 sigma** one-sided, the 196-trial floor);
-it is **withdrawn as a transient claim** below the repository's 3 sigma
-standard.  810 Hz is not claimed.
+single-window and uncorrected.  The 844 Hz candidate was then tested with a
+scan-max look-elsewhere null (`pipeline/broad_transient.py`,
+`docs/U38_BROAD_TRANSIENT.md`, regenerated 2026-12-14): the excess is **real in
+the hard band** (6 episodes / 19 windows in PHA>8, episode `Delta BIC` 50-289,
+a coadded line at 844.5 Hz / Q=71 / rms 9.7 % / `Delta BIC` 909) but the
+episode count does not survive the look-elsewhere.  The fixed-frequency
+template (Q = 50 fixed; the stored scan fixed f0 but left Q free up to 100)
+was run at 196 trial
+frequencies (605-995 Hz, 2 Hz step) with the identical episode selection.  The
+all-energy observation is 6 episodes / 17 windows; p_trial = 0.0355 (6/196
+trials reach it), N_eff = 28.7 (trial-series correlation; band/FWHM = 23.7),
+**p_scan = 0.646** (95% upper 0.828).  The hard band gives p_trial = 0.0051
+(0/196; 95% upper 0.0152), N_eff = 28.4, **p_scan = 0.135** (95% upper 0.353);
+the 1000-realisation circular-shift / 2-window block-resample permutation
+scan-max null gives p_scan = 1.00 / 0.988 all-energy and 0.054 / 0.986
+hard-band episodes.  The pre-registered rule (all-energy p_scan < 0.01 AND
+>= 2 episodes AND a >= 3 sigma energy-split line; the hard-band coadd is
+30.5 sigma) fails on the all-energy p_scan, so the transient is **withdrawn**
+and the 844.11 Hz catalogue row is `withdrawn`.  The earlier p≈0.008 was a
+single-window Poisson surrogate, and the previous 196-trial p=0.0051 was a
+per-trial grid floor, not a scan-max probability.  810 Hz is not claimed.
 
 ## Aql X-1 and 4U 1728-34 (corrected surveys complete)
 
@@ -311,11 +335,14 @@ not independent lines**: in 20083-01-04-02 the 871.9 Hz bump drifts
 842→872 Hz across the observation (r=0.83 with count rate) and a 256 s
 two-Lorentzian fit is rejected (ΔBIC −21.2; −11.9 with an independent
 optimizer), so it is the high-frequency end of the known 853 Hz line.  The
-871.3 and 739.7 Hz rows are the same effect and are de-duplicated.  One
-`broadline_provisional` row survives at 817.4 Hz in 60032-01-12-00
-(4U 1636-53).  The full 180-observation 4U 1728-34 scan (3,270 windows) adds
-one genuinely new row, 30042-03-02-00 at 711.27 Hz (7/27 windows, ΔBIC 22.3,
-Q=55, rms 9.7 %, broad), also `broadline_provisional`; it is genuine
+871.3 and 739.7 Hz rows are the same effect and are de-duplicated.  The
+817.4 Hz `broadline_provisional` row in 60032-01-12-00 (4U 1636-53) is
+**demoted** by the energy-coherence veto (`docs/VETTING.md`): at 256 s only
+the 8-18 PHA band detects it, the joint fit is 823.8 Hz, and the band
+inverse-variance frequency differs from 817.4 Hz by 8.6 Hz.  The full
+180-observation 4U 1728-34 scan (3,270 windows) adds one genuinely new row,
+30042-03-02-00 at 711.27 Hz (7/27 windows, ΔBIC 22.3, Q=55, rms 9.7 %, broad),
+which is **kept** as `broadline_provisional`; it is genuine
 (episode ΔBIC +128, orbit +133, surrogate FAP <5×10⁻⁴, 13.4σ, all PCUs,
 678–713 Hz drift, recurring in 10/173 observations), but the catalogue
 parameters are band-edge-biased: use f0≈702 Hz, Q≈25, rms≈9.1 %.  Coverage:
@@ -340,31 +367,30 @@ The full 1,139-observation survey of the four LMXBs was re-run with the **offici
 | 4U1728 | 180 | 180 | 10 | 6 |
 | **total** | **1139** | **1139** | **63** | **25** |
 
-All 1,139 envelopes are `status = ok`; there are no failed observations.  This closes the "1,139 survey windows still need event files" caveat of U45.  Of the 1,139 observations, **63** yield a single-epoch line: **17 recovered-known** catalogue rows (within 2%, 0.00-0.57% in frequency) and **46 new candidates**.  Excluding the separately audited 4U 1728-34 sample (10 detections: 8 recovered-known + 2 new), the other three sources contribute **53** detections (9 recovered-known + 44 new); **11** catalogue rows are not detected at 16 s (all survey `ok`), but with the 256 s broad-line seeding patch described below **all 11 are confirmed at 256 s** (2 % frequency match, ΔBIC 15.2–235.3) — the 16 s misses are a seeding/window effect, not missing data.
+All 1,139 envelopes are `status = ok`; there are no failed observations.  This closes the "1,139 survey windows still need event files" caveat of U45.  Of the 1,139 observations, **63** yield a single-epoch line: **16 recovered-known catalogue lines** (within 2%, 0.00-0.57% in frequency; 3 confirmed `survey` lines and 13 `coadded_provisional`/`broadline_provisional` lines) and **47 new candidates** against the rebuilt catalogue.  The pre-veto target list had 17 recovered-known and 46 new; demoting the 817.45 Hz broadline row makes the 60032-01-12-00 822.00 Hz detection a 47th unmatched candidate.  Excluding the separately audited 4U 1728-34 sample (10 detections: 8 recovered-known + 2 new), the other three sources contribute **53** detections (8 recovered-known + 45 new).  **Twelve** catalogue lines in 12 observations have no 2% 16 s survey match (all survey `ok`); the 256 s validation had confirmed 11/11 unmatched rows of the pre-veto catalogue (ΔBIC 15.2–235.3), and the rebuilt catalogue adds one unmatched second line in 70059-01-20-00 (727.91 Hz) that was not part of that validation.
 
 #### Recovered-known QPOs (within 2% of the catalogue)
 
-| source | obsid | catalogue Hz | XRONOS Hz | rel. diff | sigma | Delta BIC |
-|---|---|---:|---:|---:|---:|---:|
-| AQLX1 | 20098-03-07-00 | 766.23 | 763.27 | 0.39% | 7.4 | 36 |
-| AQLX1 | 30072-01-01-01 | 676.00 | 677.33 | 0.20% | 14.8 | 204 |
-| AQLX1 | 30072-01-01-03 | 841.00 | 839.23 | 0.21% | 13.7 | 170 |
-| AQLX1 | 70069-03-02-01 | 772.87 | 769.44 | 0.44% | 12.3 | 134 |
-| 4U1608 | 70058-01-37-00 | 856.16 | 856.13 | 0.00% | 28.6 | 803 |
-| 4U1608 | 70059-01-20-00 | 704.48 | 705.02 | 0.08% | 19.3 | 357 |
-| 4U1608 | 70059-03-02-02 | 845.85 | 845.99 | 0.02% | 15.0 | 211 |
-| 4U1636 | 60032-01-12-00 | 817.45 | 822.00 | 0.56% | 13.6 | 168 |
-| 4U1636 | 60032-05-17-00 | 864.86 | 863.94 | 0.11% | 9.9 | 82 |
-| 4U1728 | 10073-01-03-00 | 741.00 | 741.43 | 0.06% | 17.0 | 274 |
-| 4U1728 | 20083-01-03-02 | 892.54 | 892.74 | 0.02% | 14.1 | 183 |
-| 4U1728 | 20083-01-04-00 | 843.63 | 838.80 | 0.57% | 14.6 | 197 |
-| 4U1728 | 20083-01-04-02 | 853.01 | 853.76 | 0.09% | 16.1 | 243 |
-| 4U1728 | 30042-03-02-00 | 711.27 | 708.05 | 0.45% | 6.7 | 28 |
-| 4U1728 | 50030-03-08-00 | 757.92 | 754.44 | 0.46% | 11.1 | 107 |
-| 4U1728 | 50030-03-08-01 | 771.80 | 770.02 | 0.23% | 11.9 | 125 |
-| 4U1728 | 50030-03-08-03 | 768.92 | 769.11 | 0.03% | 9.9 | 82 |
+| source | obsid | catalogue Hz | admission | XRONOS Hz | rel. diff | sigma | Delta BIC |
+|---|---|---|---:|---:|---:|---:|---:|
+| AQLX1 | 20098-03-07-00 | 766.23 | coadded_provisional | 763.27 | 0.39% | 7.4 | 36 |
+| AQLX1 | 30072-01-01-01 | 676.00 | coadded_provisional | 677.33 | 0.20% | 14.8 | 204 |
+| AQLX1 | 30072-01-01-03 | 841.00 | coadded_provisional | 839.23 | 0.21% | 13.7 | 170 |
+| AQLX1 | 70069-03-02-01 | 772.87 | coadded_provisional | 769.44 | 0.44% | 12.3 | 134 |
+| 4U1608 | 70058-01-37-00 | 854.27 | survey | 856.13 | 0.22% | 28.6 | 803 |
+| 4U1608 | 70059-01-20-00 | 702.35 | survey | 705.02 | 0.38% | 19.3 | 357 |
+| 4U1608 | 70059-03-02-02 | 842.10 | survey | 845.99 | 0.46% | 15.0 | 211 |
+| 4U1636 | 60032-05-17-00 | 864.86 | coadded_provisional | 863.94 | 0.11% | 9.9 | 82 |
+| 4U1728 | 10073-01-03-00 | 741.00 | coadded_provisional | 741.43 | 0.06% | 17.0 | 274 |
+| 4U1728 | 20083-01-03-02 | 892.54 | coadded_provisional | 892.74 | 0.02% | 14.1 | 183 |
+| 4U1728 | 20083-01-04-00 | 843.63 | coadded_provisional | 838.80 | 0.57% | 14.6 | 197 |
+| 4U1728 | 20083-01-04-02 | 853.01 | coadded_provisional | 853.76 | 0.09% | 16.0 | 243 |
+| 4U1728 | 30042-03-02-00 | 711.27 | broadline_provisional | 708.05 | 0.45% | 6.7 | 28 |
+| 4U1728 | 50030-03-08-00 | 757.92 | coadded_provisional | 754.44 | 0.46% | 11.1 | 107 |
+| 4U1728 | 50030-03-08-01 | 771.80 | coadded_provisional | 770.02 | 0.23% | 11.9 | 125 |
+| 4U1728 | 50030-03-08-03 | 768.92 | coadded_provisional | 769.11 | 0.03% | 9.9 | 82 |
 
-Recovery rate per source: AQLX1 4/11, 4U1608 3/6, 4U1636 2/3, 4U1728 8/8 — **17 of 28** catalogue rows are reproduced in frequency, all within 0.57 % and at the 2% tolerance; the 11 unmatched rows are listed in `outputs/xronos_survey/comparison.md`: the 16 s search does not confirm them (all survey `ok`), but **all 11 are recovered at 256 s with the patched broad-line seeding** (§256 s windows: fixed, below), so they are a window/seeding effect rather than missing data.
+Recovery rate per source: AQLX1 4/11, 4U1608 3/7, 4U1636 1/2, 4U1728 8/8 — **16 of 28** catalogue lines are reproduced in frequency, all within 0.57 % and at the 2% tolerance; 3 matched lines are confirmed `survey` and 13 are provisional.  The 12 unmatched lines (in 12 observations) are listed in `outputs/xronos_survey/comparison.md`; the 256 s validation recovered 11/11 unmatched rows of the pre-veto catalogue, and the newly unmatched 727.91 Hz second line in 70059-01-20-00 was outside that validation.
 
 #### Line families
 
@@ -373,52 +399,61 @@ Detected frequencies of each source are clustered into families no wider than 3%
 | family | range (Hz) | detections | catalogue family |
 |---|---:|---:|---|
 | AQLX1-F1 | 648.71-648.71 | 1 | **none — new** |
-| AQLX1-F2 | 677.33-677.33 | 1 | 676.0-676.0 Hz |
-| AQLX1-F3 | 701.84-701.84 | 1 | 717.0-717.0 Hz |
-| AQLX1-F4 | 763.27-777.45 | 3 | 764.0-772.9 Hz |
-| AQLX1-F5 | 839.23-854.49 | 2 | 841.0-853.5 Hz; 869.0-869.0 Hz |
+| AQLX1-F2 | 677.33-677.33 | 1 | 676.0-676.0 Hz (1 line) |
+| AQLX1-F3 | 701.84-701.84 | 1 | 717.0-717.0 Hz (1 line) |
+| AQLX1-F4 | 763.27-777.45 | 3 | 764.0-772.9 Hz (3 lines) |
+| AQLX1-F5 | 839.23-854.49 | 2 | 841.0-853.5 Hz (4 lines); 869.0-869.0 Hz (1 line) |
 | 4U1608-F1 | 601.21-615.03 | 2 | **none — new** |
-| 4U1608-F2 | 658.52-658.52 | 1 | **none — new** |
-| 4U1608-F3 | 705.02-705.02 | 1 | 702.4-716.4 Hz; 726.7-727.9 Hz |
-| 4U1608-F4 | 735.55-735.55 | 1 | 702.4-716.4 Hz; 726.7-727.9 Hz |
-| 4U1608-F5 | 761.13-778.68 | 4 | 776.2-781.1 Hz |
-| 4U1608-F6 | 796.41-799.22 | 2 | 776.2-781.1 Hz |
-| 4U1608-F7 | 828.93-845.99 | 2 | 842.0-865.5 Hz; 870.7-874.0 Hz |
-| 4U1608-F8 | 856.13-856.13 | 1 | 842.0-865.5 Hz; 870.7-874.0 Hz |
-| 4U1636-F1 | 747.69-762.14 | 4 | **none — new** |
-| 4U1636-F2 | 775.40-783.27 | 2 | **none — new** |
-| 4U1636-F3 | 800.58-824.51 | 8 | 817.4-817.4 Hz; 844.1-864.9 Hz |
-| 4U1636-F4 | 825.30-847.36 | 5 | 817.4-817.4 Hz; 844.1-864.9 Hz |
-| 4U1636-F5 | 857.92-879.43 | 9 | 844.1-864.9 Hz |
-| 4U1636-F6 | 886.35-903.65 | 3 | 844.1-864.9 Hz |
-| 4U1728-F1 | 708.05-708.05 | 1 | 711.3-711.3 Hz |
-| 4U1728-F2 | 741.43-754.44 | 2 | 741.0-757.9 Hz; 768.9-771.8 Hz |
-| 4U1728-F3 | 769.11-770.02 | 2 | 741.0-757.9 Hz; 768.9-771.8 Hz |
-| 4U1728-F4 | 838.80-853.76 | 2 | 843.6-853.0 Hz |
-| 4U1728-F5 | 873.02-892.74 | 2 | 843.6-853.0 Hz; 892.5-892.5 Hz |
+| 4U1608-F2 | 658.52-658.52 | 1 | **none — new** (the ex-`xronos_provisional` row was demoted) |
+| 4U1608-F3 | 705.02-705.02 | 1 | 702.4-702.4 Hz (1 line) |
+| 4U1608-F4 | 735.55-735.55 | 1 | 727.9-727.9 Hz (1 line; widened match) |
+| 4U1608-F5 | 761.13-778.68 | 4 | 776.2-776.2 Hz (1 line) |
+| 4U1608-F6 | 796.41-799.22 | 2 | 776.2-776.2 Hz (1 line; widened match) |
+| 4U1608-F7 | 828.93-845.99 | 2 | 842.1-865.5 Hz (4 lines) |
+| 4U1608-F8 | 856.13-856.13 | 1 | 842.1-865.5 Hz (4 lines) |
+| 4U1636-F1 | 747.69-762.14 | 4 | **none — new** (747.69 was demoted) |
+| 4U1636-F2 | 775.40-783.27 | 2 | **none — new** (775.40 was demoted) |
+| 4U1636-F3 | 800.58-824.51 | 8 | **none — new** (817.4 was demoted; 822.00 is the freed 47th candidate) |
+| 4U1636-F4 | 825.30-847.36 | 5 | 855.2-864.9 Hz (2 lines; widened match) |
+| 4U1636-F5 | 857.92-879.43 | 9 | 855.2-864.9 Hz (2 lines) |
+| 4U1636-F6 | 886.35-903.65 | 3 | 855.2-864.9 Hz (2 lines; widened match) |
+| 4U1728-F1 | 708.05-708.05 | 1 | 711.3-711.3 Hz (1 line) |
+| 4U1728-F2 | 741.43-754.44 | 2 | 741.0-757.9 Hz (2 lines); 768.9-771.8 Hz (2 lines) |
+| 4U1728-F3 | 769.11-770.02 | 2 | 741.0-757.9 Hz (2 lines); 768.9-771.8 Hz (2 lines) |
+| 4U1728-F4 | 838.80-853.76 | 2 | 843.6-853.0 Hz (2 lines) |
+| 4U1728-F5 | 873.02-892.74 | 2 | 843.6-853.0 Hz (2 lines); 892.5-892.5 Hz (1 line) |
 | 4U1728-F6 | 923.89-923.89 | 1 | **none — new** |
 
-The families show the same parallel-track pattern as the earlier surveys: Aql X-1 677 Hz (known), 764-777 Hz (known 764-773 Hz family), 839-854 Hz (known 841-869 Hz family) and a single 648.7 Hz new feature; 4U 1608-52 the known 702-728 Hz, 776-781 Hz and 842-874 Hz families plus new 601/615 Hz and 658 Hz features; 4U 1636-53 the known 817 Hz and 844-865 Hz family extended by a 748-783 Hz group and a 903 Hz tail; 4U 1728-34 the known 741, 758-772, 843-853 and 892 Hz families plus a weak 923.9 Hz candidate.  For 4U 1636-53 the catalogue only holds three rows, so "new" there means not previously catalogued in this repository rather than new to the literature.
+The families show the same parallel-track pattern as the earlier surveys: Aql X-1 677 Hz (known), 764-777 Hz (known 764-773 Hz family), 839-854 Hz (known 841-869 Hz family) and a single 648.7 Hz new feature; 4U 1608-52 the known 702-728 Hz, 776-781 Hz and 842-874 Hz families plus the new 601/615 Hz and 658 Hz features.  The rebuilt 4U 1636-53 catalogue holds only the two coadded lines at 855.24 Hz and 864.86 Hz, so the 748-783 Hz group and the 800-824/903 Hz regions are "new" relative to the accepted catalogue: they include the veto-demoted 747.69/775.40 Hz rows, the ex-catalogue 817.4 Hz row (demoted), and the now-freed 822.00 Hz detection.  4U 1728-34 shows the known 741, 758-772, 843-853 and 892 Hz families plus a weak 923.9 Hz candidate.
 
 #### Detections >3% outside every known family
 
 | source | obsid | f0 (Hz) | sigma | Delta BIC | nearest catalogue (Hz) | vetting verdict |
 |---|---|---:|---:|---:|---:|---|
-| 4U1608 | 30062-02-01-01 | 601.21 | 13.9 | 177 | 702.35 | **drop** — band-edge (0.2% from the 600-1000 Hz limit); candidate absorbed by the known 702.4 Hz line (two-Lorentzian vs one-Lorentzian dBIC -26.3) (single-band recovery (soft keV band)) |
-| 4U1608 | 90408-01-01-03 | 615.03 | 7.8 | 43 | 702.35 | not vetted (<10σ) |
-| 4U1608 | 30062-02-01-00 | 658.52 | 17.8 | 302 | 702.35 | **provisional** — recovered in soft, mid |
-| 4U1636 | 60032-01-05-00 | 747.69 | 10.4 | 91 | 817.45 | **provisional** — single-band recovery (mid keV band) |
-| 4U1636 | 60032-01-09-03 | 755.35 | 6.0 | 17 | 817.45 | not vetted (<10σ) |
-| 4U1636 | 60032-01-20-01 | 756.24 | 15.5 | 226 | 817.45 | **drop** — candidate absorbed by the known 817.4 Hz line (two-Lorentzian vs one-Lorentzian dBIC -26.3) (single-band recovery (mid keV band)) |
-| 4U1636 | 50030-02-10-00 | 762.14 | 17.7 | 297 | 817.45 | **drop** — candidate absorbed by the known 817.4 Hz line (two-Lorentzian vs one-Lorentzian dBIC -26.3) (single-band recovery (mid keV band)) |
-| 4U1636 | 60032-01-24-00 | 775.40 | 10.8 | 100 | 817.45 | **provisional** — single-band recovery (mid keV band) |
-| 4U1636 | 60032-05-04-00 | 783.27 | 5.3 | 9 | 817.45 | not vetted (<10σ) |
-| 4U1636 | 50030-02-05-00 | 903.05 | 7.4 | 37 | 864.86 | not vetted (<10σ) |
-| 4U1636 | 30053-02-01-01 | 903.65 | 9.9 | 80 | 864.86 | not vetted (<10σ) |
-| 4U1728 | 20083-01-04-01 | 923.89 | 5.6 | 13 | 892.54 | not vetted (<10σ) |
-| AQLX1 | 50049-02-15-05 | 648.71 | 7.7 | 41 | 676.00 | not vetted (<10σ) |
+| 4U1608 | 30062-02-01-01 | 601.21 | 13.9 | 176.6 | 702.35 | drop: band-edge; absorbed by the 702.4 Hz line (2L vs 1L dBIC -26.3) |
+| 4U1608 | 90408-01-01-03 | 615.03 | 7.8 | 43.2 | 702.35 | not vetted (<10 sigma) |
+| 4U1608 | 30062-02-01-00 | 658.52 | 17.8 | 302.0 | 702.35 | demote: detected in only 1 PHA band(s) (0-8) |
+| 4U1636 | 60032-01-05-00 | 747.69 | 10.4 | 90.9 | 855.24 | demote: detected in only 1 PHA band(s) (8-18) |
+| 4U1636 | 60032-01-09-03 | 755.35 | 6.0 | 17.1 | 855.24 | not vetted (<10 sigma) |
+| 4U1636 | 60032-01-20-01 | 756.24 | 15.5 | 226.1 | 855.24 | drop: absorbed by the known line (2L vs 1L dBIC -26.3) |
+| 4U1636 | 50030-02-10-00 | 762.14 | 17.7 | 297.1 | 855.24 | drop: absorbed by the known line (2L vs 1L dBIC -26.3) |
+| 4U1636 | 60032-01-24-00 | 775.40 | 10.8 | 99.5 | 855.24 | demote: detected in only 1 PHA band(s) (8-18) |
+| 4U1636 | 60032-05-04-00 | 783.27 | 5.3 | 9.2 | 855.24 | not vetted (<10 sigma) |
+| 4U1636 | 60032-01-24-01 | 800.58 | 12.6 | 143.5 | 855.24 | not vetted |
+| 4U1636 | 60032-01-09-00 | 800.62 | 11.2 | 108.1 | 855.24 | not vetted |
+| 4U1636 | 60032-01-10-01 | 816.37 | 15.7 | 230.5 | 855.24 | not vetted |
+| 4U1636 | 60032-05-02-00 | 816.40 | 6.3 | 21.4 | 855.24 | not vetted (<10 sigma) |
+| 4U1636 | 40028-01-18-00 | 820.60 | 23.4 | 531.9 | 855.24 | not vetted |
+| 4U1636 | 60032-01-12-00 | 822.00 | 13.6 | 168.0 | 855.24 | demote: one PHA band (8-18); inverse-variance f0 differs from 817.40 Hz by 8.60 Hz |
+| 4U1636 | 60032-01-10-00 | 823.23 | 8.4 | 52.8 | 855.24 | not vetted (<10 sigma) |
+| 4U1636 | 30053-02-02-02 | 824.51 | 10.0 | 84.0 | 855.24 | not vetted |
+| 4U1636 | 60032-01-10-04 | 825.30 | 9.6 | 74.7 | 855.24 | not vetted (<10 sigma) |
+| 4U1636 | 50030-02-05-00 | 903.05 | 7.4 | 36.8 | 864.86 | not vetted (<10 sigma) |
+| 4U1636 | 30053-02-01-01 | 903.65 | 9.9 | 80.4 | 864.86 | not vetted (<10 sigma) |
+| 4U1728 | 20083-01-04-01 | 923.89 | 5.6 | 12.8 | 892.54 | demote: 0-36 joint dBIC < 10; no band detected |
+| AQLX1 | 50049-02-15-05 | 648.71 | 7.7 | 41.3 | 676.00 | not vetted (<10 sigma) |
 
-Vetting (only the >=10σ rows; weaker rows stay listed but unvetted) re-derives the 16 s PDS on the host from the same events and checks (i) a forced-seed Lorentzian at the candidate frequency, (ii) 25 off-line forced fits at frequencies >=5% away, (iii) a two-Lorentzian fit against the nearest known catalogue line, and (iv) the fit in PHA 0-8, 8-18 and 18-36 keV.  In-family detections were not vetted, as instructed.
+The original 16 s vetting (only the >=10 sigma rows; weaker rows stay listed but unvetted) re-derived the 16 s PDS on the host from the same events and checked (i) a forced-seed Lorentzian at the candidate frequency, (ii) 25 off-line forced fits at frequencies >=5% away, (iii) a two-Lorentzian fit against the nearest known catalogue line, and (iv) the fit in PHA 0-8, 8-18 and 18-36 keV.  In-family detections were not vetted, as instructed.  A later 256 s energy-coherence veto (`docs/VETTING.md`, re-run 2026-12-14, 0/6 keep) demotes the three `xronos_provisional` rows and the 817.40 Hz broadline row out of the accepted catalogue; 923.89/873.02 Hz were already trials-demoted and were never catalogue rows.
 
 #### 256 s windows: fixed
 
@@ -471,9 +506,11 @@ the same values as before the patch.
 | 50030-03-08-01 | 771.80 | 769.72 | 0.27 % | 116.1 |
 | 50030-03-08-03 | 768.92 | 768.90 | 0.00 % | 89.5 |
 
-*The 11 catalogue rows not detected at 16 s* — **11/11 confirmed
-at 256 s** (2 % match; the other 256 s runs — Aql X-1 7/7, 4U 1608-52 3/3,
-4U 1636-53 1/1 — are all `ok`; m = 3–80):
+*The 11 catalogue lines of the pre-veto catalogue not detected at 16 s* —
+**11/11 confirmed at 256 s** (2 % match; the other 256 s runs — Aql X-1 7/7,
+4U 1608-52 3/3, 4U 1636-53 1/1 — are all `ok`; m = 3–80).  The rebuilt
+catalogue has 12 unmatched lines in 12 observations; the extra one is the
+727.91 Hz second line of 70059-01-20-00, which was not part of this validation:
 
 | source | obsid | catalogue Hz | 256 s Hz | rel. diff | ΔBIC | m |
 |---|---|---:|---:|---:|---:|---:|
@@ -585,7 +622,18 @@ uncorrected floor and converged, leaving the verdicts unchanged.
 
 A demotion is a **status** change, not evidence that the 16 s detections are
 false; it means the pre-registered energy-coherence criterion is not met.  The
-three `xronos_provisional` rows return to the 46-candidate target list.
+three `xronos_provisional` rows return to the candidate target list and, with
+the 817.40 Hz broadline row, are written as `status = demoted` in
+`qpo_frequency_catalog_demoted.csv` (not in the accepted catalogue).  The
+candidate funnel is **46 -> 41** after the per-row Gaussian x N trials
+correction, **-> 38** after this veto; against the rebuilt catalogue (which
+frees the 60032-01-12-00 822.00 Hz detection) it is 47 -> 42 -> 38.  The
+empirical survey-wide null (4/2,270 units ≥ ΔBIC 10; FAP 0.176%, expected
+4.0 false positives per 2,278 units, 95% upper 10.3) is reconciled with the
+Gaussian x N rule in `docs/XRONOS_SURVEY_STATISTICS.md`: the null's own false
+positives would be kept by the Gaussian x N rule in 2/4 cases, so the 38
+survivors are a target list with a non-zero false-positive rate, not 38
+confirmed QPOs.
 
 #### Superseded 60-observation null (2026-12-02)
 
@@ -595,7 +643,7 @@ of the 180 4U 1728-34 observations in the same two off-line bands.  It found
 solution (`Delta BIC = -25.43`).  Re-running it with the corrected per-PCU /
 per-window floor gives the same **0/60** in each band (median `Delta BIC`
 -25.43; one low-band guard retry on the short observation 40033-06-02-02) and
-the per-source per-epoch trials give 46 new candidates, 0 demoted below 3
+the per-source per-epoch trials give 46 pre-veto new candidates, 0 demoted below 3
 sigma and 40 at >=5 sigma.  This remains **superseded** by the survey-wide host
 rebuild above: the 60-observation container products are retained only as the
 equivalence check (0 host and 0 container false positives per band, same
@@ -660,13 +708,22 @@ and the survey-wide calibration with::
   the clean 1100-1400 Hz band).  The survey multiplicity is derived per
   source: `N = 324x8000 + 367x6400 + 268x6400 + 180x4800 = 7,520,000`
   (AQLX1 2,592,000; 4U1608 2,348,800; 4U1636 1,715,200; 4U1728 864,000),
-  applied **once** to each row's single-trial p.  It leaves **41/46** rows at
-  >=3 sigma and demotes the five weakest (5.34-5.99 sigma local, one-sided)
-  to 0.53-2.42 sigma; using only the per-source survey multiplicity gives
-  1.42-2.92 sigma and changes no verdict.  The per-source per-epoch N_ind and
-  the per-source-only `sigma_trials` are diagnostics and are not chained into
-  the headline p-value.
-- The catalogue recovered-known rows are the validated sample; the 46 new candidates are a target list for epoch stacking and two-Lorentzian / energy-resolved vetting before any catalogue update.
+  applied **once** to each row's single-trial p.  It leaves **41/46** rows
+  (pre-veto list; **42/47** against the rebuilt catalogue) at >=3 sigma and
+  demotes the five weakest (5.34-5.99 sigma local, one-sided) to 0.53-2.42
+  sigma; using only the per-source survey multiplicity gives 1.42-2.92 sigma
+  and changes no verdict.  The per-source per-epoch N_ind and the
+  per-source-only `sigma_trials` are diagnostics and are not chained into the
+  headline p-value.  The energy-coherence veto then demotes 3 of the 41
+  (4 of the 42, including the freed 822.00 Hz detection), leaving **38**
+  survivors (funnel 46 -> 41 -> 38 / 47 -> 42 -> 38).  The empirical null's
+  4 false positives would be kept by the Gaussian x N rule in 2/4 cases, so
+  the 38 are a target list with a non-zero false-positive rate, not 38
+  confirmed QPOs.
+- The catalogue's confirmed (7) and provisional (21) lines are the accepted
+  sample; the 16 recovered-known lines are validated by catalogue matches, and
+  the 47 new candidates are a target list for epoch stacking and
+  two-Lorentzian / energy-resolved vetting before any catalogue update.
 
 - The 256 s validation products (`outputs/xronos_survey_256s/`) are validation only and do not change the catalogue.
 
@@ -736,12 +793,13 @@ gives **841.0–843.6 Hz** (1–8 s), inside the paper's 615–895 Hz band.
 - **4U 1608-52:** several real kHz QPOs, strongest at 854 Hz (7 % rms,
   ΔBIC 2472); 715, 776, 842 and 865 Hz also detected.
 - **4U 1636-53:** the single-window 844 Hz candidate (ΔBIC 46) is **withdrawn**
-  after the frequency-shift look-elsewhere (2026-12-03): the excess is real in
-  PHA>8 (6 episodes, coadded ΔBIC 909) but the corrected episode count is
-  1.8-2.6 sigma **one-sided** (2.1-2.8 sigma under the old two-sided conversion;
-  the stored U38 report still quotes the old values), below 3 sigma.  The
-  earlier 810 Hz claim was already withdrawn
-  as a circular fixed-frequency fit.
+  after the scan-max look-elsewhere (2026-12-14): the excess is real in PHA>8
+  (6 episodes / 19 windows, coadded ΔBIC 909, Q=71, rms 9.7 %) but the
+  episode-count scan-max probability is p_scan = 0.646 all-energy (p_trial
+  0.036, N_eff 28.7) and 0.135 hard band (p_trial 0.0051 = 0/196, 95% upper
+  0.35, N_eff 28.4), so the pre-registered all-energy p_scan < 0.01 rule fails
+  and the 844.11 Hz catalogue row is `withdrawn`.  The earlier 810 Hz claim was
+  already withdrawn as a circular fixed-frequency fit.
 - **4U 1728-34:** a real kHz QPO at **841.0–843.6 Hz** (1–8 s; Q≈20; rms
   7.1 %; ΔBIC 114–127), coherent at 128 s (847.4 Hz, ΔBIC 117), inside the
   paper's 615–895 Hz track.  The earlier 813.8 Hz "broad excess" was a

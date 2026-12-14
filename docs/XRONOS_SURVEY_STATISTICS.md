@@ -1,6 +1,6 @@
 # XRONOS survey-wide statistics: null calibration and trials
 
-Generated 2026-12-14T16:03:24 by `pipeline/xronos_survey_null.py`.
+Generated 2026-12-14T17:20:43 by `pipeline/xronos_survey_null.py`.
 This is the survey-wide null calibration that replaces the 60-observation
 4U 1728-34 subsample.  Every number below is reproducible with
 `--report-only` from the checkpoints in
@@ -110,7 +110,7 @@ The host rebuild reproduces the container null: both give **0 false positives** 
 The dBIC correlation is not informative because almost every value sits on the floor.
 Outliers (> 1 dBIC): 10073-01-06-00, 20083-01-01-01, 40019-03-01-01, 40019-03-01-02, 70028-01-01-00; weak excesses far below the threshold reflect the different window alignment of the two light-curve builders.
 
-## Per-row FAP and trials (46 candidates, 3 provisional inside)
+## Per-row FAP and trials (47 current candidates, 46 pre-veto; 3 provisional inside)
 
 `N = 7,520,000` applied once to every row.  Verdict is
 *demote* when the survey-wide `sigma_trials < 3`; the per-source survey
@@ -144,6 +144,7 @@ alongside.
 | 4U1636 | 60032-01-09-01 | 839.77 | 141 | 12.54 | 6400 | 1.69e-29 | 11.22 | 11.35 | **keep** |
 | 4U1636 | 60032-01-24-01 | 800.58 | 144 | 12.63 | 6400 | 5.19e-30 | 11.32 | 11.45 | **keep** |
 | 4U1636 | 40028-01-06-01 | 870.41 | 154 | 13.03 | 6400 | 3.17e-32 | 11.76 | 11.88 | **keep** |
+| 4U1636 | 60032-01-12-00 | 822.00 | 168 | 13.56 | 6400 | 2.77e-35 | 12.34 | 12.46 | **keep** |
 | 4U1636 | 50030-02-03-01 | 868.13 | 176 | 13.83 | 6400 | 6.29e-37 | 12.64 | 12.76 | **keep** |
 | 4U1608 | 30062-02-01-01 | 601.21 | 177 | 13.87 | 6400 | 3.72e-37 | 12.68 | 12.77 | **keep** |
 | 4U1636 | 60032-05-17-04 | 874.52 | 178 | 13.92 | 6400 | 1.69e-37 | 12.74 | 12.86 | **keep** |
@@ -166,14 +167,59 @@ alongside.
 | 4U1608 | 30062-02-01-02 | 778.68 | 671 | 26.16 | 6400 | 2.63e-144 | 25.55 | 25.60 | **keep** |
 | 4U1608 | 10072-05-01-00 | 828.93 | 3540 | 37.05 | 6400 | 7.52e-294 | 36.62 | 36.65 | **keep** |
 
-**41/46** rows survive at >= 3 sigma; **5** are demoted (local sigma 5.34-5.99).  The per-source survey multiplicity changes no verdict (0 disagreeing rows).  The three `xronos_provisional` rows
-(60032-01-05-00 747.69 Hz, 60032-01-24-00 775.40 Hz, 30062-02-01-00 658.52 Hz)
+**42/47** rows survive at >= 3 sigma; **5** are demoted (local sigma 5.34-5.99).  The per-source survey multiplicity changes no verdict (0 disagreeing rows).  The three `xronos_provisional` rows
+()
 remain far above threshold.
+
+## Candidate funnel: 46 -> 41 -> 38 (pre-veto list); 47 -> 42 -> 38 (rebuilt catalogue)
+
+The XRONOS target list was **46** new candidates against the pre-veto catalogue (17 recovered-known).  Rebuilding the catalogue demotes the 817.45 Hz broad-line row, so the XRONOS detection of 60032-01-12-00 (822.00 Hz, 0.56% from 817.40 Hz) is no longer a *recovered-known* match and joins the unmatched list: the current target list is **47** candidates (16 recovered-known).  The same 60032-01-12-00 veto verdict covers 822.00 Hz, so both bookkeepings end at **38** survivors.
+
+1. Against the current 47-candidate list, the per-row Gaussian x N rule (`N = 7,520,000`) keeps **42** and demotes **5** (local sigma 5.34-5.99, one-sided; trials-corrected sigma 0.53-2.42); the pre-veto list keeps 41 of 46:
+
+| source | obsid | f0 (Hz) | local sigma | sigma_trials |
+|---|---|---:|---:|---:|
+| 4U1636 | 60032-05-04-00 | 783.27 | 5.34 | 0.53 |
+| 4U1728 | 40033-06-03-05 | 873.02 | 5.51 | 1.15 |
+| 4U1728 | 20083-01-04-01 | 923.89 | 5.58 | 1.35 |
+| 4U1636 | 60032-05-09-01 | 886.35 | 5.83 | 2.04 |
+| 4U1636 | 60032-01-09-03 | 755.35 | 5.99 | 2.42 |
+
+2. The pre-registered energy-coherence veto (`docs/VETTING.md`) demotes **4** of the 42 survivors, leaving **38** (pre-veto bookkeeping: 3 of 41 demoted, leaving 38):
+
+| source | obsid | vetted f0 (Hz) | XRONOS f0 (Hz) | reason |
+|---|---|---:|---:|---|
+| 4U1608 | 30062-02-01-00 | 658.52 | 658.52 | detected in only 1 PHA band(s) (0-8) |
+| 4U1636 | 60032-01-05-00 | 747.69 | 747.69 | detected in only 1 PHA band(s) (8-18) |
+| 4U1636 | 60032-01-12-00 | 817.40 | 822.00 | detected in only 1 PHA band(s) (8-18); inverse-variance f0 disagrees with the survey frequency by more than 2 combined sigma (8.60 Hz) |
+| 4U1636 | 60032-01-24-00 | 775.40 | 775.40 | detected in only 1 PHA band(s) (8-18) |
+
+The other vetting rows do not change the funnel: already demoted by the trials correction: 4U1728 20083-01-04-01 923.89 Hz, 4U1728 40033-06-03-05 873.02 Hz.
+
+**Funnel: 46 -> 41 -> 38** on the pre-veto target list, and **47 -> 42 -> 38** on the rebuilt-catalogue list (the extra entry is 60032-01-12-00 822.00 Hz, vetoed with the same verdict).  A demotion is a status change, not a claim that the 16 s detection is false; the demoted rows return to the candidate target list.
+
+## Gaussian x N vs the empirical null
+
+Two different false-positive statements are made in this repository and they are not equivalent:
+
+* **Gaussian x N per-row rule** (one-sided local p x N = 7,520,000; keep if sigma_trials >= 3): keeps 42/47 candidates and, after the veto, 38.  It is a per-row candidate filter.
+* **Empirical off-line null**: 4/2,270 units cross `dBIC >= 10` (FAP 0.176%, 95% upper 0.452%; expected 4.0 false positives per 2,278 units, 95% upper 10.3; clean high band 0/1,135).  This measures the real scan-statistic tail, including the look-elsewhere within each 300 Hz band.
+
+The null's own false positives show why the Gaussian x N rule is not a survey-wide false-positive control:
+
+| source | obsid | band | dBIC | local sigma | sigma_trials (7.52e6) | Gaussian x N |
+|---|---|---|---:|---:|---:|---|
+| AQLX1 | 60429-01-06-00 | low | 25.1 | 6.54 | 3.50 | **keep** |
+| AQLX1 | 30188-03-11-00 | low | 12.6 | 5.56 | 1.29 | **demote** |
+| AQLX1 | 20092-01-01-03 | low | 38.3 | 7.45 | 4.96 | **keep** |
+| 4U1728 | 10073-01-04-00 | low | 19.2 | 6.09 | 2.64 | **demote** |
+
+**2/4** of the empirical null's false positives would be **kept** by the Gaussian x N rule, so a `keep` is not evidence that a line survives the survey-wide false-alarm rate.  Conversely, the empirical null's expected 4.0 false positives (95% upper 10.3) per 2,278 units is small compared with the 47 current candidates (46 pre-veto) but not zero.  The honest survey-level claim is therefore: the 38 survivors are a **target list with a controlled but non-zero false-positive rate**, not 38 confirmed QPOs; the 16 recovered-known lines are validated by external catalogue matches, and the new candidates need follow-up.
 
 ## Caveats
 
 * One orbit event file per observation: each 16 s PDS is single-orbit; multi-orbit coadds are not part of this null.
-* The 46 candidates collapse into 25 families no wider than 3%; the reported multiplicity is per row, so families are not independent.
+* The 46 pre-veto candidates (47 against the rebuilt catalogue) collapse into 25 families no wider than 3%; the reported multiplicity is per row, so families are not independent.
 * The off-line bands are 300 Hz wide (4,800 independent frequencies). The survey bands are 400/400/400/300 Hz for AQLX1/4U1608/4U1636/4U1728 (8,000/6,400/6,400/4,800 independent frequencies at df=1/16 Hz), giving a survey total of 7,520,000 trials. The empirical per-unit FAP is band-matched to 4,800 frequencies and is not rescaled by the 4,800 per-band factor.
 * Floor-update effect (2026-12-14): replacing the old 2/mean_rate floor with the per-window 2*<1/r> convention plus the per-PCU dead-time factor moved the low-band null from 3/2,270 to 4/2,270. The new crossing is AQLX1 20092-01-01-03 (16 s PDS floor 1.275e-3 vs the old 1.079e-3; dBIC -25.4 -> +38.3; f0 228.0 Hz, Q=100, rms 3.0%); the other three low-band crossings stayed above 10. The per-PCU dead-time factor alone changes the floor by 0.2-1.2%, whereas the per-window convention can be larger when window rates vary.  The pre-registered 0/2,278 -> FAP<0.17%, FP<3.8 claim is therefore not met by the point estimates either (0.176%, 4.0) or the 95% upper bounds (0.452%, 10.3).
 * 4U 1728-34 has a literature ~363 Hz QPO, so the 200-500 Hz band can contain genuine signal; that makes its FAP conservative (more crossings than a pure-noise null would give).

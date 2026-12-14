@@ -48,15 +48,15 @@ end of this file).
 | U35 | BADMET had no timing-pipeline integration | AGN mass not available | **fixed** (`qpo/badmet` + 1000-row mock calibration) |
 | U36 | No high-time-resolution archival event tool | kHz QPOs / RXTE PCA / NICER events unsupported | **fixed** (`qpo/archival_timing`, 600/900 Hz synthetic recovery, four real NS LMXBs) |
 | U37 | Aql X-1 1997-03-01 burst QPO not reproduced | one paper result missing | **fixed** (recovered from public PPS: PRE 814.2 Hz ≈7σ, POST 772.6 Hz ≈4σ, drift 41.6±1.2 Hz; EDF not needed) (archived 2026-12-02) |
-| U38 | 4U 1636-53 810 Hz candidate not confirmed at 1–128 s | circular fixed-frequency fit | **withdrawn (2026-12-03)** after the frequency-shift look-elsewhere: the 844–848 Hz excess is real in PHA>8 (6 episodes, coadded ΔBIC 909, Q=71, rms 9.7 %) but the corrected episode count is p=0.036 all-energy (2.1σ) / p=0.005 PHA>8 (2.8σ, 196-trial floor), below 3σ; the earlier p≈0.008 was a single-window surrogate. 810 Hz remains withdrawn (archived) |
+| U38 | 4U 1636-53 810 Hz candidate not confirmed at 1–128 s | circular fixed-frequency fit | **withdrawn (2026-12-14, scan-max re-analysis)** after the scan-max look-elsewhere: the 844–848 Hz excess is real in PHA>8 (6 episodes, coadded ΔBIC 909, Q=71, rms 9.7 %) but the episode-count scan-max probability is **p_scan = 0.646 all-energy** (p_trial 0.036, N_eff 28.7) and **p_scan = 0.135 hard band** (p_trial 0.0051, 0/196 trials, 95% upper 0.35; N_eff 28.4), so the pre-registered p_scan < 0.01 rule fails; the earlier p≈0.008 was a single-window surrogate and the previous 196-trial p=0.0051 was a per-trial grid floor. 810 Hz remains withdrawn; the 844.11 Hz catalogue row is `withdrawn` |
 | U39 | No shift-and-add / twin-Lorentzian stage | paper-style twin kHz peaks not fully reproduced | **fixed** (sign, equal weights, band-sliced likelihood, twin stage, `sigma_f` gate; 627 Hz artefact gone) |
 | U40 | No enforced state selection (rate/hardness) | weak QPOs diluted by non-QPO states | **fixed** (rate/hardness metrics + `--min-rate`) |
 | U41 | Multiscale rms overestimated by local continuum | scale table rms not publication-grade | **fixed** (canonical fitted-Lorentzian rms; `sqrt(k)` decimation, median continuum and ±1 % band corrected) |
 | U42 | Full 1–8192 s multiscale run only on candidate observations for 1608/1636 | incomplete scale comparison | **fixed** (full 180-obs 4U 1728-34 run, 171 with scales, 0 errors; candidate long scales; comparison regenerated) |
-| U43 | Parallel-track catalogue only 30 candidate windows | cannot map tracks yet | **fixed** (57-row catalogue, edge fits rejected, 4U1728 and 2 broad-line rows provisional, 3 vetted XRONOS survey rows added as `xronos_provisional`; tested track module finds no supported track — data-limited) (archived 2026-12-02) |
+| U43 | Parallel-track catalogue only 30 candidate windows | cannot map tracks yet | **fixed** (catalogue rebuilt as **28 accepted line entries in 27 observations**: 7 confirmed 4U1608 survey lines from 26 windows, 2 4U1636 coadded provisional, 8 4U1728 (7 coadded + 711.27 broadline provisional), 11 AQLX1 coadded provisional; 4 vetting-demoted, 1 U38-withdrawn, 3 edge/weak rejected; cross-epoch 3% promotion removed; tested track module finds no supported track — data-limited, only 7 confirmed lines in 6 epochs) (archived 2026-12-14) |
 | U44 | Multiscale barycenter GTIs discarded; PPS survey used PCU4 only | binned rates/PDS biased; survey vs multiscale confounded | **fixed in code** (GTIs kept; `--event-bit` default 0); products re-run |
 | U46 | Broad-line fit ΔBIC invalid for averaged PDS (m>1) | wrong ΔBIC in coadd fits | **fixed** (Gamma constants in `_fit_lorentzian`, 6 broad-line tests; m=1 scan unaffected) |
-| U45 | Archival free scan blind to broad lines (single seed + 7-iteration `_fit`) | broad kHz QPOs undercounted | **fixed for the fitting; one new candidate in the full 4U1728 scan** (`pipeline/broadline.py` + `broadline_scan.py`; 180 obs/3,270 windows; 30042-03-02-00 711.27 Hz, 7/27 windows, dBIC 22, confirmed genuine (orbit dBIC +133; parameters band-edge-biased); the 871.9/871.3/739.7 rows de-duped as drift; one 4U1636 817 Hz provisional row; all 1,139 survey windows are now covered by the XRONOS 6.0 official-container survey, 2026-12-01 — 16 s windows, 17 recovered-known, 46 new candidates; 256 s seeding **fixed/validated on 2026-12-02** (`qpo_seeds` + `broad_excess` seeds for df<0.05 Hz; tests; 256 s validation 8/8 + 11/11; 16 s path bit-identical) |
+| U45 | Archival free scan blind to broad lines (single seed + 7-iteration `_fit`) | broad kHz QPOs undercounted | **fixed for the fitting; one new candidate in the full 4U1728 scan** (`pipeline/broadline.py` + `broadline_scan.py`; 180 obs/3,270 windows; 30042-03-02-00 711.27 Hz, 7/27 windows, dBIC 22, confirmed genuine (orbit dBIC +133; parameters band-edge-biased) — **kept** as `broadline_provisional`; the 871.9/871.3/739.7 rows de-duped as drift; the 4U1636 817.4 Hz broadline row is **demoted** by the energy-coherence veto; all 1,139 survey windows are now covered by the XRONOS 6.0 official-container survey, 2026-12-01 — 16 s windows, **16 recovered-known / 47 new candidates** against the rebuilt catalogue; candidate funnel 46→41→38; 256 s seeding **fixed/validated on 2026-12-02** (`qpo_seeds` + `broad_excess` seeds for df<0.05 Hz; tests; 256 s validation 8/8 + 11/11; 16 s path bit-identical) |
 
 ## U38–U43 resolution (2026-11-29)
 
@@ -65,20 +65,32 @@ bookkeeping defects, not missing data:
 
 - **U38 (844 Hz, candidate).** The 810 Hz fit was circular (fixed band,
   seeded at 810 Hz; the two windows are 512 s apart) and is withdrawn.  The
-  844.1 Hz candidate is **real but broad and transient**: with proper
-  multi-seed fit gives **ΔBIC +42.74 at 846.88 Hz** (Q=51.7, rms 7.5 %),
-  matching the 2 Hz f0 profile maximum (846 Hz, +40.9); the legacy `_fit`
-  stops after 7 L-BFGS iterations (fixed in `pipeline/broadline.py`); 16/156
-  256 s
-  windows of 40028-01-09-00 exceed +15 with centres 840–852 Hz, and a
-  Poisson null gives **p≈0.008** (null max −13.4 vs observed +45.5).  It is
-  energy-dependent (PHA>8 +23.0, PHA≤8 −21.6), rms 6.5–7.6 %, Q≈50.
-  60032-05-17-00 shows no 844 feature (max +4.1), so 871.5 Hz is rejected as
-  weak.  The earlier "drop" came from a free scan whose single seed started
-  32 Hz off the line with rms≈0.007 and converged to the parameter-penalty
-  floor; the archival free scan needs multi-seed/broad-line initialization
-  (follow-up).  The PCU caveat does not apply here: in 40028 the PCU4 bit is
-  never set, so the fixed-844 ΔBIC 46 is already all-PCU.
+  844 Hz feature was re-tested with the scan-max design in
+  `pipeline/broad_transient.py` (regenerated 2026-12-14; `docs/U38_BROAD_TRANSIENT.md`):
+  256 s windows on a 128 s grid, fixed-frequency template at 844.111 Hz with
+  **Q = 50 fixed** (a fixed-width simplification of the stored scan's
+  fixed-f0, free-Q template; the stored scan left Q free up to 100), 196 trial frequencies
+  (605–995 Hz, 2 Hz step) with the identical episode selection, and the
+  per-episode fits free in f0 and Q ≤ 100.  Observed: 6 episodes / 17 windows
+  all-energy (ΔBIC sum 486.4; coadded 845.08 Hz, Q=87.3, rms 5.9 %, ΔBIC 889.5)
+  and 6 episodes / 19 windows in PHA>8 (ΔBIC sum 453.8; coadded 844.52 Hz,
+  Q=71.4, rms 9.7 %, ΔBIC 908.9); the soft band has 0 episodes.  The trial
+  ensemble gives p_trial = 0.0355 all-energy (6/196 trials ≥6 episodes) and
+  0.0051 hard band (0/196; 95% upper 0.0152).  Effective trials are
+  N_eff = 28.7 (all) / 28.4 (hard), from the trial-series correlation
+  (band/FWHM = 23.7; the larger value is adopted), so the scan-max
+  probabilities are **p_scan = 0.646 all-energy** (95% upper 0.828) and
+  **0.135 hard band** (95% upper 0.353).  A 1000-realisation permutation
+  scan-max null (circular shifts and 2-window block resamples of the
+  156-window sequence) gives p_scan = 1.00 / 0.988 all-energy and
+  0.0539 / 0.986 hard-band episodes.  The earlier p≈0.008 was a single-window
+  Poisson surrogate, and the previous 196-trial p=0.0051 was a per-trial grid
+  floor, not a scan-max probability.  The pre-registered rule (all-energy
+  p_scan < 0.01 AND ≥2 episodes AND a ≥3σ energy-split line; the hard-band
+  coadd is 30.5σ) fails on the all-energy p_scan, so the transient is
+  **withdrawn**; the 844.11 Hz catalogue row is `withdrawn`.  The PCU caveat
+  does not apply here: in 40028 the PCU4 bit is never set, so the fixed-844
+  ΔBIC 46 is already all-PCU.
 - **U39 (627 Hz, fixed).** The shift sign was inverted (`2*f0 - ref`) and
   `np.nanmean([acc, p])` weighted the last segment at 50 %.  With equal weights
   and the correct sign the same 10 segments give 814.2 Hz.  More importantly,
@@ -102,19 +114,31 @@ bookkeeping defects, not missing data:
   candidate (893 Hz), 1024 s 1 (745 Hz), 2048 s 2 (745–902 Hz), 4096/8192
   none.  The 4U 1608-52 / 4U 1636-53 candidate products are also corrected;
   their long-scale rows are in the scale table.
-- **U43 (catalogue).** 30 → 57 rows: 2 Aql X-1 100 Hz boundary/pedestal fits
-  rejected (rms pinned at 2.0), 4U 1728-34 841 Hz added as provisional,
-  Aql coadded lines marked provisional, and the three vetted XRONOS survey
-  features added as `xronos_provisional` (4U 1608-52 30062-02-01-00 658.52 Hz;
-  4U 1636-53 60032-01-05-00 747.69 Hz and 60032-01-24-00 775.40 Hz; 16 s
-  windows, `method = xronos_pds_survey`, host-side forced-seed/off-line/
-  two-Lorentzian/energy-band vetting).  3 rows remain rejected.
-  `pipeline/track_analysis.py` now fits the fixed-effects parallel-track
-  model with a within-epoch block-permutation null: **no track is supported**
-  (primary 1.85σ, drop-leverage 1.56σ, non-overlapping 2.41σ; the
-  survey-only 3.08σ is driven by one epoch).  The power table needs ~19–21
-  epochs at the 70 c/s survey lever (or ~3 epochs at the full 174 c/s lever)
-  for a 0.10 Hz/(c/s) track.  U43 is data-limited, not code-limited.
+- **U43 (catalogue).** The Wave-2 rebuild replaces per-window rows with
+  **line entries**: components in the same (source, obsid) within an
+  anchor-relative 3 % frequency cluster are collapsed into one line carrying
+  window support (`n_windows`, `freq_min_hz`, `freq_max_hz`, `support`) and
+  coadded support (`coadded_dbic`, `n_scales`, `f_scale_spread`).  The
+  accepted catalogue is **28 lines in 27 observations**: 4U 1608-52 has 7
+  confirmed `survey` lines in 6 observations (26 survey windows; five lines
+  also carry coadded support) and no provisional lines; 4U 1636-53 has 2
+  `coadded_provisional` lines (40028-01-09-00 855.24 Hz and 60032-05-17-00
+  864.86 Hz); 4U 1728-34 has 8 lines (7 `coadded_provisional` + 30042-03-02-00
+  711.27 Hz `broadline_provisional`); Aql X-1 has 11 `coadded_provisional`
+  lines.  Admission uses a trials-corrected single-window threshold
+  (per-source survey multiplicity 1.07–4.38e8; σ_trials ≥ 5 corresponds to
+  ΔBIC ≈ 40 for the live windows) or **same-observation** corroboration
+  (≥2 windows in the line, or a coadded line with ΔBIC ≥ 100 in the same
+  line); cross-epoch 3 % promotion is removed (it had promoted 844.11 Hz via
+  the 864.86 Hz line 2.6 yr later).  The energy-coherence veto demotes 4 rows
+  out of the accepted table (30062-02-01-00 658.52; 60032-01-05-00 747.69;
+  60032-01-24-00 775.40; 60032-01-12-00 817.45), U38 withdraws 844.11 Hz, and
+  3 rows remain rejected (Aql X-1 100 Hz edge fits ×2, 4U 1636 871.49 Hz
+  weak).  `pipeline/track_analysis.py` now has only 7 confirmed lines in 6
+  epochs (all 4U 1608-52) and 21 provisional lines (20 coadded + 1 broadline) outside the confirmed
+  set, so it reports **no supported track**: no source/peak group has enough
+  independent epochs (U43 remains data-limited; the Wave-3 U43 review owns
+  the follow-up).
 
 ## U44 — multiscale binning and PCU selection (fixed in code)
 
@@ -149,10 +173,13 @@ two-Lorentzian fit at 256 s is rejected (ΔBIC −21.2; −11.9 with an
 independent optimizer), so it is the high-frequency end of the known 853 Hz
 line.  The 871.3 and 739.7 Hz rows are the same effect.  The catalogue
 de-duplicates broad-line rows within 4 % and re-clusters them per
-observation; the only survivor is one `broadline_provisional` row at
-817.4 Hz in 60032-01-12-00, plus one from the full 180-observation
-4U1728 scan (3 270 windows): 30042-03-02-00 at 711.27 Hz (7/27 windows,
-ΔBIC 22.3, Q=55, rms 9.7 %, broad).  The 853 Hz row's Q=20 is seed-frozen;
+observation; the surviving broad-line row is the 30042-03-02-00 711.27 Hz
+candidate from the full 180-observation 4U1728 scan (3 270 windows;
+7/27 windows, ΔBIC 22.3, Q=55, rms 9.7 %, broad), kept as
+`broadline_provisional` (genuine; see below).  The 4U 1636-53
+60032-01-12-00 817.4 Hz broadline row is **demoted** out of the accepted
+catalogue by the energy-coherence veto (one PHA band only; its inverse-variance
+f0 disagrees with the 817.4 Hz survey frequency by 8.6 Hz).  The 853 Hz row's Q=20 is seed-frozen;
 the exact MLE gives Q≈35–40 / rms 7.0–7.5 % for the drift envelope.  The
 multi-seed fix still matters: it recovers the 4U 1636-53 844 Hz line that
 the legacy single seed missed (ΔBIC −34.3 → +42.7).
@@ -178,12 +205,19 @@ and no error rows.  The survey ran with 16 s windows (`nbint = 32768`,
 `dt = 1/2048` s) after a window-length scan showed the 256 s variant could not
 pass the 838.8 Hz gateway before the seed patch (see below); `pipeline/xronos_survey_aggregate.py`
 clusters the 63 single-epoch detections into 25 families no wider than 3 %,
-recovers **17 of the 28** catalogue rows within 2 % at 0.00–0.57 % frequency
-(8/8 for 4U 1728-34, 4/11 Aql X-1, 3/6 4U 1608-52, 2/3 4U 1636-53) and lists
-46 new candidates; the detections that sit >3 % outside every known family were
-vetted on the host (forced-seed Lorentzian, 25-trial off-line null,
-two-Lorentzian vs the nearest known line, PHA 0–8/8–18/18–36 keV repeats) and the
-verdicts are recorded in `outputs/xronos_survey/analysis.md`.
+recovers **16 of the 28** rebuilt-catalogue line entries within 2 % at
+0.00–0.57 % frequency (8/8 for 4U 1728-34, 4/11 Aql X-1, 3/7 4U 1608-52,
+1/2 4U 1636-53) and lists **47 new candidates** (the pre-veto target list had
+17 recovered / 46 new; demoting 817.45 Hz turns the 60032-01-12-00 822.00 Hz
+detection into a 47th unmatched candidate).  Twelve catalogue lines have no 2 %
+16 s survey match, all in 12 observations.  Survey-origin catalogue rows are
+excluded from known matches, so the comparison is no longer circular.
+The detections that sit >3 % outside every known family were vetted on the host
+(forced-seed Lorentzian, off-line null, two-Lorentzian vs the nearest known
+line, PHA 0–8/8–18/18–36 keV repeats) and the verdicts are recorded in
+`outputs/xronos_survey/analysis.md`; the 256 s energy-coherence veto
+(`docs/VETTING.md`) demotes 4 candidates and gives the **46 -> 41 -> 38**
+pre-veto funnel (47 -> 42 -> 38 against the rebuilt catalogue; both end at 38).
 
 **256 s seeding fixed and validated (2026-12-02).**  `pipeline/statistics.fit_qpo_psd`
 now accepts explicit `qpo_seeds` (f0, Q, rms) starting points appended after the
@@ -374,7 +408,7 @@ RMF/ARF fit recovers 0.318/0.099, synthetic multiband coherence is 0.92, the
 real PN/OM pair is not significant at 99.9%, BADMET reproduces the paper, and
 the smoke test passes.
 
-## Archived open items (2026-12-02)
+## Archived open items (2026-12-02, updated 2026-12-14)
 
 These items are closed for this round.  Each is a documented caveat, a
 data-limited candidate, an on-demand/manual operation, or a product that is
@@ -383,12 +417,12 @@ one-line rationale and the condition that would revive it are given inline.
 
 | item | rationale | what would revive it |
 |---|---|---|
-| U38 — 4U 1636-53 810/844 Hz candidate | 810 Hz was withdrawn; the 844–848 Hz excess is real in PHA>8 (6 episodes, coadded ΔBIC 909) but the frequency-shift-corrected episode count is only 1.8-2.6σ one-sided (2.1-2.8σ with the old two-sided conversion; the stored U38 report still quotes the old values), so the transient claim is withdrawn, not a catalogue line | a longer, barycentred, state-selected 4U 1636-53 dataset with a repeated ≥3σ corrected detection |
-| `xronos_provisional` single-epoch rows: 4U 1608-52 658.52 Hz; 4U 1636-53 747.69/775.40 Hz | **demoted** by the pre-registered energy-coherence veto (`docs/VETTING.md`, re-run with the per-PCU dead-time floor; verdicts unchanged): at 256 s each row is detected in only one PHA band (4U 1608 658.52 in 0-8 only; its 8-18 fit has ΔBIC 9.9, below the threshold, and its f0 662.1 ± 0.9 Hz would be 3.4 combined σ from the 0-8 value, but only detected bands count; 4U 1636 747.69/775.40 in 8-18 only), so they return to the 46-candidate target list. A demotion is a status change, not a claim that the 16 s detections are false | an epoch-stacked or simultaneous multi-band detection that satisfies the pre-registered coherence criterion |
-| 4U 1636-53 817.4 Hz `broadline_provisional` row | provisional free-scan row; the known 817.4 Hz line and the band-edge bias are not separable | a dedicated broad-line fit after masking the known 817.4 Hz line, with better statistics |
+| U38 — 4U 1636-53 810/844 Hz candidate | 810 Hz was withdrawn; the 844–848 Hz excess is real in PHA>8 (6 episodes / 19 windows, coadded ΔBIC 909, Q=71, rms 9.7 %) but the scan-max episode probability is **p_scan = 0.646 all-energy** (p_trial 0.036, N_eff 28.7) and **0.135 hard band** (p_trial 0.0051 = 0/196, 95% upper 0.35, N_eff 28.4), so the transient claim is withdrawn and the 844.11 Hz catalogue row is `withdrawn` | a longer, barycentred, state-selected 4U 1636-53 dataset with a repeated scan-max-corrected detection |
+| `xronos_provisional` single-epoch rows: 4U 1608-52 658.52 Hz; 4U 1636-53 747.69/775.40 Hz | **demoted** by the pre-registered energy-coherence veto (`docs/VETTING.md`, re-run with the per-PCU dead-time floor; 0/6 keep): at 256 s each row is detected in only one PHA band (4U 1608 658.52 in 0-8 only; its 8-18 fit has ΔBIC 9.9, below the threshold; 4U 1636 747.69/775.40 in 8-18 only), so they return to the candidate target list and are `demoted` out of the accepted catalogue. A demotion is a status change, not a claim that the 16 s detections are false. Candidate funnel: **46 -> 41** (per-source trials) **-> 38** after the veto (pre-veto list; **47 -> 42 -> 38** against the rebuilt catalogue) | an epoch-stacked or simultaneous multi-band detection that satisfies the pre-registered coherence criterion |
+| 4U 1636-53 817.4 Hz `broadline_provisional` row | **demoted** by the energy-coherence veto: at 256 s the 0-36 joint fit is 823.8 Hz (ΔBIC 87.9) and only the 8-18 band detects, while the inverse-variance band frequency disagrees with 817.4 Hz by 8.6 Hz; the row is removed from the accepted catalogue | a dedicated broad-line fit after masking the known 817.4 Hz line, with better statistics |
 | 4U 1728-34 923.89/873.02 Hz weak features | **withdrawn**: at 256 s the 0-36 joint fits give ΔBIC -10.6 (923.89 Hz is pulled to the known 892.5 Hz line) and +1.7 (873.02 Hz), with no PHA band above ΔBIC 10; the 16 s rows were 5.6σ/5.5σ (one-sided) | a ≥10σ re-detection in an independent epoch |
-| 46 single-epoch family detections | **partially fixed**: survey product (a target list), not catalogue claims. Headline multiplicity is derived per source, `N = 324x8000 + 367x6400 + 268x6400 + 180x4800 = 7.52e6`, applied **once**: **41/46** survive at >=3 sigma and the five weakest (5.34-5.99 sigma local, one-sided) drop to 0.53-2.42 sigma; the per-source-only multiplicity gives 1.42-2.92 sigma and changes no verdict. Per-source per-epoch N_ind is a diagnostic only (`docs/XRONOS_SURVEY_STATISTICS.md`). The survey-wide null (4/2,270, 0/1,135 high band) does not explain the 46 | epoch stacking plus two-Lorentzian/energy-resolved vetting turning them into validated rows |
-| U43 parallel-track mapping | the track module finds no supported track; the 57-row catalogue is data-limited | more simultaneous, long, multi-epoch coverage of a source with two candidate tracks |
+| 46/47 single-epoch family detections | **partially fixed**: survey product (a target list), not catalogue claims. Headline multiplicity is derived per source, `N = 324x8000 + 367x6400 + 268x6400 + 180x4800 = 7.52e6`, applied **once**: **41/46** (pre-veto list; **42/47** against the rebuilt catalogue) survive at >=3 sigma and the five weakest (5.34-5.99 sigma local, one-sided) drop to 0.53-2.42 sigma; the per-source-only multiplicity gives 1.42-2.92 sigma and changes no verdict. The energy-coherence veto then demotes 3 of the 41 (4 of the 42), leaving **38** survivors. Per-source per-epoch N_ind is a diagnostic only (`docs/XRONOS_SURVEY_STATISTICS.md`). **Reconciliation with the empirical null**: 4/2,270 off-line units cross ΔBIC 10 → per-unit FAP 0.176% (95% upper 0.452%), expected 4.0 false positives per 2,278 units (95% upper 10.3); **2/4** of those empirical false positives would be **kept** by the Gaussian x N rule (AQLX1 60429-01-06-00 and 20092-01-01-03; local sigma 6.54/7.45 → trials sigma 3.50/4.96), so a Gaussian x N `keep` is a per-row candidate filter, not survey-wide false-positive control. The 38 survivors are a target list with a controlled but non-zero false-positive rate, not 38 confirmed QPOs; the 16 recovered-known lines are validated by catalogue matches | epoch stacking plus two-Lorentzian/energy-resolved vetting turning them into validated rows |
+| U43 parallel-track mapping | the track module finds no supported track: the rebuilt catalogue has only 7 confirmed survey lines in 6 epochs (all 4U 1608-52) and 21 provisional lines (20 coadded + 1 broadline) outside the confirmed set, so no source/peak group has enough independent epochs; the 28-line/27-observation catalogue is data-limited | more simultaneous, long, multi-epoch coverage of a source with two candidate tracks |
 | U37 POST ~4σ / EDF caveat | the Aql X-1 burst POST line is recovered at ~4σ and the EDF correction is not needed; the caveat is the significance level | higher-count burst data or an independent instrument confirming the POST line |
 | U9/U10/U22/U26/U30 caveats | documented method limitations (non-detections, GP offset, shared fitting code, pickle products, VMD decomposition); frequencies/amplitudes are valid where claimed | a new independent implementation or method that removes the shared assumption |
 | manual `heasoft-image.yml` untested on GitHub | on-demand workflow only (12.5 GB, 45–120 min, no GitHub-hosted runner budget); the same steps are tested locally | a self-hosted runner with ≥30 GB disk and a manual dispatch |
