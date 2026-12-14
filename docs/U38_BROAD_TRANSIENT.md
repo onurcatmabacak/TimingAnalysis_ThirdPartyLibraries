@@ -30,13 +30,13 @@ Generated 2026-12-14T17:29:48 by `pipeline/broad_transient.py` from the cached R
 
 | statistic | observed | null median | null p95 | null max | trials >= obs | p_trial | 95% upper | N_eff | p_scan | sigma_scan |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| episodes | 6.0 | 0.0 | 1.0 | 8.0 | 6/196 | 0.0355 | 0.0595 | 28.7 | 0.6458 | -0.37 |
-| windows in episodes | 17.0 | 0.0 | 3.2 | 23.0 | 4/196 | 0.0254 | 0.0461 | 28.7 | 0.5217 | -0.05 |
-| sum Delta-BIC | 486.4 | 0.0 | 103.7 | 676.0 | 4/196 | 0.0254 | 0.0461 | 28.7 | 0.5217 | -0.05 |
+| episodes | 6.0 | 0.0 | 1.0 | 8.0 | 6/196 | 0.0355 | 0.0595 | 28.7 | 0.6458 | 0.00 |
+| windows in episodes | 17.0 | 0.0 | 3.2 | 23.0 | 4/196 | 0.0254 | 0.0461 | 28.7 | 0.5217 | 0.00 |
+| sum Delta-BIC | 486.4 | 0.0 | 103.7 | 676.0 | 4/196 | 0.0254 | 0.0461 | 28.7 | 0.5217 | 0.00 |
 
 `N_eff` estimates: band/FWHM = 23.69; trial-series correlation `N^2/sum rho_ij` = 28.68 (adopted 28.68); integral correlation length estimate = 15.91; lag-1 trial correlation = 0.967.
 
-A negative Gaussian-equivalent `sigma_scan` simply means `p_scan > 0.5` (the observed statistic is less extreme than the median trial).
+`sigma_scan` is reported as 0 when `p_scan >= 0.5` (the observed statistic is less extreme than the median trial; significance is never negative under the one-sided convention).
 
 The **per-trial** probability is not the scan-max probability: the 196 trial frequencies are strongly correlated, and treating them as independent would understate the look-elsewhere.  In particular, the all-energy per-trial probability 0.0355 (95% upper 0.0595) implies a scan-max probability of 0.6458 (95% upper 0.828); for the hard band the 0/196 per-trial floor (p_trial = 0.00508, 95% upper 0.0152) implies p_scan = 0.1347 (95% upper 0.353), not 0.005.
 
@@ -62,7 +62,7 @@ These permutations preserve the local time ordering (and hence the shared-data c
 
 The transient lives in the **hard band (PHA > 8)**: 6 episodes, 19 windows, p_trial = 0.0051, N_eff = 28.4, **p_scan = 0.1347** (95% upper 0.353; 0/196 trials reach the observed episode count).  The earlier 0/196 floor was a per-trial bound and is not a 3 sigma detection once the correlated trials are accounted for.
 The soft band (PHA <= 8) has **0 episodes / 0 windows**, i.e. no transient.
-The all-energy series is diluted by the soft band: p_trial = 0.0355, N_eff = 28.7, **p_scan = 0.6458** (less extreme than the median trial), well above the pre-registered 0.01.  The episode sums (486.4 all, 453.8 PHA > 8) do not exceed the trial-null maxima (676.0 all, 514.8 PHA > 8), and the smallest all-energy `p_scan` is 0.5217 (episode count 0.6458); none meets the pre-registered 1% level.  The earlier p ~ 0.008 was a single-window Poisson surrogate and did not pay the look-elsewhere; the previous 196-trial p = 0.0051 in the hard band was the per-trial grid floor, not a scan-max probability.
+The all-energy series is diluted by the soft band: p_trial = 0.0355, N_eff = 28.7, **p_scan = 0.6458** (0.00 sigma one-sided), well above the pre-registered 0.01.  The episode sums (486.4 all, 453.8 PHA > 8) do not exceed the trial-null maxima (676.0 all, 514.8 PHA > 8), and the smallest all-energy `p_scan` is 0.5217 (episode count 0.6458); none meets the pre-registered 1% level.  The earlier p ~ 0.008 was a single-window Poisson surrogate and did not pay the look-elsewhere; the previous 196-trial p = 0.0051 in the hard band was the per-trial grid floor, not a scan-max probability.
 
 ## Recurrence
 

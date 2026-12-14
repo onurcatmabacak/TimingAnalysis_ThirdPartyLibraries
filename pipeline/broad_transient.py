@@ -1268,8 +1268,9 @@ def render_markdown(report: dict) -> str:
         f"{n_eff.get('n_eff_trial_correlation_integral', 0):.2f}; lag-1 trial "
         f"correlation = {_fmt(n_eff.get('lag1_correlation'), '.3f')}.",
         "",
-        "A negative Gaussian-equivalent `sigma_scan` simply means `p_scan > 0.5` "
-        "(the observed statistic is less extreme than the median trial).",
+        "`sigma_scan` is reported as 0 when `p_scan >= 0.5` (the observed "
+        "statistic is less extreme than the median trial; significance is "
+        "never negative under the one-sided convention).",
         "",
         "The **per-trial** probability is not the scan-max probability: the 196 "
         "trial frequencies are strongly correlated, and treating them as "

@@ -521,7 +521,10 @@ def sigma_from_p(p: float) -> float:
         return float("nan")
     if p <= 0.0:
         return SIGMA_CAP
-    if p >= 1.0:
+    if p >= 0.5:
+        # No positive evidence: a plain (non-LRT) p > 0.5 means the
+        # alternative is not preferred.  Significance is reported as zero,
+        # never negative (a negative sigma is invalid in result envelopes).
         return 0.0
     return float(stats.norm.isf(p))
 

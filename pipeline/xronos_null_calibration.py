@@ -166,10 +166,13 @@ def trials_probability(p_single: float, n_ind: float) -> float:
 
 
 def sigma_from_p(p: float) -> float:
-    """Gaussian-equivalent one-sided significance of a probability."""
+    """Gaussian-equivalent one-sided significance of a probability.
+
+    Values above 0.5 indicate no positive evidence and are reported as zero.
+    """
     if p <= 0.0:
         return math.inf
-    if p >= 1.0:
+    if p >= 0.5:
         return 0.0
     if norm is not None:
         return float(norm.isf(p))

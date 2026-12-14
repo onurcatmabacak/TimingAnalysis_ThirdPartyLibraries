@@ -215,8 +215,15 @@ def gamma_sf(ratio: float, m: float) -> float:
 
 
 def sigma_from_p(p: float) -> float:
-    """One-sided Gaussian-equivalent significance of a p-value."""
-    return float(stats.norm.isf(min(max(float(p), 1e-300), 1.0)))
+    """One-sided Gaussian-equivalent significance of a p-value.
+
+    A p-value above 0.5 carries no positive evidence and is reported as zero
+    (never a negative significance).
+    """
+    p = min(max(float(p), 1e-300), 1.0)
+    if p >= 0.5:
+        return 0.0
+    return float(stats.norm.isf(p))
 
 
 # ------------------------------------------------------------------ binning

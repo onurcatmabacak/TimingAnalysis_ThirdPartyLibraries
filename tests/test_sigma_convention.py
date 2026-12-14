@@ -136,3 +136,18 @@ def test_no_local_statistics_import_shadows_module():
                             isinstance(t, ast.Name) and t.id == "statistics" for t in sub.targets):
                         offenders.append(f"{path}:{sub.lineno}")
     assert offenders == [], f"local 'statistics' shadowing at {offenders}"
+
+
+
+def test_sigma_from_p_is_non_negative_for_no_evidence():
+    """Plain p-values above 0.5 must map to sigma 0, never a negative value
+    (pdm_phase on a noise light curve returned -6.7 before this clamp)."""
+    from pipeline import statistics, subsecond_scan, xronos_null_calibration
+
+    for fn in (statistics.sigma_from_p, subsecond_scan.sigma_from_p,
+               xronos_null_calibration.sigma_from_p):
+        assert fn(0.5) == 0.0
+        assert fn(0.75) == 0.0
+        assert fn(0.99999999999) == 0.0
+        assert fn(0.05) > 1.6
+    assert statistics.sigma_from_p(0.0) == statistics.SIGMA_CAP
