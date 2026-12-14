@@ -128,7 +128,6 @@ def run(lc, meta, cfg, warnings):
     fmin, fmax = lc.freq_range(cfg.get("f_min_hz"), cfg.get("f_max_hz"))
     # Seed the QPO frequency from a PDS (regular data) or a fast periodogram.
     if lc.regular and t.size == len(lc):
-        from pipeline import statistics
         ff, pp, _ = statistics.leahy_pds(lc.counts(), lc.dt)
         band = (ff >= fmin) & (ff <= fmax)
         f_guess = float(ff[band][np.argmax(pp[band])]) if band.any() else float(np.sqrt(fmin * fmax))

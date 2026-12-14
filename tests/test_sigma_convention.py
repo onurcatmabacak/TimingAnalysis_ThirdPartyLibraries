@@ -108,3 +108,31 @@ def test_stingray_dynamical_cell_sigma_is_one_sided():
     assert cell_sigma(4.5) == pytest.approx(sigma_from_p(np.exp(-4.5)), rel=1e-12)
     # p = exp(-z), not 0.5*exp(-z) (the historical extra factor of two).
     assert cell_sigma(4.5) < float(statistics.stats.norm.isf(0.5 * np.exp(-4.5)))
+
+
+def test_no_local_statistics_import_shadows_module():
+    """A function-local `from pipeline import statistics` makes the module
+    import local for the whole function and can leave it unbound (gp_celerite
+    regression). Ensure the module is imported only at module level."""
+    import ast
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    offenders = []
+    for path in list((root / "Tools").glob("*/run.py")) + list((root / "pipeline").glob("*.py")):
+        tree = ast.parse(path.read_text())
+        has_top = any(isinstance(n, ast.ImportFrom) and n.module == "pipeline"
+                      and any(a.name == "statistics" for a in n.names)
+                      for n in tree.body)
+        if not has_top:
+            continue
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                for sub in ast.walk(node):
+                    if (isinstance(sub, ast.ImportFrom) and sub.module == "pipeline"
+                            and any(a.name == "statistics" for a in sub.names)):
+                        offenders.append(f"{path}:{sub.lineno}")
+                    if isinstance(sub, ast.Assign) and any(
+                            isinstance(t, ast.Name) and t.id == "statistics" for t in sub.targets):
+                        offenders.append(f"{path}:{sub.lineno}")
+    assert offenders == [], f"local 'statistics' shadowing at {offenders}"
