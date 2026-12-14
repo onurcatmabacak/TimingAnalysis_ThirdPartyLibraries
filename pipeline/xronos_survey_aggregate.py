@@ -202,6 +202,58 @@ def _load_part(key: str, obsid: str) -> dict:
         return {}
 
 
+def _infer_config(key: str, cfg_block) -> Path | None:
+    """Recover the config path of a legacy run from the envelope's config block.
+
+    The survey records its config provenance in the envelope and checkpoint.
+    Products written before that existed still carry the resolved config values
+    in ``qpo_summary.json["config"]``; matching them against the repository
+    configs recovers the true path (the per-source config is tried first)
+    instead of hardcoding one.
+    """
+    if not isinstance(cfg_block, dict) or not cfg_block:
+        return None
+    root = REPO / "configs" / "xronos_survey"
+    named = root / f"{key.lower()}.json"
+    ordered = ([named] if named.exists() else []) + [
+        p for p in sorted(root.glob("*.json")) if p != named]
+    matches: list[Path] = []
+    for path in ordered:
+        try:
+            cfg = json.loads(path.read_text())
+        except Exception:  # noqa: BLE001
+            continue
+        if isinstance(cfg, dict) and cfg and all(cfg_block.get(k) == v for k, v in cfg.items()):
+            if path == named:
+                return path
+            matches.append(path)
+    return matches[0] if len(matches) == 1 else None
+
+
+def _recorded_provenance(env: dict, part: dict, key: str) -> tuple[dict, str | None]:
+    """Provenance of one row: recorded hash, else derived from run evidence."""
+    prov: dict = {}
+    if isinstance(part.get("provenance"), dict):
+        prov.update(part["provenance"])
+    if isinstance(env.get("survey_provenance"), dict):
+        prov = {**env["survey_provenance"], **prov}
+    if prov.get("resume_key"):
+        return prov, "recorded"
+    # Legacy product: derive from the recorded config block, the envelope's bin
+    # time and the checkpoint's gap mode.  This is real evidence, not a default.
+    cfg_path = _infer_config(key, env.get("config"))
+    dt_val = (env.get("source") or {}).get("sampling_s")
+    gap = part.get("gap_mode")
+    if cfg_path is not None and dt_val and gap:
+        from pipeline.xronos_survey import _provenance as survey_provenance
+        try:
+            rel = str(cfg_path.relative_to(REPO))
+            return survey_provenance(rel, cfg_path, float(dt_val), str(gap)), "derived"
+        except Exception:  # noqa: BLE001
+            pass
+    return prov, None
+
+
 def _envelope(key: str, obsid: str):
     path = OUT_ROOT / key / obsid / "qpo_summary.json"
     if not path.exists():
@@ -220,9 +272,20 @@ def _row(key: str, item: dict) -> dict:
            "t0_s": part.get("t0_s"), "exposure_s": item.get("exposure_s"),
            "status": "no_envelope", "frequency_hz": None, "quality_factor": None,
            "rms_fraction": None, "delta_bic": None, "significance_sigma": None,
-           "detected": False, "m": None, "rate": None}
+           "detected": False, "m": None, "rate": None,
+           "config": None, "config_sha256": None, "dt_s": None,
+           "gap_mode": None, "resume_key": None, "provenance_source": None}
     if env is None:
         return row
+    prov, prov_source = _recorded_provenance(env, part, key)
+    row.update({
+        "config": prov.get("config"),
+        "config_sha256": prov.get("config_sha256"),
+        "dt_s": prov.get("dt_s"),
+        "gap_mode": prov.get("gap_mode"),
+        "resume_key": prov.get("resume_key"),
+        "provenance_source": prov_source,
+    })
     method = env.get("method") or {}
     best = (env.get("qpo") or {}).get("best") or {}
     comparison = (env.get("model") or {}).get("comparison") or {}
@@ -248,19 +311,43 @@ def _row(key: str, item: dict) -> dict:
 def _write_survey(key: str, rows: list[dict]) -> Path:
     out = OUT_ROOT / key / "survey.json"
     detected = sum(1 for r in rows if r["detected"])
+    # Provenance is read from the rows (recorded at run time, or derived from
+    # recorded run evidence for legacy products), never hardcoded from the key.
+    def _unique(field: str):
+        vals = sorted({r[field] for r in rows if r.get(field) is not None})
+        return vals[0] if len(vals) == 1 else (vals if vals else None)
+
+    prov = {
+        "config": _unique("config"),
+        "config_sha256": _unique("config_sha256"),
+        "dt_s": _unique("dt_s"),
+        "gap_mode": _unique("gap_mode"),
+        "resume_key": _unique("resume_key"),
+        "n_recorded": sum(1 for r in rows if r.get("provenance_source") == "recorded"),
+        "n_derived": sum(1 for r in rows if r.get("provenance_source") == "derived"),
+        "n_unknown": sum(1 for r in rows if r.get("provenance_source") is None),
+        "note": ("Recorded in the per-observation checkpoints/envelopes; legacy "
+                 "products without a recorded hash are derived from the envelope "
+                 "config block, the envelope sampling_s and the checkpoint gap_mode."),
+    }
     payload = {
         "source": key,
         "key": key,
         "tool": "xronos_pds",
         "xronos_version": "6.0 (powspec 1.0)",
-        "config": f"configs/xronos_survey/{key.lower()}.json",
+        "config": prov["config"],
+        "config_sha256": prov["config_sha256"],
+        "dt_s": prov["dt_s"],
+        "gap_mode": prov["gap_mode"],
+        "provenance": prov,
         "n_observations": len(rows),
         "n_envelopes": sum(1 for r in rows if r["status"] not in ("no_envelope",)),
         "n_ok": sum(1 for r in rows if r["status"] == "ok"),
         "n_detected": detected,
         "columns": ["obsid", "t0", "t0_s", "exposure_s", "frequency_hz",
                     "quality_factor", "rms_fraction", "delta_bic",
-                    "significance_sigma", "detected", "m", "rate", "status"],
+                    "significance_sigma", "detected", "m", "rate", "status",
+                    "config", "dt_s", "gap_mode", "resume_key"],
         "rows": rows,
     }
     tmp = out.with_suffix(".json.tmp")

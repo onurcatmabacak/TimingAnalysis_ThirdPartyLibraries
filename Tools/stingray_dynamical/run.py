@@ -6,6 +6,19 @@ from pathlib import Path
 import numpy as np
 
 from Tools import common
+from pipeline import statistics
+
+
+def cell_sigma(z: float) -> float:
+    """One-sided Gaussian-equivalent sigma of a dynamical-PDS cell z-score.
+
+    The cell statistic is an exponential tail ``p = exp(-z)`` (one-sided, no
+    extra factor of two); the returned sigma is ``statistics.sigma_from_p(p)``.
+    """
+    z = float(z)
+    if not np.isfinite(z) or z <= 0:
+        return 0.0
+    return statistics.sigma_from_p(np.exp(-z))
 
 
 def run(lc, meta, cfg, warnings):
@@ -46,8 +59,7 @@ def run(lc, meta, cfg, warnings):
     med = float(np.median(power))
     mad = float(np.median(np.abs(power - med))) or 1.0
     z = (float(power[i_f, i_t]) - med) / (1.4826 * mad)
-    from scipy import stats
-    sigma = float(stats.norm.isf(0.5 * np.exp(-max(z, 0.0)))) if z > 0 else 0.0
+    sigma = cell_sigma(z)
     coherent = float(len(track_f)) / max(power.shape[1], 1)
     f_mean = float(np.average(track_f, weights=track_p)) if track_f else f_peak
     detected = bool(sigma >= 3.0 and coherent >= 0.4)

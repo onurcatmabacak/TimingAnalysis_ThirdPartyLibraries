@@ -46,6 +46,15 @@ def simulate_events(*, duration=2000.0, f0=1.5, soft_rate=140.0, hard_rate=60.0,
 
 
 def write_events(key, sim, *, name=None):
+    """Write the synthetic EVENTS FITS product under ``inputs/<key>/raw/``.
+
+    The manifest is written only when the source has none yet: the synthetic
+    event sources used by ``make phase`` carry a *tracked* ``source.json``
+    (with e.g. the ``analysis`` block) that must not be rewritten by a
+    simulation run.  The truth/seed provenance of each generated event list is
+    recorded in ``raw/simulation.json`` (git-ignored) instead, so ``make phase``
+    leaves ``git status inputs/`` clean.
+    """
     out = io_layout.source_dir(key) / "raw"
     out.mkdir(parents=True, exist_ok=True)
     ev = fits.BinTableHDU.from_columns([
@@ -65,17 +74,27 @@ def write_events(key, sim, *, name=None):
     h["OBJECT"] = name or key
     p = out / "events.fits"
     fits.HDUList([hdu, ev, gti]).writeto(p, overwrite=True)
-    io_layout.write_source(key, {
-        "key": key, "name": name or key, "class": "bh_lmxb", "band": "X-ray",
-        "instrument": "NICER-like synthetic", "mission": "nicer",
-        "reference": "pipeline/simulate_events.py",
-        "files": {"events": "raw/events.fits"},
-        "ingest": {"kind": "events", "mission": "nicer",
-                   "energy_min_kev": 0.5, "energy_max_kev": 10.0, "bin_time_s": 0.1},
-        "expected_qpo_hz": sim["f0"], "synthetic": True,
-        "truth": {"qpo_freq_hz": sim["f0"], "soft_rms": sim["soft_rms"],
-                  "hard_rms": sim["hard_rms"], "lag_cycles": sim["lag_cycles"]},
-    })
+    (out / "simulation.json").write_text(json.dumps({
+        "key": key, "generator": "pipeline/simulate_events.py",
+        "duration_s": sim["duration"], "f0_hz": sim["f0"],
+        "soft_rms": sim["soft_rms"], "hard_rms": sim["hard_rms"],
+        "lag_cycles": sim["lag_cycles"], "seed": sim["seed"],
+        "n_soft": sim["n_soft"], "n_hard": sim["n_hard"],
+        "events": "raw/events.fits",
+    }, indent=2, sort_keys=True) + "\n")
+    manifest = io_layout.source_dir(key) / "source.json"
+    if not manifest.exists():
+        io_layout.write_source(key, {
+            "key": key, "name": name or key, "class": "bh_lmxb", "band": "X-ray",
+            "instrument": "NICER-like synthetic", "mission": "nicer",
+            "reference": "pipeline/simulate_events.py",
+            "files": {"events": "raw/events.fits"},
+            "ingest": {"kind": "events", "mission": "nicer",
+                       "energy_min_kev": 0.5, "energy_max_kev": 10.0, "bin_time_s": 0.1},
+            "expected_qpo_hz": sim["f0"], "synthetic": True,
+            "truth": {"qpo_freq_hz": sim["f0"], "soft_rms": sim["soft_rms"],
+                      "hard_rms": sim["hard_rms"], "lag_cycles": sim["lag_cycles"]},
+        })
     return p
 
 

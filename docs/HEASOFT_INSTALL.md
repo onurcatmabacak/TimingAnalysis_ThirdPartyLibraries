@@ -45,11 +45,11 @@ docker build -f Tools/xronos_pds/Dockerfile -t qpo/xronos_pds:latest .
 | base image inside the build | `ubuntu:26.04` |
 | install | HEASARC's own `Dockerfile`: `./configure --prefix=/opt/heasoft … && make && make install`, then `make clean` |
 | `HEADAS` | `/opt/heasoft` |
-| image | `heasoft:v6.37.1`; 12.5 GB official figure / **7,807,344,238 B (7.81 GB)** measured with Docker 29.10.1, content size 2.57 GB |
-| image id | `sha256:884546dc413cd7bb4d2920e6d6cb99a97086bdc32585cf6aa94ec966b61b2d4c` (built locally; no registry push) |
-| build time measured | ~118 min wall on 8 cores: 13m35s source download (1.12 MB/s) + serial compile/install/clean |
+| image | `heasoft:v6.37.1`; 12.5 GB official figure / **7,807,335,653 B (7.81 GB)** measured with Docker 29.10.1, content size 2.57 GB |
+| image id | `sha256:d5d5862a7c32c99aeccc5251aae3ae2db2cd973de619455483f6ab62d8c6d2a4` (built locally; no registry push) |
+| build time measured | **138.7 min** wall on 8 cores (earlier build 118 min): source download (13.6-30 min depending on mirror) + serial compile/install/clean |
 | versions inside | `fversion` → `02Sep2026_V6.37.1`; `XSPEC version: 13.0.1`; `powspec 1.0 (xronos6.0)`; Python 3.14.4 / pip 25.1.1 / numpy 2.3.5 / scipy 1.16.3 / astropy 7.2.0 |
-| child image | `qpo/xronos_pds:latest`, `FROM heasoft:v6.37.1`, id `sha256:458ce5cd5e85dea8824551ad2453eb8fb8999dc02203f6b42a8bcb2a12da9a7b` |
+| child images | `qpo/xronos_pds:latest`, `FROM heasoft:v6.37.1`, id `sha256:af771e7a701d34746da2e1bc793140751b295c32d927396c1f4505b2b4c2673a` (7,807,388,930 B); `qpo/xspec_fit:latest`, same base, id `sha256:2344d5239599e6ffba3888c26bdec6f4079c2e65419f1de01555f13f3571e783` (7,807,958,387 B) |
 
 `build_official.sh` is idempotent (an existing `heasoft:v6.37.1` is left alone
 unless `FORCE=1`), verifies the pinned sha256, and records the result in the
@@ -119,10 +119,11 @@ wall_time_s         = 118.9    max_rss_mb = 583.6
 ```
 
 i.e. the known ~841 Hz kHz QPO recovered with the standard `qpo_summary.json`
-envelope (`python pipeline/validate_outputs.py` validates it: 72 tool results,
-all envelopes valid).  The line and ΔBIC agree with the previous custom image
-within the fit errors, so the official image reproduces the result.  XSPEC
-remains external as a spectral fitter; see [`HEAVY_TOOLS.md`](HEAVY_TOOLS.md).
+envelope (`python pipeline/validate_outputs.py` validates it: 1,556 tool
+results, all envelopes valid).  The line and ΔBIC agree with the previous custom
+image within the fit errors, so the official image reproduces the result.  XSPEC
+is containerised too, as `qpo/xspec_fit` on the same official image (spectral
+fitter; see [`HEAVY_TOOLS.md`](HEAVY_TOOLS.md)).
 
 The adapter is also the engine of the full **XRONOS 6.0 official-container
 survey** of the four LMXBs ([`pipeline/xronos_survey.py`](../pipeline/xronos_survey.py),

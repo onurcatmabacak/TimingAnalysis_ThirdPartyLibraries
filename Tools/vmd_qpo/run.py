@@ -119,7 +119,7 @@ def run(lc, meta, cfg, warnings):
     # QPO mode is more concentrated than a shuffled surrogate's dominant mode.
     observed = float(concentration[k_best])
     p = (1 + np.sum(np.asarray(stats_null) >= observed)) / (len(stats_null) + 1)
-    sigma = float(stats.norm.isf(max(p, 1e-300) / 2.0)) if p < 1 else 0.0
+    sigma = statistics.sigma_from_p(p) if p < 1 else 0.0
     detected = bool(sigma >= 3.0 and in_band.any())
 
     out = Path(cfg["_out"])

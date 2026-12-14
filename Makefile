@@ -141,7 +141,7 @@ test:
 	$(PYTHON) -m pytest -q
 
 test-cov:
-	$(PYTHON) -m pytest --cov=pipeline --cov=Tools --cov-report=term
+	$(PYTHON) -m pytest --cov=pipeline --cov=Tools --cov-fail-under=40 --cov-report=term
 
 lint:
 	$(RUFF) check pipeline Tools tests

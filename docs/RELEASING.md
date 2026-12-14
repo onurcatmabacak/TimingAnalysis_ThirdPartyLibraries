@@ -34,24 +34,28 @@ What it collects:
 | section | contents |
 |---|---|
 | `outputs/` | only `*.json`, `*.md`, `*.csv` (FITS, PNG, PDF, NPZ and `.p` are excluded) |
-| `docs/` | the full documentation tree, including `image_digests.json` when present |
-| `configs/` | every default/tool config |
+| `docs/` | the git-tracked documentation tree |
+| `configs/` | every git-tracked default/tool config (generated `configs/*/_fixed_auto.json` excluded) |
 | `schemas/` | the JSON schemas |
 
 At the bundle root it writes:
 
 - `MANIFEST.json` — `git describe`/commit/date/dirty/branch, the image digests
-  from `docs/image_digests.json`, the sha256 of **every** file under `configs/`,
-  the exact generation commands, the Python and key package versions, and
-  per-section file/byte counts.  `generated_at` is the commit date, not the
-  wall clock, so a given commit produces the same manifest;
+  from `docs/image_digests.json` (declared in `image_digests` with its
+  `image_digests_sha256`; the file itself is git-ignored and not bundled), the
+  sha256 of every **tracked** file under `configs/` (`config_sha256_scope`
+  records that generated configs are excluded), the exact generation commands,
+  the Python and key package versions, and per-section file/byte counts.
+  `generated_at` is the commit date, not the wall clock, so a given commit
+  produces the same manifest (package versions are recorded because they can
+  differ between hosts);
 - `SHA256SUMS` — sha256 of every bundled file except `SHA256SUMS` itself.
 
 The archive is deterministic:
 
 ```text
 tar --sort=name --mtime=@<commit-date> --owner=0 --group=0 \
-    --numeric-owner --format=gnu | zstd -19 -T0
+    --numeric-owner --format=gnu | zstd -19 -T1
 ```
 
 If `zstd` is not installed the script falls back to `gzip -n -9` and writes
@@ -64,9 +68,24 @@ A failure exits non-zero, so the CI step fails too.
 
 > Size/time: the bundle is dominated by the per-bin CSV diagnostics written by
 > the tools (for example `astropy_lsp/*/periodogram.csv`).  Compression is the
-> point: a few hundred MB of text compresses to a small artifact.  `-T0` uses all
-> available cores; the compressed bytes are independent of the thread count.  The CI
-> `docker` job adds roughly a minute, well inside its 60-minute timeout.
+> point: a few hundred MB of text compresses to a small artifact.  zstd runs
+> single-threaded (`-T1`): a multithreaded frame (`-T0`) is thread-count
+> dependent and not bit-reproducible across hosts.  The script prunes old
+> `qpo-analysis-*` archives under `dist/` before writing the new one, so `dist/`
+> holds only the current bundle and its `.sha256` sidecar.
+
+Determinism check (two consecutive builds at the same commit must produce the
+same archive sha256):
+
+```bash
+make release-bundle && sha256sum dist/*.tar.zst > /tmp/first.sha
+make release-bundle && sha256sum dist/*.tar.zst > /tmp/second.sha
+diff /tmp/first.sha /tmp/second.sha
+```
+
+The clean-HEAD (no `-dirty` suffix) bundle must be built after the release
+commit exists; a polluted working tree is correctly reported as `-dirty` in the
+bundle name and in `MANIFEST.json.git.dirty`.
 
 ## 2. Verify a bundle
 

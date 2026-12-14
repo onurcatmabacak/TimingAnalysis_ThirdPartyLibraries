@@ -116,7 +116,7 @@ def run(lc, meta, cfg, warnings):
                  if np.isfinite(r["freq_hz"]) and f0_guess and abs(r["freq_hz"] - f0_guess) <= 0.1 * f0_guess]
         maxima.append(max(close or [0.0]))
     fap, _ = statistics.fap_from_surrogates(best["variance"], maxima)
-    sigma = float(stats.norm.isf(max(fap, 1e-300) / 2.0)) if fap < 1 else 0.0
+    sigma = statistics.sigma_from_p(fap) if fap < 1 else 0.0
 
     f0 = best["freq_hz"] if np.isfinite(best["freq_hz"]) else float("nan")
     detected = bool(sigma >= 3.0 and np.isfinite(f0))

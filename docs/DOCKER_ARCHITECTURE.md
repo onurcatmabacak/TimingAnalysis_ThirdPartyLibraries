@@ -3,7 +3,7 @@
 ## Why one base image?
 
 The code is identical for every tool: `Tools/`, `pipeline/`, `configs/`,
-`schemas/`.  Copying it into 25 child images would duplicate layers and force a
+`schemas/`.  Copying it into 26 child images would duplicate layers and force a
 full rebuild for every source change.  The layout is therefore:
 
 ```text
@@ -26,7 +26,8 @@ heasoft:v6.37.1                        ← the OFFICIAL NASA/HEASARC image (12.5
   HEADAS=/opt/heasoft; python3 + numpy/scipy/astropy from Ubuntu packages
   built on demand by Tools/heasoft/build_official.sh — NOT in the default CI
         │
-        └── qpo/xronos_pds  (FROM heasoft:v6.37.1; + entry point, Python deps)
+        ├── qpo/xronos_pds  (FROM heasoft:v6.37.1; + entry point, Python deps)
+        └── qpo/xspec_fit   (FROM heasoft:v6.37.1; + entry point, Python deps)
 ```
 
 A `qpo/base` child Dockerfile is only:
@@ -62,8 +63,8 @@ from their pinned Docker build kit:
 | base image inside the build | `ubuntu:26.04` |
 | install | HEASARC's own `Dockerfile`: `./configure --prefix=/opt/heasoft … && make && make install` (compiled from source) |
 | `HEADAS` | `/opt/heasoft` |
-| image | `heasoft:v6.37.1`, **12.5 GB** on the image store by the official HEASARC figure; **7,807,344,238 B (7.81 GB)** measured with Docker 29.10.1 (content size 2.57 GB); ~118 min build wall on 8 cores, 13m35s of it the 960 MB source download |
-| image id | `sha256:884546dc413cd7bb4d2920e6d6cb99a97086bdc32585cf6aa94ec966b61b2d4c` (built locally; no registry push) |
+| image | `heasoft:v6.37.1`, **12.5 GB** on the image store by the official HEASARC figure; **7,807,335,653 B (7.81 GB)** measured with Docker 29.10.1 (content size 2.57 GB); **138.7 min** build wall on 8 cores (earlier build 118 min), 13.6-30 min of it the 960 MB source download |
+| image id | `sha256:d5d5862a7c32c99aeccc5251aae3ae2db2cd973de619455483f6ab62d8c6d2a4` (built locally; no registry push) |
 | verified inside | `fversion` 02Sep2026_V6.37.1; `XSPEC version: 13.0.1`; `powspec 1.0 (xronos6.0)`; Python 3.14.4 / numpy 2.3.5 / scipy 1.16.3 / astropy 7.2.0 |
 | extra Python | Ubuntu `python3` with `numpy`, `scipy`, `astropy`, `matplotlib` (the official Dockerfile installs the `python3-*` packages) |
 
@@ -83,21 +84,26 @@ committed).  No HEASoft binary is committed to the repository.
 
 Because of the size and build time the official image is **built on demand
 only**.  The default image job (and GitHub Actions CI) builds `qpo/base` and the
-light tool images and **skips** `heasoft:v6.37.1` and `qpo/xronos_pds`; a manual
+light tool images and **skips** `heasoft:v6.37.1`, `qpo/xronos_pds` and
+`qpo/xspec_fit`; a manual
 heavier job calls `Tools/heasoft/build_official.sh` when that tool is needed.
 Upgrading HEASoft means bumping the pinned build-kit URL + sha256 (and the
 `version` build-arg) in the script and the `FROM` tag of the child — there is no
 conda/micromamba step anywhere in this path.
 
-`qpo/xronos_pds` is the only child of the official image: it verifies the
-scientific Python stack, adds a writable `PFILES` directory, sets
+The official image has two children.  `qpo/xronos_pds` verifies the scientific
+Python stack, adds a writable `PFILES` directory, sets
 `ENV PYTHONPATH=/work`, `WORKDIR /work` and
 `ENTRYPOINT ["python", "-m", "Tools.xronos_pds.run"]`, and runs the XRONOS
 `powspec` task as a subprocess inside the image; the QPO fit is the repository's
 Python code, not an XSPEC model.  Its image is `qpo/xronos_pds:latest` (id
-`sha256:458ce5cd5e85dea8824551ad2453eb8fb8999dc02203f6b42a8bcb2a12da9a7b`); the
-real-light-curve e2e recovers 838.799 ± 0.613 Hz with ΔBIC 252.13 under
-`--network none` (`outputs/xronos_pds/TEST_OFFICIAL`).
+`sha256:af771e7a701d34746da2e1bc793140751b295c32d927396c1f4505b2b4c2673a`,
+7,807,388,930 B); the real-light-curve e2e recovers 838.799 ± 0.613 Hz with
+ΔBIC 252.13 under `--network none` (`outputs/xronos_pds/TEST_OFFICIAL`).
+`qpo/xspec_fit` is the second child (id
+`sha256:2344d5239599e6ffba3888c26bdec6f4079c2e65419f1de01555f13f3571e783`,
+7,807,958,387 B) and runs PyXspec/XSPEC on a PHA spectrum plus response; it is
+not a light-curve tool.
 
 > History: an earlier iteration packaged HEASoft from the HEASARC **conda**
 > channel with micromamba into a custom `qpo/heasoft:latest` (6.18 GB).  That
@@ -149,7 +155,7 @@ under `--network none`.)
 - `heasoft:v6.37.1` is the official NASA/HEASARC image, pinned by the build-kit
   URL + sha256 in `Tools/heasoft/build_official.sh`; it is 12.5 GB and built on
   demand only, never by the default CI image job.
-- `qpo/xronos_pds` is built only where `heasoft:v6.37.1` exists; the default
+- `qpo/xronos_pds` and `qpo/xspec_fit` are built only where `heasoft:v6.37.1` exists; the default
   loop reports it as skipped otherwise rather than pulling 12.5 GB implicitly.
 - Runtime is `--network none`; builds need network for the official HEASoft
   source, pip and git.

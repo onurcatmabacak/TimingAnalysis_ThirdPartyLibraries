@@ -16,8 +16,8 @@ source inside `ubuntu:26.04` and installed under `/opt/heasoft`.
 | | value |
 |---|---|
 | image | `heasoft:v6.37.1` |
-| size | **12.5 GB** on the image store (official figure; measured locally in `work/heasoft_official/official_image_info.txt`) |
-| build time | 30 min download + 45–120 min serial `make` on a typical 8-core host |
+| size | **7.81 GB** measured (7,807,335,653 B; 12.5 GB official HEASARC figure); recorded in `work/heasoft_official/official_image_info.txt` |
+| build time | **138.7 min** measured (earlier build 118 min): source download (13.6-30 min depending on mirror) + serial `make` on 8 cores |
 | `HEADAS` | `/opt/heasoft` |
 | task binaries | `/opt/heasoft/bin/{powspec,xspec,fversion,…}` |
 | Python | Ubuntu `python3` + `numpy`, `scipy`, `astropy`, `matplotlib` (installed by the official Dockerfile) |
@@ -46,7 +46,8 @@ docker build --network=host --build-arg version=6.37.1 -t heasoft:v6.37.1 .
 ## Build
 
 Requirements: Docker usable as the current user (no sudo needed), network access
-to `heasarc.gsfc.nasa.gov`, **≥ 15 GB free disk** (12.5 GB image + build cache).
+to `heasarc.gsfc.nasa.gov`, **≥ 25 GB free disk** (12.5 GB official figure /
+7.81 GB measured image + build cache peaking at ~25 GB).
 
 ```bash
 bash Tools/heasoft/build_official.sh          # idempotent: skips if the image exists
@@ -59,11 +60,13 @@ detached-friendly with a log (`work/heasoft_official/build.log`), then verifies
 `$HEADAS`, `powspec`, `xspec` and the Python stack inside the image and records
 the image digest/size in `work/heasoft_official/official_image_info.txt`.
 
-⚠️ The official build runs `make` **serially** — budget 45–120 min.  A finished
+⚠️ The official build runs `make` **serially** — budget 45–140 min (118 and
+138.7 min observed).  A finished
 build keeps the raw log (the build itself may print a "log limit of 2 MiB has
 been reached" notice; that is normal and not an error).
 
-Children (e.g. [`Tools/xronos_pds/Dockerfile`](../xronos_pds/Dockerfile)) are
+Children ([`Tools/xronos_pds/Dockerfile`](../xronos_pds/Dockerfile) and
+[`Tools/xspec_fit/Dockerfile`](../xspec_fit/Dockerfile)) are
 `FROM heasoft:v6.37.1` and add no HEASoft reinstall:
 
 ```bash
@@ -89,7 +92,7 @@ known 4U 1728-34 QPO at ~838.8 Hz with ΔBIC > 250 under `--network none`.
 
 ## CI policy
 
-The 12.5 GB image and the `qpo/xronos_pds` child are **not** built by the
+The 12.5 GB image and the `qpo/xronos_pds` and `qpo/xspec_fit` children are **not** built by the
 default image job or by push CI: downloading ~1 GB from HEASARC plus a
 source compile is neither fast nor reliable on a shared runner.  Default CI
 builds `qpo/base` and the light tool images only.  The image is built:

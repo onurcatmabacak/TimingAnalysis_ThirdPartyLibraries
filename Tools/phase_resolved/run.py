@@ -17,6 +17,7 @@ from scipy import stats
 
 from Tools import common
 from pipeline import missions
+from pipeline import statistics
 
 
 def _read_events(path: Path):
@@ -130,7 +131,7 @@ def run(lc, meta, cfg, warnings):
     chi2_const = float(np.sum(w * (soft_rate - mean_rate) ** 2))
     dchi2 = max(chi2_const - soft_fit["chi2"], 0.0)
     p = float(stats.chi2.sf(dchi2, 2))
-    sigma = float(stats.norm.isf(max(p, 1e-300) / 2.0)) if p < 1 else 0.0
+    sigma = statistics.sigma_from_p(p) if p < 1 else 0.0
     soft_rms = float(soft_fit["amplitude"] / (np.sqrt(2) * max(np.mean(soft_rate), 1e-12)))
     hard_rms = float(hard_fit["amplitude"] / (np.sqrt(2) * max(np.mean(hard_rate), 1e-12)))
     # phase_rad is the negative of the peak phase (see _fit_phase), so flip it:

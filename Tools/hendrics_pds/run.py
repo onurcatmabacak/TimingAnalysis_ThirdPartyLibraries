@@ -189,7 +189,7 @@ def run(lc, meta, cfg, warnings):
             "name": "HENDRICS (PDS) + shared Lorentzian fit",
             "normalization": norm, "fftlen_s": fftlen, "n_segments": m,
             "frequency_grid": {"f_min_hz": fmin, "f_max_hz": fmax, "n": int(freq.size)},
-            "significance": "boundary-corrected likelihood ratio + Delta BIC",
+            "significance": statistics.significance_method(3) + " + Delta BIC",
             **reduction,
         },
         "qpo": {"detected": bool(summary["detected"]), "n_candidates": len(peaks),

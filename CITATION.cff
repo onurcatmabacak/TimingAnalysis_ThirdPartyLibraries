@@ -11,8 +11,8 @@ abstract: >-
 authors:
   - family-names: Catmabacak
     given-names: Onur
-version: 0.1.0
-date-released: 2026-11-17
+version: 1.0.0
+date-released: 2026-12-14
 license: BSD-3-Clause
 repository-code: "https://github.com/onurcatmabacak/TimingAnalysis_ThirdPartyLibraries"
 keywords:
@@ -26,17 +26,124 @@ references:
     title: "Stingray: A Modern Python Library for Spectral Timing"
     authors:
       - family-names: Huppenkothen
+        given-names: Daniela
+      - name: "The Stingray developers"
     year: 2019
-    notes: "MIT; https://github.com/StingraySoftware/stingray"
+    notes: "MIT; version 2.3.2; https://github.com/StingraySoftware/stingray"
   - type: software
     title: "HENDRICS: High ENergy Data Reduction Interface from the Command Shell"
+    authors:
+      - family-names: Bachetti
+        given-names: Matteo
     year: 2018
-    notes: "BSD-3; https://github.com/StingraySoftware/HENDRICS"
+    notes: "BSD-3; version 8.5.1; https://github.com/StingraySoftware/HENDRICS"
+  - type: software
+    title: "MaLTPyNT: Quick look timing analysis for NuSTAR data"
+    authors:
+      - family-names: Bachetti
+        given-names: Matteo
+    year: 2015
+    notes: "BSD-3; version 2.0.1; NuSTAR event-only adapter; https://bitbucket.org/mbachett/maltpynt"
+  - type: software
+    title: "HEASoft / XRONOS / XSPEC"
+    authors:
+      - name: "NASA/GSFC/HEASARC"
+    year: 2026
+    notes: "HEASoft 6.37.1, XRONOS 6.0 (powspec 1.0), XSPEC 13.0.1; official NASA/HEASARC Docker image; https://heasarc.gsfc.nasa.gov/docs/software/lheasoft/"
+  - type: software
+    title: "The Astropy Project: Sustaining and Growing a Community-oriented Open-source Project and the Latest Major Release (v5.0) of the Core Package"
+    authors:
+      - name: "The Astropy Collaboration"
+    year: 2022
+    notes: "BSD-3; astropy 7.2.3; https://github.com/astropy/astropy"
+  - type: software
+    title: "PyAstronomy"
+    authors:
+      - name: "PyAstronomy developers"
+    year: 2025
+    notes: "MIT; PyAstronomy 0.25.0 (Generalized Lomb-Scargle); https://github.com/sczesla/PyAstronomy"
+  - type: software
+    title: "libwwz: Weighted Wavelet Z-transform (Foster 1996)"
+    authors:
+      - name: "libwwz developers"
+    year: 2024
+    notes: "Apache-2.0; libwwz 1.3.4; https://github.com/isla-uh/libwwz"
+  - type: software
+    title: "PyEMD / EMD-signal: Empirical Mode Decomposition in Python"
+    authors:
+      - name: "PyEMD developers"
+    year: 2024
+    notes: "Apache-2.0; EMD-signal 1.10.0; https://github.com/laszukdawid/PyEMD"
+  - type: software
+    title: "PyWavelets: A Python package for wavelet analysis"
+    authors:
+      - family-names: Lee
+        given-names: Gregory R.
+      - name: "PyWavelets developers"
+    year: 2019
+    notes: "MIT; PyWavelets 1.10; https://pywavelets.readthedocs.io"
+  - type: software
+    title: "vmd4qpo: improved Variational Mode Decomposition for QPO analysis"
+    authors:
+      - name: "vmd4qpo authors (Qin et al. 2026)"
+    year: 2026
+    notes: "GPL-3.0 upstream, pinned commit b38e16f379ff0a9f79c66a246d604f3162a23934; cloned at image build time; https://github.com/ChynJin/vmd4qpo"
+  - type: software
+    title: "BADMET: black-hole mass estimation from variability and X-ray indicators"
+    authors:
+      - name: "BADMET authors"
+    year: 2024
+    notes: "MIT; BADMET v1.0.0; https://github.com/xiaris/BADMET"
+  - type: software
+    title: "QPOEstimation: Bayesian quasi-periodic oscillation estimation"
+    authors:
+      - family-names: Huebner
+        given-names: Moritz Thomas
+      - name: "QPOEstimation authors"
+    year: 2024
+    notes: "MIT (setup.py), pinned commit ba3a75f; https://github.com/MoritzThomasHuebner/QPOEstimation"
+  - type: software
+    title: "QPOML: A Machine Learning Approach to Detect and Characterize QPOs in X-ray Binaries"
+    authors:
+      - name: "QPOML authors"
+    year: 2023
+    notes: "no licence declared upstream, pinned commit 9331c5c; https://github.com/thissop/QPOML"
+  - type: software
+    title: "PyLCSIM: X-ray light-curve simulation"
+    authors:
+      - name: "PyLCSIM authors"
+    year: 2024
+    notes: "MIT; PyLCSIM 0.4.0; https://github.com/pabell/pylcsim"
   - type: software
     title: "celerite2: Fast and scalable Gaussian Processes in 1D"
+    authors:
+      - family-names: Foreman-Mackey
+        given-names: Daniel
     year: 2020
-    notes: "MIT; https://github.com/exoplanet-dev/celerite2"
+    notes: "MIT; version 0.3.3; https://github.com/exoplanet-dev/celerite2"
   - type: software
     title: "dynesty: A Dynamic Nested Sampling Package for Estimating Bayesian Posteriors and Evidences"
+    authors:
+      - family-names: Speagle
+        given-names: Joshua S.
     year: 2020
-    notes: "MIT; https://github.com/joshspeagle/dynesty"
+    notes: "MIT; version 3.2; https://github.com/joshspeagle/dynesty"
+  - type: software
+    title: "emcee: The MCMC Hammer"
+    authors:
+      - family-names: Foreman-Mackey
+        given-names: Daniel
+      - family-names: Hogg
+        given-names: David W.
+      - family-names: Lang
+        given-names: Dustin
+      - family-names: Goodman
+        given-names: Jonathan
+    year: 2013
+    notes: "MIT; version 3.1.6; used by BADMET; https://github.com/dfm/emcee"
+  - type: software
+    title: "PyXspec / XSPEC spectral fitting"
+    authors:
+      - name: "NASA/GSFC/HEASARC"
+    year: 2026
+    notes: "XSPEC 13.0.1, PyXspec 2.2.0 inside HEASoft 6.37.1; https://heasarc.gsfc.nasa.gov/docs/xspec/"

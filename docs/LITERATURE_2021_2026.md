@@ -15,7 +15,7 @@ them.  Titles and years are from the API; no citation is invented.
 | Wavelets | “Applying wavelet analysis to the X-ray light curves of AGN and quasi-periodic eruptions” (2023); blazar TESS QPO papers (2023–2024) | `wwz_libwwz`, `wavelet_morlet`; QhX removed (heavy dependencies) |
 | HHT / VMD | “Hilbert–Huang Transform analysis of QPOs in MAXI J1820+070” (2023); “Recovery of high-energy low-frequency QPOs from MAXI J1535-571” (2024); “Phase-resolved QPO Analysis of GX 339-4” (2026, improved VMD) | `emd_hht`, `vmd_qpo`; **`vmd4qpo` upstream containerised** (GPL, pinned commit) |
 | Bayesian PSD | QPO evidence papers 2021–2026 | `bayes_lorentz` (dynesty); BayesPSD removed (older API) |
-| Phase-resolved spectroscopy | “Phase-resolved spectroscopy of a QPO in GRS 1915+105 with NICER” (2022); “A phase-resolved view of mHz QPOs in M51 ULX-7” (2025); GX 339-4 (2026) | **`phase_resolved` container**: soft/hard rates, hardness, lag |
+| Phase-resolved spectroscopy | “Phase-resolved spectroscopy of a QPO in GRS 1915+105 with NICER” (2022); “A phase-resolved view of mHz QPOs in M51 ULX-7” (2025); GX 339-4 (2026) | **`phase_resolved`** (soft/hard rates, hardness, lag) + **`spectral_timing`** (rms/covariance spectra, energy-dependent lags, phase-resolved PHA) + **`spectral_fit`** / **`xspec_fit`** (RMF/ARF-aware fits) containers |
 | Cross-band / coherence | multi-wavelength blazar and ULX QPO papers; “Complex energy-dependent behaviour of a QPO in GRS 1915+105” (2026) | **`multiband_timing` container**: Welch coherence and lag |
 | GRB QPOs | high-frequency QPOs in short GRBs (2025); QPOs in prompt GRB light curves (2025) | not implemented; transient WWZ/wavelet is the natural base |
 | Upper limits | QPO searches with non-detections (2021–2026) | **`pipeline/upper_limits.py`** analytic 90% rms limits for PDS tools |
@@ -34,14 +34,26 @@ them.  Titles and years are from the API; no citation is invented.
 6. Analytic upper limits for PDS non-detections.
 7. Automated TESS/MAST and XMM-Newton downloads plus an autonomous
    fetch → prepare → plan → run → report loop.
+8. `spectral_timing` (rms/covariance/lag + phase-resolved PHA) and the
+   RMF/ARF-aware `spectral_fit`; `xspec_fit` runs real XSPEC 13.0.1 on the
+   official `heasoft:v6.37.1` image.
+9. Real XMM-Newton PN + OM-fast segments were analysed for Mrk 766, 3C 120 and
+   1ES 1028+511 (34/211/151 segments; null results) with RE J1034 as a labelled
+   99% candidate (U33).
 
 ## Gaps that remain
 
-- MaLTPyNT (NuSTAR CALDB/event adapter) and XSPEC (HEASoft PHA path) remain
-  external; GHATS, QhX and BayesPSD were removed (see `UNRESOLVED_ITEMS.md`).
+- XSPEC is not external: it runs as `qpo/xspec_fit` on the official
+  `heasoft:v6.37.1` image (PHA + response).  MaLTPyNT is built as
+  `qpo/maltpynt_pds` and tested on a NuSTAR event file, but remains
+  NuSTAR-event-only and is not a light-curve detector; GHATS, QhX and BayesPSD
+  were removed (see `UNRESOLVED_ITEMS.md`).
 - No transient/GRB-specific container yet.
-- No full spectral-timing layer (covariance/rms spectra, energy-dependent lags
-  beyond two bands).
-- No real simultaneous multi-band dataset; the multiband layer is validated on
-  a synthetic shared-QPO pair.
+- The spectral-timing layer exists (`spectral_timing`: covariance/rms spectra,
+  energy-dependent lags, phase-resolved PHA) and phase spectra can be fitted
+  with `spectral_fit` or `xspec_fit`; what remains is response/systematic
+  validation on real data rather than a missing layer.
+- Real same-satellite XMM PN + OM-fast data have been analysed (U33), but there
+  is still no simultaneous multi-instrument multi-band QPO detection; the
+  multiband layer is validated on a synthetic shared-QPO pair.
 - Upper limits for uneven-data periodograms (LSP/WWZ) are not implemented.

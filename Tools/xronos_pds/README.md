@@ -8,10 +8,10 @@ with the shared maximum-likelihood bent-null + Lorentzian model.
 | family | `fourier` |
 | bands | X-ray, gamma-ray |
 | sampling | regular/events (the adapter bins to the prepared light curve) |
-| significance | boundary-corrected likelihood ratio + ΔBIC |
+| significance | one-sided Gaussian-equivalent LRT (boundary-corrected p=0.5·χ².sf(2ΔlnL, k); σ=norm.isf(p)) + ΔBIC |
 | licence | HEASoft/XRONOS (NASA/GSFC; freely redistributable) |
 | image | `qpo/xronos_pds:latest` (from the official `heasoft:v6.37.1` image) |
-| caveat | the PDS is XRONOS, the fit is the shared `pipeline.statistics` model; XSPEC itself remains external |
+| caveat | the PDS is XRONOS, the fit is the shared `pipeline.statistics` model; XSPEC runs separately as `qpo/xspec_fit` on the same official image |
 
 ## What the adapter does
 

@@ -20,8 +20,14 @@ this orchestrator
    the transient disk footprint stays bounded.
 
 A per-observation JSON checkpoint in ``work/xronos_survey_parts/<KEY>/`` and the
-result envelope itself make ``--resume`` cheap: observations with an existing
-envelope are skipped without touching the event files or the container.
+result envelope itself make ``--resume`` cheap.  Every run records a
+provenance hash over the config file content, ``dt`` and ``gap_mode`` in both
+the checkpoint and the envelope (``survey_provenance``); ``--resume`` skips an
+observation only when the recorded hash matches the current run, so changing
+``--config``, ``--dt`` or ``--gap-mode`` re-runs the stale observations instead
+of silently mixing incompatible products.  Containers are named
+``qpo-xronos-<KEY>-<obsid>`` and force-removed on timeout so a stuck run cannot
+leak containers or hold the output mount.
 
 Progress is printed to stdout (redirect it to ``work/logs/xronos_survey_<KEY>.log``):
 
@@ -32,8 +38,10 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures as cf
+import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -61,6 +69,7 @@ EVENT_BIT = 0
 PHA_MIN, PHA_MAX = 0.0, 36.0
 GTI_TOL = 1e-3
 MAX_BINS = 120_000_000  # ~2 GB light-curve FITS: refuse rather than OOM the host
+PROVENANCE_SCHEMA = "xronos_survey_provenance/1"
 #: Active PCUs assumed when the cached event file carries only PCUID=255 (the
 #: all-PCU merged product).  Override with ``QPO_DEFAULT_N_PCU`` or a config's
 #: ``default_n_pcu``.
@@ -78,6 +87,90 @@ class ImageMissing(RuntimeError):
 
 def _log(msg: str) -> None:
     print(msg, flush=True)
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _provenance(cfg_rel: str, cfg_path: Path, dt: float, gap_mode: str) -> dict:
+    """Provenance of one survey run: config content, dt and gap mode.
+
+    ``resume_key`` is the sha256 of the canonical JSON of the other fields, so
+    ``--resume`` compares a single hash and runs with different config/dt/gap
+    settings are never mixed.
+    """
+    record = {
+        "schema": PROVENANCE_SCHEMA,
+        "config": str(cfg_rel),
+        "config_sha256": _sha256_file(cfg_path),
+        "dt_s": float(dt),
+        "gap_mode": str(gap_mode),
+    }
+    record["resume_key"] = hashlib.sha256(
+        json.dumps(record, sort_keys=True).encode()
+    ).hexdigest()
+    return record
+
+
+def _stored_resume_key(env_path: Path, part_path: Path) -> str | None:
+    """Read the recorded provenance hash from the envelope or the checkpoint."""
+    for path in (env_path, part_path):
+        if not path.exists():
+            continue
+        try:
+            data = json.loads(path.read_text())
+        except Exception:  # noqa: BLE001 - unreadable files are treated as stale
+            continue
+        for field in ("survey_provenance", "provenance"):
+            prov = data.get(field)
+            if isinstance(prov, dict) and prov.get("resume_key"):
+                return str(prov["resume_key"])
+    return None
+
+
+def _record_envelope_provenance(out_dir: Path, prov: dict) -> bool:
+    """Store the run provenance inside the kept ``qpo_summary.json``."""
+    env = out_dir / "qpo_summary.json"
+    if not env.exists():
+        return False
+    try:
+        data = json.loads(env.read_text())
+    except Exception:  # noqa: BLE001 - leave an unreadable envelope to validation
+        return False
+    data["survey_provenance"] = prov
+    tmp = env.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(data, indent=2) + "\n")
+    tmp.replace(env)
+    return True
+
+
+def _resume_filter(items: list[dict], key: str, out_root: Path, parts_root: Path,
+                   resume_key: str) -> tuple[list[dict], int, int]:
+    """Split observations into (to-run, skipped matching, stale re-runs).
+
+    An observation is skipped only when its result envelope exists *and* its
+    recorded provenance hash equals ``resume_key``; an envelope with a stale or
+    missing hash is re-run.
+    """
+    keep: list[dict] = []
+    done = stale = 0
+    for item in items:
+        obsid = str(item["obsid"])
+        env_path = out_root / key / obsid / "qpo_summary.json"
+        part_path = parts_root / key / f"{obsid}.json"
+        recorded = _stored_resume_key(env_path, part_path) if env_path.exists() else None
+        if recorded == resume_key:
+            done += 1
+        else:
+            if env_path.exists():
+                stale += 1
+            keep.append(item)
+    return keep, done, stale
 
 
 def _merge_gtis(gtis, tol: float = GTI_TOL):
@@ -300,24 +393,46 @@ def _prepare(key: str, obsid: str, mode: str, dt: float,
     return info
 
 
+def _container_name(key: str, obsid: str) -> str:
+    """Docker container name for one survey observation."""
+    raw = f"qpo-xronos-{key}-{obsid}"
+    return re.sub(r"[^A-Za-z0-9_.-]+", "-", raw)
+
+
+def _docker_rm_force(name: str) -> None:
+    """Best-effort ``docker rm -f`` for a timed-out survey container."""
+    try:
+        subprocess.run(["docker", "rm", "-f", name], capture_output=True,
+                       text=True, timeout=60)
+    except Exception:  # noqa: BLE001 - cleanup must never mask the timeout
+        pass
+
+
 def _run_container(key: str, obsid: str, cfg_rel: str, timeout_s: float,
                    out_root_rel: str = "outputs/xronos_survey") -> dict:
     lc_rel = f"work/xronos_survey_scratch/{key}/{obsid}/lightcurve.fits"
     out_rel = f"{out_root_rel.rstrip(chr(47))}/{key}/{obsid}"
     cmd = ["bash", RUNNER, "xronos_pds", "--lc", lc_rel, "--out", out_rel,
            "--config", cfg_rel, "--name", obsid]
+    container = _container_name(key, obsid)
+    env = dict(os.environ)
+    # run_tool_docker.sh honours QPO_CONTAINER_NAME for `docker run --name`.
+    env["QPO_CONTAINER_NAME"] = container
     t0 = time.time()
     try:
         res = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True,
-                             timeout=timeout_s)
+                             timeout=timeout_s, env=env)
     except subprocess.TimeoutExpired:
+        _docker_rm_force(container)
         return {"rc": None, "wall_s": round(time.time() - t0, 1),
-                "tail": f"TIMEOUT after {timeout_s:.0f} s"}
+                "container": container,
+                "tail": f"TIMEOUT after {timeout_s:.0f} s; docker rm -f {container}"}
     if res.returncode == 125:
         raise ImageMissing(f"container image {IMAGE} is not built: "
                            f"{res.stderr.strip()[-300:]}")
     lines = [ln for ln in (res.stdout + res.stderr).splitlines() if ln.strip()]
     return {"rc": res.returncode, "wall_s": round(time.time() - t0, 1),
+            "container": container,
             "tail": " | ".join(lines[-4:])[:500]}
 
 
@@ -406,12 +521,15 @@ def _prune_outputs(out_dir: Path) -> None:
 def _process(item: dict, key: str, cfg_rel: str, mode: str, dt: float,
              timeout_s: float, out_root: Path = OUT_ROOT,
              out_root_rel: str = "outputs/xronos_survey",
-             parts_root: Path = PARTS_ROOT) -> dict:
+             parts_root: Path = PARTS_ROOT, prov: dict | None = None) -> dict:
     obsid = str(item["obsid"])
     out_dir = out_root / key / obsid
     scratch = SCRATCH_ROOT / key / obsid
     record: dict = {"obsid": obsid, "t_mjd": item.get("time_mjd"),
                     "exposure_s": item.get("exposure_s")}
+    if prov is None:
+        prov = _provenance(cfg_rel, REPO / cfg_rel, dt, mode)
+    record["provenance"] = prov
     t0 = time.time()
     try:
         try:
@@ -422,7 +540,10 @@ def _process(item: dict, key: str, cfg_rel: str, mode: str, dt: float,
                         default_n_pcu=cfg_local.get("default_n_pcu"))
         record.update(info)
         run = _run_container(key, obsid, cfg_rel, timeout_s, out_root_rel)
-        record.update({"rc": run["rc"], "container_s": run["wall_s"]})
+        record.update({"rc": run["rc"], "container_s": run["wall_s"],
+                       "container": run.get("container")})
+        if (out_dir / "qpo_summary.json").exists():
+            _record_envelope_provenance(out_dir, prov)
         envelope = _read_envelope(out_dir)
         record["envelope"] = envelope
         if not envelope.get("present"):
@@ -518,20 +639,26 @@ def main() -> int:
     if not args.dry_run and not _image_present():
         raise SystemExit(f"image {IMAGE} is not built yet; wait for the image build")
 
+    cfg_path = REPO / cfg_rel
+    prov = _provenance(cfg_rel, cfg_path, args.dt, args.gap_mode)
+    n_requested = len(items)
     done = 0
+    stale = 0
     if args.resume:
-        before = len(items)
-        items = [it for it in items
-                 if not (out_root_path / key / str(it["obsid"]) / "qpo_summary.json").exists()]
-        done = before - len(items)
+        items, done, stale = _resume_filter(items, key, out_root_path,
+                                            parts_root_path, prov["resume_key"])
         if done:
             _log(f"[{time.strftime('%H:%M:%S')}] {key}: --resume skips {done} "
-                 "observations with an existing envelope")
+                 "observations whose recorded config/dt/gap provenance matches")
+        if stale:
+            _log(f"[{time.strftime('%H:%M:%S')}] {key}: --resume re-runs {stale} "
+                 "observations with a stale or unrecorded provenance hash")
     nbint = float(cfg.get("nbint") or 0)
     _log(f"[{time.strftime('%H:%M:%S')}] {key}: {len(items)} observations, "
          f"jobs={args.jobs}, dt={args.dt:.9f} s, gap_mode={args.gap_mode}, "
          f"nbint={cfg.get('nbint')} (interval {args.dt * nbint:.0f} s), "
-         f"band {cfg.get('f_min_hz')}-{cfg.get('f_max_hz')} Hz, dry_run={args.dry_run}")
+         f"band {cfg.get('f_min_hz')}-{cfg.get('f_max_hz')} Hz, "
+         f"config={cfg_rel}, resume_key={prov['resume_key'][:12]}, dry_run={args.dry_run}")
     if not items:
         _log(f"[{time.strftime('%H:%M:%S')}] {key}: nothing to do")
         return 0
@@ -570,7 +697,7 @@ def main() -> int:
         with cf.ThreadPoolExecutor(max_workers=args.jobs) as pool:
             futs = {pool.submit(_process, it, key, cfg_rel, args.gap_mode,
                                 args.dt, args.timeout, out_root_path, args.out_root,
-                                parts_root_path): it for it in items}
+                                parts_root_path, prov): it for it in items}
             for i, fut in enumerate(cf.as_completed(futs), 1):
                 rec = fut.result()
                 result[rec["obsid"]] = rec
@@ -613,10 +740,12 @@ def main() -> int:
                    if (r.get("envelope") or {}).get("detected"))
     errors = [r for r in result.values() if r["status"] != "ok"]
     summary = {
-        "key": key, "n_requested": len(items) + done, "n_run": len(result),
-        "n_skipped_resume": done, "n_ok": ok, "n_error": len(errors),
+        "key": key, "n_requested": n_requested, "n_run": len(result),
+        "n_skipped_resume": done, "n_resume_mismatch": stale,
+        "n_ok": ok, "n_error": len(errors),
         "n_detected": detected, "jobs": args.jobs, "dt_s": args.dt,
         "gap_mode": args.gap_mode, "config": cfg_rel,
+        "provenance": prov,
         "elapsed_s": round(elapsed, 1),
         "errors": [{"obsid": r["obsid"], "status": r["status"],
                     "error": r.get("error")} for r in errors[:200]],

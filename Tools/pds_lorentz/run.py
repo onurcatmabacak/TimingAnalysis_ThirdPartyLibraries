@@ -104,7 +104,7 @@ def run(lc, meta, cfg, warnings):
                                "df_hz": float(np.median(np.diff(freq)))},
             "likelihood": "Gamma(shape=m, scale=model/m) for averaged fractional powers",
             "poisson_floor": float(floor), "mean_rate": float(mean_rate),
-            "significance": "boundary-corrected likelihood ratio + Delta BIC",
+            "significance": statistics.significance_method(3) + " + Delta BIC",
             "null_family": family,
     }
     return {

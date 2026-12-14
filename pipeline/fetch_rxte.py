@@ -9,6 +9,7 @@ writes a source manifest.  The raw event file stays git-ignored.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -48,17 +49,55 @@ def _links(name, radius_arcmin=3.0, obsid=None):
     return out
 
 
-def _event_url(base):
+def _head_size(url):
+    """Content-Length of ``url`` (bytes), or None when the server omits it."""
+    head = subprocess.run(["curl", "-sfIL", "--max-time", "60", url],
+                          capture_output=True, text=True)
+    if head.returncode:
+        return None
+    match = re.findall(r"content-length:\s*(\d+)", head.stdout, re.I)
+    return int(match[-1]) if match else None
+
+
+def _event_urls(base):
+    """All PCA ``*.evt.gz`` URLs listed in one observation directory."""
     proc = subprocess.run(["curl", "-sfL", "--max-time", "60", base.rstrip("/") + "/pca/"],
                           capture_output=True, text=True)
     if proc.returncode:
-        return None
-    html = proc.stdout
-    files = re.findall(r'href="([^"]+\.evt\.gz)"', html)
-    if not files:
-        return None
-    # The largest event file is the longest exposure in that directory.
-    return base.rstrip("/") + "/pca/" + files[0]
+        return []
+    files = sorted(set(re.findall(r'href="([^"]+\.evt\.gz)"', proc.stdout)))
+    return [base.rstrip("/") + "/pca/" + f for f in files]
+
+
+def _select_event_file(base):
+    """Pick the event file explicitly by Content-Length (largest = longest orbit).
+
+    Returns ``(url, size_bytes)``.  When the directory server gives no sizes the
+    choice falls back to the lexicographically first URL and ``size_bytes`` is
+    ``None`` (deterministic, and recorded as unknown rather than claimed as the
+    largest).
+    """
+    urls = _event_urls(base)
+    if not urls:
+        return None, None
+    sized = [(url, _head_size(url)) for url in urls]
+    known = [(url, size) for url, size in sized if size is not None]
+    if known:
+        return max(known, key=lambda item: (item[1], item[0]))
+    return urls[0], None
+
+
+def _event_url(base):
+    """URL of the largest PCA event file in an observation directory."""
+    return _select_event_file(base)[0]
+
+
+def _sha256_file(path):
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def fetch(name, key, obsid=None, max_mb=500.0):
@@ -67,16 +106,12 @@ def fetch(name, key, obsid=None, max_mb=500.0):
         candidates = [c for c in candidates if c[0] == obsid]
     candidates.sort(key=lambda c: -c[1])
     for oid, exposure, base, ra, dec in candidates:
-        url = _event_url(base)
+        url, size = _select_event_file(base)
         if url is None:
             continue
-        head = subprocess.run(["curl", "-sfIL", "--max-time", "60", url],
-                              capture_output=True, text=True)
-        if head.returncode:
-            continue
-        match = re.findall(r"content-length:\s*(\d+)", head.stdout, re.I)
-        size = int(match[-1]) if match else 0
-        if size / 1e6 > max_mb:
+        if size is None:
+            size = _head_size(url) or 0
+        if size and size / 1e6 > max_mb:
             continue
         raw = io_layout.source_dir(key) / "raw"
         raw.mkdir(parents=True, exist_ok=True)
@@ -84,20 +119,28 @@ def fetch(name, key, obsid=None, max_mb=500.0):
         dl = subprocess.run(["curl", "-sfL", "--max-time", "900", "-o", str(dest), url])
         if dl.returncode or not dest.exists():
             continue
+        sha256 = _sha256_file(dest)
+        provenance = {"obsid": oid, "url": url, "sha256": sha256,
+                      "size_bytes": int(dest.stat().st_size),
+                      "exposure_s": exposure}
         manifest = {
             "key": key, "name": name, "class": "ns_lmxb", "band": "X-ray",
             "instrument": "RXTE PCA event mode", "obs_id": oid,
             "ra_deg": ra, "dec_deg": dec,
             "reference": f"RXTE PCA event file, {url}",
             "files": {"events": "raw/pca_evt.fits.gz"},
+            "provenance": "provenance.json",
             "ingest": {"kind": "events", "mission": "rxte",
                        "bin_time_s": 0.01, "allow_unfiltered_energy": True},
             "analysis": {"archival_timing": {"config": "configs/archival_timing/rxte.json"}},
         }
-        (io_layout.source_dir(key) / "source.json").write_text(
+        source_dir = io_layout.source_dir(key)
+        (source_dir / "source.json").write_text(
             json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+        (source_dir / "provenance.json").write_text(
+            json.dumps(provenance, indent=2, sort_keys=True) + "\n")
         return {"key": key, "obsid": oid, "exposure_s": exposure, "url": url,
-                "size_mb": size / 1e6, "path": str(dest)}
+                "size_mb": size / 1e6, "sha256": sha256, "path": str(dest)}
     raise RuntimeError(f"no PCA event file found for {name!r} (obsid={obsid})")
 
 

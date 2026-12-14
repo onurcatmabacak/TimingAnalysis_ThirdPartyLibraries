@@ -46,7 +46,7 @@ envelope is the comparison contract: if a field cannot be filled honestly, it is
       "quality_factor": 15.7,
       "rms_fraction": 0.132,
       "significance_sigma": 37.1,
-      "significance_method": "boundary-corrected likelihood ratio + Delta BIC",
+      "significance_method": "one-sided Gaussian-equivalent LRT (boundary-corrected p=0.5*chi2.sf(2*dlnL, 3); sigma=norm.isf(p))",
       "delta_bic": 10174.7,
       "detected": true
     },
@@ -109,7 +109,7 @@ the significance method.  This is what makes a frequency comparable.
 | `fwhm_hz` / `quality_factor` | line width; required to distinguish a QPO from a broad bump |
 | `rms_fraction` | fractional rms amplitude (0–1) |
 | `power` | periodogram value at the peak (units depend on the method) |
-| `significance_sigma` | equivalent Gaussian sigma; may be capped |
+| `significance_sigma` | one-sided Gaussian-equivalent sigma (`sigma = norm.isf(p)`); may be capped |
 | `significance_method` | the null and the test, in words |
 | `log10_fap` | log10 false-alarm probability, when defined |
 | `delta_bic` / `delta_aic` | null minus alternative (positive favours the QPO) |
@@ -141,11 +141,16 @@ listed file exists.
 The comparator (`pipeline/compare_qpo_tools.py`) defines:
 
 ```python
-detected = summary["qpo"]["detected"] and (
-    (log_bayes_factor is not None and log_bayes_factor >= 5) or
-    (significance_sigma is not None and significance_sigma >= 3.0)
+best = summary["qpo"]["best"]
+detected = summary["qpo"]["detected"] and not best.get("window_contaminated") and (
+    (best.get("log_bayes_factor") is not None and best["log_bayes_factor"] >= 5.0) or
+    (best.get("significance_sigma") is not None and best["significance_sigma"] >= 3.0)
 )
 ```
+
+`significance_sigma` is the **one-sided** Gaussian-equivalent sigma
+(`sigma = norm.isf(p)`), the same convention as `pipeline/statistics.py`; a
+nominal 3σ is `p = 1.35e-3`, not a doubled two-sided tail.
 
 A **consensus** requires at least two independent `family` values in the same
 frequency cluster.  The cluster tolerance is

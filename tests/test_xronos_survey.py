@@ -6,6 +6,8 @@ the recovered-known / new-candidate / missing classification, and the
 outside-family selection.  Nothing here touches the event cache or the container.
 """
 import json
+import subprocess
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -14,6 +16,12 @@ from pipeline import xronos_survey_aggregate as agg
 from pipeline.xronos_survey import (
     DT_S,
     _bin_lightcurve,
+    _container_name,
+    _provenance,
+    _record_envelope_provenance,
+    _resume_filter,
+    _run_container,
+    _stored_resume_key,
     _in_gtis,
     _merge_gtis,
     _prune_outputs,
@@ -297,3 +305,143 @@ def test_write_lc_records_npcu_header(tmp_path):
     from Tools.common import read_lightcurve
     lc_read = read_lightcurve(path)
     assert lc_read.meta.get("n_pcu") == 4
+
+
+# ------------------------------------------------ resume provenance / timeout
+def _provenance_fixture(tmp_path):
+    cfg = tmp_path / "survey.json"
+    cfg.write_text('{"f_min_hz": 700.0, "f_max_hz": 1000.0, "nbint": 32768}\n')
+    return cfg
+
+
+def test_provenance_hash_is_sensitive_to_config_dt_and_gap(tmp_path):
+    cfg = _provenance_fixture(tmp_path)
+    base = _provenance("configs/xronos_survey/4u1728.json", cfg, DT_S, "drop")
+    same = _provenance("configs/xronos_survey/4u1728.json", cfg, DT_S, "drop")
+    assert base["resume_key"] == same["resume_key"]
+    assert base["config_sha256"] == same["config_sha256"]
+    assert base["dt_s"] == DT_S and base["gap_mode"] == "drop"
+
+    assert _provenance("configs/xronos_survey/4u1728.json", cfg, 1.0 / 4096.0, "drop")[
+        "resume_key"] != base["resume_key"]
+    assert _provenance("configs/xronos_survey/4u1728.json", cfg, DT_S, "zero")[
+        "resume_key"] != base["resume_key"]
+    cfg.write_text('{"f_min_hz": 600.0, "f_max_hz": 1000.0, "nbint": 32768}\n')
+    changed = _provenance("configs/xronos_survey/4u1728.json", cfg, DT_S, "drop")
+    assert changed["resume_key"] != base["resume_key"]
+    assert changed["config_sha256"] != base["config_sha256"]
+
+
+def test_stored_resume_key_reads_envelope_or_part(tmp_path):
+    env = tmp_path / "qpo_summary.json"
+    part = tmp_path / "part.json"
+    assert _stored_resume_key(env, part) is None
+    part.write_text(json.dumps({"provenance": {"resume_key": "partkey"}}))
+    assert _stored_resume_key(env, part) == "partkey"
+    env.write_text(json.dumps({"survey_provenance": {"resume_key": "envkey"}}))
+    assert _stored_resume_key(env, part) == "envkey"
+    env.write_text("not json")
+    assert _stored_resume_key(env, part) == "partkey"
+
+
+def test_resume_filter_skips_only_matching_provenance(tmp_path):
+    key = "4U1728"
+    out_root = tmp_path / "outputs"
+    parts_root = tmp_path / "parts"
+    for obsid, recorded in (("A", "match"), ("B", "stale")):
+        out = out_root / key / obsid
+        out.mkdir(parents=True)
+        (out / "qpo_summary.json").write_text(json.dumps(
+            {"survey_provenance": {"resume_key": recorded}}))
+    (parts_root / key).mkdir(parents=True)
+    items = [{"obsid": "A"}, {"obsid": "B"}, {"obsid": "C"}]
+    keep, done, stale = _resume_filter(items, key, out_root, parts_root, "match")
+    assert [it["obsid"] for it in keep] == ["B", "C"]
+    assert done == 1 and stale == 1
+    # A matching checkpoint alone (envelope missing) does not count as done.
+    (out_root / key / "A/qpo_summary.json").unlink()
+    keep, done, stale = _resume_filter(items, key, out_root, parts_root, "match")
+    assert [it["obsid"] for it in keep] == ["A", "B", "C"]
+    assert done == 0 and stale == 1
+
+
+def test_record_envelope_provenance_keeps_existing_fields(tmp_path):
+    out = tmp_path / "obs"
+    out.mkdir()
+    env = out / "qpo_summary.json"
+    env.write_text(json.dumps({"status": "ok", "artifacts": {"a": "a.csv"}}))
+    prov = {"resume_key": "abc", "config": "configs/x.json", "dt_s": DT_S,
+            "gap_mode": "drop"}
+    assert _record_envelope_provenance(out, prov) is True
+    data = json.loads(env.read_text())
+    assert data["survey_provenance"] == prov
+    assert data["status"] == "ok" and data["artifacts"] == {"a": "a.csv"}
+    assert _record_envelope_provenance(tmp_path / "absent", prov) is False
+
+
+def test_container_is_named_and_force_removed_on_timeout(monkeypatch):
+    calls = []
+
+    def fake_run(cmd, **kwargs):
+        calls.append((cmd, kwargs))
+        if cmd and cmd[0] == "bash":
+            raise subprocess.TimeoutExpired(cmd, kwargs.get("timeout"))
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+
+    monkeypatch.setattr("pipeline.xronos_survey.subprocess.run", fake_run)
+    result = _run_container("4U1728", "20083-01-04-00", "configs/xronos_survey/4u1728.json",
+                            5.0)
+    name = "qpo-xronos-4U1728-20083-01-04-00"
+    assert _container_name("4U1728", "20083-01-04-00") == name
+    assert result["rc"] is None
+    assert result["container"] == name
+    assert "docker rm -f" in result["tail"]
+    bash_call = calls[0]
+    assert bash_call[1]["env"]["QPO_CONTAINER_NAME"] == name
+    assert any(cmd[:4] == ["docker", "rm", "-f", name] for cmd, _ in calls)
+
+
+def test_run_tool_docker_honours_container_name():
+    text = (Path(__file__).resolve().parents[1] / "pipeline/runners/run_tool_docker.sh").read_text()
+    assert "QPO_CONTAINER_NAME" in text
+    assert 'NAME_ARGS=(--name "$QPO_CONTAINER_NAME")' in text
+    assert 'docker rm -f "$QPO_CONTAINER_NAME"' in text
+
+
+def test_write_survey_uses_recorded_provenance_not_hardcoded_config(tmp_path, monkeypatch):
+    monkeypatch.setattr(agg, "OUT_ROOT", tmp_path)
+    (tmp_path / "4U1728").mkdir()
+    configs = ["configs/xronos_survey/custom_4u1728.json"]
+    rows = [{
+        "obsid": "A", "source": "4U1728", "t0": 1.0, "t0_s": 10.0,
+        "exposure_s": 100.0, "status": "ok", "frequency_hz": 838.8,
+        "quality_factor": 50.0, "rms_fraction": 0.05, "delta_bic": 100.0,
+        "significance_sigma": 10.0, "detected": True, "m": 10, "rate": 1000.0,
+        "config": configs[0], "config_sha256": "abc123", "dt_s": DT_S,
+        "gap_mode": "drop", "resume_key": "deadbeef", "provenance_source": "recorded",
+    }]
+    out = agg._write_survey("4U1728", rows)
+    data = json.loads(out.read_text())
+    assert data["config"] == configs[0]
+    assert data["config_sha256"] == "abc123"
+    assert data["dt_s"] == DT_S
+    assert data["gap_mode"] == "drop"
+    assert data["provenance"]["n_recorded"] == 1
+    assert data["provenance"]["n_derived"] == 0
+    assert data["provenance"]["resume_key"] == "deadbeef"
+
+
+def test_legacy_provenance_is_derived_from_recorded_run_evidence():
+    cfg_path = agg.REPO / "configs/xronos_survey/4u1728.json"
+    cfg = json.loads(cfg_path.read_text())
+    env = {"config": {**cfg, "_out": "outputs/xronos_survey/4U1728/A"},
+           "source": {"sampling_s": DT_S}}
+    part = {"gap_mode": "drop"}
+    prov, source = agg._recorded_provenance(env, part, "4U1728")
+    assert source == "derived"
+    assert prov["config"] == "configs/xronos_survey/4u1728.json"
+    assert prov["dt_s"] == DT_S and prov["gap_mode"] == "drop"
+    assert prov["config_sha256"] and prov["resume_key"]
+    # Missing evidence is not invented.
+    prov2, source2 = agg._recorded_provenance({"config": {"f_min_hz": 1.0}}, {}, "4U1728")
+    assert source2 is None and "resume_key" not in prov2

@@ -13,6 +13,7 @@ import numpy as np
 from scipy import optimize, stats
 
 from Tools import common
+from pipeline import statistics
 
 
 def _prepare(lc, max_points):
@@ -156,7 +157,7 @@ def run(lc, meta, cfg, warnings):
     dlnL = float(ln1 - ln0)
     dof = 3 if not fixed_f else 2
     p = 0.5 * stats.chi2.sf(max(2 * dlnL, 0.0), dof)
-    sigma = float(stats.norm.isf(max(p, 1e-300) / 2.0)) if p < 1 else 0.0
+    sigma = statistics.sigma_from_p(p) if p < 1 else 0.0
     f0 = float(fixed_f) if fixed_f else (float(alt.x[5]) if alt.success else f_guess)
     aq = float(np.exp(np.clip(alt.x[3], -30, 20)))
     rms = float(np.sqrt(max(aq, 0.0)) / abs(dp["mean"])) if dp["mean"] else None

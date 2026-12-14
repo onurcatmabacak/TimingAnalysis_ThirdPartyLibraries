@@ -7,6 +7,12 @@
 # Requires an authenticated `docker login` for the target registry.  The script
 # never pushes by default; it is opt-in because image publication is a release
 # action, not a test step.
+#
+# docs/image_digests.json uses the same per-image schema as
+# record_image_digests.sh everywhere: one entry keyed by the local image name
+# ``qpo/<name>:<tag>`` with keys ``id``, ``repo_digests``, ``created`` and
+# ``size``.  A push appends the registry repo digest to that entry's
+# ``repo_digests`` list; it never replaces the entry with a bare digest string.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
@@ -28,13 +34,22 @@ for image in images:
     target = f"{registry}/{name}:{tag or 'latest'}"
     subprocess.run(["docker", "tag", image, target], check=True)
     subprocess.run(["docker", "push", target], check=True)
-    out = subprocess.run(["docker", "inspect", "--format", "{{json .RepoDigests}}", target],
-                         capture_output=True, text=True, check=True).stdout
-    digests = json.loads(out)
+    info = subprocess.run(["docker", "inspect", target],
+                          capture_output=True, text=True, check=True).stdout
+    d = json.loads(info)[0]
+    digests = list(d.get("RepoDigests") or [])
     repo = target.rsplit(":", 1)[0]
-    matching = [d for d in digests if d.startswith(repo + "@")]
-    data[target] = matching[0] if matching else (digests[0] if digests else None)
-    print(f"{target} -> {data[target]}")
+    old = data.get(image)
+    old_digests = list(old.get("repo_digests") or []) if isinstance(old, dict) else []
+    matching = [x for x in digests if x.startswith(repo + "@")]
+    merged = sorted(set(old_digests + matching + digests))
+    data[image] = {
+        "id": d.get("Id"),
+        "repo_digests": merged,
+        "created": d.get("Created"),
+        "size": d.get("Size"),
+    }
+    print(f"{image} -> {target}: {matching[0] if matching else 'no registry digest'}")
 json.dump(data, open(path, "w"), indent=2, sort_keys=True)
 open(path, "a").write("\n")
 PY

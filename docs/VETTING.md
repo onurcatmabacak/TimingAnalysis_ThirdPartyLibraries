@@ -54,6 +54,8 @@ demoted regardless of its local significance.
 | 4U1728 | 20083-01-04-01 | 923.89 | 690.6 (n, -34.6) | 983.6 (n, -34.6) | 923.9 (n, -31.1) | 893.7 (n, -10.6) | **demote** |
 | 4U1728 | 40033-06-03-05 | 873.02 | 893.2 (n, -34.6) | 865.1 (n, -14.1) | 875.3 (n, -32.0) | 873.4 (n, 1.7) | **demote** |
 
+**6 rows tested: 0 keep, 6 demote (0/6 keep).**
+
 `Y`/`n` = detected / not detected at `Delta BIC >= 10`; the
 parenthesised number is the fitted `Delta BIC`.  Only detected
 bands with a finite `f0` error count toward the two-band rule.

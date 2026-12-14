@@ -23,7 +23,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from pipeline import io_layout
 
-DEFAULT_HOME = Path("/home/onur/Documents/physics-intern")
+DEFAULT_HOME = Path(
+    os.environ.get("PHYSICS_INTERN_HOME")
+    or (Path.home() / "Documents" / "physics-intern")
+).expanduser()
 DEFAULT_PROBLEM = io_layout.ROOT / "research" / "qpo_method_audit.yaml"
 DEFAULT_CONFIG = io_layout.ROOT / "research" / "config.deepseek-flash.yaml"
 

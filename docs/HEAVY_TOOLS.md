@@ -3,8 +3,9 @@
 The runnable matrix is deliberately small.  The heavy codes below are the
 reference implementations the community uses.  HEASoft/XRONOS is now a verified
 container layer (official `heasoft:v6.37.1` → `qpo/xronos_pds`, `qpo/xspec_fit`);
-the remaining heavy code is documented and wired in the registry as
-`external`, not shipped as an unverified image.
+MaLTPyNT is also built as a tested image (`qpo/maltpynt_pds`, NuSTAR events
+only), while the remaining heavy codes (EzTao, REDFIT, pyLag) are documented
+literature recipes, not images.
 
 ## Adapter contract
 
@@ -102,7 +103,8 @@ The HEASoft/XRONOS stack is the **official HEASoft Docker image**, built from
 the pinned HEASARC kit `heasoft-6.37.1docker1.05.tar`
 (sha256 `1f7c2ca3c791e60c890037ce6443870c63b640fa6fd65c89cb82ce77abe5ccd0`).
 It is built on demand, not by the default image loop and never by CI: the
-image is ~12.5 GB and the serial source build takes ~1.5-2 h.
+image is ~12.5 GB by the HEASARC figure (7.81 GB measured) and the serial
+source build takes ~2-2.3 h (138.7 min observed; earlier build 118 min).
 
 ```bash
 bash Tools/heasoft/build_official.sh          # pinned kit -> heasoft:v6.37.1
@@ -144,8 +146,9 @@ Real-data check (4U 1728-34, 7,555,072 bins at 1/2048 s, `nbint=8192`, 923
 averaged intervals, `--network none`): **838.8 ± 0.6 Hz**, Q ≈ 59, rms ≈ 4.6 %,
 ΔBIC = 252 (16.4σ) — the known ~841 Hz kHz QPO, with the standard
 `qpo_summary.json` envelope.  `qpo/xronos_pds` digest
-`sha256:155460aea996c5310302020e493a677d82a50a53deb02ab415673f0a934cdcd8`,
-6.18 GB.
+`sha256:af771e7a701d34746da2e1bc793140751b295c32d927396c1f4505b2b4c2673a`,
+7,807,388,930 B (7.81 GB measured on the official image; the old 6.18 GB
+digest `155460…` belonged to the removed custom conda image).
 
 ### `qpo/xspec_fit`: the XSPEC adapter
 

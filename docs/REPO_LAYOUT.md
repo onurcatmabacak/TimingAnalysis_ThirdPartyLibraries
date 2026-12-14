@@ -47,7 +47,6 @@ TimingAnalysis_ThirdPartyLibraries/
 │   ├── make_report.py               # HTML/Markdown report
 │   ├── validate_outputs.py          # JSON schema + physics sanity
 │   ├── research_query.py            # bounded physics-intern run (optional)
-│   ├── UNRESOLVED_ITEMS.md          # open problems and the container acceptance test
 │   ├── audit_repo.py                # layout and data hygiene
 │   ├── build_output_manifest.py     # SHA-256 catalogue
 │   ├── fetch_data.py                # TESS/XMM/HEASARC + direct-URL downloads with SHA-256 provenance
@@ -92,21 +91,24 @@ TimingAnalysis_ThirdPartyLibraries/
 
 | generated (ignored) | committed |
 |---|---|
-| `work/` | `source.json` manifests |
+| `work/` (incl. `work/prepared/`, `work/logs/`, survey checkpoints) | `source.json` manifests |
 | `inputs/*/raw/*` | `inputs/catalog.json` |
-| `outputs/**/*.fits`, `*.png`, `*.npz`, per-tool `*.csv` | `qpo_summary.json` envelopes |
-| `outputs/qpo_catalog.json` | `outputs/**/README.md` |
-| `outputs/output_catalog.json` | `outputs/report/*.html` (small) |
+| all of `outputs/` except `outputs/README.md` (envelopes, catalogues, reports, figures) | `outputs/README.md` only |
+| `docs/image_digests.json`, generated `configs/*/_fixed_auto.json` | tracked configs and docs |
+| `dist/` release bundles | bundle recipe (`make release-bundle`) |
 
 The policy is: keep the analysis reproducible, not the bytes.  A cloned
 repository restores any dataset from its `source.json` URL and re-runs the
-pipeline.
+pipeline.  `outputs/README.md` is the only tracked file under `outputs/`;
+`qpo_summary.json` envelopes, catalogues and reports are generated products
+attached to CI/release artifacts, not committed files.
 
 ## Naming conventions
 
 - Tools: lowercase, `snake_case`, matching the registry.
 - Families: `fourier`, `periodogram`, `wavelet`, `gp`, `bayes`,
-  `decomposition`, `simulation`.
+  `decomposition`, `phase`, `multiband`, `spectral_timing`, `spectral_fit`,
+  `mass`, `archival_timing`, `simulation`.
 - Config keys use units in the name: `f_min_hz`, `bin_time_s`, `duration_s`.
 - Envelope fields: `frequency_hz`, `period_s`, `rms_fraction`,
   `significance_sigma`, `delta_bic`, `log_bayes_factor`.

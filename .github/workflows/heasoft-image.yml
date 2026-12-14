@@ -1,7 +1,7 @@
 name: HEASoft official image (on demand)
 
 # Builds the OFFICIAL NASA/HEASARC HEASoft 6.37.1 image (heasoft:v6.37.1,
-# official figure ~12.5 GB (7.81 GB measured), 45-120 min (118 min observed))
+# official figure ~12.5 GB (7.81 GB measured), 45-140 min (138.7 min observed))
 # and, optionally, the qpo/xronos_pds child image.
 #
 # This workflow is MANUAL ONLY (workflow_dispatch).  It never runs on push:
@@ -9,7 +9,7 @@ name: HEASoft official image (on demand)
 # build, and the image only changes when upstream HEASoft does.
 #
 # Dispatch with dry_run=true to test the manual path in <5 min: it runs only
-# `build_official.sh --preflight` (docker, >=15 GB disk, kit HEAD + sha256, tcsh
+# `build_official.sh --preflight` (docker, >=25 GB disk, kit HEAD + sha256, tcsh
 # detection, recipe equivalence) and builds no image.
 #
 # Local equivalent (no GitHub, same script):
@@ -33,7 +33,7 @@ on:
 jobs:
   heasoft-official:
     runs-on: ubuntu-latest
-    timeout-minutes: 240    # 118 min observed for the official build
+    timeout-minutes: 240    # 138.7 min observed for the official build
     steps:
       - uses: actions/checkout@v5
 
@@ -47,7 +47,7 @@ jobs:
           sudo docker image prune -af || true
           df -h /
 
-      # dry_run tests the manual path without the 118-min build: docker, disk,
+      # dry_run tests the manual path without the 138.7-min build: docker, disk,
       # kit HEAD + sha256, tcsh detection and the recipe equivalence assertion.
       - name: Preflight (dry run only)
         if: ${{ inputs.dry_run }}

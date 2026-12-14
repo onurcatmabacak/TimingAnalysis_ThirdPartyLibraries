@@ -63,7 +63,7 @@ def run(lc, meta, cfg, warnings):
             "frequency_grid": {"f_min_hz": fmin, "f_max_hz": fmax, "n": int(freq.size)},
             "likelihood": "Gamma(shape=m, scale=model/m)",
             "null_family": family, "poisson_floor": float(floor), "mean_rate": float(mean_rate),
-            "significance": "boundary-corrected likelihood ratio + Delta BIC",
+            "significance": statistics.significance_method(3) + " + Delta BIC",
         },
         "qpo": {"detected": bool(summary["detected"]), "n_candidates": len(candidates),
                 "best": best, "candidates": candidates},

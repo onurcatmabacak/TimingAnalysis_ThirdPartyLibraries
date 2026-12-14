@@ -32,7 +32,7 @@ result is the matrix in [`TOOL_MATRIX.md`](TOOL_MATRIX.md).
 | Gaussian processes | celerite2, EzTao |
 | Bayesian PSD | `bayes_lorentz` |
 | Decomposition | EMD/HHT (PyEMD), VMD (own + `vmd4qpo`) |
-| Machine learning | removed (QPOML lacks a licence/weights) |
+| Machine learning | QPOML containerised (`qpo/qpoml`; no upstream licence/weights, adapter trains at runtime) |
 | Simulation | PyLCSIM, `pipeline/simulate.py` |
 
 The local matrix deliberately includes two independent implementations of the
@@ -70,10 +70,11 @@ Where a paper's exact volume/page is uncertain, the title is given instead of a
 fabricated citation.  A citation with a wrong DOI is worse than a searchable
 title.
 
-## 4. High-value gaps
+## 4. High-value candidates and their status
 
-These are absent from the runnable matrix and are the scientifically defensible
-next additions.  They are not silently claimed as implemented.
+These were the scientifically defensible candidates from the sweep.  Most are
+now implemented or containerised; the table states the current status
+explicitly, and anything not implemented is not silently claimed.
 
 | candidate | why it matters | licence/runtime | status |
 |---|---|---|---|
@@ -89,12 +90,12 @@ next additions.  They are not silently claimed as implemented.
 
 | band | depth in this repository | comment |
 |---|---|---|
-| X-ray | high | PDS, GP, Bayes, dynamical; HENDRICS and XSPEC containerised (`qpo/xspec_fit`); MaLTPyNT external |
+| X-ray | high | PDS, GP, Bayes, dynamical; HENDRICS, XRONOS and XSPEC containerised (`qpo/hendrics_pds`, `qpo/xronos_pds`, `qpo/xspec_fit`); MaLTPyNT built for NuSTAR events only (`qpo/maltpynt_pds`) |
 | gamma-ray | medium | LSP/WWZ/GP; no LAT-specific aperture photometry |
 | optical/UV | high | LSP/GLSP/WWZ/GP/PDM; TESS/MAST download is automated (`fetch_data.py`/`autonomous.py`) |
 | IR | medium | same methods; no WISE-specific pipeline |
 | radio/sub-mm | medium | LSP/WWZ/GP; no VLA/ALMA calibration |
-| multi-band | low | no simultaneous multi-band fitting yet |
+| multi-band | low | real XMM PN + OM-fast pairs analysed (U33); no simultaneous multi-instrument multi-band QPO detection yet |
 
 ## 6. Acceptance rules for a new tool
 

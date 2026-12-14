@@ -1,14 +1,17 @@
 """Forward-folding X-ray spectral fit with an OGIP RMF and ARF.
 
-This is the response-aware alternative to XSPEC's ``powspec`` (which is absent
-from the HEASoft/XSPEC 13.0.0 build available here).  The model is folded
-through the instrument response and compared with the observed PHA counts using
-a Poisson (Cash) likelihood; no HEASoft installation is required.
+This is the no-HEASoft, response-aware alternative to the XSPEC fitter
+(``qpo/xspec_fit`` on the official HEASoft image; XRONOS ``powspec`` is a
+separate PDS task).  The model is folded through the instrument response and
+compared with the observed PHA counts using a Poisson (Cash) likelihood; no
+HEASoft installation is required.
 """
 from __future__ import annotations
 
 import numpy as np
 from scipy import optimize, stats
+
+from pipeline import statistics
 
 SQRT2PI = np.sqrt(2.0 * np.pi)
 
@@ -173,7 +176,7 @@ def fit_phase_curve(phase, values, errors):
     chi2_const = float(np.sum(w * (values - mean) ** 2))
     dof = max(values.size - 3, 1)
     p_const = float(stats.chi2.sf(max(chi2_const - chi2, 0.0), 2))
-    sigma = float(stats.norm.isf(max(p_const, 1e-300) / 2.0)) if p_const < 1 else 0.0
+    sigma = statistics.sigma_from_p(p_const) if p_const < 1 else 0.0
     amp = float(np.hypot(coef[1], coef[2]))
     amp_err = float(np.sqrt(max(cov[1, 1] + cov[2, 2], 0.0)))
     phase_rad = float(np.arctan2(-coef[2], coef[1]))

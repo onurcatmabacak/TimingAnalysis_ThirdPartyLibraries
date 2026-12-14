@@ -1,5 +1,7 @@
 import numpy as np
+import pytest
 
+from pipeline import statistics
 from Tools.spectral_fit.fit import fit_phase_curve, fit_spectrum
 from Tools.spectral_fit.response import (read_arf, read_pha, read_rmf,
                                          write_diagonal_response)
@@ -59,6 +61,10 @@ def test_phase_curve_recovers_amplitude_and_phase():
     assert abs(out["amplitude"] - amplitude) < 1e-6
     assert abs(out["phase_rad"] + 0.5) < 1e-6  # phase_rad = -peak_phase
     assert out["significance_sigma"] > 3
+    # One-sided convention: sigma = norm.isf(p), not norm.isf(p / 2).
+    assert out["significance_sigma"] == pytest.approx(
+        statistics.sigma_from_p(out["p_constant"]), rel=1e-12)
+    assert out["significance_sigma"] < statistics.stats.norm.isf(out["p_constant"] / 2.0)
 
 
 def test_phase_bin_exposure_handles_a_gap():

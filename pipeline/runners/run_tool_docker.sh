@@ -18,7 +18,16 @@ if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
   echo "image $IMAGE is not built; run: bash pipeline/runners/build_images.sh ${TOOL}" >&2
   exit 125
 fi
-exec docker run --rm --network none \
+NAME_ARGS=()
+# Optional explicit container name (used by the XRONOS survey so a timed-out
+# run can be force-removed by name instead of leaking).
+if [[ -n "${QPO_CONTAINER_NAME:-}" ]]; then
+  NAME_ARGS=(--name "$QPO_CONTAINER_NAME")
+  # A crashed earlier run may have left the named container behind; reuse of
+  # the name must not fail the new observation.
+  docker rm -f "$QPO_CONTAINER_NAME" >/dev/null 2>&1 || true
+fi
+exec docker run --rm "${NAME_ARGS[@]}" --network none \
   --user "$(id -u):$(id -g)" \
   -e HOME=/tmp -e MPLCONFIGDIR=/tmp/mpl -e XDG_CACHE_HOME=/tmp/.cache \
   -e QPO_IN_CONTAINER=1 \

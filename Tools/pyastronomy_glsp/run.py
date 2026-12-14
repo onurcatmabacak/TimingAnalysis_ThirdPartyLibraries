@@ -41,7 +41,7 @@ def run(lc, meta, cfg, warnings):
                 f_best = float(freq[best_idx] + delta * (freq[1] - freq[0]))
 
     fap = float(gls.FAP(p_best)) if hasattr(gls, "FAP") else float("nan")
-    sigma = float(stats.norm.isf(max(fap, 1e-300) / 2.0)) if np.isfinite(fap) and fap < 1 else 0.0
+    sigma = statistics.sigma_from_p(fap) if np.isfinite(fap) and fap < 1 else 0.0
 
     n_boot = int(cfg.get("n_bootstrap", 0))
     f_err = 0.5 / lc.duration
@@ -65,7 +65,7 @@ def run(lc, meta, cfg, warnings):
         candidates.append({
             "frequency_hz": float(f0), "power": float(p0),
             "log10_fap": float(np.log10(max(fap0, 1e-300))),
-            "significance_sigma": float(stats.norm.isf(max(fap0, 1e-300) / 2.0)) if fap0 < 1 else 0.0,
+            "significance_sigma": statistics.sigma_from_p(fap0) if fap0 < 1 else 0.0,
         })
 
     detected = bool(sigma >= 3.0)

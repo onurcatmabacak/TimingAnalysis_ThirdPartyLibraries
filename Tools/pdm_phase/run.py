@@ -7,6 +7,7 @@ import numpy as np
 from scipy import stats
 
 from Tools import common
+from pipeline import statistics
 
 
 def _theta(t, y, period, nbins=10):
@@ -107,7 +108,7 @@ def run(lc, meta, cfg, warnings):
             resid1 = tb - model(fb, *popt)
             dchi2 = max(float(np.sum(resid0 ** 2) - np.sum(resid1 ** 2)), 0.0)
             p_line = float(stats.chi2.sf(dchi2, 3))
-            sigma = float(stats.norm.isf(max(p_line, 1e-300) / 2.0)) if p_line < 1 else 0.0
+            sigma = statistics.sigma_from_p(p_line) if p_line < 1 else 0.0
             f_best = float(popt[4])
             theta_best = float(model(f_best, *popt))
             fap = p_line

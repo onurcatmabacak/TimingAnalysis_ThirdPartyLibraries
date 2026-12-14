@@ -73,7 +73,7 @@ def run(lc, meta, cfg, warnings):
     fap = ls.false_alarm_probability(p_best, method=cfg.get("fap_method", "baluev"),
                                      minimum_frequency=fmin, maximum_frequency=fmax,
                                      samples_per_peak=int(cfg.get("samples_per_peak", 10)))
-    sigma = float(stats.norm.isf(max(fap, 1e-300) / 2.0)) if fap < 1 else 0.0
+    sigma = statistics.sigma_from_p(fap) if fap < 1 else 0.0
 
     # Spectral window: a peak that coincides with the sampling pattern is not a
     # QPO.  This is the most common failure mode in TESS/ground-based data.
@@ -116,7 +116,7 @@ def run(lc, meta, cfg, warnings):
         if fap_boot < fap:
             warnings.append(f"bootstrap FAP ({fap_boot:.3g}) is stronger than analytic Baluev ({fap:.3g})")
             fap = float(fap_boot)
-            sigma = float(stats.norm.isf(max(fap, 1e-300) / 2.0)) if fap < 1 else 0.0
+            sigma = statistics.sigma_from_p(fap) if fap < 1 else 0.0
 
     sin = _fit_sinusoid(t, y, dy, f_best) or {}
     peaks = statistics.cluster_peaks(freq, power, n_max=int(cfg.get("n_candidates", 5)))
@@ -127,7 +127,7 @@ def run(lc, meta, cfg, warnings):
         candidates.append({
             "frequency_hz": float(f0), "power": float(p0),
             "log10_fap": float(np.log10(max(fap0, 1e-300))),
-            "significance_sigma": float(stats.norm.isf(max(fap0, 1e-300) / 2.0)) if fap0 < 1 else 0.0,
+            "significance_sigma": statistics.sigma_from_p(fap0) if fap0 < 1 else 0.0,
         })
 
     f_lim = float(meta.get("expected_qpo_hz") or f_best)

@@ -6,10 +6,15 @@ which data it is valid for, and how its uncertainty/significance is produced.
 
 ``status`` is deliberately honest:
 
-``local``      runnable in the project venv via ``python -m Tools.<name>.run``
+``local``      our adapter/source lives in this repo and runs in ``qpo/<name>:latest``
 ``docker``     containerised upstream code; image built from ``Tools/<name>/``
-``external``   public code that is documented and wired, but not redistributed
-``reference``  our own implementation of a published method (not third party)
+``external``   documented/wired but not run on light curves (MaLTPyNT's image is
+               built and tested on NuSTAR event files; excluded from detectors)
+``reference``  our own implementation of a published method (also containerised)
+
+All analysis tools execute in Docker (``pipeline/run_tools.py`` only calls
+``docker run --network none``); the host venv holds orchestration dependencies
+only, never analysis code.  No tool is run directly from the host venv.
 
 Metadata was verified against PyPI/GitHub on 2026-11-17; see
 ``docs/TOOL_MATRIX.md`` for the evidence table and licences.
@@ -127,7 +132,8 @@ TOOLS: tuple[Tool, ...] = (
         family="fourier", wave=("X-ray", "gamma-ray"), sampling=("regular", "events"),
         object_classes=("bh_lmxb", "ns_lmxb", "hmxb", "ulx"),
         uncertainty="Averaged PDS; MLE covariance on the Lorentzian parameters",
-        significance="Delta BIC against a bent/power-law null; boundary-corrected likelihood ratio",
+        significance=("Delta BIC against a bent/power-law null; one-sided Gaussian-equivalent "
+                      "LRT (boundary-corrected p=0.5*chi2.sf(2*dlnL, k); sigma=norm.isf(p))"),
         parallel="none", intra_object_parallel=False,
         licence="HEASoft/XRONOS (NASA/GSFC; freely redistributable binaries)",
         source_url="https://heasarc.gsfc.nasa.gov/docs/xanadu/xronos/",
@@ -135,7 +141,7 @@ TOOLS: tuple[Tool, ...] = (
         config="configs/xronos_pds/default.json",
         runner="pipeline/runners/run_xronos_pds_docker.sh",
         description="XRONOS 6.0 powspec PDS (HEASoft 6.37.1) in a container, with the shared bent-null + Lorentzian maximum-likelihood fit",
-        caveat="The PDS is XRONOS (not XSPEC) and the Lorentzian fit is the shared pipeline.statistics model, not an XSPEC model; XSPEC remains external as a spectral fitter.",
+        caveat="The PDS is XRONOS (not XSPEC) and the Lorentzian fit is the shared pipeline.statistics model, not an XSPEC model; XSPEC is the separate qpo/xspec_fit spectral fitter on the same official image.",
     ),
     # -------------------------------------------------------------- Periodogram
     Tool(

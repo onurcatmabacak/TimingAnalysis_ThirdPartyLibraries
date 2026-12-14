@@ -9,6 +9,19 @@ jobs:
   quality:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Coverage floor (just below the measured floor): a clean CI-like checkout
+    # (no outputs/, work/, dist/ or image digests; 325+ tests) measured 41.4 %
+    # statement coverage for pipeline + Tools on 2026-12-14, up from 37.9 %
+    # before the Wave-4 synthetic integration test.  The gate is 40 %.
+    #
+    # What this job cannot test: (1) Docker-dependent paths -- every tool adapter
+    # runs only inside qpo/<tool>:latest (the separate docker job builds the 24
+    # light images and runs the synthetic acceptance sequence; the HEASoft
+    # children qpo/xronos_pds and qpo/xspec_fit are never built in push CI);
+    # (2) real data -- the 1,139 RXTE event files (work/) and 1,556 generated
+    # envelopes (outputs/) are git-ignored, so validate_outputs.py validates 0
+    # results and the product-consistency checks in check_docs.py are skipped.
+    # Those paths are covered by unit/synthetic tests here and by the docker job.
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -18,7 +31,7 @@ jobs:
       - run: pip install -r requirements.txt -r requirements-dev.txt
       - run: ruff check pipeline Tools tests
       - run: python -m compileall -q pipeline Tools
-      - run: python -m pytest --cov=pipeline --cov=Tools --cov-report=term --cov-report=xml
+      - run: python -m pytest --cov=pipeline --cov=Tools --cov-fail-under=40 --cov-report=term --cov-report=xml
       - run: python pipeline/audit_repo.py
       - run: python pipeline/check_docs.py
       - run: python pipeline/validate_outputs.py
@@ -31,7 +44,7 @@ jobs:
   # Light docker stack only.  SKIP_HEASOFT=1 makes the policy explicit:
   # pipeline/runners/build_images.sh never builds the HEASoft-backed layers here
   # (qpo/heasoft is replaced by the ON-DEMAND official image heasoft:v6.37.1,
-  # ~12.5 GB official / 7.81 GB measured, 45-120 min (118 min observed) build;
+  # ~12.5 GB official / 7.81 GB measured, 45-140 min (138.7 min observed) build;
   # qpo/xronos_pds needs it and is skipped).
   # A GitHub-hosted runner does NOT have the disk/time budget: adding the
   # HEASoft layer to this job exhausted the runner disk and killed it with

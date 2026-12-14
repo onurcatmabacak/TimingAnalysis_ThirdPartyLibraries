@@ -6,10 +6,10 @@ Status legend:
 
 | status | meaning |
 |---|---|
-| `local` | source lives in this repo and runs in `qpo/<name>:latest` |
+| `local` | adapter/source lives in this repo and runs in `qpo/<name>:latest` |
 | `reference` | our implementation of a published method, also containerised |
-| `docker` | containerised upstream code (not shipped in this release) |
-| `external` | public code with a pinned install recipe; not redistributed |
+| `docker` | containerised upstream code, image built from `Tools/<name>/` |
+| `external` | documented/wired but not a light-curve detector (MaLTPyNT: image built and tested on NuSTAR event files) |
 | `simulation` | generates light curves; never a detector in the comparison table |
 
 ## 1. Runnable Docker images
@@ -40,29 +40,32 @@ Status legend:
 | `xspec_fit` | XSPEC/PyXspec spectral fit | X-ray | events | C-statistic / χ² (fit, no detection claim) | none (one serial fit) | HEASoft/XSPEC (NASA) | [XSPEC 13.0.1 / HEASoft 6.37.1](https://heasarc.gsfc.nasa.gov/docs/xspec/) |
 | `badmet` | black-hole mass | X-ray/optical/UV/radio | both | MCMC posterior | none | MIT (upstream) | [BADMET v1.0.0](https://github.com/xiaris/BADMET) |
 | `archival_timing` | kHz-QPO explorer | X-ray/γ | events | multi-Lorentzian ΔBIC | threads | BSD-3 (this repo) | local + Stingray PDS |
+| `maltpynt_pds` | Fourier cross-PDS | X-ray (NuSTAR) | events | dead-time-corrected CPDS + ΔBIC | none for one obs (`--nproc` is batch) | BSD-3 | [MaLTPyNT 2.0.1](https://bitbucket.org/mbachett/maltpynt) |
 | `pylcsim` | simulation | X-ray | regular/events | n/a | none | MIT | [PyLCSIM 0.4.0](https://github.com/pabell/pylcsim) |
 
-## 2. Documented and wired, not shipped as images
+## 2. Documented literature recipes (not images)
 
 | tool | family | bands | why it matters | install | licence |
 |---|---|---|---|---|---|
-| `maltpynt_pds` | Fourier cross-PDS | X-ray (NuSTAR) | dead-time-corrected CPDS | `pip install maltpynt` (2.0.1) + CALDB | BSD-3 |
 | `eztao` | GP/DRW | optical/radio | AGN DRW + CARMA | `pip install eztao` (0.5.1) | MIT |
 | `redfit` | bias-corrected PDS | radio/γ | uneven-sampling PDS | Fortran source | unclear |
 | `pylag` | spectral timing | γ/X-ray | lags and covariance spectra | literature code | varies |
 
-The install recipes are in [`HEAVY_TOOLS.md`](HEAVY_TOOLS.md).  MaLTPyNT is the
-only registered `external` code, so the planner never pretends it ran; XSPEC is
-now a registry entry (`xspec_fit`) on the official image, not an external
-recipe.  GHATS,
-QhX and BayesPSD were removed; QPOEstimation and QPOML are now
-containerised (section 3), while EzTao,
-REDFIT and pyLag are literature-only entries and are not in the registry.  Every
-tool in section 1 is built by `pipeline/runners/build_images.sh` and executed by
-`docker run --network none`; the host venv has no analysis dependencies.  The
-build produces `qpo/base` and the light tool images; the official `heasoft:v6.37.1` image is built on demand (HEASoft 6.37.1,
-XRONOS 6.0, XSPEC 13.0.1) and 26 tool images, including `qpo/hendrics_pds`,
-`qpo/xronos_pds`, `qpo/xspec_fit`, `qpo/vmd4qpo`, `qpo/phase_resolved`,
+The install recipes are in [`HEAVY_TOOLS.md`](HEAVY_TOOLS.md).  MaLTPyNT **is**
+shipped as `qpo/maltpynt_pds` (built by the default light stack and tested on a
+NuSTAR event file, 60002046002), but its `MPfspec` does not accept the
+canonical light curve; it is the only registered `external` code and is
+excluded from the light-curve detector count so the planner never pretends it
+ran.  XSPEC is a registry entry (`xspec_fit`) on the official image, not an
+external recipe.  GHATS, QhX and BayesPSD were removed; QPOEstimation and QPOML
+are containerised (section 1), while EzTao, REDFIT and pyLag are literature-only
+entries and are not in the registry.  Every tool in section 1 is built by
+`pipeline/runners/build_images.sh` and executed by `docker run --network none`;
+the host venv has no analysis dependencies.  The build produces `qpo/base`, 24
+light tool images (including `qpo/maltpynt_pds`) and, on demand from the
+official `heasoft:v6.37.1` image (HEASoft 6.37.1, XRONOS 6.0, XSPEC 13.0.1),
+the two heavy tool images `qpo/xronos_pds` and `qpo/xspec_fit` — 26 tool images
+in total, including `qpo/hendrics_pds`, `qpo/vmd4qpo`, `qpo/phase_resolved`,
 `qpo/multiband_timing`, `qpo/spectral_timing`, `qpo/spectral_fit` and
 `qpo/badmet`.
 
@@ -113,7 +116,7 @@ benchmarks:
 | `hendrics_pds` | no in this adapter | HENfspec serial; HENparfspec offers MPI | container |
 | `xronos_pds` | no | one XRONOS `powspec` process; fit is the shared MLE | container (`heasoft:v6.37.1`) |
 | `xspec_fit` | no | one serial PyXspec fit | container (`heasoft:v6.37.1`) |
-| `maltpynt_pds` | no for one observation | `--nproc` is batch across files | external |
+| `maltpynt_pds` | no for one observation | `--nproc` is batch across files | container (event-only) |
 | `wwz_libwwz` | yes | joblib over time shifts | `parallel: true` |
 | `vmd4qpo` | no | PDS prefit + upstream VMD | container |
 | `phase_resolved` | no | two-band phase folding | container |
@@ -137,6 +140,7 @@ pages, not from memory:
   `StingraySoftware/stingray`.
 - **HENDRICS** 8.5.1, BSD-3, `pip install hendrics`.
 - **MaLTPyNT** 2.0.1, BSD, `pip install maltpynt`, Bitbucket `mbachett/maltpynt`.
+  Image `qpo/maltpynt_pds` (Python 3.11) is built by the light stack; event-only.
 - **astropy** 7.2.3, BSD-3; `astropy.timeseries.LombScargle`.
 - **PyAstronomy** 0.25.0, MIT; `pyTiming.pyPeriod.Gls` requires a `TimeSeries`.
 - **libwwz** 1.3.4, Apache-2.0; `wwt` returns `(tau, freq, wwz, amp, coef, neff)`.

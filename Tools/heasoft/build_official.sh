@@ -13,8 +13,9 @@
 #   (960,412,389 B; upstream md5 b012d7b5ee7604ed712eca8d5d146f47)
 #
 # compiles it inside Ubuntu 26.04 and installs it under /opt/heasoft.  The
-# resulting image is ~12.5 GB and therefore NOT built by default CI: build it on
-# demand on a machine with >= 15 GB free disk, then build qpo/xronos_pds:
+# resulting image is ~12.5 GB (7.81 GB measured); the build cache peaks at
+# ~25 GB, so build it on demand on a machine with >= 25 GB free disk, then
+# build qpo/xronos_pds:
 #
 #   bash Tools/heasoft/build_official.sh --preflight   # fast PASS/FAIL checks
 #   bash Tools/heasoft/build_official.sh               # download + docker build
@@ -58,7 +59,7 @@ usage: bash Tools/heasoft/build_official.sh [--preflight]
 
   (no option)   verify the pinned kit, assert the official recipe matches the
                 explicit docker build, then build heasoft:v6.37.1
-  --preflight   run the fast checks only (docker, >=15 GB free, kit HEAD and
+  --preflight   run the fast checks only (docker, >=25 GB free, kit HEAD and
                 sha256, tcsh detection, recipe equivalence); no image build
 EOF
 }
@@ -159,7 +160,10 @@ preflight() {
 
   # 2. Disk headroom.  Use the repository filesystem and, when Docker reports
   #    it, the Docker root; the smaller free figure is the one that matters.
-  need_kb=$((15 * 1024 * 1024))
+  # The official HEASoft image is ~12.5 GB by the HEASARC figure (7.81 GB
+  # measured here) and the serial build cache peaks at ~25 GB, so require
+  # 25 GB free rather than the earlier 15 GB floor.
+  need_kb=$((25 * 1024 * 1024))
   free_kb="$(df -Pk "$ROOT" | awk 'NR == 2 { print $4 }')"
   if [[ -n "$docker_version" ]]; then
     docker_root="$(docker info --format '{{.DockerRootDir}}' 2>/dev/null || true)"
@@ -172,9 +176,9 @@ preflight() {
     fi
   fi
   if [[ -n "$free_kb" && "$free_kb" -ge "$need_kb" ]]; then
-    pf_pass "disk: $(awk -v k="$free_kb" 'BEGIN { printf "%.1f", k / 1048576 }') GB free >= 15 GB"
+    pf_pass "disk: $(awk -v k="$free_kb" 'BEGIN { printf "%.1f", k / 1048576 }') GB free >= 25 GB"
   else
-    pf_fail "disk: ${free_kb:-unknown} KB free < 15 GB (need $need_kb KB)"
+    pf_fail "disk: ${free_kb:-unknown} KB free < 25 GB (need $need_kb KB; image ~12.5 GB + ~25 GB build cache)"
   fi
 
   # 3. HEAD on the pinned kit URL.

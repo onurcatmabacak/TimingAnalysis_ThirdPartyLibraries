@@ -30,6 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from Tools.archival_timing.run import _bic, _bin, _fit, _pds
 from Tools.events import barycenter_linear, gti_mask, read_events
 from pipeline import io_layout
+from pipeline.statistics import sigma_from_p
 
 SCALES = (1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0, 128.0, 256.0,
           512.0, 1024.0, 2048.0, 4096.0, 8192.0)
@@ -114,7 +115,7 @@ def _local_fit(freq, power, f0, fmin, fmax, m):
     rms_int = float(np.sqrt(max(excess, 0.0) / eps))
     resolved = (2.0 * hwhm) > (2.0 * df)
     peak_ratio = float(p.max() / max(np.median(p), 1e-30))
-    sigma = float(stats.norm.isf(max(np.exp(-peak_ratio), 1e-300) / 2.0))
+    sigma = sigma_from_p(np.exp(-peak_ratio))
     return {"frequency_hz": fpk, "quality_factor": qpk,
             "rms_fraction": rms_fit if resolved else rms_int,
             "rms_fitted": rms_fit, "rms_integrated": rms_int,

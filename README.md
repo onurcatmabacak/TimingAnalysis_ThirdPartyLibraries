@@ -24,8 +24,10 @@ one raw FITS product in, many independent methods out, one auditable comparison.
   only orchestrates; no analysis tool runs on the host.  Three codes (GHATS,
   QhX, BayesPSD) were deliberately removed after review: unavailable,
   unlicensed/unmaintained, or not a stable single-light-curve API.  One more
-  (MaLTPyNT) is documented as external because it needs a NuSTAR CALDB mount and
-  event files.  XSPEC is no longer external: the XRONOS `powspec` PDS runs in
+  (MaLTPyNT) is registered as `external` because it needs a NuSTAR CALDB mount
+  and event files: its image `qpo/maltpynt_pds` **is** built and tested on a
+  NuSTAR event file, but it never runs on the canonical light curve.  XSPEC is
+  no longer external: the XRONOS `powspec` PDS runs in
   the official `heasoft:v6.37.1` image as `xronos_pds`, and the same image runs
   the `xspec_fit` spectral fitter (PyXspec, XSPEC 13.0.1).
 - **A data-aware planner.** It refuses Fourier methods on unevenly sampled
@@ -227,7 +229,10 @@ workspace and never writes into `outputs/`; the committed
 [`docs/research/physics_intern_audit.md`](docs/research/physics_intern_audit.md)
 is a research plan, and the final deepseek-flash answer is
 [`docs/research/physics_intern_production_answer.md`](docs/research/physics_intern_production_answer.md).
-Both are labelled as research notes, not results.
+The earlier [`docs/research/physics_intern_answer.md`](docs/research/physics_intern_answer.md)
+and [`docs/PHYSICS_INTERN.md`](docs/PHYSICS_INTERN.md) /
+[`docs/PHYSICS_INTERN_MERGED.md`](docs/PHYSICS_INTERN_MERGED.md) notes are
+archived alongside them.  All are labelled as research notes, not results.
 
 ## Data policy
 
@@ -242,13 +247,19 @@ from `pipeline/simulate.py` with a fixed seed.
 |---|---|
 | [`GETTING_STARTED.md`](docs/GETTING_STARTED.md) | 2-minute tour, first real FITS file, troubleshooting |
 | [`TOOL_MATRIX.md`](docs/TOOL_MATRIX.md) | every tool, band suitability, licences, parallelisation, evidence |
-| [`DATASETS.md`](docs/DATASETS.md) | archives, 30-source catalogue, ingestion recipes |
+| [`DATASETS.md`](docs/DATASETS.md) | archives, 29-source catalogue, ingestion recipes |
 | [`QPO_METHODS.md`](docs/QPO_METHODS.md) | method families, significance, red noise, stationarity |
 | [`OBJECT_CLASSES.md`](docs/OBJECT_CLASSES.md) | AGN/BH/NS/HMXB/ULX/HLX/GRB expectations |
 | [`OUTPUT_SCHEMA.md`](docs/OUTPUT_SCHEMA.md) | the `qpo_summary.json` contract |
 | [`REPO_LAYOUT.md`](docs/REPO_LAYOUT.md) | directories and file roles |
 | [`CAVEAT_MATRIX.md`](docs/CAVEAT_MATRIX.md) | per-tool and global limitations |
 | [`LITERATURE_COVERAGE.md`](docs/LITERATURE_COVERAGE.md) | what is covered, what is missing |
+| [`ARCHIVAL_SURVEY.md`](docs/ARCHIVAL_SURVEY.md) | RXTE archival survey, rebuilt catalogue and XRONOS survey |
+| [`ARCHIVAL_TIMING.md`](docs/ARCHIVAL_TIMING.md) | archival event-list timing (kHz-QPO explorer) |
+| [`XRONOS_SURVEY_STATISTICS.md`](docs/XRONOS_SURVEY_STATISTICS.md) | XRONOS survey trials, scan-max null and funnel |
+| [`VETTING.md`](docs/VETTING.md) | energy-coherence vetting of survey detections |
+| [`PAPER_METHODS.md`](docs/PAPER_METHODS.md) | methods mapped to the literature papers they follow |
+| [`U38_BROAD_TRANSIENT.md`](docs/U38_BROAD_TRANSIENT.md) | U38 4U 1636-53 844 Hz candidate: scan-max re-analysis and withdrawal |
 | [`HEAVY_TOOLS.md`](docs/HEAVY_TOOLS.md) | HENDRICS/XSPEC/MaLTPyNT recipes and removed codes |
 | [`UPPER_LIMITS.md`](docs/UPPER_LIMITS.md) | 90% limits for non-detections |
 | [`ENERGY_CALIBRATION.md`](docs/ENERGY_CALIBRATION.md) | PI→keV, time units, GTIs |
@@ -264,6 +275,9 @@ from `pipeline/simulate.py` with a fixed seed.
 | [`HEASOFT_INSTALL.md`](docs/HEASOFT_INSTALL.md) | HEASoft 6.37.1 / XRONOS 6.0 / XSPEC 13.0.1: container image, verification, native install |
 | [`DOCKER_ARCHITECTURE.md`](docs/DOCKER_ARCHITECTURE.md) | base → HEASoft → per-tool layers, PHA/CALDB definitions |
 | [`CI.md`](docs/CI.md) | push CI policy, docker acceptance sequence, on-demand HEASoft image, troubleshooting |
+| [`RELEASING.md`](docs/RELEASING.md) | deterministic text-only release bundle, manifest and checksums |
+| [`PHYSICS_INTERN.md`](docs/PHYSICS_INTERN.md) | optional physics-intern sidecar notes |
+| [`PHYSICS_INTERN_MERGED.md`](docs/PHYSICS_INTERN_MERGED.md) | merged physics-intern transcript (research note) |
 | [`research/README.md`](research/README.md) | optional physics-intern sidecar for method audits |
 
 ## Tests and validation
@@ -280,7 +294,8 @@ python pipeline/build_output_manifest.py
 GitHub Actions (`.github/workflows/ci.yml`) runs on every push and pull
 request:
 
-- **quality** — ruff, `compileall`, pytest + coverage, repository audit,
+- **quality** — ruff, `compileall`, pytest + coverage (`--cov-fail-under=40`;
+  clean-checkout floor 41.4 % on 2026-12-14), repository audit,
   docs/registry drift check and output-schema validation;
 - **docker** — builds `qpo/base` plus the 24 **light** tool images and runs the
   full synthetic acceptance sequence (`smoke_test.py`, `demo`, `control`,
@@ -289,7 +304,8 @@ request:
 
 Push CI deliberately **does not build the HEASoft layer**: the canonical image
 is the official NASA/HEASARC build (`heasoft:v6.37.1`, official figure
-~12.5 GB / 7.8 GB measured, 45-120 min - 118 min observed,
+~12.5 GB / 7.81 GB measured, 45-140 min - 138.7 min observed on the final
+rebuild, 118 min on the earlier one,
 `Tools/heasoft/build_official.sh`), which exceeds a GitHub-hosted runner's
 disk/time budget.  `qpo/xronos_pds` and `qpo/xspec_fit` are skipped accordingly
 and the acceptance sequence above does not need them.  Build the official image
@@ -301,6 +317,15 @@ on demand with the manual *HEASoft official image (on demand)* workflow
 See [`docs/CI.md`](docs/CI.md) for the exact step list, local reproduction
 commands and the failure history (runner disk exhaustion and the `make phase`
 rebuild bug).
+
+**What CI cannot test:** Docker-dependent tool adapters run only in the
+`docker` job (light images; the HEASoft children `qpo/xronos_pds`/`qpo/xspec_fit`
+are never built on push), and the real archival data (`work/multiscale/` events
+and the 1,556 `outputs/` envelopes) are git-ignored and absent from a clean
+checkout.  On CI `validate_outputs.py` validates only the synthetic products it
+creates, and the product-consistency checks in `check_docs.py` are conditional
+on `outputs/` existing.  The science path is exercised without Docker by
+`tests/test_science_integration.py`; see [`docs/CI.md`](docs/CI.md).
 
 ## Licence and citation
 

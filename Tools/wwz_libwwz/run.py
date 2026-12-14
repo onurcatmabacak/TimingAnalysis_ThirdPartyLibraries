@@ -51,7 +51,7 @@ def run(lc, meta, cfg, warnings):
         p_mc, _ = statistics.fap_from_surrogates(p_best, maxima)
         fap = max(p_analytic, p_mc)
         warnings.append("WWZ Monte Carlo used a coarser grid than the reported map")
-    sigma = float(stats.norm.isf(max(fap, 1e-300) / 2.0)) if fap < 1 else 0.0
+    sigma = statistics.sigma_from_p(fap) if fap < 1 else 0.0
 
     out = Path(cfg["_out"])
     art = {

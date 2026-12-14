@@ -17,10 +17,13 @@ scientific value, not by tool count.
    adapter targeted a non-existent command.  XSPEC now runs as `xspec_fit` on
    the official `heasoft:v6.37.1` image; `spectral_fit` (OGIP RMF/ARF forward
    folding) remains the no-HEASoft alternative.
-3. **HENDRICS adapter.** `HENfspec` on an event list, parsed into the envelope;
-   MPI segment parallelisation measured, not assumed.
-4. **MaLTPyNT adapter.** NuSTAR cross-PDS with CALDB; the dead-time correction
-   is the reason to include it.
+3. **HENDRICS adapter (done).** `qpo/hendrics_pds` runs `HENfspec` on a light
+   curve and an event list, parsed into the envelope; upstream MPI is measured,
+   the adapter itself is serial (documented caveat).
+4. **MaLTPyNT adapter (done, event-only).** `qpo/maltpynt_pds` runs the NuSTAR
+   cross-PDS with CALDB on event files and is tested on 60002046002; `MPfspec`
+   does not accept the canonical light curve, so it is not a light-curve
+   detector.
 5. **Upper limits (done).** 90% rms limits at the search frequency, including
    fixed-frequency WWZ/GP via `pipeline/run_fixed_limits.py`.
 
@@ -64,7 +67,7 @@ scientific value, not by tool count.
 
 ## v2.0 — population and automation
 
-14. **Population mode.** Run the planner over the 30-source catalogue, store
+14. **Population mode.** Run the planner over the 29-source catalogue, store
     per-source envelopes, and produce a detection-rate/upper-limit table.
 15. **ML baseline.** A small reproducible classifier trained on injections
     and evaluated on the noise control.  QPOML is not used (no licence/weights).
@@ -75,8 +78,9 @@ scientific value, not by tool count.
 
 ## Known technical debt
 
-- `Tools/wavelet_morlet` uses a conservative smooth-continuum null; a
-  red-noise-calibrated version is needed before it can claim a detection.
+- `Tools/wavelet_morlet` detects the stationary broad QPO via a fitted
+  quadratic continuum + Gaussian line (U8 fixed); the smooth-continuum Monte
+  Carlo FAP remains a diagnostic and edge/scale effects remain.
 - `Tools/gp_celerite` uses a fixed mean and no priors; a hierarchical version
   would be more honest for heterogeneous light curves.
 - `Tools/bayes_lorentz` decimates the PDS for speed; the decimation is

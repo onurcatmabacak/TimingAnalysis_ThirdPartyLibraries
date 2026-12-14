@@ -20,6 +20,7 @@ from scipy import stats
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from Tools.archival_timing.run import _bic, _bin, _find_seeds, _fit, _pds, _select
 from Tools.events import barycenter_linear, gti_mask, read_events
+from pipeline.statistics import sigma_from_p
 
 BANDS = {"soft": (0, 8), "mid": (8, 18), "hard": (18, 36), "total": (0, 36)}
 
@@ -36,7 +37,7 @@ def _peak_stat(freq, power, fmin, fmax):
     p_one = float(np.exp(-ratio))
     n_eff = max(1, p.size // 2)
     p_trial = float(1.0 - (1.0 - p_one) ** n_eff)
-    sigma = float(stats.norm.isf(max(p_trial, 1e-300) / 2.0)) if p_trial < 1 else 0.0
+    sigma = sigma_from_p(p_trial) if p_trial < 1 else 0.0
     return {"frequency_hz": float(f[j]), "peak_over_median": ratio,
             "p_one_bin": p_one, "p_trials": p_trial,
             "significance_sigma": sigma, "n_bins": int(p.size)}

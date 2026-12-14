@@ -4,7 +4,7 @@ Working list of problems that prevent the repository from being a fully
 production-grade, containerised QPO framework.  Items close only with a command
 and a result.
 
-Status: **open**, **in progress**, **fixed**, **caveated** (documented method
+Status: **open**, **fixed**, **caveated** (documented method
 limitation, not a container bug), **blocked** (upstream or access),
 **archived** (closed for this round with a rationale; see the archive at the
 end of this file).

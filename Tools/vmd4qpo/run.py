@@ -74,7 +74,7 @@ def run(lc, meta, cfg, warnings):
         modes_b = vmd4qpo.analytical_vmd(yb, dt, freq_imfs, alpha, idx_imf_return=[1])
         null.append(float(np.std(modes_b[0])))
     fap, _ = statistics.fap_from_surrogates(np.std(mode), np.asarray(null))
-    sigma = float(stats_norm_isf(fap)) if fap < 1 else 0.0
+    sigma = statistics.sigma_from_p(fap) if fap < 1 else 0.0
     detected = bool(sigma >= 3.0 and summary["detected"])
 
     out = Path(cfg["_out"])
@@ -116,11 +116,6 @@ def run(lc, meta, cfg, warnings):
                   "comparison": {"fap": fap, "delta_bic": summary["delta_bic"]}},
         "artifacts": art, "warnings": warnings,
     }
-
-
-def stats_norm_isf(p):
-    from scipy import stats
-    return float(stats.norm.isf(max(p, 1e-300) / 2.0))
 
 
 def main():
