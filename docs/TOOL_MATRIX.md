@@ -153,10 +153,15 @@ pages, not from memory:
 - **XSPEC** 13.0.1 (HEASoft 6.37.1), NASA.  `qpo/xspec_fit` on the net RXTE
   PCA spectrum of 3C 120 (`work/heasoft/3c120_net.pha`, s2-b2, 9,808 s) +
   `work/heasoft/stdprod.rsp`, `chi`, 3-10 keV: `tbabs*(powerlaw+gaussian)` at
-  **18.47/21 dof (null probability 0.62)**, nH = 1.05e22 cm^-2, Gamma = 1.707,
-  EW(Fe K-alpha) = 103 eV; 3-20 keV: 67.69/48 (null 0.032).  The old
-  "cstat 39,275.8 / PhoIndex 0.5160" was the PCA **background** (`b2.pha`) and
-  an invalid statistic; the tool now auto-selects `chi` for
+  **18.47/21 dof (25 bins, chi-square p = 0.62)**, nH = 1.05e22 cm^-2,
+  Gamma = 1.707, EW(Fe K-alpha) = 103 eV; 3-20 keV: 67.69/48 (p = 0.032).
+  The statistically best empirical description of 3-20 keV is
+  `tbabs*(cutoffpl+gaussian)` (38.86/47, p = 0.795, HighECut = 17.8 (+3.5/-2.8)
+  keV, AIC/BIC 48.86/58.61); M2 remains the best of the physical
+  absorbed-powerlaw set M0-M3 (AIC/BIC 75.69/83.49).  Compton reflection is
+  excluded (profiled pexrav rel_refl = 0, 57.94/48, 90% upper limit 0.0560).
+  The old "cstat 39,275.8 / PhoIndex 0.5160" was the PCA **background**
+  (`b2.pha`) and an invalid statistic; the tool now auto-selects `chi` for
   `POISSERR = False` data.
 
 If a URL or version moves, update this table and the registry together.

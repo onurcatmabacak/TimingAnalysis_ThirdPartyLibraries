@@ -164,19 +164,27 @@ bash pipeline/runners/run_tool_docker.sh xspec_fit \
   --out outputs/xspec_fit/TEST --config configs/xspec_fit/default.json
 ```
 
-Real-data check (corrected 2026-12-02): the file previously used,
-`work/heasoft/b2.pha`, is the HEASARC standard-product **background** spectrum
-(`b` = background), and `cstat` is invalid for its `POISSERR = False`,
-fractional counts.  The valid fit uses the net source spectrum `s2 - b2`
-(`work/heasoft/3c120_net.pha`, 30.0 cts/s, built by
-`Tools/heasoft/make_net_spectrum.py`), `chi` with `STAT_ERR`, 3-10 keV:
-**chi2/dof = 18.47/21 (null probability 0.62)**, nH = 1.05e22 cm^-2,
+Real-data check (corrected 2026-12-02; comparison/profiling corrected
+2026-12-14): the file previously used, `work/heasoft/b2.pha`, is the HEASARC
+standard-product **background** spectrum (`b` = background), and `cstat` is
+invalid for its `POISSERR = False`, fractional counts.  The valid fit uses the
+net source spectrum `s2 - b2` (`work/heasoft/3c120_net.pha`, 30.0 cts/s, built
+by `Tools/heasoft/make_net_spectrum.py`), `chi` with `STAT_ERR`, 3-10 keV
+(25 bins): **chi2/dof = 18.47/21 (chi-square p = 0.62)**, nH = 1.05e22 cm^-2,
 Gamma = 1.707, EW(Fe K-alpha) = 103 eV.  In 3-20 keV the same
-`tbabs*(powerlaw+gaussian)` model gives 67.69/48 (null 0.032); folding it
+`tbabs*(powerlaw+gaussian)` model gives 67.69/48 (p = 0.032); folding it
 through the response shows a high-energy *deficit* rather than a hard excess
-(data/model 0.87 at 15-20 keV), and a Compton-reflection fit drives rel_refl to
-zero.  The raw-`b2` diagnostic gives chi2/dof = 683.  Full tables and the
-reflection test: `Tools/xspec_fit/README.md`.
+(data/model 0.87 at 15-20 keV).  The free `tbabs*(cutoffpl+gaussian)` fit is
+the statistically best empirical description (38.86/47, p = 0.795,
+HighECut = 17.8 (+3.5/-2.8) keV, AIC/BIC 48.86/58.61) and beats M2
+(75.69/83.49) and pexrav (70.67/80.42 free; 65.94/73.74 profiled); M2 remains
+the best of the physical absorbed-powerlaw set M0-M3 and is no longer called
+preferred.  Compton reflection is excluded: the profiled pexrav global fit is
+at rel_refl = 0 (57.94/48, AIC 65.94/BIC 73.74, 90% upper limit rel_refl <
+0.0560; the free fit's 60.67/47 is not the global MLE), and `reflect` gives
+rel_refl = (1.0 +/- 3.0)e-4.  The raw-`b2` diagnostic gives chi2/dof = 683.
+Full tables, the corrected nested F-test `F = (dchi2/ddof)/(chi2_new/dof_new)`
+and the pexrav profile: `Tools/xspec_fit/README.md`.
 
 The XSPEC spectral model-data files (`ftgetmodeldata`, ~22 GB for the current
 release) are not shipped in the image: the analytic models (`powerlaw`,

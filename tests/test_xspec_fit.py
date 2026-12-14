@@ -470,3 +470,110 @@ def test_free_parameter_indices_skips_frozen_parameters():
                        FakePar("norm")])
     assert xf.free_parameter_indices(model) == [1, 3]
 
+
+
+def test_chi2_survival_function_matches_the_05_critical_value():
+    assert mc.chi2_sf(3.8414588, 1) == pytest.approx(0.05, abs=1e-6)
+    assert mc.chi2_sf(11.0705, 5) == pytest.approx(0.05, abs=1e-5)
+    assert mc.chi2_sf(0.0, 5) == 1.0
+    with pytest.raises(ValueError):
+        mc.chi2_sf(1.0, 0)
+
+
+def test_f_test_uses_the_reduced_chi2_of_the_new_fit():
+    base = {"label": "M1", "dof": 49, "n_points": 52, "stat": "chi",
+            "statistic": 91.02206880750572,
+            "statistic_per_dof": 91.02206880750572 / 49,
+            "parameters": []}
+    new = {"label": "M2", "dof": 48, "n_points": 52, "stat": "chi",
+           "statistic": 67.68690534029541,
+           "statistic_per_dof": 67.68690534029541 / 48,
+           "parameters": []}
+    out = mc.compare([base, new], base="M1")
+    m2 = [f for f in out if f["label"] == "M2"][0]
+    f_expected = (91.02206880750572 - 67.68690534029541) / (
+        67.68690534029541 / 48)
+    assert m2["f_statistic"] == pytest.approx(f_expected, rel=1e-9)
+    # proper F(1, 48) tail; the old delta-chi2/ddof formula gave ~1.4e-5
+    assert m2["f_test_p"] == pytest.approx(1.757e-4, rel=2e-2)
+    assert m2["chi2_test_p"] == pytest.approx(0.03201, rel=1e-2)
+    assert out[0]["f_test_p"] is None
+    assert out[0]["f_test_note"]
+
+
+def test_compare_can_disable_the_f_test_for_non_nested_models():
+    base = {"label": "M2", "dof": 48, "n_points": 52, "stat": "chi",
+            "statistic": 67.69, "statistic_per_dof": 1.41,
+            "parameters": []}
+    other = {"label": "CUTOFFPL", "dof": 47, "n_points": 52, "stat": "chi",
+             "statistic": 38.86, "statistic_per_dof": 0.83,
+             "parameters": []}
+    out = mc.compare([base, other], base="M2", f_test=False)
+    cut = [f for f in out if f["label"] == "CUTOFFPL"][0]
+    assert cut["f_statistic"] is None and cut["f_test_p"] is None
+    assert "non-nested" in cut["f_test_note"]
+    assert cut["chi2_test_p"] == pytest.approx(0.80, abs=0.02)
+
+
+def _profile_fit(label, value, chi2, frozen=True):
+    return {
+        "label": label, "dof": 48, "statistic": chi2,
+        "statistic_per_dof": chi2 / 48, "n_free": 4, "aic": chi2 + 8.0,
+        "bic": chi2 + 4 * 3.9512437185814275, "n_points": 52, "stat": "chi",
+        "parameters": [{"name": "rel_refl", "value": value, "frozen": frozen}],
+    }
+
+
+def test_profile_limit_finds_the_90_percent_upper_limit():
+    rows = [(0.00, 57.9379), (0.02, 58.8927), (0.04, 59.8609),
+            (0.05, 60.3499), (0.055, 60.5956), (0.06, 60.8420),
+            (0.08, 61.8352), (0.10, 62.8401), (0.15, 65.3989),
+            (0.20, 68.0179)]
+    fits = [_profile_fit(f"rr{value:.3f}", value, chi2) for value, chi2 in rows]
+    # a free fit at rel_refl ~ 0 must not enter the fixed-parameter profile
+    fits.append(_profile_fit("free", 7.0e-9, 60.667, frozen=False))
+    prof = mc.profile_limit(fits, "rel_refl", delta_chi2=2.706)
+    assert prof["best"]["label"] == "rr0.000"
+    assert prof["best"]["statistic"] == pytest.approx(57.9379)
+    assert prof["best"]["aic"] == pytest.approx(65.9379)
+    assert prof["best"]["bic"] == pytest.approx(73.7429, abs=1e-3)
+    assert prof["bracket"] == [0.055, 0.06]
+    # delta chi2 = 2.706 falls between 0.055 (2.6577) and 0.06 (2.9041)
+    assert prof["upper_limit_90"] == pytest.approx(0.05598, abs=2e-4)
+
+
+def test_profile_limit_returns_none_without_two_fixed_points():
+    assert mc.profile_limit([_profile_fit("rr0", 0.0, 10.0)], "rel_refl") is None
+
+
+def test_unabsorbed_flux_rejects_models_without_a_powerlaw_component():
+    cutoff = FakeModel(
+        [FakePar("nH", 0.1), FakePar("PhoIndex", 1.3),
+         FakePar("HighECut", 18.0), FakePar("norm", 0.008),
+         FakePar("LineE", 6.4), FakePar("Sigma", 0.1),
+         FakePar("norm", 5e-5)],
+        components=[("tbabs", ["nH"]),
+                    ("cutoffpl", ["PhoIndex", "HighECut", "norm"]),
+                    ("gaussian", ["LineE", "Sigma", "norm"])])
+    assert xf.unabsorbed_powerlaw_flux(cutoff, "3.0 10.0") is None
+    pexrav = FakeModel(
+        [FakePar("nH", 1.6), FakePar("PhoIndex", 1.7),
+         FakePar("foldE", 100.0), FakePar("rel_refl", 0.0),
+         FakePar("norm", 0.013), FakePar("LineE", 6.4),
+         FakePar("Sigma", 0.1), FakePar("norm", 5e-5)],
+        components=[("tbabs", ["nH"]),
+                    ("pexrav", ["PhoIndex", "foldE", "rel_refl", "norm"]),
+                    ("gaussian", ["LineE", "Sigma", "norm"])])
+    assert xf.unabsorbed_powerlaw_flux(pexrav, "3.0 10.0") is None
+
+
+def test_unabsorbed_flux_uses_the_powerlaw_component_norm():
+    model = FakeModel(
+        [FakePar("nH", 1.0), FakePar("PhoIndex", 1.8), FakePar("norm", 0.015)],
+        components=[("tbabs", ["nH"]),
+                    ("powerlaw", ["PhoIndex", "norm"])])
+    out = xf.unabsorbed_powerlaw_flux(model, "3.0 10.0")
+    expected = 1.602e-9 * 0.015 * (
+        10.0 ** (2.0 - 1.8) - 3.0 ** (2.0 - 1.8)) / (2.0 - 1.8)
+    assert out["erg_cm2_s"] == pytest.approx(expected)
+    assert out["gamma"] == pytest.approx(1.8)

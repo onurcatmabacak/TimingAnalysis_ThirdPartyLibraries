@@ -1,6 +1,6 @@
 # Roadmap
 
-The current release is a working vertical slice: 16 containerised detectors, a
+The current release is a working vertical slice: the detector matrix, a
 canonical data contract, a planner, a comparator with a consensus rule,
 injection/recovery scoring, phase-resolved spectral timing, an RMF/ARF-aware
 spectral fit and a BADMET mass estimator.  The next work is ordered by
@@ -8,10 +8,11 @@ scientific value, not by tool count.
 
 ## v1.1 — real data and the missing X-ray stack
 
-1. **HEASARC/XSA downloader.** Implement mission-specific queries for
-   `nicermastr`, `xmmmaster`, `numaster`, `xtemaster` and `swiftxrt`, with
-   product selection and SHA-256 provenance.  The current `fetch_data.py`
-   deliberately refuses to guess URLs.
+1. **HEASARC/XSA downloader (implemented for the supported tables).**
+   `pipeline/fetch_data.py` has `mast_tess`, `xmm`, `heasarc`
+   (`numaster`/`nicermastr`/`xmmmaster`/`swiftmastr` via astroquery) and
+   direct-`url` providers, with SHA-256 provenance; the RXTE PCA search uses
+   the cached 1,139-observation event-file set.
 2. **XSPEC adapter (done).** `powspec` belongs to XRONOS, not XSPEC; the old
    adapter targeted a non-existent command.  XSPEC now runs as `xspec_fit` on
    the official `heasoft:v6.37.1` image; `spectral_fit` (OGIP RMF/ARF forward
@@ -32,8 +33,21 @@ scientific value, not by tool count.
    spectra; `stingray`/`pylag` adapters.
 8. **Dynamical PDS significance.** Replace the descriptive cell z-score with a
    calibrated false-alarm rate from simulations of the same PSD.
-9. **QPO frequency tracking.** A state-space/Kalman or wavelet ridge estimator
-   for drifting QPOs, benchmarked against the dynamical PDS.
+9. **QPO frequency tracking (U43 module tested).** `pipeline/track_analysis.py`
+   implements the pre-registered within-epoch fixed-effect model and a
+   between-epoch model for single-epoch detections.  On the rebuilt catalogue
+   (28 lines in 27 observations; 7 confirmed lines in 6 epochs, all 4U 1608-52;
+   21 provisional) the fixed-effect model is untestable (7 rows in 6 epochs →
+   zero residual dof).  On the 53 XRONOS 16 s detections (AQLX1/4U1608/4U1636),
+   **4U 1636** shows a 3.1σ between-epoch frequency–rate trend (31 epochs,
+   0.0506 ± 0.0149 Hz/(c/s), permutation p = 0.0018, drop-highest-rate 3.3σ);
+   the pooled source-fixed 53 detections give 2.75σ.  This is a **candidate**
+   parallel-track trend, not a confirmed track; product
+   `outputs/track_analysis/track.json`.  Power: 3σ threshold 0.0447 Hz/(c/s)
+   at 31 epochs; a 0.10 Hz/(c/s) track needs ~6 epochs, 0.05 ~25, 0.02 ~155 at
+   the observed rate dispersion.  A state-space/Kalman or wavelet ridge
+   estimator for drifting QPOs remains open, to be benchmarked against the
+   dynamical PDS.
 
 ## v1.3 — AGN and multi-band
 
@@ -68,8 +82,9 @@ scientific value, not by tool count.
 - `Tools/bayes_lorentz` decimates the PDS for speed; the decimation is
   statistically valid (Gamma shape increases) but should be validated against
   the un-decimated fit.
-- `pipeline/fetch_data.py` automates only direct URLs; archive queries are
-  recipes.
+- `pipeline/fetch_data.py` covers the HEASARC tables above but not every
+  mission/table; unsupported tables still print a recipe rather than guessing
+  a URL.
 
 ## What will not be added
 

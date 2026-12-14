@@ -5,6 +5,7 @@ is covered with synthetic fixed-effect data whose answer is known.
 """
 import csv
 import json
+import math
 import random
 
 import pytest
@@ -284,3 +285,131 @@ def test_rebuilt_catalogue_smoke():
     assert result["catalogue"]["accepted_rows"] >= 20
     assert isinstance(result["verdict"]["track_supported"], bool)
     assert result["catalogue"]["rejected"]["n_rows"] >= 0
+
+
+# ------------------------------------------- provisional admission handling
+def test_broadline_provisional_is_excluded_as_provisional():
+    rows = [
+        {"source": "S", "obsid": "a", "admission": "survey"},
+        {"source": "S", "obsid": "b", "admission": "broadline_provisional"},
+        {"source": "S", "obsid": "c", "admission": "coadded_provisional"},
+    ]
+    confirmed, excluded = ta.select_confirmed(rows)
+    assert [row["obsid"] for row in confirmed] == ["a"]
+    assert len(excluded["broadline_provisional"]) == 1
+    assert len(excluded["coadded_provisional"]) == 1
+
+
+# --------------------------------------------------- XRONOS extended sample
+def _write_xronos_fixture(tmp_path):
+    comparison = {"recovered_known": [], "new_candidates": []}
+    survey_root = tmp_path / "xronos_survey"
+    specs = {
+        "4U1636": [(500.0 + 100.0 * i,
+                    750.0 + 0.05 * (100.0 * i) + 0.4 * math.sin(i), i)
+                   for i in range(12)],
+        "4U1608": [(800.0 + 50.0 * i,
+                    800.0 + 0.01 * (50.0 * i) + 0.8 * math.cos(i), i)
+                   for i in range(6)],
+        "AQLX1": [(600.0 + 50.0 * i,
+                   700.0 - 0.005 * (50.0 * i) + 0.8 * math.sin(i), i)
+                  for i in range(6)],
+    }
+    for source, entries in specs.items():
+        payload = {"rows": []}
+        for rate, frequency, i in entries:
+            obsid = f"{source}-{i:02d}"
+            payload["rows"].append({
+                "obsid": obsid, "t0": 50000.0 + i, "exposure_s": 1000.0,
+                "rate": rate, "frequency_hz": frequency,
+                "frequency_err_hz": 0.5,
+            })
+            comparison["new_candidates"].append({
+                "source": source, "obsid": obsid,
+                "survey_frequency_hz": frequency,
+                "significance_sigma": 8.0, "delta_bic": 80.0, "rate": rate,
+            })
+        (survey_root / source).mkdir(parents=True, exist_ok=True)
+        (survey_root / source / "survey.json").write_text(json.dumps(payload))
+    # 4U 1728-34 is excluded from the 53-detection extended sample
+    comparison["recovered_known"].append({
+        "source": "4U1728", "obsid": "4U1728-00",
+        "survey_frequency_hz": 841.0, "significance_sigma": 10.0,
+        "delta_bic": 100.0, "rate": 900.0,
+    })
+    comp_path = tmp_path / "comparison.json"
+    comp_path.write_text(json.dumps(comparison))
+    return comp_path, survey_root
+
+
+def test_load_xronos_detections_excludes_4u1728_and_reads_rate_and_time(tmp_path):
+    comp_path, survey_root = _write_xronos_fixture(tmp_path)
+    rows, meta = ta.load_xronos_detections(comp_path, survey_root)
+    assert meta["n_detections"] == 24
+    assert meta["excluded_sources"] == {"4U1728": 1}
+    assert meta["by_source"] == {"4U1636": 12, "4U1608": 6, "AQLX1": 6}
+    first = rows[0]
+    assert first["source"] == "4U1636"
+    assert first["mean_rate"] == pytest.approx(500.0)
+    assert first["date_mjd"] == pytest.approx(50000.0)
+    assert first["admission"] == "xronos_survey"
+
+
+def test_between_epoch_slope_recovers_a_positive_trend(tmp_path):
+    comp_path, survey_root = _write_xronos_fixture(tmp_path)
+    rows, _ = ta.load_xronos_detections(comp_path, survey_root)
+    subset = [row for row in rows if row["source"] == "4U1636"]
+    fit = ta.fit_between_epoch_slope(subset, permutations=500, seed=7)
+    assert fit["status"] == "ok"
+    assert fit["method"] == "between_epoch"
+    assert fit["slope"] == pytest.approx(0.05, abs=0.01)
+    assert fit["sigma_permutation"] >= 3.0
+    assert fit["n_rows"] == 12 and fit["n_epochs"] == 12
+    assert ta.theil_sen_between_epoch(subset) == pytest.approx(0.05, abs=0.01)
+    interval = ta.bootstrap_between_epoch_ci(subset, n_boot=80, seed=3)
+    assert interval is not None and interval["p16"] <= interval["p50"] <= interval["p84"]
+
+
+def test_between_epoch_flat_data_is_not_significant():
+    rows = [{"source": "S", "obsid": f"o{i}", "mean_rate": 500.0 + 100.0 * i,
+             "frequency_hz": 800.0 + 0.5 * (i % 2), "date_mjd": 50000.0 + i}
+            for i in range(8)]
+    fit = ta.fit_between_epoch_slope(rows, permutations=500, seed=5)
+    assert fit["status"] == "ok"
+    assert fit["sigma_permutation"] < 3.0
+
+
+def test_build_result_extended_xronos_block_finds_the_synthetic_track(tmp_path):
+    comp_path, survey_root = _write_xronos_fixture(tmp_path)
+    catalogue = write_catalogue(tmp_path / "catalogue.csv",
+                                make_rows(n_epochs=3, n_windows=2, seed=2))
+    result = ta.build_result(catalogue, permutations=500, seed=3, bootstrap=30,
+                             xronos_comparison=comp_path,
+                             xronos_survey_root=survey_root)
+    json.dumps(result, allow_nan=False)
+    extended = result["xronos_extended"]
+    assert extended["meta"]["n_detections"] == 24
+    assert extended["verdict"]["candidate_track"] is True
+    assert extended["verdict"]["sources_passing"] == ["4U1636"]
+    primary = extended["verdict"]["primary"]
+    assert primary["source"] == "4U1636"
+    assert primary["sigma_permutation"] >= 3.0
+    assert primary["power"]["observed_3sigma_slope_threshold_hz_per_cps"] > 0.0
+    assert extended["tracks"][0]["source"] == "4U1636"
+    assert extended["pooled_source_fixed"]["status"] == "ok"
+
+
+def test_cli_out_flag_writes_track_json(tmp_path):
+    comp_path, survey_root = _write_xronos_fixture(tmp_path)
+    catalogue = write_catalogue(tmp_path / "catalogue.csv",
+                                make_rows(n_epochs=3, n_windows=2, seed=2))
+    out = tmp_path / "track_analysis" / "track.json"
+    code = ta.main(["--catalogue", str(catalogue), "--permutations", "20",
+                    "--bootstrap", "10", "--seed", "5", "--out", str(out),
+                    "--xronos-comparison", str(comp_path),
+                    "--xronos-survey-root", str(survey_root)])
+    assert code == 0
+    assert out.exists()
+    payload = json.loads(out.read_text())
+    assert payload["xronos_extended"] is not None
+    assert payload["settings"]["permutations"] == 20

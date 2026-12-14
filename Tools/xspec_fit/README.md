@@ -59,8 +59,9 @@ runner sets `HOME=/tmp`.
   default points at the **net source spectrum** (see below), not at the
   background.
 * `model` — any XSPEC expression (`powerlaw`, `tbabs*powerlaw`, ...).  The
-  official image ships **no model data**; `powerlaw` and `tbabs` are analytic,
-  while e.g. `apec` needs `Tools/heasoft/fetch_model_data.sh` first.
+  official image ships **no model data**; `powerlaw`, `tbabs`, `cutoffpl`,
+  `pexrav` and `reflect` are analytic, while e.g. `apec` needs
+  `Tools/heasoft/fetch_model_data.sh` first.
 * `stat` — optional.  `cstat` (Poisson/Cash), `chi` (binned chi-square) or
   `pgstat`.  Omit it to let the tool choose from `POISSERR`/`COUNTS`; an
   explicit value is always honoured (and a warning is added if it is `cstat`
@@ -74,7 +75,8 @@ runner sets `HOME=/tmp`.
   (`pexrav.norm` vs `gaussian.norm`); a bare name still resolves to the first
   parameter with that name.
 * `freeze` — optional `{name: true}` map, e.g. to fix a Gaussian to
-  `LineE = 6.4`, `Sigma = 0.1` keV.
+  `LineE = 6.4`, `Sigma = 0.1` keV.  A frozen `pexrav.rel_refl` turns the
+  reflection fit into a fixed-reflection-fraction scan (see the profile below).
 * `systematic` — optional fractional model systematic error added in
   quadrature by XSPEC (default `0.0`; useful for PCA continuum fits).
 * `confidence` — optional.  `false` skips the 90% XSPEC error search (the
@@ -83,6 +85,14 @@ runner sets `HOME=/tmp`.
   slow; the free-parameter list is otherwise scanned, not the frozen ones.
 * `flux_ranges` — optional list of XSPEC energy ranges for `AllModels.calcFlux`
   (default `["3.0 10.0"]`).
+
+The analytic `unabsorbed_powerlaw_flux` field is only filled when the model has
+a **pure `powerlaw` component**; its normalisation is read from that
+component's own `norm` parameter.  For `cutoffpl` and `pexrav` the continuum is
+an exponentially cut-off powerlaw, so the analytic powerlaw integral does not
+apply and the field is `null` (the old code read the parameter after the first
+`PhoIndex` — `HighECut` for `cutoffpl`, `foldE` for `pexrav` — and reported a
+flux ~1e4 times too large).
 
 ## Run
 
@@ -140,59 +150,182 @@ it differs from the archive copy only by ~1e-3 keV in the EBOUNDS edges.
 `configs/xspec_fit/diagnostic_background_b2.json` keeps the raw-`b2` fit as a
 diagnostic: it auto-selects `chi` and reports the warning.
 
-## Validation (real data, 2026-12-02)
+## Model comparison
+
+`Tools/xspec_fit/model_comparison.py` is the auditable comparison step.  For
+each fit it reports the chi-square goodness-of-fit p-value (the chi-square
+survival function with the fit dof), AIC = chi2 + 2k and BIC = chi2 + k ln N
+(N = fitted bins, k = free parameters), plus for **nested** models the F-test
+
+```text
+F = (delta_chi2 / delta_dof) / (chi2_new / dof_new)
+p = P(F > f; delta_dof, dof_new)
+```
+
+where `chi2_new` and `dof_new` belong to the model with more parameters.
+The reduced-chi-square denominator of the *new* fit is essential.  The old
+implementation divided only by `delta_dof`; that is not an F statistic and gave
+p-values far too small.  Corrected values for the 3-20 keV Fe K-alpha line
+(M2 vs M1) are **p = 1.76e-4 (~3.8 sigma, two-sided Gaussian equivalent)**
+instead of the previously quoted 1.4e-5 (~4.3 sigma).  The F-test is only
+valid for nested models: for the non-nested reflection/cutoffpl comparison,
+pass `--no-f-test` and use AIC/BIC.
+
+For a fixed-parameter scan (the `pexrav` reflection fraction below),
+`--profile PARAM` computes the profile chi-square `chi2(value) - chi2_min`
+and the 90% upper limit where it reaches `delta_chi2 = 2.706` (one interesting
+parameter, XSPEC `error 2.706`), by linear interpolation between the
+bracketing grid points.
+
+```bash
+# 3-20 keV M1/M2/M3 vs M0
+.venv/bin/python Tools/xspec_fit/model_comparison.py \
+    outputs/xspec_fit/SCIENCE_3C120/M0_powerlaw \
+    outputs/xspec_fit/SCIENCE_3C120/M1_tbabs_powerlaw \
+    outputs/xspec_fit/SCIENCE_3C120/M2_tbabs_powerlaw_gaussian \
+    outputs/xspec_fit/SCIENCE_3C120/M3_tbabs_diskbb_powerlaw \
+    --base M0_powerlaw --json outputs/xspec_fit/SCIENCE_3C120/model_comparison.json
+# 3-20 keV M2/M3 vs M1 (Fe-line and diskbb tests)
+.venv/bin/python Tools/xspec_fit/model_comparison.py \
+    outputs/xspec_fit/SCIENCE_3C120/M1_tbabs_powerlaw \
+    outputs/xspec_fit/SCIENCE_3C120/M2_tbabs_powerlaw_gaussian \
+    outputs/xspec_fit/SCIENCE_3C120/M3_tbabs_diskbb_powerlaw \
+    --base M1_tbabs_powerlaw \
+    --json outputs/xspec_fit/SCIENCE_3C120/model_comparison_base_M1.json
+# 3-10 keV
+.venv/bin/python Tools/xspec_fit/model_comparison.py \
+    outputs/xspec_fit/SCIENCE_3C120_3_10/M0_powerlaw \
+    outputs/xspec_fit/SCIENCE_3C120_3_10/M1_tbabs_powerlaw \
+    outputs/xspec_fit/SCIENCE_3C120_3_10/M2_tbabs_powerlaw_gaussian \
+    --base M0_powerlaw --json outputs/xspec_fit/SCIENCE_3C120_3_10/model_comparison.json
+# 3-10 keV M2 vs M1
+.venv/bin/python Tools/xspec_fit/model_comparison.py \
+    outputs/xspec_fit/SCIENCE_3C120_3_10/M1_tbabs_powerlaw \
+    outputs/xspec_fit/SCIENCE_3C120_3_10/M2_tbabs_powerlaw_gaussian \
+    --base M1_tbabs_powerlaw \
+    --json outputs/xspec_fit/SCIENCE_3C120_3_10/model_comparison_base_M1.json
+# non-nested reflection/cutoffpl comparison (AIC/BIC, no F-test)
+.venv/bin/python Tools/xspec_fit/model_comparison.py \
+    outputs/xspec_fit/SCIENCE_3C120/M2_tbabs_powerlaw_gaussian \
+    outputs/xspec_fit/SCIENCE_3C120_REFLECTION/REFL_PEXRAV \
+    outputs/xspec_fit/SCIENCE_3C120_REFLECTION/REFL_PEXRAV_rr000 \
+    outputs/xspec_fit/SCIENCE_3C120_REFLECTION/REFL_REFLECT \
+    outputs/xspec_fit/SCIENCE_3C120_REFLECTION/REFL_PEXRAV_ADDITIVE \
+    outputs/xspec_fit/SCIENCE_3C120_REFLECTION/CUTOFFPL \
+    --base M2_tbabs_powerlaw_gaussian --no-f-test \
+    --json outputs/xspec_fit/SCIENCE_3C120_REFLECTION/model_comparison_reflection.json
+# pexrav rel_refl profile and 90% upper limit
+.venv/bin/python Tools/xspec_fit/model_comparison.py \
+    outputs/xspec_fit/SCIENCE_3C120_REFLECTION/REFL_PEXRAV_rr000 \
+    outputs/xspec_fit/SCIENCE_3C120_REFLECTION/REFL_PEXRAV_rr005 \
+    outputs/xspec_fit/SCIENCE_3C120_REFLECTION/REFL_PEXRAV_rr020 \
+    outputs/xspec_fit/SCIENCE_3C120_REFLECTION/REFL_PEXRAV_rr040 \
+    outputs/xspec_fit/SCIENCE_3C120_REFLECTION/REFL_PEXRAV_rr055 \
+    outputs/xspec_fit/SCIENCE_3C120_REFLECTION/REFL_PEXRAV_rr060 \
+    outputs/xspec_fit/SCIENCE_3C120_REFLECTION/REFL_PEXRAV_rr080 \
+    outputs/xspec_fit/SCIENCE_3C120_REFLECTION/REFL_PEXRAV_rr100 \
+    outputs/xspec_fit/SCIENCE_3C120_REFLECTION/REFL_PEXRAV_rr150 \
+    outputs/xspec_fit/SCIENCE_3C120_REFLECTION/REFL_PEXRAV_rr200 \
+    --base REFL_PEXRAV_rr000 --no-f-test --profile rel_refl \
+    --profile-json outputs/xspec_fit/SCIENCE_3C120_REFLECTION/pexrav_profile.json
+```
+
+## Validation (real data, 2026-12-14)
 
 `work/heasoft/3c120_net.pha` (RXTE PCA, 3C 120, obs 10339-02-01-01, 9,808 s,
-129 channels, 52 bins in 3-20 keV), `work/heasoft/stdprod.rsp`, statistic
-`chi`, no systematic error.  Logs and JSON: gitignored
-`outputs/xspec_fit/SCIENCE_3C120*`.  Reproduce with
-`pipeline/runners/run_tool_docker.sh xspec_fit --config configs/xspec_fit/science_3c120*.json`.
+129 channels), `work/heasoft/stdprod.rsp`, statistic `chi`, no systematic error
+unless stated.  Logs and JSON: gitignored `outputs/xspec_fit/SCIENCE_3C120*`.
+Reproduce the fits with
+`pipeline/runners/run_tool_docker.sh xspec_fit --out <dir> --config configs/xspec_fit/<config>.json`.
 90% intervals are `XSPEC error 2.706` (one interesting parameter).
 
 ### 3-20 keV (52 bins)
 
-| model | chi2/dof | reduced | null prob. | parameters | AIC | BIC |
+| model | config | chi2/dof | reduced | chi2 p | parameters | AIC | BIC |
+|---|---|---:|---:|---:|---|---:|---:|
+| M0 `powerlaw` | `science_3c120.json` | 199.71/50 | 3.99 | 8.8e-20 | Gamma = 1.684 +/- 0.010 | 203.71 | 207.61 |
+| M1 `tbabs*powerlaw` | `science_3c120_m1_tbabs_powerlaw.json` | 91.02/49 | 1.86 | 2.5e-4 | nH = 2.78e22 (90%: 2.33-3.23); Gamma = 1.866 (1.833-1.900) | 97.02 | 102.88 |
+| M2 `tbabs*(powerlaw+gaussian)` | `science_3c120_m2_tbabs_powerlaw_gaussian.json` | 67.69/48 | 1.41 | 0.0320 | nH = 1.94e22 (1.42-2.47); Gamma = 1.815 (1.778-1.853); line norm = 5.31e-5 (3.52-7.08)e-5; EW = 103 eV | 75.69 | 83.49 |
+| M3 `tbabs*(diskbb+powerlaw)` | `science_3c120_m3_tbabs_diskbb_powerlaw.json` | 67.01/47 | 1.43 | 0.0291 | nH < 2.19 (90% upper); Tin = 3.59 keV (2.80-5.38); Gamma = 1.739 (1.50-2.35) | 77.01 | 86.77 |
+| `tbabs*(pexrav+gaussian)`, free rel_refl | `science_3c120_reflection_pexrav.json` | 60.67/47 | 1.29 | 0.0870 | nH = 1.59e22 (1.33-1.89); Gamma = 1.718 (1.682-1.738); rel_refl = 7e-9 +/- 0.18 (90% upper 0.056) | 70.67 | 80.42 |
+| `tbabs*(pexrav+gaussian)`, rel_refl = 0 (profile global fit) | `science_3c120_reflection_pexrav_rr000.json` | 57.94/48 | 1.21 | 0.154 | nH = 1.59e22 (1.07-2.12); Gamma = 1.718 (1.680-1.756); rel_refl fixed 0 | 65.94 | 73.74 |
+| `tbabs*(reflect*powerlaw+gaussian)` | `science_3c120_reflection_reflect.json` | 67.85/47 | 1.44 | 0.0249 | rel_refl = 1.0e-4 +/- 0.30 | 77.85 | 87.60 |
+| `tbabs*(powerlaw+gaussian+pexrav)` | `science_3c120_reflection_pexrav_additive.json` | 67.16/45 | 1.49 | 0.0178 | rel_refl = 1.3e-4 +/- 19 (degenerate) | 81.16 | 94.81 |
+| `tbabs*(cutoffpl+gaussian)` | `science_3c120_cutoffpl.json` | 38.86/47 | 0.83 | 0.795 | nH = 0.09e22 (0-0.87); Gamma = 1.286 (1.228-1.455); HighECut = 17.81 keV (90%: 15.00-26.07); EW = 90.6 eV | 48.86 | 58.61 |
+
+M2 and all other `+gaussian` fits use a narrow Fe K-alpha core: `LineE = 6.4`
+keV and `Sigma = 0.1` keV are frozen, so the line has one free parameter (its
+normalisation).  `pexrav` freezes `foldE = 100` keV and the geometry/abundance
+parameters; the profile fixes `rel_refl` at a grid of values from 0 to 0.20
+(`science_3c120_reflection_pexrav_rr*.json`).
+
+### 3-10 keV check (25 bins)
+
+| model | chi2/dof | reduced | chi2 p | parameters | AIC | BIC |
 |---|---:|---:|---:|---|---:|---:|
-| M0 `powerlaw` | 199.71/50 | 3.99 | 8.8e-20 | Gamma = 1.684 +/- 0.010 | 203.7 | 207.6 |
-| M1 `tbabs*powerlaw` | 91.02/49 | 1.86 | 2.5e-4 | nH = 2.78e22 (90%: 2.33-3.23); Gamma = 1.866 (1.833-1.900) | 97.0 | 102.9 |
-| M2 `tbabs*(powerlaw+gaussian)` | 67.69/48 | 1.41 | 0.032 | nH = 1.94e22 (1.42-2.47); Gamma = 1.815 (1.778-1.853); line norm = 5.31e-5 (3.52-7.08)e-5 | 75.7 | 83.5 |
-| M3 `tbabs*(diskbb+powerlaw)` | 67.01/47 | 1.43 | 0.029 | nH < 2.19 (90% upper); Tin = 3.59 keV (2.80-5.38); Gamma = 1.739 (1.50-2.35) | 77.0 | 86.8 |
+| M0 `powerlaw` | 70.45/23 | 3.06 | 1.0e-6 | Gamma = 1.588 +/- 0.014 | 74.45 | 76.89 |
+| M1 `tbabs*powerlaw` | 41.69/22 | 1.90 | 6.8e-3 | nH = 1.81e22 (1.25-2.37); Gamma = 1.747 (1.693-1.801) | 47.69 | 51.35 |
+| M2 `tbabs*(powerlaw+gaussian)` | 18.47/21 | 0.88 | 0.619 | nH = 1.05e22 (0.43-1.66); Gamma = 1.707 (1.651-1.764); line norm = 5.29e-5 (3.50-7.06)e-5; EW = 103 eV (90%: 68-137) | 26.47 | 31.34 |
 
-M2 uses a narrow Fe K-alpha core: `LineE = 6.4` keV and `Sigma = 0.1` keV are
-frozen, so the line has one free parameter (its normalisation).
+The 3-10 keV filter keeps **25** bins (not 26: the earlier table's "26 bins"
+was a miscount; `n_points = 25` in every 3-10 keV fit JSON).
 
-### 3-10 keV check (26 bins)
+### Nested F-tests (corrected) and AIC/BIC
 
-| model | chi2/dof | reduced | null prob. | parameters |
-|---|---:|---:|---:|---|
-| M0 `powerlaw` | 70.45/23 | 3.06 | 1.0e-6 | Gamma = 1.588 +/- 0.014 |
-| M1 `tbabs*powerlaw` | 41.69/22 | 1.90 | 6.8e-3 | nH = 1.81e22 (1.25-2.37); Gamma = 1.747 (1.693-1.801) |
-| M2 `tbabs*(powerlaw+gaussian)` | 18.47/21 | 0.88 | 0.62 | nH = 1.05e22 (0.43-1.66); Gamma = 1.707 (1.651-1.764); EW(Fe K-alpha) = 103 eV (90%: 68-137) |
+3-20 keV (base M0 unless stated):
 
-### Model comparison (nested F-tests, AIC, BIC)
+| comparison | dchi2 | ddof | F | F-test p | Gaussian equiv. |
+|---|---:|---:|---:|---:|---:|
+| M1 vs M0 | 108.69 | 1 | 58.51 | 6.6e-10 | ~6.2 sigma |
+| M2 vs M1 | 23.34 | 1 | 16.55 | 1.76e-4 | ~3.8 sigma |
+| M2 vs M0 | 132.02 | 2 | 46.81 | 5.3e-12 | ~6.9 sigma |
+| M3 vs M1 | 24.01 | 2 | 8.42 | 7.5e-4 | ~3.4 sigma |
+| M3 vs M0 | 132.70 | 3 | 31.02 | 3.3e-11 | - |
 
-* M1 vs M0: dchi2 = 108.69 for 1 dof, F-test p = 5.0e-14.
-* M2 vs M1: dchi2 = 23.34 for 1 dof, F-test p = 1.4e-5 (the Fe K-alpha line,
-  ~4.3 sigma); AIC 75.7 vs 97.0, BIC 83.5 vs 102.9.
-* M2 vs M0 (3-20 keV): dchi2 = 132.02 for 2 dof, p = 1.7e-14.
-* M3 vs M1: dchi2 = 24.01 for 2 dof, p = 6.1e-5; AIC 77.0, BIC 86.8.
-* M3 is not nested with M2 (a soft excess replaces the line), so AIC/BIC decide:
-  **M2 has the lowest AIC and BIC of the M0-M3 set** in both bands.
+3-10 keV (base M0):
 
-**Preferred physical model: M2**, an absorbed powerlaw plus a narrow 6.4 keV Fe K-alpha
-line.  In 3-10 keV it is statistically acceptable (chi2/dof = 0.88, null
-probability 0.62) and decisively better than M1 (dchi2 = 23.2 for one extra
-parameter).  In 3-20 keV it remains the best of the *absorbed-powerlaw* set by
-AIC/BIC but is only marginally acceptable (null probability 0.032).  The
-residual is **not** a hard excess: folding M2 through the response gives
-data/model = 1.03, 1.00 and 0.87 in 3-4, 10-15 and 15-20 keV, i.e. the data lie
-*below* the model above ~15 keV (chi2(10-20) = 38.5/27; the 15-20 keV bins alone
-contribute 22.2/8).  That is the opposite sign to a Compton-reflection hump and
-is consistent with the ~1-2% PCA background systematic (the 15-20 keV net rate
-is 1.29 cts/s against an 11.0 cts/s background).  The reflection test below
-confirms rel_refl = 0.
+| comparison | dchi2 | ddof | F | F-test p | Gaussian equiv. |
+|---|---:|---:|---:|---:|---:|
+| M1 vs M0 | 28.76 | 1 | 15.17 | 7.8e-4 | ~3.4 sigma |
+| M2 vs M1 | 23.23 | 1 | 26.41 | 4.3e-5 | ~4.1 sigma |
+| M2 vs M0 | 51.98 | 2 | 29.56 | 7.8e-7 | ~4.9 sigma |
 
-### Reflection test (2026-12-02)
+The Gaussian equivalents are two-sided (the 1-dof F tail is the two-sided
+chi-square tail for the added parameter).  AIC/BIC are in the tables above;
+among the standard absorbed-continuum set M0-M3, **M2 has the lowest AIC and
+BIC** (75.69/83.49) in 3-20 keV, and M2 is the best of that physical baseline
+set in both bands.
+
+### What the data prefer: cutoffpl, not M2
+
+**M2 is no longer called the preferred model.**  The 3-20 keV comparison shows
+that the data prefer a downward-curving continuum:
+
+* `tbabs*(cutoffpl+gaussian)` has the **lowest AIC and BIC of every model
+  tested** (38.86/47, chi2 p = 0.795, AIC 48.86, BIC 58.61).  It beats M2 by
+  dAIC = 26.8 and dBIC = 24.9, and the free-pexrav fit (AIC 70.67) and its
+  profiled global fit (AIC 65.94) as well.  Fitted HighECut = 17.8 (+3.5/-2.8)
+  keV (90% 15.0-26.1), Gamma = 1.29, nH = 0.09e22 cm^-2, EW(Fe K-alpha) = 91 eV.
+  This is the statistically best **empirical description** of the 3-20 keV
+  continuum, not a claim of a physical 18 keV corona: an 18-24 keV cutoff with
+  nH ~ 0 is not a credible AGN corona, and the PCA background above 10 keV is
+  the competing explanation.
+* **M2 as best among the physical set.**  M2 remains the best of the
+  standard absorbed-powerlaw models M0-M3 and the baseline physical model
+  (absorbed powerlaw + narrow Fe K-alpha) when no ad hoc high-energy curvature
+  is allowed.  It is well acceptable in 3-10 keV (chi2/dof = 0.88, p = 0.62)
+  and still has the Fe line (provisional under the correct F-test: M2 vs M1 in
+  3-20 keV is p = 1.76e-4, ~3.8 sigma, not ~4.3 sigma).
+* The 3-20 keV M2 residual is a high-energy *deficit*: folding M2 through the
+  response gives data/model = 1.00 (10-15 keV) and 0.87 (15-20 keV), i.e. the
+  data lie *below* the model above ~15 keV (chi2(10-20) = 38.5/27; the 15-20
+  keV bins alone contribute 22.2/8).  That is the opposite sign to a
+  Compton-reflection hump and is consistent with the ~1-2% PCA background
+  systematic (the 15-20 keV net rate is 1.29 cts/s against an 11.0 cts/s
+  background).  The cutoffpl fit captures that curvature; the 1/2/3%
+  systematic scan below shows the same residual is absorbed by a systematic.
+
+### Reflection test: rel_refl = 0
 
 `configs/xspec_fit/science_3c120_reflection_*.json`, same net spectrum,
 response, 3-20 keV filter and `chi` statistic as M2.  The two physically
@@ -204,12 +337,40 @@ convolution model in XSPEC 13, not an additive one, so
 `tbabs*(powerlaw+gaussian+reflect)` is not valid syntax.  The last row is the
 literal requested additive form, kept as a diagnostic of that degeneracy.
 
-| model | chi2/dof | reduced | null | rel_refl | AIC | BIC |
-|---|---:|---:|---:|---|---:|---:|
-| M2 `tbabs*(powerlaw+gaussian)` | 67.69/48 | 1.41 | 0.032 | - | 75.7 | 83.5 |
-| `tbabs*(pexrav+gaussian)` | 60.67/47 | 1.29 | 0.087 | 7.2e-9 +/- 0.18; 90% upper 0.056 | 70.7 | 80.4 |
-| `tbabs*(reflect*powerlaw+gaussian)` | 67.85/47 | 1.44 | 0.025 | 1.0e-4 +/- 0.30 | 77.9 | 87.6 |
-| `tbabs*(powerlaw+gaussian+pexrav)` | 67.16/45 | 1.49 | 0.018 | 1.3e-4 +/- 19 (degenerate) | 81.2 | 94.8 |
+**Compton reflection is not detected.**  Both reflection fractions are zero
+within errors: the `reflect` convolution gives (1.0e-4 +/- 0.30) and does not
+improve the fit (67.85/47 vs 67.69/48; AIC/BIC worse than M2); the additive
+`powerlaw+gaussian+pexrav` fit is degenerate (rel_refl = 1.3e-4 +/- 19) and
+worse by AIC/BIC.
+
+**The free `pexrav` fit is not the global MLE.**  It ends at 60.67/47 with
+rel_refl = 7e-9 +/- 0.18 and a XSPEC 90% upper limit of 0.056.  Fixing
+rel_refl = 0 gives **57.94/48** (a lower chi2 with one fewer free parameter:
+AIC 65.94, BIC 73.74), so the fit surface is fragile at the boundary and the
+free optimiser did not reach the global minimum.  Profiling rel_refl from 0 to
+0.20 in fixed-parameter steps (`REFL_PEXRAV_rr000` ... `REFL_PEXRAV_rr200`,
+`pexrav_profile.json`) gives:
+
+| rel_refl | chi2/48 | dchi2 vs min | AIC | BIC |
+|---:|---:|---:|---:|---:|
+| 0.00 (global) | 57.94 | 0.000 | 65.94 | 73.74 |
+| 0.02 | 58.89 | 0.955 | 66.89 | 74.70 |
+| 0.04 | 59.86 | 1.923 | 67.86 | 75.67 |
+| 0.05 | 60.35 | 2.412 | 68.35 | 76.15 |
+| 0.055 | 60.60 | 2.658 | 68.60 | 76.40 |
+| 0.06 | 60.84 | 2.904 | 68.84 | 76.65 |
+| 0.08 | 61.84 | 3.897 | 69.84 | 77.64 |
+| 0.10 | 62.84 | 4.902 | 70.84 | 78.65 |
+| 0.15 | 65.40 | 7.461 | 73.40 | 81.20 |
+| 0.20 | 68.02 | 10.080 | 76.02 | 83.82 |
+
+The profile minimum is rel_refl = 0 (the pexrav improvement is entirely from
+its frozen 100 keV cutoff, not from reflection).  The 90% upper limit is
+**rel_refl < 0.0560** (delta chi2 = 2.706, interpolated between 0.055 and
+0.06).  The profile global fit is an absorbed cut-off powerlaw with
+foldE = 100 keV frozen: it has AIC/BIC 65.94/73.74, better than M2 because it
+is the same high-energy curvature that cutoffpl captures better (38.86/47,
+AIC 48.86/BIC 58.61) — a curvature preference, not evidence for reflection.
 
 10-20 keV residuals (data/model from the folded model):
 
@@ -220,33 +381,13 @@ literal requested additive form, kept as a diagnostic of that degeneracy.
 | `reflect` | 0.994 | 0.871 | 39.4/27 |
 | `powerlaw+gaussian+pexrav` | - | - | 37.6/27 |
 
-**Compton reflection is not detected.**  Both reflection fractions are zero
-within errors: `reflect` gives (1.0e-4 +/- 0.30) and does not improve the fit
-(dchi2 = -0.16 for one extra parameter, AIC/BIC worse than M2); `pexrav` gives
-7e-9 +/- 0.18 with a 90% upper limit of 0.056.  The `pexrav` chi2 improvement
-is not reflection: at rel_refl = 0 the model is an exponentially cut-off
-powerlaw, and its `foldE = 100 keV` (frozen; the 3-20 keV data cannot constrain
-it) suppresses the 15-20 keV model by ~10%, matching the deficit.  The fit
-surface is also fragile at rel_refl = 0: the free fit ends at 60.67/47 while
-fixing rel_refl = 0 gives 57.94/48 (same model, better minimum).
-
-A free-cutoff diagnostic, `configs/xspec_fit/science_3c120_cutoffpl_diag.json`
-(`tbabs*(cutoffpl+gaussian)`), gives **38.86/47 (null 0.80)**, HighECut =
-17.8 +/- 3.5 keV, nH = (0.09 +/- 0.47)e22 (consistent with zero), Gamma =
-1.29 +/- 0.10, AIC/BIC 48.9/58.6.  It confirms that the data prefer a
-high-energy deficit / downward curvature rather than a reflection hump.  It is
-not a physical claim: an 18 keV cutoff with nH ~ 0 is not a credible AGN
-corona, and the PCA background above 10 keV is the competing explanation.  A
-definitive answer needs HEXTE data above 20 keV and a proper background
-systematic, which this check does not have.
-
 The earlier description of the 3-20 keV residual as a "hard excess" is not
 reproduced by this residual analysis and is corrected here.
 
-### Systematic-error scan of the 3-20 keV residual (2026-12-03)
+### Systematic-error scan of the 3-20 keV M2 residual (2026-12-03, re-run 2026-12-14)
 
-The 3-20 keV M2 residual had null probability 0.032 and the high-energy
-deficit is consistent with the ~1-2% PCA background systematic.
+The 3-20 keV M2 residual had chi2 p = 0.032 and the high-energy deficit is
+consistent with the ~1-2% PCA background systematic.
 `configs/xspec_fit/science_3c120_m2_sys{1,2,3}.json` re-run the same
 `tbabs*(powerlaw+gaussian)` fit (3-20 keV, `chi`, narrow 6.4 keV line frozen)
 with `systematic = 0.01`, `0.02` and `0.03`.  XSPEC's `systematic` is a
@@ -254,31 +395,59 @@ with `systematic = 0.01`, `0.02` and `0.03`.  XSPEC's `systematic` is a
 adapter does not implement a >10 keV-only systematic, so this test is
 conservative (it also relaxes the well-fitting 3-10 keV bins).
 
-| systematic | chi2/dof | reduced | null prob. | nH (1e22) | Gamma | EW (eV) |
+| systematic | chi2/dof | reduced | chi2 p | nH (1e22) | Gamma | EW (eV) |
 |---|---:|---:|---:|---:|---:|---:|
-| 0 (published M2) | 67.69/48 | 1.41 | 0.032 | 1.94 | 1.815 | 103 |
+| 0% (M2) | 67.69/48 | 1.41 | 0.032 | 1.94 | 1.815 | 103 |
 | 1% | 61.67/48 | 1.285 | 0.089 | 2.05 +/- 0.36 | 1.824 +/- 0.025 | 99 |
 | 2% | 50.63/48 | 1.055 | 0.370 | 2.29 +/- 0.44 | 1.844 +/- 0.030 | 89 |
 | 3% | 40.86/48 | 0.851 | 0.758 | 2.56 +/- 0.56 | 1.866 +/- 0.037 | 77 |
 
-The null probability **0.032 does survive**: it rises monotonically to
-0.089-0.758, i.e. the 3-20 keV residual is absorbed by a 1-3% model
-systematic.  nH moves by +0.4-1.0e22 cm^-2 and Gamma by +0.01-0.05 over the
-scan, both inside the 90% intervals of the no-systematic fit.  The Fe K-alpha
-equivalent width stays at 77-103 eV.  Logs/JSON: gitignored
+The chi2 p rises monotonically to 0.089-0.758, i.e. the 3-20 keV M2 residual
+is absorbed by a 1-3% model systematic and is not evidence for an extra
+spectral component.  nH moves from 1.94e22 to 2.05-2.56e22 cm^-2 (+0.11 to
++0.62e22) and Gamma from 1.815 to 1.824-1.866 (+0.01 to +0.05); the 1-2%
+points stay inside the 90% intervals of the no-systematic fit, the 3% point
+moves slightly above the nH and Gamma 90% upper bounds (2.47e22 and 1.853).
+The Fe K-alpha equivalent width stays at 77-103 eV.  Logs/JSON: gitignored
 `outputs/xspec_fit/SCIENCE_3C120_SYS{1,2,3}`.  Reproduce with
-`pipeline/runners/run_tool_docker.sh xspec_fit --config configs/xspec_fit/science_3c120_m2_sys1.json`.
+`pipeline/runners/run_tool_docker.sh xspec_fit --out outputs/xspec_fit/SCIENCE_3C120_SYS1 --config configs/xspec_fit/science_3c120_m2_sys1.json`.
 
 ### Numbers
 
-* 3-10 keV absorbed flux (M2): 3.78e-11 erg cm^-2 s^-1; intrinsic powerlaw
-  component 4.06e-11 erg cm^-2 s^-1.
+* 3-10 keV M2 (3-10 keV fit): absorbed flux 3.80e-11 erg cm^-2 s^-1; intrinsic
+  powerlaw component 3.92e-11 erg cm^-2 s^-1.
+* 3-20 keV M2 folded flux in 3-10 keV: 3.78e-11 erg cm^-2 s^-1; intrinsic
+  powerlaw component 4.06e-11 erg cm^-2 s^-1.
+* 3-20 keV cutoffpl folded flux: 3-10 keV 3.82e-11, 10-20 keV 2.62e-11
+  erg cm^-2 s^-1.  The analytic "unabsorbed powerlaw" field is `null` for
+  cutoffpl/pexrav (no pure powerlaw component).
 * 3C 120 literature: photon index 1.7-2.2, nH ~ 1e21-1e22 cm^-2, Fe K-alpha
-  EW ~ 50-150 eV.  The net-spectrum fit reproduces Gamma = 1.71-1.82,
-  nH = (1.0-1.9)e22 cm^-2 and EW = 103 eV; the earlier "Gamma = 0.516" was the
+  EW ~ 50-150 eV.  The 3-10 keV net-spectrum fit reproduces Gamma = 1.71,
+  nH = 1.05e22 cm^-2 and EW = 103 eV; the earlier "Gamma = 0.516" was the
   PCA background, not the source.
 
-### Why cstat was wrong
+### Summary of corrections (2026-12-14)
+
+1. **F-test normalisation.**  `model_comparison.py` now uses
+   `F = (dchi2/ddof)/(chi2_new/dof_new)`; the old formula omitted the
+   reduced-chi2 denominator and reported p-values that were too small.  The
+   chi-square goodness-of-fit p-value is also reported for every fit.
+   M2-vs-M1 (3-20 keV) is p = 1.76e-4 (~3.8 sigma), not p = 1.4e-5 (~4.3
+   sigma); M1-vs-M0 is p = 6.6e-10; M3-vs-M1 is p = 7.5e-4.
+2. **M2 is not the preferred model.**  `cutoffpl` is the statistically best
+   empirical description (38.86/47, p = 0.795, AIC 48.86, BIC 58.61); M2 is
+   the best of the absorbed-powerlaw physical baseline set (M0-M3) and the
+   best model without high-energy curvature.
+3. **pexrav global fit and upper limit.**  The profiled global fit is
+   57.94/48 at rel_refl = 0 (AIC 65.94, BIC 73.74), not the free fit's
+   60.67/47; the 90% profile upper limit is rel_refl < 0.0560.  Reflection is
+   excluded.
+4. **3-10 keV bin count.**  25 bins, not 26.
+5. **Unabsorbed flux bug.**  The analytic powerlaw flux is now read only from
+   a pure `powerlaw` component (`powerlaw.norm`); it is `null` for
+   `cutoffpl`/`pexrav`, where the old lookup returned a value ~1e4 too large.
+
+## Why cstat was wrong
 
 `cstat` treats every stored count as a Poisson variate.  A background-subtracted
 spectrum has fractional, correlated counts whose variance is not the count

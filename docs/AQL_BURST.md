@@ -19,9 +19,14 @@ exceeded the PCA–spacecraft bandwidth), so the missing 61 % never reached the
 ground.  See [`EDF_ACCESS.md`](EDF_ACCESS.md) for the full evidence, the FS3f
 549 Hz NCO recovery and the 1015 Hz artifact diagnosis.
 
+The reproducible evidence product — scripts, JSON results, PDS arrays, README
+and exact commands — is [`outputs/aql_burst/`](../outputs/aql_burst/README.md).
+
 > Historical blocked analysis (retained as the method lesson):
 
-All work is in `work/aql_burst/` (raw downloads in `work/aql_burst/raw/`,
+The historical blocked analysis used `work/aql_burst/` (raw downloads in
+`work/aql_burst/raw/`; the published scripts and JSON products are now in
+`outputs/aql_burst/`),
 listings in `pca_listing.html`, `obsid_listing.html`, results in
 `event_pds.json`, `bc_pds.json`, `pds_result.json`, `burst_events.json`).
 
@@ -211,9 +216,9 @@ No git operations were performed.
 > EDF is not obtainable and not needed.  The text below is the historical
 > blocked analysis.
 
-## 6. Verdict and exactly what is needed
+## 6. Historical verdict and what was then thought needed (superseded)
 
-**BLOCKED, not recovered.**  The 813 → 776 Hz QPO of Zhang et al. (1998) is
+**Historical (superseded): BLOCKED, not recovered.**  The 813 → 776 Hz QPO of Zhang et al. (1998) is
 not present in, and cannot be recovered from, the public PPS products of
 obsid 20098-03-08-00:
 
@@ -232,10 +237,11 @@ obsid 20098-03-08-00:
 - The EDF (Experiment Data Files, raw PCA telemetry) and ODF trees are not
   public for this obsid (404); the obsid directory has no `edf/` directory.
 
-**Product needed to recover U37:** the RXTE PCA **EDF raw telemetry** for
+**Product then thought needed to recover U37:** the RXTE PCA **EDF raw telemetry** for
 mode `E_125us_64M_0_1s` (event telemetry, all 5 PCUs, 2–10 keV) for obsid
 20098-03-08-00 — i.e. the untruncated event stream that the PPS pipeline
 discarded when the 1 s buffer overflowed — or the authors' reduced event
-list.  With the current public products the U37 result must remain blocked;
-re-running the same public files with different bit/PCU/PHA/segment
-selections cannot change this because the missing photons are not in them.
+list.  At the time this was written the public products appeared insufficient;
+the 2026-11-30 re-analysis above shows they are sufficient with 64 s segments
+(the peak-second photons are not needed for the persistent kHz QPO).  See
+[`outputs/aql_burst/`](../outputs/aql_burst/README.md).

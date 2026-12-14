@@ -545,17 +545,33 @@ def unabsorbed_powerlaw_flux(model, energy_range: str) -> dict | None:
 
     The powerlaw component is ``A E**-Gamma`` photons/cm**2/s/keV; the
     unabsorbed energy flux is 1.602e-9 * A * integral(E**(1-Gamma)) dE.
-    Returns ``None`` when the model has no single free powerlaw component.
+    Returns ``None`` unless the model has a pure ``powerlaw`` component.
+
+    The normalisation is the ``norm`` parameter *inside the same component*
+    as ``PhoIndex``.  Reading the parameter after the first ``PhoIndex`` is
+    only correct for ``powerlaw``: in ``cutoffpl`` the next parameter is
+    ``HighECut`` and in ``pexrav`` it is ``foldE``, so the old lookup returned
+    a flux four orders of magnitude too large for those models.  Models whose
+    continuum is an exponentially cut-off powerlaw (``cutoffpl``, ``pexrav``)
+    have no pure powerlaw component; their intrinsic flux is not given by
+    this analytic formula and the function returns ``None``.
     """
-    index = None
-    for i in range(1, int(model.nParameters) + 1):
-        if model(i).name == "PhoIndex":
-            index = i
-            break
-    if index is None:
+    try:
+        components = [str(c).lower()
+                      for c in (getattr(model, "componentNames", []) or [])]
+    except Exception:
+        components = []
+    if "powerlaw" not in components:
+        return None
+    try:
+        index = resolve_parameter_index(model, "powerlaw.PhoIndex",
+                                        "unabsorbed flux")
+        norm_index = resolve_parameter_index(model, "powerlaw.norm",
+                                             "unabsorbed flux")
+    except ValueError:
         return None
     gamma = float(model(index).values[0])
-    norm = float(model(index + 1).values[0])
+    norm = float(model(norm_index).values[0])
     try:
         lo, hi = (float(x) for x in energy_range.split()[:2])
     except Exception:

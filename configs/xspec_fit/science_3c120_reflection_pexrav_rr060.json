@@ -1,0 +1,29 @@
+{
+  "pha": "work/heasoft/3c120_net.pha",
+  "rsp": "work/heasoft/stdprod.rsp",
+  "model": "tbabs*(pexrav+gaussian)",
+  "stat": "chi",
+  "ignore": "**-3.0 20.0-**",
+  "systematic": 0.0,
+  "flux_ranges": ["3.0 10.0", "10.0 20.0"],
+  "param_defaults": {
+    "nH": 1.94,
+    "pexrav.PhoIndex": 1.815,
+    "pexrav.foldE": 100.0,
+    "pexrav.rel_refl": 0.06,
+    "pexrav.norm": 0.015,
+    "gaussian.LineE": 6.4,
+    "gaussian.Sigma": 0.1,
+    "gaussian.norm": 5.3e-5
+  },
+  "freeze": {
+    "pexrav.Redshift": true,
+    "pexrav.abund": true,
+    "pexrav.Fe_abund": true,
+    "pexrav.cosIncl": true,
+    "pexrav.foldE": true,
+    "pexrav.rel_refl": true,
+    "gaussian.LineE": true,
+    "gaussian.Sigma": true
+  }
+}

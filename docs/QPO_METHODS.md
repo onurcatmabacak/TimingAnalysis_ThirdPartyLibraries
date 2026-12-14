@@ -218,7 +218,7 @@ always find a “QPO” at the lowest frequency.  Three defences:
 3. Run the same method on a pure-noise control with the same sampling and
    count rate; if the control also “detects”, the method is not calibrated.
 
-`SYNTH_NOQPO_X-ray` is that control.  In the committed run, three of fourteen tools
+`SYNTH_NOQPO_X-ray` is that control.  In the committed run, three of sixteen tools
 produced 3.3–5.3σ candidates at different frequencies and none produced a
 consensus — which is the expected behaviour, not a failure of the framework.
 

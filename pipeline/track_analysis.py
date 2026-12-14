@@ -8,9 +8,9 @@ frequency-count-rate (or frequency-date) *track* survive the rebuilt catalogue?
 Method (pre-registered before fitting)
 --------------------------------------
 * Inference uses confirmed rows only: ``admission`` in
-  ``{survey, coadded_corroborated}``.  ``coadded_provisional`` rows and rows
-  whose source could not be mapped (``"?"``) are counted and described but
-  never fitted.
+  ``{survey, coadded_corroborated}``.  ``coadded_provisional`` and
+  ``broadline_provisional`` rows and rows whose source could not be mapped
+  (``"?"``) are counted and described but never fitted.
 * Peak identity (lower/upper kHz QPO) is assigned from the frequency alone,
   before any fit: lower kHz QPO ``< 900 Hz``, upper ``>= 900 Hz`` (twin kHz
   peaks are separated by 200-300 Hz; the confirmed catalogue range is
@@ -30,10 +30,26 @@ Method (pre-registered before fitting)
 * Power: the 3-sigma slope threshold of the observed design and the number of
   epochs / per-epoch rate lever needed to reach 3 sigma for reference slopes.
 
+Extended XRONOS sample (between-epoch)
+--------------------------------------
+The 53 XRONOS 16 s survey detections in AQLX1/4U1608/4U1636 (4U 1728-34 is
+excluded as a separately audited sample) have one detection per epoch, so the
+within-epoch fixed-effect model above is not identifiable.  They are tested
+with a between-epoch common slope ``f_j = a + b*rate_j`` per source (and a
+source-fixed common slope for the pooled 53), with a permutation null that
+shuffles the predictor across epochs (within each source for the pooled fit).
+The product reports the slope, permutation p / sigma, drop-highest-leverage
+and leave-one-out checks, Theil-Sen, bootstrap, and a between-epoch power
+table.  This is an exploratory candidate-track test, not the pre-registered
+confirmed-catalogue fixed-effect test.
+
 Standalone usage::
 
-    python pipeline/track_analysis.py                      # B=500, fast
-    python pipeline/track_analysis.py --permutations 10000 # paper run
+    python pipeline/track_analysis.py                       # B=500, fast
+    python pipeline/track_analysis.py --permutations 10000  # paper run
+    python pipeline/track_analysis.py --permutations 10000 \
+        --bootstrap 1000 --out outputs/track_analysis/track.json
+    python pipeline/track_analysis.py --no-xronos           # catalogue only
 
 The command prints one JSON object (the verdict, catalogue description, every
 track fit, robustness checks and the power table).
@@ -53,7 +69,7 @@ from pipeline import io_layout
 
 DEFAULT_CATALOGUE = io_layout.OUTPUT_ROOT / "archival_survey" / "qpo_frequency_catalog.csv"
 CONFIRMED_ADMISSIONS = ("survey", "coadded_corroborated")
-PROVISIONAL_ADMISSION = "coadded_provisional"
+PROVISIONAL_ADMISSIONS = ("coadded_provisional", "broadline_provisional")
 UNKNOWN_SOURCES = ("", "?")
 LOWER_PEAK = "lower"
 UPPER_PEAK = "upper"
@@ -67,6 +83,14 @@ DEFAULT_PERMUTATIONS = 500
 DEFAULT_BOOTSTRAP = 1000
 DEFAULT_SEED = 42
 MAX_PERMUTATIONS = 100000
+#: XRONOS 16 s survey detections used for the extended (between-epoch) U43 test.
+#: The 53 detections are the AQLX1/4U1608/4U1636 sample; the separately audited
+#: 4U 1728-34 sample (10 detections) is excluded.
+DEFAULT_XRONOS_COMPARISON = (
+    io_layout.OUTPUT_ROOT / "xronos_survey" / "comparison.json")
+DEFAULT_XRONOS_SURVEY_ROOT = io_layout.OUTPUT_ROOT / "xronos_survey"
+XRONOS_SOURCES = ("AQLX1", "4U1608", "4U1636")
+XRONOS_EXCLUDED_SOURCES = ("4U1728",)
 NUMERIC_COLUMNS = (
     "date_mjd", "frequency_hz", "mean_rate", "window_start_s", "segment_s",
     "exposure_s", "quality_factor", "delta_bic",
@@ -108,15 +132,16 @@ def load_catalogue(path=DEFAULT_CATALOGUE):
 def select_confirmed(rows):
     """Split rows into the confirmed inference set and the described remainder."""
     confirmed = []
-    excluded = {"coadded_provisional": [], "unknown_source": [], "other": []}
+    excluded = {"coadded_provisional": [], "broadline_provisional": [],
+                "unknown_source": [], "other": []}
     for row in rows:
         source = (row.get("source") or "").strip()
         if source in UNKNOWN_SOURCES:
             excluded["unknown_source"].append(row)
             continue
         admission = (row.get("admission") or "").strip()
-        if admission == PROVISIONAL_ADMISSION:
-            excluded["coadded_provisional"].append(row)
+        if admission in PROVISIONAL_ADMISSIONS:
+            excluded[admission].append(row)
         elif admission in CONFIRMED_ADMISSIONS:
             confirmed.append(row)
         else:
@@ -298,6 +323,11 @@ def fit_common_slope(rows, predictor="mean_rate", permutations=0, seed=DEFAULT_S
     rss = sum(value * value for value in residuals)
     sigma_f = math.sqrt(rss / dof)
     slope_error = sigma_f / math.sqrt(sxx)
+    if slope_error <= 0.0:
+        return {"status": "zero_residual", "predictor": predictor,
+                "n_rows": n_rows, "n_epochs": n_epochs, "dof": dof,
+                "slope": slope, "slope_error": 0.0, "sigma_f": 0.0,
+                "reason": "the common slope fits the data exactly (zero residual)"}
     t_stat = slope / slope_error
     p_normal = math.erfc(abs(t_stat) / math.sqrt(2.0))
     p_permutation, sigma_permutation = _permutation_p(
@@ -378,6 +408,300 @@ def bootstrap_slope_ci(rows, predictor="mean_rate", n_boot=DEFAULT_BOOTSTRAP,
         "p50": _percentile(slopes, 0.50),
         "p84": _percentile(slopes, 0.84),
     }
+
+
+# --------------------------------------- between-epoch (one row per epoch)
+def _between_pairs(rows, predictor):
+    pairs = []
+    for row in rows:
+        x = _as_float(row.get(predictor))
+        y = _as_float(row.get("frequency_hz"))
+        if x is None or y is None:
+            continue
+        pairs.append((x, y, row))
+    return pairs
+
+
+def _between_permutation_p(xs, ys, slope, permutations, seed):
+    """Shuffle the predictor across epochs (one row per epoch, so no blocks)."""
+    if permutations is None or int(permutations) <= 0:
+        return None, None
+    draws = int(permutations)
+    n = len(xs)
+    y_mean = sum(ys) / n
+    rng = random.Random(seed)
+    at_least = 0
+    for _ in range(draws):
+        shuffled = list(xs)
+        rng.shuffle(shuffled)
+        x_mean = sum(shuffled) / n
+        sxx = sum((value - x_mean) ** 2 for value in shuffled)
+        sxy = sum((value - x_mean) * (y - y_mean)
+                  for value, y in zip(shuffled, ys))
+        if sxx > 0 and abs(sxy / sxx) >= abs(slope) - 1e-15:
+            at_least += 1
+    p_value = (1.0 + at_least) / (draws + 1.0)
+    return p_value, _two_sided_sigma(p_value)
+
+
+def fit_between_epoch_slope(rows, predictor="mean_rate", permutations=0,
+                            seed=DEFAULT_SEED):
+    """Between-epoch common-slope fit for one-row-per-epoch samples.
+
+    :func:`fit_common_slope` centers the predictor inside each epoch and needs
+    at least two rows per epoch.  A single-epoch detection sample (the XRONOS
+    16 s survey has one detection per observation) has one row per epoch, so
+    the identifiable model is ``f_j = a + b*x_j`` across epochs: no per-epoch
+    intercept, and the epoch-to-epoch scatter is ``sigma_f``.  A positive
+    ``b`` is the population-level frequency-count-rate (parallel-track) trend.
+    """
+    pairs = _between_pairs(rows, predictor)
+    n = len(pairs)
+    if n < 3:
+        return {"status": "too_few_epochs", "predictor": predictor,
+                "n_rows": n, "n_epochs": n}
+    xs = [item[0] for item in pairs]
+    ys = [item[1] for item in pairs]
+    x_mean = sum(xs) / n
+    y_mean = sum(ys) / n
+    dx = [value - x_mean for value in xs]
+    dy = [value - y_mean for value in ys]
+    sxx = sum(value * value for value in dx)
+    if sxx <= 0:
+        return {"status": "no_epoch_leverage", "predictor": predictor,
+                "n_rows": n, "n_epochs": n}
+    dof = n - 2
+    slope = sum(a * b for a, b in zip(dx, dy)) / sxx
+    residuals = [b - slope * a for a, b in zip(dx, dy)]
+    rss = sum(value * value for value in residuals)
+    sigma_f = math.sqrt(rss / dof)
+    slope_error = sigma_f / math.sqrt(sxx)
+    if slope_error <= 0.0:
+        return {"status": "zero_residual", "predictor": predictor,
+                "method": "between_epoch", "n_rows": n, "n_epochs": n,
+                "dof": dof, "slope": slope, "slope_error": 0.0,
+                "sigma_f": 0.0,
+                "reason": "the fitted line is exact (zero residual)"}
+    t_stat = slope / slope_error
+    p_normal = math.erfc(abs(t_stat) / math.sqrt(2.0))
+    p_permutation, sigma_permutation = _between_permutation_p(
+        xs, ys, slope, permutations, seed)
+    epochs = []
+    for (x, y, row), d in zip(pairs, dx):
+        epochs.append({
+            "source": (row.get("source") or "").strip(),
+            "obsid": str(row.get("obsid") or ""),
+            "x": x,
+            "dx": d,
+            "frequency_hz": y,
+            "date_mjd": _as_float(row.get("date_mjd")),
+        })
+    return {
+        "status": "ok", "predictor": predictor, "method": "between_epoch",
+        "n_rows": n, "n_epochs": n, "dof": dof,
+        "x_mean": x_mean, "x_min": min(xs), "x_max": max(xs),
+        "x_std": math.sqrt(sxx / n), "sxx": sxx,
+        "rate_lever_cps": max(xs) - min(xs),
+        "slope": slope, "slope_error": slope_error,
+        "sigma_f": sigma_f, "t": t_stat,
+        "p_normal": p_normal, "sigma_normal": abs(t_stat),
+        "p_permutation": p_permutation, "sigma_permutation": sigma_permutation,
+        "permutations": int(permutations or 0),
+        "epochs": epochs,
+    }
+
+
+def theil_sen_between_epoch(rows, predictor="mean_rate"):
+    """Median pairwise slope across epochs (robust between-epoch check)."""
+    pairs = _between_pairs(rows, predictor)
+    slopes = []
+    for i in range(len(pairs)):
+        for j in range(i + 1, len(pairs)):
+            dx = pairs[i][0] - pairs[j][0]
+            if abs(dx) <= 1e-9:
+                continue
+            slopes.append((pairs[i][1] - pairs[j][1]) / dx)
+    if not slopes:
+        return None
+    slopes.sort()
+    count = len(slopes)
+    if count % 2:
+        return slopes[count // 2]
+    return 0.5 * (slopes[count // 2 - 1] + slopes[count // 2])
+
+
+def bootstrap_between_epoch_ci(rows, predictor="mean_rate",
+                               n_boot=DEFAULT_BOOTSTRAP, seed=DEFAULT_SEED):
+    """Epoch-resampling bootstrap of the between-epoch slope (68 % interval)."""
+    pairs = _between_pairs(rows, predictor)
+    if len(pairs) < 3 or n_boot is None or int(n_boot) <= 0:
+        return None
+    rng = random.Random(seed)
+    slopes = []
+    for _ in range(int(n_boot)):
+        sampled = [dict(rng.choice(pairs)[2]) for _ in pairs]
+        fit = fit_between_epoch_slope(sampled, predictor=predictor,
+                                      permutations=0, seed=seed)
+        if fit.get("status") == "ok" and math.isfinite(fit["slope"]):
+            slopes.append(fit["slope"])
+    if len(slopes) < 10:
+        return None
+    slopes.sort()
+    return {
+        "n_bootstrap": len(slopes),
+        "p16": _percentile(slopes, 0.16),
+        "p50": _percentile(slopes, 0.50),
+        "p84": _percentile(slopes, 0.84),
+    }
+
+
+def _between_power_block(fit):
+    """Power scaling for one detection per epoch (look-elsewhere simplified)."""
+    sigma_f = fit.get("sigma_f")
+    n = fit.get("n_rows") or 0
+    x_std = fit.get("x_std")
+    slope_error = fit.get("slope_error")
+    if not sigma_f or not n or not x_std or not slope_error:
+        return None
+
+    def epochs_needed(target):
+        if target <= 0.0:
+            return None
+        return 9.0 * sigma_f ** 2 / (target ** 2 * x_std ** 2)
+
+    def rate_std_needed(target, epoch_count):
+        if target <= 0.0 or epoch_count <= 0:
+            return None
+        return 3.0 * sigma_f / (target * math.sqrt(epoch_count))
+
+    targets = []
+    for target in (0.02, 0.05, 0.10, 0.20):
+        targets.append({
+            "target_slope_hz_per_cps": target,
+            "epochs_needed_at_observed_dispersion": epochs_needed(target),
+            "rate_std_cps_at_observed_epochs": rate_std_needed(target, n),
+            "rate_std_cps_at_10_epochs": rate_std_needed(target, 10),
+            "rate_std_cps_at_31_epochs": rate_std_needed(target, 31),
+        })
+    thresholds = [
+        {"epochs": epoch_count,
+         "three_sigma_slope_hz_per_cps":
+             3.0 * math.sqrt(sigma_f ** 2 / (epoch_count * x_std ** 2))}
+        for epoch_count in (8, 14, 31, 50)
+    ]
+    observed = abs(fit["slope"])
+    return {
+        "sigma_f_hz": sigma_f,
+        "epochs": n,
+        "rate_std_cps": x_std,
+        "rate_lever_cps": fit.get("rate_lever_cps"),
+        "observed_slope_hz_per_cps": fit["slope"],
+        "observed_slope_error_hz_per_cps": slope_error,
+        "observed_3sigma_slope_threshold_hz_per_cps": 3.0 * slope_error,
+        "epochs_needed_for_observed_slope": epochs_needed(observed),
+        "targets": targets,
+        "sigma_threshold_vs_epochs": thresholds,
+        "design": ("one detection per epoch; sigma_s^2 = sigma_f^2/(N x_std^2), "
+                   "with x_std the epoch-to-epoch count-rate standard deviation; "
+                   "epochs_needed are for a 3-sigma slope"),
+    }
+
+
+def fit_source_fixed_slope(rows, predictor="mean_rate", permutations=0,
+                           seed=DEFAULT_SEED):
+    """Between-epoch common slope with one intercept per source.
+
+    Each source's frequencies and rates are centered on that source's means,
+    so the common slope measures the within-source frequency-rate trend while
+    source-to-source frequency/rate differences are absorbed by the source
+    intercepts.
+    """
+    sources = sorted({(row.get("source") or "").strip() for row in rows})
+    points = []
+    for source in sources:
+        subset = [row for row in rows
+                  if (row.get("source") or "").strip() == source]
+        pairs = _between_pairs(subset, predictor)
+        if not pairs:
+            continue
+        x_mean = sum(item[0] for item in pairs) / len(pairs)
+        y_mean = sum(item[1] for item in pairs) / len(pairs)
+        for x, y, row in pairs:
+            points.append((source, x - x_mean, y - y_mean, row, x, y))
+    n = len(points)
+    n_sources = len({point[0] for point in points})
+    dof = n - n_sources - 1
+    if n < 3 or dof <= 0:
+        return {"status": "too_few_epochs", "predictor": predictor,
+                "n_rows": n, "n_epochs": n, "n_sources": n_sources}
+    sxx = sum(point[1] ** 2 for point in points)
+    if sxx <= 0:
+        return {"status": "no_epoch_leverage", "predictor": predictor,
+                "n_rows": n, "n_epochs": n, "n_sources": n_sources}
+    slope = sum(point[1] * point[2] for point in points) / sxx
+    residuals = [point[2] - slope * point[1] for point in points]
+    rss = sum(value * value for value in residuals)
+    sigma_f = math.sqrt(rss / dof)
+    slope_error = sigma_f / math.sqrt(sxx)
+    if slope_error <= 0.0:
+        return {"status": "zero_residual", "predictor": predictor,
+                "method": "between_epoch_source_fixed", "n_rows": n,
+                "n_epochs": n, "n_sources": n_sources, "dof": dof,
+                "slope": slope, "slope_error": 0.0, "sigma_f": 0.0,
+                "reason": "the common slope fits the data exactly (zero residual)"}
+    t_stat = slope / slope_error
+    p_normal = math.erfc(abs(t_stat) / math.sqrt(2.0))
+    p_permutation, sigma_permutation = _source_fixed_permutation_p(
+        points, slope, permutations, seed)
+    epochs = []
+    for source, dx, dy, row, x, y in points:
+        epochs.append({
+            "source": source,
+            "obsid": str(row.get("obsid") or ""),
+            "x": x,
+            "dx": dx,
+            "frequency_hz": y,
+            "date_mjd": _as_float(row.get("date_mjd")),
+        })
+    return {
+        "status": "ok", "predictor": predictor,
+        "method": "between_epoch_source_fixed",
+        "n_rows": n, "n_epochs": n, "n_sources": n_sources, "dof": dof,
+        "x_std": math.sqrt(sxx / n), "sxx": sxx,
+        "slope": slope, "slope_error": slope_error,
+        "sigma_f": sigma_f, "t": t_stat,
+        "p_normal": p_normal, "sigma_normal": abs(t_stat),
+        "p_permutation": p_permutation, "sigma_permutation": sigma_permutation,
+        "permutations": int(permutations or 0),
+        "epochs": epochs,
+    }
+
+
+def _source_fixed_permutation_p(points, slope, permutations, seed):
+    """Block permutation: shuffle the predictor within each source block."""
+    if permutations is None or int(permutations) <= 0:
+        return None, None
+    draws = int(permutations)
+    blocks = {}
+    for source, dx, dy, *_ in points:
+        blocks.setdefault(source, []).append((dx, dy))
+    keys = sorted(blocks)
+    rng = random.Random(seed)
+    at_least = 0
+    for _ in range(draws):
+        sxx = 0.0
+        sxy = 0.0
+        for key in keys:
+            block = blocks[key]
+            xs = [item[0] for item in block]
+            rng.shuffle(xs)
+            for x, (_, dy) in zip(xs, block):
+                sxx += x * x
+                sxy += x * dy
+        if sxx > 0 and abs(sxy / sxx) >= abs(slope) - 1e-15:
+            at_least += 1
+    p_value = (1.0 + at_least) / (draws + 1.0)
+    return p_value, _two_sided_sigma(p_value)
 
 
 # -------------------------------------------------------------------- analysis
@@ -584,6 +908,269 @@ def power_calculation(tracks):
     return result
 
 
+def load_xronos_detections(comparison_path=DEFAULT_XRONOS_COMPARISON,
+                           survey_root=DEFAULT_XRONOS_SURVEY_ROOT,
+                           sources=XRONOS_SOURCES):
+    """Load the XRONOS 16 s survey detections as one-row-per-epoch samples.
+
+    ``comparison.json`` lists the recovered-known and new-candidate detections;
+    the per-source ``survey.json`` supplies the observation start time (MJD)
+    and the 16 s count rate.  The separately audited 4U 1728-34 sample is
+    excluded, leaving the 53 detections of AQLX1/4U1608/4U1636.
+    """
+    comparison_path = Path(comparison_path)
+    survey_root = Path(survey_root)
+    comparison = json.loads(comparison_path.read_text())
+    survey_rows = {}
+    for source in sources:
+        path = survey_root / source / "survey.json"
+        if not path.exists():
+            continue
+        payload = json.loads(path.read_text())
+        survey_rows[source] = {
+            str(row.get("obsid")): row for row in payload.get("rows", [])}
+    rows = []
+    meta = {
+        "comparison": str(comparison_path),
+        "sources": list(sources),
+        "n_detections": 0,
+        "by_source": {},
+        "excluded_sources": {},
+        "missing_survey_rows": [],
+        "note": ("4U 1728-34 detections are a separately audited sample and "
+                 "are excluded from the 53 (10 detections: 8 recovered-known "
+                 "+ 2 new).  All 53 detections are single-epoch (one row per "
+                 "observation), so only the between-epoch model is identifiable."),
+    }
+    for cohort in ("recovered_known", "new_candidates"):
+        for item in comparison.get(cohort, []):
+            source = str(item.get("source"))
+            if source not in sources:
+                meta["excluded_sources"][source] = (
+                    meta["excluded_sources"].get(source, 0) + 1)
+                continue
+            obsid = str(item.get("obsid"))
+            survey = survey_rows.get(source, {}).get(obsid)
+            if survey is None:
+                meta["missing_survey_rows"].append(f"{source}/{obsid}")
+                continue
+            rate = _as_float(item.get("rate"))
+            if rate is None:
+                rate = _as_float(survey.get("rate"))
+            frequency = _as_float(item.get("survey_frequency_hz"))
+            if frequency is None:
+                frequency = _as_float(survey.get("frequency_hz"))
+            rows.append({
+                "source": source,
+                "obsid": obsid,
+                "date_mjd": _as_float(survey.get("t0")),
+                "frequency_hz": frequency,
+                "frequency_err_hz": _as_float(survey.get("frequency_err_hz")),
+                "mean_rate": rate,
+                "exposure_s": _as_float(survey.get("exposure_s")),
+                "significance_sigma": _as_float(item.get("significance_sigma")),
+                "delta_bic": _as_float(item.get("delta_bic")),
+                "admission": "xronos_survey",
+                "method": "xronos_16s",
+                "cohort": cohort,
+                "segment_s": 16.0,
+                "window_start_s": None,
+            })
+            meta["by_source"][source] = meta["by_source"].get(source, 0) + 1
+    meta["n_detections"] = len(rows)
+    return rows, meta
+
+
+def analyse_xronos_track(rows, permutations=DEFAULT_PERMUTATIONS,
+                         seed=DEFAULT_SEED, bootstrap=DEFAULT_BOOTSTRAP):
+    """Between-epoch frequency-rate test for one source's XRONOS detections."""
+    source = (rows[0].get("source") or "") if rows else ""
+    frequencies = [value for value in
+                   (_as_float(row.get("frequency_hz")) for row in rows)
+                   if value is not None]
+    rates = [value for value in (_as_float(row.get("mean_rate")) for row in rows)
+             if value is not None]
+    n_epochs = len({(row.get("source"), str(row.get("obsid"))) for row in rows})
+    track = {
+        "source": source,
+        "peak": LOWER_PEAK,
+        "method": "between_epoch",
+        "n_rows": len(rows),
+        "n_epochs": n_epochs,
+        "frequency_min_hz": min(frequencies) if frequencies else None,
+        "frequency_max_hz": max(frequencies) if frequencies else None,
+        "rate_min_cps": min(rates) if rates else None,
+        "rate_max_cps": max(rates) if rates else None,
+        "testable": False,
+        "status": "untested",
+        "reason": None,
+        "fit": None,
+        "robustness": None,
+        "power": None,
+    }
+    if n_epochs < 3:
+        track["status"] = "too_few_epochs"
+        track["reason"] = f"{n_epochs} independent epoch(s); need at least 3"
+        return track
+    if n_epochs != len(rows):
+        track["status"] = "multiple_detections_per_epoch"
+        track["reason"] = ("the between-epoch model needs one detection per "
+                           "epoch; this group has more than one per observation")
+        return track
+    fit = fit_between_epoch_slope(rows, predictor="mean_rate",
+                                  permutations=permutations, seed=seed)
+    if fit.get("status") != "ok":
+        track["status"] = fit.get("status", "fit_failed")
+        track["reason"] = "the between-epoch common-slope fit is degenerate"
+        return track
+    track["fit"] = fit
+    track["testable"] = True
+    track["status"] = "fit"
+    highest = max(fit["epochs"], key=lambda item: abs(item["dx"]))
+    kept = [row for row in rows
+            if not (row.get("source") == highest["source"]
+                    and str(row.get("obsid")) == highest["obsid"])]
+    drop_fit = fit_between_epoch_slope(kept, predictor="mean_rate",
+                                      permutations=permutations, seed=seed)
+    leave_one_out = []
+    for item in fit["epochs"]:
+        subset = [row for row in rows
+                  if not (row.get("source") == item["source"]
+                          and str(row.get("obsid")) == item["obsid"])]
+        loo = fit_between_epoch_slope(subset, predictor="mean_rate",
+                                      permutations=0, seed=seed)
+        leave_one_out.append({
+            "dropped_epoch": f"{item['source']}/{item['obsid']}",
+            "status": loo.get("status"),
+            "slope": loo.get("slope"),
+            "slope_error": loo.get("slope_error"),
+            "t": loo.get("t"),
+        })
+    track["robustness"] = {
+        "drop_highest_leverage_epoch": {
+            "dropped_epoch": f"{highest['source']}/{highest['obsid']}",
+            "dropped_rate_cps": highest["x"],
+            "status": drop_fit.get("status"),
+            "fit": drop_fit if drop_fit.get("status") == "ok" else None,
+        },
+        "leave_one_epoch_out": leave_one_out,
+        "theil_sen": {"slope": theil_sen_between_epoch(rows)},
+        "epoch_bootstrap": bootstrap_between_epoch_ci(
+            rows, predictor="mean_rate", n_boot=bootstrap, seed=seed),
+        "non_overlapping_windows": {
+            "status": "not_applicable",
+            "reason": "single-epoch detections; one row per epoch",
+        },
+    }
+    track["power"] = _between_power_block(fit)
+    return track
+
+
+def analyse_xronos_detections(detections, meta=None,
+                              permutations=DEFAULT_PERMUTATIONS,
+                              seed=DEFAULT_SEED,
+                              bootstrap=DEFAULT_BOOTSTRAP):
+    """Run the extended XRONOS between-epoch track test on the 53 detections."""
+    grouped = {}
+    for row in detections:
+        grouped.setdefault(row["source"], []).append(row)
+    tracks = [analyse_xronos_track(grouped[source], permutations=permutations,
+                                   seed=seed, bootstrap=bootstrap)
+              for source in sorted(grouped)]
+    tracks.sort(key=lambda track: (track.get("n_epochs") or 0,
+                                   track.get("n_rows") or 0), reverse=True)
+    pooled = fit_source_fixed_slope(detections, predictor="mean_rate",
+                                    permutations=permutations, seed=seed)
+    pooled_robustness = None
+    if pooled.get("status") == "ok":
+        points = pooled["epochs"]
+        highest = max(points, key=lambda item: abs(item["dx"]))
+        kept = [row for row in detections
+                if not (row.get("source") == highest["source"]
+                        and str(row.get("obsid")) == highest["obsid"])]
+        drop = fit_source_fixed_slope(kept, predictor="mean_rate",
+                                      permutations=permutations, seed=seed)
+        leave_one_out = []
+        for item in points:
+            subset = [row for row in detections
+                      if not (row.get("source") == item["source"]
+                              and str(row.get("obsid")) == item["obsid"])]
+            loo = fit_source_fixed_slope(subset, predictor="mean_rate",
+                                         permutations=0, seed=seed)
+            leave_one_out.append({
+                "dropped_epoch": f"{item['source']}/{item['obsid']}",
+                "status": loo.get("status"),
+                "slope": loo.get("slope"),
+                "slope_error": loo.get("slope_error"),
+                "t": loo.get("t"),
+            })
+        pooled_robustness = {
+            "drop_highest_leverage_epoch": {
+                "dropped_epoch": f"{highest['source']}/{highest['obsid']}",
+                "dropped_rate_cps": highest["x"],
+                "status": drop.get("status"),
+                "fit": drop if drop.get("status") == "ok" else None,
+            },
+            "leave_one_epoch_out": leave_one_out,
+            "theil_sen": {"slope": theil_sen_between_epoch(detections)},
+            "epoch_bootstrap": bootstrap_between_epoch_ci(
+                detections, predictor="mean_rate", n_boot=bootstrap, seed=seed),
+        }
+    passing = []
+    for track in tracks:
+        fit = track.get("fit") or {}
+        drop = ((track.get("robustness") or {}).get(
+            "drop_highest_leverage_epoch") or {}).get("fit") or {}
+        if (fit.get("sigma_permutation") is not None
+                and fit["sigma_permutation"] >= 3.0
+                and drop.get("sigma_permutation") is not None
+                and drop["sigma_permutation"] >= 3.0):
+            passing.append(track["source"])
+    primary = tracks[0] if tracks else None
+    primary_fit = (primary or {}).get("fit") or {}
+    verdict = {
+        "candidate_track": bool(passing),
+        "sources_passing": passing,
+        "primary": ({
+            "source": primary["source"],
+            "n_epochs": primary["n_epochs"],
+            "n_rows": primary["n_rows"],
+            "slope_hz_per_cps": primary_fit.get("slope"),
+            "slope_error_hz_per_cps": primary_fit.get("slope_error"),
+            "sigma_permutation": primary_fit.get("sigma_permutation"),
+            "p_permutation": primary_fit.get("p_permutation"),
+            "power": primary.get("power"),
+        } if primary else None),
+        "criterion": ("between-epoch common-slope block-permutation sigma >= 3 "
+                      "AND drop-highest-leverage sigma >= 3 (one row per epoch, "
+                      "so the within-epoch fixed-effect model is not identifiable)"),
+        "conclusion": (
+            "The extended XRONOS sample is a between-epoch test: the 53 "
+            "detections are single-epoch (mostly new candidate target-list "
+            "rows), so there is no within-epoch rate lever and this is not the "
+            "pre-registered confirmed-catalogue fixed-effect test.  A source "
+            "passing here is a candidate parallel-track trend, not a track "
+            "detection."
+            + (f"  Passing source(s): {', '.join(passing)}."
+               if passing else "  No source passes the >=3 sigma criterion.")),
+    }
+    return {
+        "description": ("XRONOS 16 s survey detections (one row per epoch) in "
+                        "AQLX1/4U1608/4U1636; 4U 1728-34 excluded as separately "
+                        "audited"),
+        "meta": meta or {},
+        "method": ("between-epoch common slope f = a + b*rate (one row per "
+                   "epoch; per-source intercepts for the pooled fit)"),
+        "tracks": tracks,
+        "pooled_source_fixed": {
+            **(pooled if pooled.get("status") == "ok" else {"status": pooled.get("status")}),
+            "robustness": pooled_robustness,
+            "power": _between_power_block(pooled) if pooled.get("status") == "ok" else None,
+        },
+        "verdict": verdict,
+    }
+
+
 def _catalogue_summary(catalogue_path, rows, confirmed, excluded):
     """Full-set description: accepted tiers, epochs, provisional/rejected rows."""
     admissions = {}
@@ -596,7 +1183,8 @@ def _catalogue_summary(catalogue_path, rows, confirmed, excluded):
         info["rows"] += 1
         info["epochs"].add(str(row.get("obsid") or ""))
         info["admissions"][admission] = info["admissions"].get(admission, 0) + 1
-    provisional = excluded.get("coadded_provisional", [])
+    provisional = (excluded.get("coadded_provisional", [])
+                   + excluded.get("broadline_provisional", []))
     unknown = excluded.get("unknown_source", [])
     other = excluded.get("other", [])
     confirmed_epochs = {(row.get("source"), str(row.get("obsid") or "")) for row in confirmed}
@@ -627,6 +1215,10 @@ def _catalogue_summary(catalogue_path, rows, confirmed, excluded):
         "confirmed_epochs": len(confirmed_epochs),
         "provisional_rows": len(provisional),
         "provisional_epochs": len(provisional_epochs),
+        "provisional_admissions": {
+            "coadded_provisional": len(excluded.get("coadded_provisional", [])),
+            "broadline_provisional": len(excluded.get("broadline_provisional", [])),
+        },
         "unknown_source_rows": len(unknown),
         "other_rows": len(other),
         "sources": source_summary,
@@ -715,7 +1307,9 @@ def _clean(value):
 
 
 def build_result(catalogue_path=DEFAULT_CATALOGUE, permutations=DEFAULT_PERMUTATIONS,
-                 seed=DEFAULT_SEED, bootstrap=DEFAULT_BOOTSTRAP):
+                 seed=DEFAULT_SEED, bootstrap=DEFAULT_BOOTSTRAP,
+                 xronos_comparison=None, xronos_survey_root=None,
+                 xronos_sources=XRONOS_SOURCES):
     """Run the whole U43 track analysis and return a strict-JSON structure."""
     if permutations is not None and int(permutations) < 0:
         raise ValueError("permutations must be >= 0")
@@ -740,9 +1334,23 @@ def build_result(catalogue_path=DEFAULT_CATALOGUE, permutations=DEFAULT_PERMUTAT
                                    track.get("n_rows") or 0), reverse=True)
     power = power_calculation(tracks)
     verdict = _verdict(tracks, power)
+    extended = None
+    if xronos_comparison:
+        try:
+            detections, det_meta = load_xronos_detections(
+                xronos_comparison,
+                xronos_survey_root or DEFAULT_XRONOS_SURVEY_ROOT,
+                xronos_sources)
+            extended = analyse_xronos_detections(
+                detections, det_meta, permutations=permutations, seed=seed,
+                bootstrap=bootstrap)
+        except FileNotFoundError as exc:
+            extended = {"status": "unavailable", "reason": str(exc),
+                        "comparison": str(xronos_comparison)}
     notes = [
         ("Inference uses confirmed rows only (survey + coadded_corroborated); "
-         "coadded_provisional rows and the unmapped '?' source are described but never fitted."),
+         "coadded_provisional and broadline_provisional rows and the unmapped "
+         "'?' source are described but never fitted."),
         (f"Peak identity is assigned from frequency alone before fitting: lower kHz QPO "
          f"< {PEAK_BOUNDARY_HZ:g} Hz, upper kHz QPO >= {PEAK_BOUNDARY_HZ:g} Hz."),
         ("The between-epoch date slope is not identifiable: the per-epoch intercept absorbs "
@@ -754,6 +1362,11 @@ def build_result(catalogue_path=DEFAULT_CATALOGUE, permutations=DEFAULT_PERMUTAT
          "--permutations 10000 reproduces the paper run."),
         ("sigma_f is the empirical within-epoch residual scatter after the common slope is "
          "removed, so intrinsic QPO drift counts as noise (conservative)."),
+        ("The extended XRONOS sample (53 detections in AQLX1/4U1608/4U1636; "
+         "4U 1728-34 excluded) has one detection per epoch, so it is tested "
+         "with the between-epoch model only; that is an exploratory "
+         "parallel-track trend test, not the pre-registered confirmed-catalogue "
+         "fixed-effect test."),
     ]
     result = {
         "verdict": verdict,
@@ -763,6 +1376,8 @@ def build_result(catalogue_path=DEFAULT_CATALOGUE, permutations=DEFAULT_PERMUTAT
             "seed": int(seed),
             "catalogue": str(catalogue_path),
             "peak_boundary_hz": PEAK_BOUNDARY_HZ,
+            "xronos_comparison": (str(xronos_comparison)
+                                  if xronos_comparison else None),
         },
         "catalogue": _catalogue_summary(catalogue_path, rows, confirmed, excluded),
         "peak_assignment": {
@@ -773,6 +1388,7 @@ def build_result(catalogue_path=DEFAULT_CATALOGUE, permutations=DEFAULT_PERMUTAT
         },
         "tracks": tracks,
         "power": power,
+        "xronos_extended": extended,
         "notes": notes,
     }
     return _clean(result)
@@ -792,14 +1408,31 @@ def main(argv=None):
     parser.add_argument("--bootstrap", type=int, default=DEFAULT_BOOTSTRAP,
                         help="epoch-bootstrap resamples for the slope interval (default 1000)")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED, help="random seed")
+    parser.add_argument("--out", type=Path, default=None,
+                        help="write the JSON result to this path")
+    parser.add_argument("--no-xronos", action="store_true",
+                        help="skip the extended 53-detection XRONOS sample")
+    parser.add_argument("--xronos-comparison", type=Path,
+                        default=DEFAULT_XRONOS_COMPARISON,
+                        help="XRONOS comparison.json for the extended sample")
+    parser.add_argument("--xronos-survey-root", type=Path,
+                        default=DEFAULT_XRONOS_SURVEY_ROOT,
+                        help="root of the per-source XRONOS survey.json files")
     args = parser.parse_args(argv)
     if args.permutations < 0:
         parser.error("--permutations must be >= 0")
     if args.permutations > MAX_PERMUTATIONS:
         parser.error(f"--permutations must be <= {MAX_PERMUTATIONS}")
     result = build_result(args.catalogue, permutations=args.permutations,
-                          seed=args.seed, bootstrap=args.bootstrap)
-    print(json.dumps(result, indent=2))
+                          seed=args.seed, bootstrap=args.bootstrap,
+                          xronos_comparison=(None if args.no_xronos
+                                             else args.xronos_comparison),
+                          xronos_survey_root=args.xronos_survey_root)
+    text = json.dumps(result, indent=2)
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(text + "\n")
+    print(text)
     return 0
 
 

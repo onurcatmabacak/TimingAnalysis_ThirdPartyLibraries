@@ -1,6 +1,6 @@
 # XRONOS survey-wide statistics: null calibration and trials
 
-Generated 2026-12-14T17:20:43 by `pipeline/xronos_survey_null.py`.
+Generated 2026-12-14T19:05:39 by `pipeline/xronos_survey_null.py`.
 This is the survey-wide null calibration that replaces the 60-observation
 4U 1728-34 subsample.  Every number below is reproducible with
 `--report-only` from the checkpoints in
@@ -38,8 +38,9 @@ This is the survey-wide null calibration that replaces the 60-observation
 ## Units and multiplicity convention
 
 * Units: 1139 observations x 2 off-line bands = **2278 (observation, band) units**.  Of these,
-**2270** are analysable: 8 observations are shorter than
-  one 16 s window and are excluded (reported per band below).
+**2270** are analysable: 4 observations (8 units;
+  1,139 - 1,135 per band) are shorter than one
+  16 s window and are excluded (reported per band below).
 * The empirical per-unit FAP is the fraction of those units whose
   *maximum* statistic crosses `Delta BIC = 10`.  Each unit is one test
   of a 300 Hz band, so this number already includes that band's 4,800
@@ -61,14 +62,16 @@ diagnostics; neither is chained into the headline p-value.
 
 ## Null calibration
 
-| band | N units | dBIC >= 10 | FAP per unit | 95% Wilson | expected FP (point) | 95% upper |
+| band | N units | dBIC >= 10 | FAP per unit | 95% Wilson | expected FP / 1,139 (band) or 2,278 (pooled) | 95% upper |
 |---|---:|---:|---:|---|---:|---:|
-| low 200-500 Hz | 1135 | 4 | 0.00352 | [0.00137, 0.00903] | 4.0 | 10.3 |
-| high 1100-1400 Hz | 1135 | 0 | 0.00000 | [0.00000, 0.00337] | 0.0 | 3.8 |
-| **pooled** | 2270 | 4 | 0.00176 | [0.00069, 0.00452] | 4.0 | 10.3 |
+| low 200-500 Hz | 1135 | 4 | 0.00352 | [0.00137, 0.00903] | 4.0 | 10.28 |
+| high 1100-1400 Hz | 1135 | 0 | 0.00000 | [0.00000, 0.00337] | 0.0 | 3.84 |
+| **pooled** | 2270 | 4 | 0.00176 | [0.00069, 0.00452] | 4.0 | 10.30 |
 
-`expected FP` is per 1,139 units for a single band and per 2,278
-for the pooled row.
+`expected FP` is per 1,139 units for a single band row and per 2,278
+for the pooled row.  The clean high band (0/1,135) gives a 95% upper
+limit of 0.337% and 3.84 expected false positives per 1,139 units,
+which is still above the pre-registered 0.17% / 3.8.
 
 <!-- PREDICTION-CHECK -->
 **4/2270** off-line units
@@ -79,7 +82,7 @@ false positives (95% upper 10.3).
 The pre-registered claim was **0/2,278 → FAP < 0.17%, FP < 3.8**.
 **Neither the point estimates nor the 95% upper bounds meet it** (point FAP 0.176% vs <0.17%, point expected FP 4.0 vs <3.8; 95% upper FAP 0.452%, expected 10.3).
 All 4 crossings are in the **200-500 Hz** band
-(the clean 1100-1400 Hz band gives **0/1135**, FAP < 0.337%, expected < 3.8 per 1,139 units).
+(the clean 1100-1400 Hz band gives **0/1135**, FAP < 0.337%, expected < 3.84 per 1,139 units — still above the pre-registered 0.17%/3.8).
 The 200-500 Hz band is not a clean null: 4U 1728-34 has a known
 ~363 Hz QPO and the low-frequency red noise is strong; the
 crossings are broad/low-frequency fits (host rms 2.6%, 3.0%, 19.5%, 37.1%) rather than
@@ -216,6 +219,22 @@ The null's own false positives show why the Gaussian x N rule is not a survey-wi
 
 **2/4** of the empirical null's false positives would be **kept** by the Gaussian x N rule, so a `keep` is not evidence that a line survives the survey-wide false-alarm rate.  Conversely, the empirical null's expected 4.0 false positives (95% upper 10.3) per 2,278 units is small compared with the 47 current candidates (46 pre-veto) but not zero.  The honest survey-level claim is therefore: the 38 survivors are a **target list with a controlled but non-zero false-positive rate**, not 38 confirmed QPOs; the 16 recovered-known lines are validated by external catalogue matches, and the new candidates need follow-up.
 
+**Why the analytic and empirical FAPs differ.**  At the `Delta BIC = 10`
+threshold the local Gaussian single-trial p is ~3.3e-8 (local sigma
+~5.4), so a naive single-trial x 4,800 estimate predicts ~1.6e-4
+(0.016%).  The observed per-unit FAP is 0.176% (4/2,270; 0.132% before
+the floor update), a factor 8-11 larger.  The 4,800 frequencies are
+correlated, the `Delta BIC = 10` cut is a model-comparison threshold
+rather than a fixed p-value (the local sigma at the cut is ~5.3-6.0 and
+depends on the line width), and the real PDS floor and red noise differ
+from the idealised white-noise null.  The empirical FAP is therefore the
+calibrated number, and the Gaussian x N rule is not a survey-wide
+control: it would keep 2/4 of the empirical null's false positives.
+The null is also an **off-line-band bound** (200-500 and 1100-1400 Hz,
+not the survey bands; the 60-observation container calibration is
+4U 1728-34 only), so an in-band null on signal-free survey-band data
+remains a documented limitation.
+
 ## Caveats
 
 * One orbit event file per observation: each 16 s PDS is single-orbit; multi-orbit coadds are not part of this null.
@@ -223,6 +242,8 @@ The null's own false positives show why the Gaussian x N rule is not a survey-wi
 * The off-line bands are 300 Hz wide (4,800 independent frequencies). The survey bands are 400/400/400/300 Hz for AQLX1/4U1608/4U1636/4U1728 (8,000/6,400/6,400/4,800 independent frequencies at df=1/16 Hz), giving a survey total of 7,520,000 trials. The empirical per-unit FAP is band-matched to 4,800 frequencies and is not rescaled by the 4,800 per-band factor.
 * Floor-update effect (2026-12-14): replacing the old 2/mean_rate floor with the per-window 2*<1/r> convention plus the per-PCU dead-time factor moved the low-band null from 3/2,270 to 4/2,270. The new crossing is AQLX1 20092-01-01-03 (16 s PDS floor 1.275e-3 vs the old 1.079e-3; dBIC -25.4 -> +38.3; f0 228.0 Hz, Q=100, rms 3.0%); the other three low-band crossings stayed above 10. The per-PCU dead-time factor alone changes the floor by 0.2-1.2%, whereas the per-window convention can be larger when window rates vary.  The pre-registered 0/2,278 -> FAP<0.17%, FP<3.8 claim is therefore not met by the point estimates either (0.176%, 4.0) or the 95% upper bounds (0.452%, 10.3).
 * 4U 1728-34 has a literature ~363 Hz QPO, so the 200-500 Hz band can contain genuine signal; that makes its FAP conservative (more crossings than a pure-noise null would give).
+* The null is an off-line-band bound, not an in-band calibration: the two bands (200-500 Hz and 1100-1400 Hz) have different red-noise shape, dead time and background from the survey bands (500-1000/600-1000/700-1000 Hz), so the FAP is an approximation to the survey-band tail rather than a direct measurement of it.  The 60-observation container cross-check is 4U 1728-34 only and cannot represent the other three sources; the survey-wide host null covers all four sources but is still off-line.  An in-band null (the same scan on signal-free survey-band data) is a documented limitation (UNRESOLVED_ITEMS).
+* Analytic vs empirical FAP: at the Delta-BIC 10 threshold the local Gaussian single-trial p is ~3.3e-8 (local sigma ~5.4), so a naive single-trial x 4,800 estimate predicts ~1.6e-4 (0.016%), whereas the observed per-unit FAP is 0.176% (4/2,270; 0.132% before the floor update), 8-11x larger.  The 4,800 frequencies are correlated, the Delta-BIC cut is not a fixed p-value, and the real PDS floor/red noise differs from the idealised white-noise null.  The empirical FAP is the calibrated number; the Gaussian x N rule is not a substitute (2/4 empirical null false positives would be kept by it), so it is a per-row candidate filter, not survey-wide control.
 * The high band needs dt=1/4096 s because 1100-1400 Hz is above the 1024 Hz Nyquist of the survey's 1/2048 s sampling; the 16 s window is preserved by doubling nbint.
 * The fit uses the survey's own Gamma likelihood for m averaged windows; the PDS is rebuilt on the host and cross-checked against the container on 60 observations (see cross_check_60obs).
 * Dead-time correction: the analysis path passes dead_time_s=10 us and the per-window rate samples to statistics.poisson_floor. The dead-time rate is the per-PCU rate R/n_pcu (PCUID 0-4 when present, else default n_pcu=5 for PCUID=255 merged files): for a summed stream of N PCUs the white level is suppressed by 1 - 2*(R/N)*tau (0.2-1.2% at 0.5-3.07 kcts/s total), not the literal total-rate 1.0-6.1%. On 4U 1608-52 30062-02-01-00 the measured 900-1000 Hz floor is 1.250e-3 vs 2/R=1.252e-3, confirming the per-PCU rate. The stored checkpoints include dead_time_s, so the null fits are dead-time corrected.

@@ -130,8 +130,10 @@ survey** of the four LMXBs ([`pipeline/xronos_survey.py`](../pipeline/xronos_sur
 `qpo/xronos_pds:latest` (324 Aql X-1, 367 4U 1608-52, 268 4U 1636-53,
 180 4U 1728-34; every envelope `status = ok`) with per-source frequency bands and
 16 s windows (`nbint = 32768`, `normalization=2`).  The survey found 63
-single-epoch lines, recovers 17 of the 28 catalogue rows at ≤ 0.57 % in
-frequency (including 8/8 for 4U 1728-34) and leaves 46 new candidates; the
+single-epoch lines, recovers **16 of the 28** rebuilt-catalogue lines at
+≤ 0.57 % in frequency (3 confirmed + 13 provisional; including 8/8 for
+4U 1728-34) and leaves **47** new candidates (the pre-veto target list had
+17 recovered / 46 new); the
 products are `outputs/xronos_survey/<source>/survey.json`, `analysis.md` and
 `comparison.md` (see
 [`docs/ARCHIVAL_SURVEY.md`](ARCHIVAL_SURVEY.md#xronos-60-official-container-survey-2026-12-01)).
@@ -641,8 +643,9 @@ not committed):
   the local median** — the known 841 Hz QPO (mean `P(841)/median` = 1.60
   over all intervals).  Output: `work/heasoft/real_powspec.fits`; light curve
   builder `pipeline/make_heasoft_lc.py`.
-- **PyXspec / XSPEC 13.0.1 on a real RXTE PHA** (corrected 2026-12-02).  The
-  previous entry fitted `work/heasoft/b2.pha` with `cstat` and reported
+- **PyXspec / XSPEC 13.0.1 on a real RXTE PHA** (corrected 2026-12-02;
+  F-test, pexrav profile and cutoffpl interpretation corrected 2026-12-14).
+  The previous entry fitted `work/heasoft/b2.pha` with `cstat` and reported
   39,275.8 / 50 dof, PhoIndex 0.516.  Both choices were wrong.  `b2` is the
   HEASARC standard-product **background** spectrum (`M = b` in the stdprod
   naming); it is byte-identical to `xp10339020101_b2.pha`.  And `cstat` is
@@ -650,33 +653,47 @@ not committed):
   the net source spectrum `s2 - b2` (30.0 cts/s, errors sqrt(s2+b2), built by
   `Tools/heasoft/make_net_spectrum.py`), `chi` with `STAT_ERR` and
   `stdprod.rsp` — see `Tools/xspec_fit/README.md` for the full tables.  In
-  3-10 keV, `tbabs*(powerlaw+gaussian)` (narrow 6.4 keV line) gives
-  **chi2/dof = 18.47/21 = 0.88, null probability 0.62**, nH = 1.05e22 cm^-2
+  3-10 keV (25 bins), `tbabs*(powerlaw+gaussian)` (narrow 6.4 keV line) gives
+  **chi2/dof = 18.47/21 = 0.88, chi-square p = 0.62**, nH = 1.05e22 cm^-2
   (90%: 0.43-1.66), Gamma = 1.707 (1.651-1.764), EW(Fe K-alpha) = 103 eV.  In
-  3-20 keV the same model gives 67.69/48 (null 0.032), but the residual is a
+  3-20 keV the same model gives 67.69/48 (p = 0.032), but the residual is a
   high-energy *deficit*, not a hard excess: data/model = 0.995 (10-15 keV) and
   0.874 (15-20 keV), so the data lie below the model (chi2(10-20) = 38.5/27).
-  Compton reflection does not help: `tbabs*(reflect*powerlaw+gaussian)` gives
-  67.85/47 (null 0.025) with rel_refl = 1.0e-4 +/- 0.30, and
-  `tbabs*(pexrav+gaussian)` gives 60.67/47 with rel_refl ~ 0 (90% upper 0.056),
-  its apparent improvement coming from the frozen 100 keV exponential cutoff,
-  not from reflection.  A free-cutoff `tbabs*(cutoffpl+gaussian)` fit gives
-  38.86/47 (null 0.80, HighECut = 17.8 +/- 3.5 keV, nH ~ 0), confirming the
-  high-energy deficit, which is consistent with the ~1-2% PCA background
-  systematic.  The raw-`b2` fit is kept as
+  **M2 is not the preferred model.**  A free-cutoff
+  `tbabs*(cutoffpl+gaussian)` fit is the statistically best empirical
+  description: **38.86/47, p = 0.795, AIC/BIC 48.86/58.61**, with
+  HighECut = 17.8 (+3.5/-2.8) keV (90%: 15.0-26.1), Gamma = 1.29 and
+  nH = 0.09e22 cm^-2; it beats M2 (AIC/BIC 75.69/83.49) and pexrav
+  (AIC/BIC 70.67/80.42 free; 65.94/73.74 profiled).  M2 remains the best of
+  the physical absorbed-powerlaw set M0-M3 and the best model without
+  high-energy curvature.  Compton reflection is excluded:
+  `tbabs*(reflect*powerlaw+gaussian)` gives 67.85/47 (p = 0.025) with
+  rel_refl = 1.0e-4 +/- 0.30, and the free `tbabs*(pexrav+gaussian)` fit
+  (60.67/47, rel_refl ~ 7e-9) is not the global MLE: profiling rel_refl from
+  0 gives **57.94/48 at rel_refl = 0** (AIC 65.94, BIC 73.74) and a 90% upper
+  limit **rel_refl < 0.0560**.  The pexrav improvement comes from its frozen
+  100 keV exponential cutoff, not from reflection.  The net-spectrum 3-20 keV
+  excess is consistent with the ~1-2% PCA background systematic.
+  The raw-`b2` fit is kept as
   `configs/xspec_fit/diagnostic_background_b2.json` (auto-selects `chi`,
-  chi2/dof = 683, null 0).  No model data are required for `powerlaw` or
-  `tbabs`; both are analytic.  Archived products (AO1, obs 10339-02-01-01):
+  chi2/dof = 683, null 0).  No model data are required for `powerlaw`,
+  `tbabs`, `cutoffpl`, `pexrav` or `reflect`; all are analytic.  Archived
+  products (AO1, obs 10339-02-01-01):
   `https://heasarc.gsfc.nasa.gov/FTP/xte/data/archive/AO1/P10339/10339-02-01-01/stdprod/`
   with `xp10339020101_s2.pha.gz` (source), `xp10339020101_b2.pha.gz`
   (background) and `xp10339020101.rsp.gz` (response);
   `Tools/heasoft/make_net_spectrum.py --fetch` downloads and combines them.
-- **Systematic-error scan of that residual (2026-12-03).**  Re-running the
-  same 3-20 keV `tbabs*(powerlaw+gaussian)` fit with XSPEC `systematic` =
-  1%, 2% and 3% (global, so conservative) gives chi2/dof 61.67/48, 50.63/48
-  and 40.86/48, null probabilities **0.089, 0.370 and 0.758** (from 0.032),
-  nH = 2.05-2.56e22 cm^-2 and Gamma = 1.824-1.866.  The 0.032 therefore
-  survives as a systematic-limited residual, not as evidence for an extra
+  Model-comparison correction: the nested F statistic is
+  `F = (dchi2/ddof)/(chi2_new/dof_new)` (the old formula omitted the
+  reduced-chi2 denominator); M2-vs-M1 in 3-20 keV is p = 1.76e-4 (~3.8
+  sigma) rather than the previously quoted 1.4e-5 (~4.3 sigma), and the
+  chi-square goodness-of-fit p-value is reported for every fit.
+- **Systematic-error scan of that residual (2026-12-03, re-run 2026-12-14).**
+  Re-running the same 3-20 keV `tbabs*(powerlaw+gaussian)` fit with XSPEC
+  `systematic` = 1%, 2% and 3% (global, so conservative) gives chi2/dof
+  61.67/48, 50.63/48 and 40.86/48, chi-square p = **0.089, 0.370 and 0.758**
+  (from 0.032), nH = 2.05-2.56e22 cm^-2 and Gamma = 1.824-1.866.  The 0.032
+  is therefore absorbed by a 1-3% model systematic, not evidence for an extra
   spectral component.  Configs `configs/xspec_fit/science_3c120_m2_sys{1,2,3}.json`;
   products `outputs/xspec_fit/SCIENCE_3C120_SYS{1,2,3}` (gitignored); details
   in `Tools/xspec_fit/README.md`.

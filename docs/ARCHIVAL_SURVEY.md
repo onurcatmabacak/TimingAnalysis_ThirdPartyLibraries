@@ -28,7 +28,7 @@ After the fix, the 600 Hz injection recovers **rms 0.104 for an injected 0.10**.
 |---|---:|---:|---:|---|
 | Aql X-1 | 324 | 297 | 1 | rejected 100 Hz edge fit |
 | 4U 1608-52 | 367 | 307 | 6 | **kHz QPOs, 702–871 Hz** |
-| 4U 1636-53 | 268 | 234 | 2 (+ manual 810) | 810 Hz candidate |
+| 4U 1636-53 | 268 | 234 | 2 | 844.1 Hz transient withdrawn (U38); 810 Hz withdrawn |
 | 4U 1728-34 | 180 | 170 | 0 | null |
 
 ## Corrected 4U 1608-52 detections
@@ -90,14 +90,14 @@ rejected (two Aql X-1 100 Hz edge fits, 4U 1636 871.49 Hz weak).  The
 per-window components are kept in `qpo_frequency_catalog_all.csv` and the
 demoted/withdrawn rows in `qpo_frequency_catalog_demoted.csv`.
 
-## 4U 1636-53
+## 4U 1636-53 (810 Hz withdrawn; 844 Hz transient withdrawn)
 
 Obsid **60032-01-10-00**, two adjacent 256 s windows:
 
 | quantity | value |
 |---|---:|
 | date (UTC) | **2001-09-10** |
-| frequency | **810 Hz** |
+| frequency | ~~**810 Hz**~~ **withdrawn** (U38; circular fixed-frequency fit) |
 | Q | ≥100 |
 | total rms | 8.3 % |
 | mid-band 8–18 keV rms | 11.5 % |
@@ -213,8 +213,8 @@ scale-independent (U41).  This directly answers the “buried in the data” con
 present at 1 s and becomes stronger with coadding.
 
 Regenerated 2026-11-30 with the U41 estimator and the U44 barycentre fix
-(`pipeline/compare_scales.py`).  Aql X-1 and 4U 1728-34 are corrected
-products for all four sources.  Aql's long scales are weak (ΔBIC 20–25);
+(`pipeline/compare_scales.py`); the comparison covers all four sources.
+Aql's long scales are weak (ΔBIC 20–25);
 4U 1608-52's long scales are strong (854 Hz, ΔBIC 433 at 2048 s); 4U 1728's
 512/1024/2048 lines (893/745/745–902 Hz) are strong; 4U 1636-53's 869/875 Hz
 long-scale rows are weak (ΔBIC 31–39) and stay provisional.  4096/8192 s
@@ -226,12 +226,15 @@ summed (instead of averaged) when decimating, so the rms scaled as `sqrt(k)`
 rms (its analytic integral is `rms²`), with an integrated-excess cross-check;
 for the 4U 1608-52 854 Hz line the defensible value is **7.0 ± 0.4 %**
 (25 independent 256 s windows), ×1.02 dead-time ×1.04 background ≈ **7.5 %**.
-The 512/1024 s entries below are legacy and must be regenerated (U41/U42).
+The 512/1024 s entries below were regenerated with the U41/U42 fixes; the
+earlier legacy values are superseded.
 
 Pilot result (first 10 4U 1728-34 observations): a 512 s candidate at
 **373.6 Hz** in obsid 10073-01-07-00 (1996-02-23), rms 5.7 %, ΔBIC 8.6,
 peak/median 1.94.  This is weak but is exactly the lower-kHz region that the
-256 s window missed.  The full 180-observation multi-scale run is in progress.
+256 s window missed.  The full 180-observation multi-scale run is complete
+(U42: 180 observations, 0 errors; see the scale comparison and
+`docs/UNRESOLVED_ITEMS.md`).
 
 ## Why Aql X-1 and 4U 1728-34 remain null
 
@@ -351,7 +354,9 @@ parameters are band-edge-biased: use f0≈702 Hz, Q≈25, rms≈9.1 %.  Coverage
 legacy fit; the exact-gradient MLE on the same coadd gives Q≈35–40 and
 rms 7.0–7.5 %, and the underlying line drifts 842→872 Hz (intrinsic
 Q≈120).  Quote the drift envelope, not Q=20.  The multi-seed module remains
-valuable for the 844 Hz fit; the full 256 s survey re-run is pending.
+valuable for the 844 Hz fit; the 256 s pass was run as validation only
+(`outputs/xronos_survey_256s/`: 8/8 for 4U 1728-34 and 11/11 unmatched rows),
+while the 16 s survey remains the catalogue source.
 
 ### XRONOS 6.0 official-container survey (2026-12-01)
 
@@ -537,13 +542,13 @@ in two off-line bands: 200-500 Hz at `dt = 1/2048 s` and 1100-1400 Hz at
 `dt = 1/4096 s` (`nbint = 65536`), both 300 Hz = 4,800 independent frequencies
 at `df = 1/16 Hz`.  The identical survey statistic was applied (bent/power-law
 null + one Lorentzian, `Delta BIC >= 10`).  Of the nominal 2,278
-(observation, band) units, 2,270 are analysable (8 observations are shorter
-than one 16 s window).
+(observation, band) units, 2,270 are analysable: 4 observations (8 units;
+1,139 - 1,135 per band) are shorter than one 16 s window and are excluded.
 
-| band | units | dBIC >= 10 | FAP/unit | 95% Wilson | expected FP / 2,278 |
+| band | units | dBIC >= 10 | FAP/unit | 95% Wilson | expected FP / 1,139 (band) or 2,278 (pooled) |
 |---|---:|---:|---:|---|---:|
 | low 200-500 Hz | 1,135 | 4 | 0.352% | [0.137%, 0.903%] | 4.0 (10.3) |
-| high 1100-1400 Hz | 1,135 | 0 | 0.000% | [0.000%, 0.337%] | 0.0 (3.8) |
+| high 1100-1400 Hz | 1,135 | 0 | 0.000% | [0.000%, 0.337%] | 0.0 (3.84) |
 | pooled | 2,270 | 4 | 0.176% | [0.069%, 0.452%] | 4.0 (10.3) |
 
 The re-run used the corrected floor (per-window `2*<1/r>` plus the per-PCU
@@ -551,11 +556,24 @@ dead-time factor; see below).  The pre-registered `0/2,278 -> FAP < 0.17%,
 FP < 3.8` claim is now met by **neither** the point estimates (0.176% > 0.17%;
 4.0 > 3.8) nor the 95% upper bounds (0.452%; 10.3).  All four crossings are in
 the 200-500 Hz band; the clean 1100-1400 Hz band remains **0/1,135** (FAP <
-0.337%, expected < 3.8 per 1,139 units) and is the defensible survey-wide
-null.  The 200-500 Hz band is not a clean null: 4U 1728-34 has a known
-~363 Hz QPO and low-frequency red noise is strong; the crossings are
-broad/low-frequency fits (host rms 2.6%, 3.0%, 19.5%, 37.1%), not kHz-QPO-like
-lines.
+0.337%, expected < 3.84 per 1,139 units — still above the pre-registered
+0.17%/3.8) and is the defensible survey-wide bound.  The 200-500 Hz band is
+not a clean null: 4U 1728-34 has a known ~363 Hz QPO and low-frequency red
+noise is strong; the crossings are broad/low-frequency fits (host rms 2.6%,
+3.0%, 19.5%, 37.1%), not kHz-QPO-like lines.
+
+**What the null is and is not.**  The two off-line bands are a *bound* on the
+survey-band tail, not an in-band calibration: their red-noise shape, dead time
+and background differ from the 500-1000/600-1000/700-1000 Hz survey bands, and
+the 60-observation container equivalence check is 4U 1728-34 only.  An in-band
+null on signal-free survey-band data is a documented limitation
+(`docs/XRONOS_SURVEY_STATISTICS.md`, `docs/UNRESOLVED_ITEMS.md`).  The
+analytic single-trial x 4,800 estimate at the `Delta BIC = 10` threshold is
+~1.6e-4 (local sigma ~5.4 -> one-sided p ~3.3e-8), 8-11x below the observed
+0.132-0.176%: the 4,800 frequencies are correlated, the Delta-BIC cut is not a
+fixed p-value, and the real floor/red noise differs from the white-noise null.
+This is why the empirical null, not the Gaussian x N rule, is the calibrated
+statement (2/4 of the empirical false positives would be kept by Gaussian x N).
 
 The increase from the previous 3/2,270 came from the floor update: replacing
 the old `2/mean_rate` floor with the per-window `2*<1/r>` convention (plus the
@@ -729,7 +747,7 @@ and the survey-wide calibration with::
 
 - `pipeline/validate_outputs.py` now walks every nested envelope tree
   (`outputs/**/qpo_summary.json`, excluding the aggregate `comparison`/`scores`/
-  `report` trees): **1,546** envelopes, **5** documented short-light-curve
+  `report` trees): **1,556** envelopes, **5** documented short-light-curve
   `status=error` envelopes skipped with their reason (the same five 4U 1728-34
   observations listed above), and **0** errors.  The XRONOS survey keeps only
   `qpo_summary.json`; the discarded artefact names are recorded in
@@ -751,7 +769,7 @@ Reproduction with `pipeline/multiscale_survey.py --scales 64 --f-min 200 --f-max
 | 4U 1728-34 | 20083-01-04-00 | 1997-09-26 | **841.0 Hz** (1–8 s; 847 Hz at 128 s) | ≈20 | 7.1 % | 118 | lower 615–895 Hz |
 | 4U 1608-52 | 70058-01-37-00 | 2002-09-08 | **854 Hz** | ≥100 | 7.0 % | 2472 | lower 470–865 Hz |
 | 4U 1608-52 | 70059-01-20-00 | 2002-09-07 | **715 Hz** | ~20–100 | 8.8 % | 377 | lower 470–865 Hz |
-| 4U 1636-53 | 60032-01-10-00 | 2001-09-10 | **810 Hz** | ≥100 | 8.3 % | 186 | kHz range |
+| 4U 1636-53 | 60032-01-10-00 | 2001-09-10 | ~~810 Hz~~ **withdrawn** (U38) | - | - | - | kHz range |
 
 The 4U 1728-34 observation is the same 1997-09-26 pointing used by Mendez
 et al.; after fixing the barycentre/GTI misalignment (U44) the 1–8 s coadd
@@ -760,9 +778,14 @@ gives 841.0–843.6 Hz (ΔBIC 114–127, Q≈20, rms 7.1 %), inside their
 813.8 Hz "excess" was the binning artefact.
 
 Aql X-1: the paper's 1997-03-01 burst observation (20098-03-08-00) was
-analysed with the same 64 s / 2–10 keV settings.  Both PPS event files of that
-observation, all four event-bit selections, and before/after burst windows
-were tried; the 813→776 Hz QPO was not recovered.
+recovered from the public PPS `FS37`/`SE1` event files with 64 s segments,
+2–10 keV, all PCUs and the FITS GTIs: PRE **814.24 ± 0.95 Hz** (≈7σ after the
+look-elsewhere correction), POST **772.61 ± 0.69 Hz** (≈4σ, marginal alone),
+shift **41.6 ± 1.2 Hz** vs the published 37 ± 5 Hz.  The earlier 96 s / 100 s
+null was a sensitivity limit, not evidence of absence; the EDF is not public
+and not needed.  Evidence product:
+[`outputs/aql_burst/`](../outputs/aql_burst/README.md); full analysis
+[`EDF_ACCESS.md`](EDF_ACCESS.md).
 
 The true RXTE `Event` layout was recovered from the SE1 file by requiring
 100 % row-by-row equality with the independent `PCUID` and `PHA` columns:
@@ -774,10 +797,14 @@ The true RXTE `Event` layout was recovered from the SE1 file by requiring
 | 4–9 | PHA channel (bit 4 = MSB) |
 | 10–15 | unused/toggle |
 
-Decoded `FS37_5f3f6a0-5f40421.gz` (E_125us_64M) with this layout, 2–10 keV,
-all PCUs: maximum 1 s rate **6,307 c/s**, not the paper's >40,000 c/s.  The
-EDF/ODF archive paths for this obsid return 404; only PPS `SE1`/`FS37` event
-products are public.  The 813→776 Hz QPO is not present in them.
+Decoded `FS37_5f3f6a0-5f40421.gz` (E_125us_64M) with this layout: the event
+mode caps at **16,332 events/s** in the peak burst second (0.398 s live), while
+the independent `FS3f` burst catcher records **41,975 c/s** and the live-time
+geometry implies 41,087 c/s — the paper's >40,000 c/s.  No EDF/ODF product is
+public for this obsid (15 subsystem directories, none `edf`/`odf`); the
+truncation was onboard, so the missing 61 % of the peak second never reached
+the ground.  The QPO analysis uses persistent photons only and recovers the
+813→776 Hz pair; `FS3f` also recovers the published 549 Hz burst NCO.
 
 ## Multi-file observations
 
@@ -790,6 +817,10 @@ gives **841.0–843.6 Hz** (1–8 s), inside the paper's 615–895 Hz band.
 
 ## What is claimed
 
+- **Accepted catalogue (rebuilt 2026-12-14):** **28 lines in 27 observations** —
+  7 confirmed 4U 1608-52 `survey` lines, 21 provisional lines (20
+  `coadded_provisional` + 1 `broadline_provisional`), 4 veto-demoted, 1
+  U38-withdrawn and 3 rejected (`outputs/archival_survey/qpo_frequency_catalog.csv`).
 - **4U 1608-52:** several real kHz QPOs, strongest at 854 Hz (7 % rms,
   ΔBIC 2472); 715, 776, 842 and 865 Hz also detected.
 - **4U 1636-53:** the single-window 844 Hz candidate (ΔBIC 46) is **withdrawn**
@@ -799,15 +830,22 @@ gives **841.0–843.6 Hz** (1–8 s), inside the paper's 615–895 Hz band.
   0.036, N_eff 28.7) and 0.135 hard band (p_trial 0.0051 = 0/196, 95% upper
   0.35, N_eff 28.4), so the pre-registered all-energy p_scan < 0.01 rule fails
   and the 844.11 Hz catalogue row is `withdrawn`.  The earlier 810 Hz claim was
-  already withdrawn as a circular fixed-frequency fit.
+  already withdrawn as a circular fixed-frequency fit; the accepted 4U 1636-53
+  catalogue holds only the two coadded provisional lines at 855.24 and
+  864.86 Hz.
 - **4U 1728-34:** a real kHz QPO at **841.0–843.6 Hz** (1–8 s; Q≈20; rms
   7.1 %; ΔBIC 114–127), coherent at 128 s (847.4 Hz, ΔBIC 117), inside the
   paper's 615–895 Hz track.  The earlier 813.8 Hz "broad excess" was a
   barycentre/GTI binning artefact (U44), not a line; the old 842.1 Hz value
-  is consistent in frequency.  The full 512–8192 s survey is being re-run
-  with the fixed binning (U42).
-- **Aql X-1:** corrected survey complete; no secure detection (the only
-  candidate is a 100 Hz lower-edge fit, rejected).
+  is consistent in frequency.  The corrected full 512–8192 s run is complete
+  (U42: 180 observations, 0 errors; 512/1024/2048 s candidates at
+  893/745/745–902 Hz, 4096/8192 s none).
+- **Aql X-1:** the 1,139-observation XRONOS 16 s survey yields 8 detections and
+  the rebuilt catalogue has 11 `coadded_provisional` lines (no confirmed
+  lines); the old 100 Hz lower-edge fit is rejected.  The 1997-03-01 burst
+  QPO is recovered from public PPS data: PRE **814.2 Hz** (≈7σ), POST
+  **772.6 Hz** (≈4σ), drift 41.6 ± 1.2 Hz
+  ([`outputs/aql_burst/`](../outputs/aql_burst/README.md)).
 
 No secure soft/hard lag is claimed for any source: the coherence is below the
 99.9 % threshold in every case.

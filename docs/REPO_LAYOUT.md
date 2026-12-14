@@ -50,7 +50,7 @@ TimingAnalysis_ThirdPartyLibraries/
 │   ├── UNRESOLVED_ITEMS.md          # open problems and the container acceptance test
 │   ├── audit_repo.py                # layout and data hygiene
 │   ├── build_output_manifest.py     # SHA-256 catalogue
-│   ├── fetch_data.py                # direct URL download + archive recipes
+│   ├── fetch_data.py                # TESS/XMM/HEASARC + direct-URL downloads with SHA-256 provenance
 │   ├── statistics.py                # shared PDS/likelihood/significance code
 │   └── runners/                     # docker/legacy wrappers
 ├── Tools/

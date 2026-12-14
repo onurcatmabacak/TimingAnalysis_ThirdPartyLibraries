@@ -14,17 +14,17 @@ end of this file).
 | U1 | Tools ran in the host venv | results depended on the host | **fixed** |
 | U2 | No base image or per-tool Dockerfiles | containerisation was a claim | **fixed** |
 | U3 | Planner checked Python imports, not images | could recommend a tool that could not run | **fixed** |
-| U4 | Heavy codes are external recipes | matrix narrower than literature | **in progress** (archived 2026-12-02) |
+| U4 | Heavy codes are external recipes | matrix narrower than literature | **fixed** (all heavy codes are containerised or removed with a documented rationale; MaLTPyNT is a tested event adapter; archived 2026-12-02) |
 | U5 | Committed outputs came from the host venv | not reproducible | **fixed** |
 | U6 | No image digest/provenance record | image drift invisible | **fixed** |
 | U7 | Physics-intern used `deepseek-v4-pro` and stopped before `ANSWER.md` | no final method answer | **fixed** |
 | U8 | `wavelet_morlet` does not detect the stationary broad QPO | one family missing | **fixed** |
-| U9 | `emd_hht`, `vmd_qpo`, `pdm_phase` fail on the broad QPO | three non-detections | **partially fixed** (frequencies recovered; significance caveated; archived 2026-12-02) |
-| U10 | `gp_celerite` peaks 0.005 Hz off | GP numbers caveated | **caveated** (0.3%, inside FWHM) (archived 2026-12-02) |
+| U9 | `emd_hht`, `vmd_qpo`, `pdm_phase` fail to detect the broad QPO | three non-detections | **partially fixed** (frequencies recovered at 1.532/1.463/1.475 Hz, but broad-QPO significance is only ~1.3–2σ; archived 2026-12-02) |
+| U9b | `emd_hht`, `vmd_qpo` and `vmd4qpo` share VMD/EMD decomposition assumptions (U30), and `stingray_pds`/`pds_lorentz` share fitting code (U22) | recovered frequencies are not independent detections | **caveated** (use `pds_lorentz`/`stingray_pds` or Lomb-Scargle for broad-QPO detection; VMD is a decomposition, not an independent detector; archived 2026-12-02) |
 | U11 | `bayes_lorentz` rms posterior 0.066 vs injected 0.15 | amplitude not validated | **fixed** (MLE rms 0.132) |
 | U12 | No upper limits | sparse-source results incomplete | **fixed** (PDS/LSP/WWZ/GP/Bayes, plus a fixed-frequency fallback for every detector) |
 | U13 | PI→energy skipped without `EBOUNDS` | wrong photon selection | **fixed** |
-| U14 | Archive downloads were recipes | no one-command real dataset | **fixed for TESS/XMM; HEASARC generic open** (archived 2026-12-02) |
+| U14 | Archive downloads were recipes | no one-command real dataset | **fixed** (TESS/XMM one-command datasets plus `pipeline/fetch_data.py --provider heasarc`; 1,139 RXTE PCA event files cached and used by the survey; archived 2026-12-02) |
 | U15 | No CI builds/smoke tests | Docker regressions | **fixed** (`.github/workflows/ci.yml`) |
 | U16 | No shared harness for external tools | adapters can drift | **fixed** (`run_tool_docker.sh`; only MaLTPyNT has a documented event-staging path) |
 | U17 | Mixed host/container products | provenance ambiguous | **fixed** |
@@ -36,7 +36,6 @@ end of this file).
 | U23 | HENDRICS adapter only used the light-curve path | event-list/CALDB reductions missing | **fixed (event path); CALDB mount supported, not shipped** |
 | U24 | Images 1.1–1.3 GB and local only | no registry pull | **fixed for push path** (`push_images.sh`; no public push without credentials) (archived 2026-12-02) |
 | U25 | Absolute `--config` silently ignored | wrong defaults | **fixed** |
-| U26 | HENDRICS uses pickle (no NetCDF) | product format differs | **caveated** (archived 2026-12-02) |
 | U27 | Base tag not digest-pinned | rebuild drift | **fixed** (`python:3.12-slim-bookworm@sha256:935c…`) |
 | U28 | TESS window/systematics mimic QPOs | false positives | **partially fixed** (window flag) |
 | U29 | `bayes_lorentz` does not support gapped PDS | X-ray gapped evidence missing | **fixed** |
@@ -47,14 +46,14 @@ end of this file).
 | U34 | The retired XSPEC placeholder targeted a non-existent XSPEC command | adapter cannot run as designed | **containerised** (2026-12-02): XSPEC 13.0.1 runs as `qpo/xspec_fit` on the official `heasoft:v6.37.1` image (PHA + response, real fit); XRONOS `powspec` is `qpo/xronos_pds`; `spectral_fit` is the no-HEASoft forward-folding alternative |
 | U35 | BADMET had no timing-pipeline integration | AGN mass not available | **fixed** (`qpo/badmet` + 1000-row mock calibration) |
 | U36 | No high-time-resolution archival event tool | kHz QPOs / RXTE PCA / NICER events unsupported | **fixed** (`qpo/archival_timing`, 600/900 Hz synthetic recovery, four real NS LMXBs) |
-| U37 | Aql X-1 1997-03-01 burst QPO not reproduced | one paper result missing | **fixed** (recovered from public PPS: PRE 814.2 Hz ≈7σ, POST 772.6 Hz ≈4σ, drift 41.6±1.2 Hz; EDF not needed) (archived 2026-12-02) |
+| U37 | Aql X-1 1997-03-01 burst QPO not reproduced | one paper result missing | **fixed** (recovered from public PPS: PRE 814.2 Hz ≈7σ, POST 772.6 Hz ≈4σ, drift 41.6±1.2 Hz; EDF not needed; FS3f 549 Hz NCO recovered; evidence product `outputs/aql_burst/`) (archived 2026-12-02) |
 | U38 | 4U 1636-53 810 Hz candidate not confirmed at 1–128 s | circular fixed-frequency fit | **withdrawn (2026-12-14, scan-max re-analysis)** after the scan-max look-elsewhere: the 844–848 Hz excess is real in PHA>8 (6 episodes, coadded ΔBIC 909, Q=71, rms 9.7 %) but the episode-count scan-max probability is **p_scan = 0.646 all-energy** (p_trial 0.036, N_eff 28.7) and **p_scan = 0.135 hard band** (p_trial 0.0051, 0/196 trials, 95% upper 0.35; N_eff 28.4), so the pre-registered p_scan < 0.01 rule fails; the earlier p≈0.008 was a single-window surrogate and the previous 196-trial p=0.0051 was a per-trial grid floor. 810 Hz remains withdrawn; the 844.11 Hz catalogue row is `withdrawn` |
 | U39 | No shift-and-add / twin-Lorentzian stage | paper-style twin kHz peaks not fully reproduced | **fixed** (sign, equal weights, band-sliced likelihood, twin stage, `sigma_f` gate; 627 Hz artefact gone) |
 | U40 | No enforced state selection (rate/hardness) | weak QPOs diluted by non-QPO states | **fixed** (rate/hardness metrics + `--min-rate`) |
 | U41 | Multiscale rms overestimated by local continuum | scale table rms not publication-grade | **fixed** (canonical fitted-Lorentzian rms; `sqrt(k)` decimation, median continuum and ±1 % band corrected) |
 | U42 | Full 1–8192 s multiscale run only on candidate observations for 1608/1636 | incomplete scale comparison | **fixed** (full 180-obs 4U 1728-34 run, 171 with scales, 0 errors; candidate long scales; comparison regenerated) |
-| U43 | Parallel-track catalogue only 30 candidate windows | cannot map tracks yet | **fixed** (catalogue rebuilt as **28 accepted line entries in 27 observations**: 7 confirmed 4U1608 survey lines from 26 windows, 2 4U1636 coadded provisional, 8 4U1728 (7 coadded + 711.27 broadline provisional), 11 AQLX1 coadded provisional; 4 vetting-demoted, 1 U38-withdrawn, 3 edge/weak rejected; cross-epoch 3% promotion removed; tested track module finds no supported track — data-limited, only 7 confirmed lines in 6 epochs) (archived 2026-12-14) |
-| U44 | Multiscale barycenter GTIs discarded; PPS survey used PCU4 only | binned rates/PDS biased; survey vs multiscale confounded | **fixed in code** (GTIs kept; `--event-bit` default 0); products re-run |
+| U43 | Parallel-track catalogue only 30 candidate windows | cannot map tracks yet | **fixed** (catalogue rebuilt as **28 accepted line entries in 27 observations**, 7 confirmed 4U1608 survey lines in 6 epochs + 21 provisional; the pre-registered fixed-effect track test is not testable on 7 rows in 6 epochs; the 53 XRONOS detections give a **3.1σ between-epoch frequency–rate trend in 4U1636** (31 epochs, 0.0506 ± 0.0149 Hz/cps, permutation p = 0.0018, drop-highest-rate 3.3σ), pooled 2.75σ — a candidate trend, not a confirmed track; `outputs/track_analysis/track.json`) (archived 2026-12-14) |
+| U44 | Multiscale barycenter GTIs discarded; PPS survey used PCU4 only | binned rates/PDS biased; survey vs multiscale confounded | **fixed** (GTIs kept; `--event-bit` default 0; the XRONOS 16 s survey, multiscale comparison and 256 s validation products were re-run for all four sources) |
 | U46 | Broad-line fit ΔBIC invalid for averaged PDS (m>1) | wrong ΔBIC in coadd fits | **fixed** (Gamma constants in `_fit_lorentzian`, 6 broad-line tests; m=1 scan unaffected) |
 | U45 | Archival free scan blind to broad lines (single seed + 7-iteration `_fit`) | broad kHz QPOs undercounted | **fixed for the fitting; one new candidate in the full 4U1728 scan** (`pipeline/broadline.py` + `broadline_scan.py`; 180 obs/3,270 windows; 30042-03-02-00 711.27 Hz, 7/27 windows, dBIC 22, confirmed genuine (orbit dBIC +133; parameters band-edge-biased) — **kept** as `broadline_provisional`; the 871.9/871.3/739.7 rows de-duped as drift; the 4U1636 817.4 Hz broadline row is **demoted** by the energy-coherence veto; all 1,139 survey windows are now covered by the XRONOS 6.0 official-container survey, 2026-12-01 — 16 s windows, **16 recovered-known / 47 new candidates** against the rebuilt catalogue; candidate funnel 46→41→38; 256 s seeding **fixed/validated on 2026-12-02** (`qpo_seeds` + `broad_excess` seeds for df<0.05 Hz; tests; 256 s validation 8/8 + 11/11; 16 s path bit-identical) |
 
@@ -110,7 +109,8 @@ bookkeeping defects, not missing data:
   source artifacts had been overwritten.  The runner now caches every orbit
   file, validates cached FITS, writes per-obsid checkpoints and merges
   atomically; `_bin` is O(live bins).  The corrected 512–8192 s 4U 1728-34
-  run is complete (180 observations, all with scales, 0 errors): 512 s 1
+  run is complete (180 observations, 171 with 512 s or longer scales, 0
+  errors): 512 s 1
   candidate (893 Hz), 1024 s 1 (745 Hz), 2048 s 2 (745–902 Hz), 4096/8192
   none.  The 4U 1608-52 / 4U 1636-53 candidate products are also corrected;
   their long-scale rows are in the scale table.
@@ -134,11 +134,29 @@ bookkeeping defects, not missing data:
   out of the accepted table (30062-02-01-00 658.52; 60032-01-05-00 747.69;
   60032-01-24-00 775.40; 60032-01-12-00 817.45), U38 withdraws 844.11 Hz, and
   3 rows remain rejected (Aql X-1 100 Hz edge fits ×2, 4U 1636 871.49 Hz
-  weak).  `pipeline/track_analysis.py` now has only 7 confirmed lines in 6
-  epochs (all 4U 1608-52) and 21 provisional lines (20 coadded + 1 broadline) outside the confirmed
-  set, so it reports **no supported track**: no source/peak group has enough
-  independent epochs (U43 remains data-limited; the Wave-3 U43 review owns
-  the follow-up).
+  weak).  The track test is `pipeline/track_analysis.py --permutations 10000
+  --bootstrap 1000 --out outputs/track_analysis/track.json`.  On the accepted
+  catalogue it is **not testable**: the only confirmed group is 4U 1608-52
+  lower (7 lines in 6 epochs → zero residual dof for the fixed-effect model),
+  and the other 21 lines are provisional.  The extended sample of the **53
+  XRONOS 16 s detections** in AQLX1/4U1608/4U1636 (4U 1728-34 excluded as
+  separately audited; one detection per epoch) is tested with the
+  between-epoch model `f = a + b*rate` (per-source intercepts for the pooled
+  fit): **4U1636** (31 epochs) slope **0.0506 ± 0.0149 Hz/(c/s)**, t = 3.40,
+  block-permutation p = 0.0018 (σ_perm = 3.12); drop-highest-rate epoch
+  σ_perm = 3.29; leave-one-out t = 3.09–4.00.  4U1608 (14 epochs)
+  0.0460 ± 0.0374 (t = 1.23, σ_perm = 1.17); AQLX1 (8 epochs)
+  0.0389 ± 0.0532 (t = 0.73, σ_perm = 0.67); pooled source-fixed 53 detections
+  slope 0.0472 ± 0.0154 (t = 3.06, σ_perm = 2.75).  The 4U1636 result is a
+  **candidate** parallel-track trend — between-epoch, on single-epoch
+  detections that are mostly new candidate target-list rows, with no
+  within-epoch control — not the pre-registered fixed-effect detection.
+  Power at the 4U1636 design: 3σ slope threshold **0.0447 Hz/(c/s)** at 31
+  epochs (observed 0.0506); a 0.10 Hz/(c/s) track needs ~6 epochs, 0.05 needs
+  ~25 and 0.02 needs ~155 at the observed rate dispersion (x_std = 460 c/s;
+  lever 1,688 c/s); at 31 epochs a 0.10 Hz/(c/s) track needs x_std ≈ 206 c/s
+  (observed 460).  A confirmed track still needs within-epoch rate coverage
+  with more independent epochs.
 
 ## U44 — multiscale binning and PCU selection (fixed in code)
 
@@ -150,11 +168,12 @@ its dBIC by 30.  Fixed by keeping the returned GTIs.
 
 Separately, `pipeline/survey_rxte.py` defaulted `--event-bit 1`, which for
 PPS `SE` files selects the PCU-field MSB (PCU4 only), while the multiscale
-scan used bit 0 (good flag, all PCUs).  The survey default is now 0.  Existing
-256 s products and the catalogue rows derived from them are PCU4-only; the
-Aql short-segment numbers above use all PCUs.  The Aql and 4U 1728-34
-products are re-run; the 4U 1608-52 / 4U 1636-53 products still need the
-re-run.
+scan used bit 0 (good flag, all PCUs).  The survey default is now 0.  The
+XRONOS 16 s survey (all 1,139 observations, all four sources), the multiscale
+comparison (all four sources) and the 256 s validation products
+(`outputs/xronos_survey_256s/`: 4U 1728-34 plus the unmatched rows of
+4U 1608-52 / 4U 1636-53) were re-run with bit 0 / all PCUs; the old PCU4-only
+256 s products are superseded and are not used as the catalogue source.
 
 ## U45 — broad-line blindness in the archival free scan (fixed in module)
 
@@ -194,7 +213,7 @@ with rate).  The catalogue 711.27/Q55/rms 9.7 % is band-edge-biased (scan
 fmin=700 Hz); use f0≈702 Hz, Q≈25, rms≈9.1 %.  Coverage caveat: only
 180/352 event files are cached, so the 3 270-window scan is one orbit per
 observation.  The remaining 1 139 other-source survey windows still need
-event files.
+event files at that stage; they were fetched for the XRONOS survey below.
 
 **Survey complete (2026-12-01).**  The missing event files are no longer a
 blocker: `pipeline/xronos_survey.py` fetched the full cached event set and ran
@@ -249,24 +268,28 @@ which is unaffected.  Fixed by computing the nll with `psd_loglike`; test
 
 The persistent 813→776 Hz QPO is **recovered from the public FS37/SE1 event
 files**: PRE **814.24 ± 0.95 Hz** (~7σ after look-elsewhere), POST
-**772.60 ± 0.69 Hz** (~4σ; marginal alone, accepted as the predicted
+**772.61 ± 0.69 Hz** (~4σ; marginal alone, accepted as the predicted
 counterpart), drift **41.6 ± 1.2 Hz** vs the published 37 ± 5.  The earlier
 null was a 1.7–2.0σ window/sensitivity limit (96–100 s windows), not
 evidence of absence.  The EDF is not public and not needed: the peak-second
 truncation was onboard (event-mode data exceeded the PCA–spacecraft
 bandwidth).  The FS3f burst catcher also recovers the published 549 Hz NCO
-(chirp 0.14 Hz/s), and its 549.5 Hz feature is not an alias.  See
+(chirp 0.14 Hz/s), and its 549.5 Hz feature is not an alias.  The reproducible
+evidence product (scripts, JSON, PDS, README, commands) is
+[`outputs/aql_burst/`](../outputs/aql_burst/README.md); see
 [`EDF_ACCESS.md`](EDF_ACCESS.md) and [`AQL_BURST.md`](AQL_BURST.md).
 
-## U4 / U34 — external codes and the XSPEC status
+## U34 — external codes and the XSPEC status (U4 closed)
 
 Containerised: **HENDRICS**, **vmd4qpo**, **QPOEstimation**, **QPOML**,
-**MaLTPyNT** (event adapter) and now **BADMET**.
+**MaLTPyNT** (event adapter) and now **BADMET**.  U4 is closed: every heavy
+code is containerised or removed with a documented rationale; the remaining
+MaLTPyNT entry is a tested event adapter, not a missing image.
 
 | tool | concrete status |
 |---|---|
 | MaLTPyNT | tested NuSTAR event adapter (60002046002: 5.0 Hz, ΔBIC 459); needs a CALDB mount and an event file |
-| XSPEC | **containerised**: `powspec` is an XRONOS task, not XSPEC; the old `XSPEC> powspec` recipe was invalid. HEASoft is free (no membership) and ships XRONOS + XSPEC 13.0.1. `qpo/xspec_fit` runs a real PyXspec fit on a PHA plus RMF/ARF in the official `heasoft:v6.37.1` image, now with statistic auto-selection. 3C 120 (net s2-b2 spectrum): `tbabs*(powerlaw+gaussian)`, chi2/dof = 18.47/21, null 0.62 (3-10 keV), nH = 1.05e22, Gamma = 1.707, EW = 103 eV; 3-20 keV 67.69/48 (null 0.032). The earlier "cstat 39,275.8, PhoIndex 0.5160" was the PCA background (`b2.pha`) fitted with a statistic invalid for `POISSERR=False`; that diagnostic is retained in `configs/xspec_fit/diagnostic_background_b2.json`. `qpo/spectral_fit` remains the no-HEASoft RMF/ARF forward-folding alternative. No XSPEC number is fabricated. |
+| XSPEC | **containerised**: `powspec` is an XRONOS task, not XSPEC; the old `XSPEC> powspec` recipe was invalid. HEASoft is free (no membership) and ships XRONOS + XSPEC 13.0.1. `qpo/xspec_fit` runs a real PyXspec fit on a PHA plus RMF/ARF in the official `heasoft:v6.37.1` image, now with statistic auto-selection and a corrected nested F-test (`F = (dchi2/ddof)/(chi2_new/dof_new)` plus the chi-square p). 3C 120 (net s2-b2 spectrum): `tbabs*(powerlaw+gaussian)`, chi2/dof = 18.47/21 (25 bins), p = 0.62 (3-10 keV), nH = 1.05e22, Gamma = 1.707, EW = 103 eV; 3-20 keV 67.69/48 (p = 0.032). The 3-20 keV residual is a high-energy deficit; `tbabs*(cutoffpl+gaussian)` is the statistically best empirical description (38.86/47, p = 0.795, HighECut = 17.8 (+3.5/-2.8) keV, AIC/BIC 48.86/58.61), beating M2 (75.69/83.49) and pexrav (70.67/80.42 free; 65.94/73.74 profiled); M2 remains the best of the physical absorbed-powerlaw set M0-M3 but is no longer called preferred. Reflection is excluded: the profiled pexrav global fit is at rel_refl = 0 (57.94/48, 90% upper limit rel_refl < 0.0560) and `reflect` gives rel_refl = (1.0 +/- 3.0)e-4. The earlier "cstat 39,275.8, PhoIndex 0.5160" was the PCA background (`b2.pha`) fitted with a statistic invalid for `POISSERR=False`; that diagnostic is retained in `configs/xspec_fit/diagnostic_background_b2.json`. `qpo/spectral_fit` remains the no-HEASoft RMF/ARF forward-folding alternative. No XSPEC number is fabricated. |
 
 ### Removed from the runnable matrix
 
@@ -303,6 +326,13 @@ continuum + Gaussian-line fit to the global wavelet spectrum in the search band:
 The remaining issue is significance, not frequency: a Q≈8 QPO is only coherent
 for ~2 s, so a 20 ks phase dispersion is diluted.  This is documented rather
 than forced; PDS/LSP/Bayes remain the detection methods for broad QPOs.
+
+**Split of the U9 caveats (2026-12-14).**  The *frequency* result
+(1.532/1.463/1.475 Hz, recovered as ~1.3–2σ features) is one caveat; the
+*shared-code/VMD* caveat is separate: `vmd_qpo` ranks in-band power from a VMD
+decomposition (U30) and the PDS/LSP pair shares fitting code (U22), so a
+VMD/EMD frequency is not an independent detection even when it lands on the
+known line.
 
 ## U11 — Bayes amplitude (fixed)
 
@@ -422,16 +452,15 @@ one-line rationale and the condition that would revive it are given inline.
 | 4U 1636-53 817.4 Hz `broadline_provisional` row | **demoted** by the energy-coherence veto: at 256 s the 0-36 joint fit is 823.8 Hz (ΔBIC 87.9) and only the 8-18 band detects, while the inverse-variance band frequency disagrees with 817.4 Hz by 8.6 Hz; the row is removed from the accepted catalogue | a dedicated broad-line fit after masking the known 817.4 Hz line, with better statistics |
 | 4U 1728-34 923.89/873.02 Hz weak features | **withdrawn**: at 256 s the 0-36 joint fits give ΔBIC -10.6 (923.89 Hz is pulled to the known 892.5 Hz line) and +1.7 (873.02 Hz), with no PHA band above ΔBIC 10; the 16 s rows were 5.6σ/5.5σ (one-sided) | a ≥10σ re-detection in an independent epoch |
 | 46/47 single-epoch family detections | **partially fixed**: survey product (a target list), not catalogue claims. Headline multiplicity is derived per source, `N = 324x8000 + 367x6400 + 268x6400 + 180x4800 = 7.52e6`, applied **once**: **41/46** (pre-veto list; **42/47** against the rebuilt catalogue) survive at >=3 sigma and the five weakest (5.34-5.99 sigma local, one-sided) drop to 0.53-2.42 sigma; the per-source-only multiplicity gives 1.42-2.92 sigma and changes no verdict. The energy-coherence veto then demotes 3 of the 41 (4 of the 42), leaving **38** survivors. Per-source per-epoch N_ind is a diagnostic only (`docs/XRONOS_SURVEY_STATISTICS.md`). **Reconciliation with the empirical null**: 4/2,270 off-line units cross ΔBIC 10 → per-unit FAP 0.176% (95% upper 0.452%), expected 4.0 false positives per 2,278 units (95% upper 10.3); **2/4** of those empirical false positives would be **kept** by the Gaussian x N rule (AQLX1 60429-01-06-00 and 20092-01-01-03; local sigma 6.54/7.45 → trials sigma 3.50/4.96), so a Gaussian x N `keep` is a per-row candidate filter, not survey-wide false-positive control. The 38 survivors are a target list with a controlled but non-zero false-positive rate, not 38 confirmed QPOs; the 16 recovered-known lines are validated by catalogue matches | epoch stacking plus two-Lorentzian/energy-resolved vetting turning them into validated rows |
-| U43 parallel-track mapping | the track module finds no supported track: the rebuilt catalogue has only 7 confirmed survey lines in 6 epochs (all 4U 1608-52) and 21 provisional lines (20 coadded + 1 broadline) outside the confirmed set, so no source/peak group has enough independent epochs; the 28-line/27-observation catalogue is data-limited | more simultaneous, long, multi-epoch coverage of a source with two candidate tracks |
+| U43 parallel-track mapping | the pre-registered fixed-effect track test is **not testable** on the accepted catalogue: only 7 confirmed lines in 6 epochs (all 4U 1608-52; 21 provisional lines outside), so the confirmed set has zero residual dof and no power table is defined.  The extended **53 XRONOS 16 s detections** (AQLX1/4U1608/4U1636; one per epoch) give a **candidate** between-epoch frequency–rate trend in 4U 1636 (31 epochs, 0.0506 ± 0.0149 Hz/(c/s), permutation p = 0.0018, σ_perm = 3.12, drop-highest-rate 3.29σ, leave-one-out t = 3.09–4.00); pooled source-fixed 53 detections 0.0472 ± 0.0154 (σ_perm = 2.75), 4U 1608 1.17σ, Aql X-1 0.67σ.  The 4U 1636 trend is between-epoch and rests on single-epoch detections (mostly new target-list rows), not a confirmed track.  Power: 3σ threshold 0.0447 Hz/(c/s) at 31 epochs; 0.10 Hz/(c/s) needs ~6 epochs, 0.05 ~25, 0.02 ~155 at the observed rate dispersion.  Product: `outputs/track_analysis/track.json` | more simultaneous, long, multi-epoch coverage with within-epoch rate lever and two candidate tracks |
 | U37 POST ~4σ / EDF caveat | the Aql X-1 burst POST line is recovered at ~4σ and the EDF correction is not needed; the caveat is the significance level | higher-count burst data or an independent instrument confirming the POST line |
-| U9/U10/U22/U26/U30 caveats | documented method limitations (non-detections, GP offset, shared fitting code, pickle products, VMD decomposition); frequencies/amplitudes are valid where claimed | a new independent implementation or method that removes the shared assumption |
+| U9/U22/U30 caveats | documented method limitations: EMD/VMD/PDM recover the broad-QPO frequency (1.532/1.463/1.475 Hz) but only at ~1.3–2σ; the VMD/EMD frequency ranking is a decomposition rather than an independent detection (U30); `stingray_pds`/`pds_lorentz` share fitting code (U22) | a new independent implementation or method that removes the shared assumption |
+| in-band null calibration | the survey-wide null is measured in two off-line bands (200-500, 1100-1400 Hz; the 60-obs container equivalence check is 4U 1728-34 only), so it is a *bound* on the survey-band tail, not an in-band calibration; an in-band null on signal-free survey-band data has not been run.  The ~8–11x analytic-vs-empirical FAP difference and the Gaussian x N failure at threshold are documented in `docs/XRONOS_SURVEY_STATISTICS.md` | a signal-free in-band calibration sample or a full container re-run in the survey bands |
 | manual `heasoft-image.yml` untested on GitHub | on-demand workflow only (12.5 GB, 45–120 min, no GitHub-hosted runner budget); the same steps are tested locally | a self-hosted runner with ≥30 GB disk and a manual dispatch |
 | official image on-demand / size | 12.5 GB by the HEASARC figure (7.81 GB measured); never built on push | a registry-hosted image or a larger CI runner budget |
 | `build_official.sh` no-tcsh | the official build kit runs without tcsh; the script does not install one | an official kit that requires tcsh, or a failure reproduced in a clean build |
-| survey-wide null calibration | **fixed, re-run 2026-12-14 with the corrected per-window + per-PCU-dead-time floor**: `pipeline/xronos_survey_null.py` rebuilt the 16 s averaged PDS on the host for **all 1,139 cached observations** in 200-500 Hz (dt=1/2048) and 1100-1400 Hz (dt=1/4096), same statistic; 2,270/2,278 units analysable. **4 threshold crossings, all low-band** (0/1,135 in the clean high band): per-unit FAP 0.176% (95% upper 0.452%), expected 4.0 false positives per 2,278 units (95% upper 10.3); **neither the point estimates nor the 95% upper bounds meet the pre-registered FAP<0.17%, FP<3.8 claim**. The floor update moved AQLX1 20092-01-01-03 from dBIC -25.4 to +38.3 (per-window 2*<1/r> floor 1.275e-3 vs old 1.079e-3), adding the fourth crossing; a container re-run reproduces 2/4 crossings (the new 20092 and 60429 crossings do not reproduce). Per-PCU dead time is 0.2-1.2% at 0.5-3.07 kcts/s (5 PCUs), not the literal total-rate 1.0-6.1%. The 60-obs container null is re-run with the same floor as the equivalence check | a cleaner low-band null (no real low-frequency QPOs), a container-matched floor, or a full container re-run |
-| 5 short 4U 1728-34 observations (<256 s) | their light curves cannot form one 256 s window (106k–259k bins < 524288); `validate_outputs.py` records these five `status=error` envelopes as known-skipped with their reason, while validating all 1,546 nested envelopes (1,541 validated, 0 errors) | shorter-window 256 s-compatible validation or longer exposures |
+| survey-wide null calibration | **fixed, re-run 2026-12-14 with the corrected per-window + per-PCU-dead-time floor**: `pipeline/xronos_survey_null.py` rebuilt the 16 s averaged PDS on the host for **all 1,139 cached observations** in 200-500 Hz (dt=1/2048) and 1100-1400 Hz (dt=1/4096), same statistic; **2,270/2,278 units analysable** (4 observations = 8 units shorter than one 16 s window; 1,135 per band). **4 threshold crossings, all low-band** (0/1,135 in the clean high band: 95% upper 0.337% / 3.84 per 1,139 units, still above the pre-registered 0.17%/3.8): per-unit FAP 0.176% (95% upper 0.452%), expected 4.0 false positives per 2,278 units (95% upper 10.3); **neither the point estimates nor the 95% upper bounds meet the pre-registered FAP<0.17%, FP<3.8 claim**. The floor update moved AQLX1 20092-01-01-03 from dBIC -25.4 to +38.3 (per-window 2*<1/r> floor 1.275e-3 vs old 1.079e-3), adding the fourth crossing; a container re-run reproduces 2/4 crossings (the new 20092 and 60429 crossings do not reproduce). Per-PCU dead time is 0.2-1.2% at 0.5-3.07 kcts/s (5 PCUs), not the literal total-rate 1.0-6.1%. The 60-obs container null is re-run with the same floor as the equivalence check.  The null is an off-line-band bound (different red noise/bands; 60-obs check is 4U 1728-34 only); an in-band null is a documented limitation (see the row above) | a cleaner low-band null (no real low-frequency QPOs), a container-matched floor, or a full container re-run |
+| 5 short 4U 1728-34 observations (<256 s) | their light curves cannot form one 256 s window (106k–259k bins < 524288); `validate_outputs.py` records these five `status=error` envelopes as known-skipped with their reason, while validating all 1,556 nested envelopes (1,551 validated, 0 errors) | shorter-window 256 s-compatible validation or longer exposures |
 | partial 256 s validation | the 256 s products validate the seeding path only; the 16 s survey remains the catalogue source | a full 256 s survey re-run adopted as the catalogue product |
 | gitignored survey products | `outputs/xronos_survey*` products are regenerated rather than committed, like all outputs | a release artifact bundle with checksums |
-| U14 HEASARC generic | TESS/XMM have one-command datasets; the HEASARC archive path stays generic | a pinned HEASARC dataset recipe for one mission |
-| U4 heavy codes | MaLTPyNT/HEASoft stay external recipes, not redistributed | a redistributable image licence and a CI disk budget |
 | U24 public registry push | the push path exists but there are no public credentials or registry in this release | registry credentials and a release policy |

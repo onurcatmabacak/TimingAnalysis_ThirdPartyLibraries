@@ -16,8 +16,9 @@ The earlier "blocked" conclusion in `docs/AQL_BURST.md` / U37 was based on (i) 9
 windows and (ii) a narrow-Lorentzian search at the published frequencies. The QPO is
 **drift-broadened** (window-averaged FWHM 10–21 Hz) and the burst-window sensitivity was ~1.7–2σ
 (§3.1), so the old null was a sensitivity/method limitation, **not evidence of absence**.
-This document supersedes that verdict; `docs/AQL_BURST.md` and `docs/UNRESOLVED_ITEMS.md` should
-be updated by the lead (they are outside this task's write scope).
+This document supersedes that verdict; `docs/AQL_BURST.md` and `docs/UNRESOLVED_ITEMS.md` now
+carry the corrected verdict, and the reproducible evidence product (scripts, JSON, PDS, README
+and commands) is in [`outputs/aql_burst/`](../outputs/aql_burst/README.md).
 
 ---
 
@@ -25,7 +26,7 @@ be updated by the lead (they are outside this task's write scope).
 
 File: `pca/FS3f_5f3fe2b-5f3fe39.gz` — 14 s, mode **`CB_125us_1M_0_249_H`**.
 
-FITS structure (verified by reading the file, `work/edf/bc_chirp.py`):
+FITS structure (verified by reading the file, `outputs/aql_burst/bc_chirp.py`):
 
 | item | value |
 |---|---|
@@ -74,12 +75,12 @@ coherent oscillations (NCOs) during a type I burst with a frequency of 549 Hz", 
 ν̇ = 0.14 Hz s⁻¹** (8 s after the light-curve peak), and note that "statistically speaking, the
 oscillations do not start until after the peak of the light curve".
 
-Reproduction from the public FS3f file (`work/edf/bc_chirp.py`, `work/edf/verify_extra.py`):
+Reproduction from the public FS3f file (`outputs/aql_burst/bc_chirp.py`, `outputs/aql_burst/verify_extra.py`):
 
 | check | result |
 |---|---|
 | plain 14 s FFT, peak in 450–650 Hz | 548.21 Hz, Leahy peak 47.6, ΣP(540–560 Hz) = 917.3 |
-| chirp-corrected (Zhang transform, ν̇ = 0.140 Hz/s) | **548.02 Hz, Leahy peak 115.9**, ΣP(540–560) = 899.4 |
+| chirp-corrected (Zhang transform coefficient 0.070 ↔ physical \|ν̇\| = 0.14 Hz/s; best coefficient 0.068 ↔ 0.136 Hz/s) | **548.02 Hz, Leahy peak 115.9** (best 548.05 Hz, Leahy 119.1), ΣP(540–560) = 899.4 |
 | signal concentration | peak power ×2.4 while total line power is conserved (917 → 899) — a genuine frequency derivative; same behaviour as Zhang's 418 → 425 total power |
 | when the line is strong | 2 s sliding PDS weak/absent at t = 0–3.5 s, strong from t ≈ 4 s; light-curve maximum at t = 4 s (row total 41 975) — matches "oscillations start after the peak" |
 | frequency drift from 2 s windows | 548.0 Hz (t ≈ 4–7 s) → **549.5 Hz** (t ≈ 8–12 s), ≈ +0.19 Hz/s; consistent with ν̇ = 0.14 Hz/s and explains why the long-FFT peak sits at 548–549.5 Hz |
@@ -121,7 +122,7 @@ published 549 Hz burst NCO.
 ### 3.1 Why the earlier 96 s / 100 s search returned a null (control run)
 
 The previous U37 search used pre = 99876300–99876396 (96 s) and post = 99876420–99876520 (100 s).
-Running the **same band-integrated method** on those exact windows (`work/edf/stats_checks.py`):
+Running the **same band-integrated method** on those exact windows (`outputs/aql_burst/stats_checks.py`):
 
 | old window | live | counts (2–10 keV) | band-integrated z (±35 Hz at published f) |
 |---|---:|---:|---:|
@@ -155,10 +156,10 @@ mode is complete; the truncated burst second is irrelevant to this QPO.
 | window (public product) | band | N/seg | centroid | FWHM | integrated power | conditional z | **rms** | published |
 |---|---|---:|---:|---:|---:|---:|---:|---|
 | **PRE** seg2 99874464–99876395.5 (1929 s) | 2–10 keV | 39 677 | **814.24 ± 0.95 Hz** | 21.1 Hz | 180.6 | **7.3σ** | **6.75 %** | 813 ± 3 Hz, 6.8 ± 0.6 % |
-| PRE seg2 | 5–10 keV | 39 677 | **813.81 ± 0.93 Hz** | 17.3 Hz | 132.5 | 5.3σ | **8.76 %** | 9 ± 1 % |
-| PRE seg2 | 2–5 keV | 39 677 | (weak) | — | 44.5 | 1.8σ | **4.80 %** | 5 ± 1 % |
-| **POST** seg2 99876420–99877921 (1501 s) | 2–10 keV | 41 273 | **772.61 ± 0.69 Hz** | 10.6 Hz | 104.7 | **4.6σ** | **5.24 %** | 776 ± 4 Hz |
-| POST seg2 | 5–10 keV | 41 273 | **772.88 ± 0.64 Hz** | 8.2 Hz | 131.1 | 5.1σ | **9.04 %** | 9 ± 1 % |
+| PRE seg2 | 5–10 keV | 17 258 | **813.81 ± 0.93 Hz** | 17.3 Hz | 132.5 | 5.3σ | **8.76 %** | 9 ± 1 % |
+| PRE seg2 | 2–5 keV | 19 283 | (weak) | — | 44.5 | 1.8σ | **4.80 %** | 5 ± 1 % |
+| **POST** seg2 99876420–99877921 (1501 s) | 2–10 keV | 38 175 | **772.61 ± 0.69 Hz** | 10.6 Hz | 104.7 | **4.6σ** | **5.24 %** | 776 ± 4 Hz |
+| POST seg2 | 5–10 keV | 16 033 | **772.88 ± 0.64 Hz** | 8.2 Hz | 131.1 | 5.1σ | **9.04 %** | 9 ± 1 % |
 | **ORBIT 1** seg1 99869560–99872042 (2482 s) | 2–10 keV | 38 888 | **793.02 ± 1.92 Hz** | 22.3 Hz | 108.4 | 7.6σ | **5.28 %** | within 740–830 Hz |
 | **SE1 cross-check** (PCUID/PHA columns only) | 2–10 keV | 41 290 | **814.15 ± 0.98 Hz** | 19.7 Hz | 208 | — | **7.24 %** | 813 ± 3 Hz |
 
@@ -176,7 +177,7 @@ Raw 1-Hz-binned average PDS around the peaks (Leahy units; flat PDS = 2.00):
 
 ### 3.4 Look-elsewhere, noise distribution, and the 1015 Hz "9.3σ" (lead items 2–3)
 
-**Look-elsewhere.** The ±35 Hz band placement is a searched parameter. `work/edf/stats_checks.py`
+**Look-elsewhere.** The ±35 Hz band placement is a searched parameter. `outputs/aql_burst/stats_checks.py`
 scans all 1100 one-Hz-spaced placements from 100–1200 Hz, so the trial factor is measured rather
 than assumed:
 
@@ -204,7 +205,7 @@ true trial factor to ~2–3 (PRE ≈ 6.9σ, POST ≈ 4.4σ). The POST line is th
 an independent discovery but as the predicted counterpart of the secure PRE line** (same source,
 same method, frequency shift matching 813→776, same energy dependence).
 
-**The 1015 Hz control peak.** The 9.3σ value came from the *exploratory* `work/edf/qpo_measure.py`
+**The 1015 Hz control peak.** The 9.3σ value came from the *exploratory* `outputs/aql_burst/qpo_measure.py`
 control fit, which used an **unbounded** Gaussian; it collapsed onto a single 1-Hz bin. Inspection
 kills it as a line:
 - the 1-Hz-binned POST PDS at 1014.5/1015.5 Hz is **2.097 / 2.099** (flat level 2.0, noise
@@ -335,21 +336,25 @@ pre-FITS telemetry.
 
 ## 6. Reproduce
 
-All scripts/outputs are in `work/edf/` (only `docs/EDF_ACCESS.md` and `work/edf/` were written):
+The reproducible evidence product is `outputs/aql_burst/` (scripts, JSON,
+PDS arrays, `README.md`, `fetch_raw.sh`, `run_all.sh`).  The raw archive files
+are gitignored and cached in `work/aql_burst/raw/` (or download them with
+`fetch_raw.sh`):
 
 ```bash
 cd ~/Documents/TimingAnalysis_ThirdPartyLibraries
+cd outputs/aql_burst
+bash fetch_raw.sh          # five public products -> outputs/aql_burst/raw/
+bash run_all.sh            # runs every script, refreshes JSON/PDS/out; SKIP_SLOW=1 skips khz_qpo
 
-# FS3f burst-catcher structure, 122.07 us calibration, 549 Hz NCO chirp
-.venv/bin/python work/edf/bc_chirp.py        > work/edf/bc_chirp.out
-.venv/bin/python work/edf/verify_extra.py    > work/edf/verify_extra.out   # power sums, 2-s drift,
-                                                                           # SE1-based cross-check
-
-# 813/776 QPO from the PUBLIC FS37 event file
-.venv/bin/python work/edf/khz_qpo.py         > work/edf/khz_qpo.out       # search + bands
-.venv/bin/python work/edf/qpo_final.py       > work/edf/qpo_final.out     # final table (energies)
-.venv/bin/python work/edf/stats_checks.py    > work/edf/stats_checks.out  # controls, look-elsewhere,
-                                                                           # noise floor, 1015 Hz check, drift
+# or individually (scripts write their JSON next to themselves):
+../../.venv/bin/python bc_chirp.py
+../../.venv/bin/python qpo_final.py
+../../.venv/bin/python stats_checks.py
+../../.venv/bin/python qpo_measure.py
+../../.venv/bin/python verify_extra.py
+../../.venv/bin/python diag_events.py > diag_events.out
+../../.venv/bin/python khz_qpo.py       # slow, ~9 min
 
 # Archive / EDF-ODF availability
 B=https://heasarc.gsfc.nasa.gov/FTP/xte/data/archive/AO2/P20098/20098-03-08-00
@@ -358,14 +363,15 @@ for p in edf odf raw level0 level_0 telemetry telemetry_raw l0 Level0 archive_ed
   printf '%s  %s\n' "$(curl -sS -o /dev/null -w '%{http_code}' "$B/$p/")" "$p"; done
 ```
 
-Result JSONs: `work/edf/bc_chirp.json`, `work/edf/qpo_final.json`, `work/edf/qpo_measure.json`,
-`work/edf/khz_qpo_result.json`, `work/edf/stats_checks.json`; downloaded documentation in
-`work/edf/docs/`.
+Result JSONs: `outputs/aql_burst/bc_chirp.json`, `qpo_final.json`,
+`qpo_measure.json`, `khz_qpo_result.json`, `stats_checks.json`, and the PDS
+arrays `pds_{PRE,POST,ORBIT1}.npz`; downloaded documentation PDFs/text are in
+`work/edf/docs/` (not duplicated in the product).
 
-**Note on `work/edf/qpo_measure.py`:** its control-band "9.3σ at 1015 Hz" is an artifact of an
+**Note on `outputs/aql_burst/qpo_measure.py`:** its control-band "9.3σ at 1015 Hz" is an artifact of an
 unbounded single-bin Gaussian fit in the exploratory pass (and that pass's POST window started at
 99876406, including the non-stationary burst-tail segment). It is superseded by
-`work/edf/stats_checks.py`; see §3.4. No detection claim rests on it.
+`outputs/aql_burst/stats_checks.py`; see §3.4. No detection claim rests on it.
 
 No git commit/push was performed.
 

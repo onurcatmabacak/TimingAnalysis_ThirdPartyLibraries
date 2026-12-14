@@ -3,14 +3,20 @@
 What is automated
 -----------------
 * ``--url``: direct download of any FITS/ASCII product, with a SHA-256 record.
+* ``--provider mast_tess``: TESS 2-minute light curve from MAST.
+* ``--provider xmm``: XMM-Newton PPS TAR -> PN light curve.
+* ``--provider heasarc``: HEASARC table query and product download
+  (``numaster``, ``nicermastr``, ``xmmmaster``, ``swiftmastr``) with a size cap.
 * ``--list`` / ``--catalog NAME``: print the curated archive recipe, including
   the mission table and the fields to query.
 
 What is deliberately **not** guessed
 ------------------------------------
-Mission archives (HEASARC, XSA, MAST, FSSC) expose different product URLs per
-table and per processing version.  A wrong URL is worse than an instruction, so
-those providers print the exact query to run instead of inventing a link.
+Mission archives expose different product URLs per table and per processing
+version.  A wrong URL is worse than an instruction, so a table or archive that
+has no implemented provider prints the exact query to run instead of inventing
+a link.  The RXTE PCA survey uses the cached event-file set fetched by
+``pipeline/enumerate_rxte.py`` / the XRONOS survey (1,139 observations).
 
 Examples::
 

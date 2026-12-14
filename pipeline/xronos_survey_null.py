@@ -702,6 +702,26 @@ def build_report(args) -> dict:
             "4U 1728-34 has a literature ~363 Hz QPO, so the 200-500 Hz band can "
             "contain genuine signal; that makes its FAP conservative (more "
             "crossings than a pure-noise null would give).",
+            "The null is an off-line-band bound, not an in-band calibration: "
+            "the two bands (200-500 Hz and 1100-1400 Hz) have different "
+            "red-noise shape, dead time and background from the survey bands "
+            "(500-1000/600-1000/700-1000 Hz), so the FAP is an approximation to "
+            "the survey-band tail rather than a direct measurement of it.  The "
+            "60-observation container cross-check is 4U 1728-34 only and cannot "
+            "represent the other three sources; the survey-wide host null covers "
+            "all four sources but is still off-line.  An in-band null (the same "
+            "scan on signal-free survey-band data) is a documented limitation "
+            "(UNRESOLVED_ITEMS).",
+            "Analytic vs empirical FAP: at the Delta-BIC 10 threshold the local "
+            "Gaussian single-trial p is ~3.3e-8 (local sigma ~5.4), so a naive "
+            "single-trial x 4,800 estimate predicts ~1.6e-4 (0.016%), whereas "
+            "the observed per-unit FAP is 0.176% (4/2,270; 0.132% before the "
+            "floor update), 8-11x larger.  The 4,800 frequencies are correlated, "
+            "the Delta-BIC cut is not a fixed p-value, and the real PDS floor/red "
+            "noise differs from the idealised white-noise null.  The empirical "
+            "FAP is the calibrated number; the Gaussian x N rule is not a "
+            "substitute (2/4 empirical null false positives would be kept by it), "
+            "so it is a per-row candidate filter, not survey-wide control.",
             "The high band needs dt=1/4096 s because 1100-1400 Hz is above the "
             "1024 Hz Nyquist of the survey's 1/2048 s sampling; the 16 s window "
             "is preserved by doubling nbint.",
@@ -795,8 +815,9 @@ def render_doc(report: dict) -> str:
         "",
         f"* Units: {SURVEY_OBSERVATIONS} observations x 2 off-line bands = "
         f"**{d['n_units_total']} (observation, band) units**.  Of these,",
-        f"**{pooled['n_units']}** are analysable: 8 observations are shorter than",
-        "  one 16 s window and are excluded (reported per band below).",
+        f"**{pooled['n_units']}** are analysable: 4 observations (8 units;",
+        f"  {SURVEY_OBSERVATIONS:,} - {low['n_units']:,} per band) are shorter than one",
+        "  16 s window and are excluded (reported per band below).",
         "* The empirical per-unit FAP is the fraction of those units whose",
         "  *maximum* statistic crosses `Delta BIC = 10`.  Each unit is one test",
         "  of a 300 Hz band, so this number already includes that band's 4,800",
@@ -826,7 +847,7 @@ def render_doc(report: dict) -> str:
         "",
         "## Null calibration",
         "",
-        "| band | N units | dBIC >= 10 | FAP per unit | 95% Wilson | expected FP (point) | 95% upper |",
+        "| band | N units | dBIC >= 10 | FAP per unit | 95% Wilson | expected FP / 1,139 (band) or 2,278 (pooled) | 95% upper |",
         "|---|---:|---:|---:|---|---:|---:|",
     ]
     for label, b in (("low 200-500 Hz", low), ("high 1100-1400 Hz", high)):
@@ -835,16 +856,18 @@ def render_doc(report: dict) -> str:
             f"{_fmt(b['fap_per_unit'], '.5f')} | "
             f"[{_fmt(b['wilson95_low'], '.5f')}, {_fmt(b['wilson95_high'], '.5f')}] | "
             f"{_fmt(b['expected_fp_in_target_units_point'], '.1f')} | "
-            f"{_fmt(b['expected_fp_in_target_units'], '.1f')} |")
+            f"{_fmt(b['expected_fp_in_target_units'], '.2f')} |")
     lines += [
         f"| **pooled** | {pooled['n_units']} | {pooled['n_false_positives']} | "
         f"{_fmt(pooled['fap_per_unit'], '.5f')} | "
         f"[{_fmt(pooled['wilson95_low'], '.5f')}, {_fmt(pooled['wilson95_high'], '.5f')}] | "
         f"{_fmt(pooled['expected_fp_in_target_units_point'], '.1f')} | "
-        f"{_fmt(pooled['expected_fp_in_target_units'], '.1f')} |",
+        f"{_fmt(pooled['expected_fp_in_target_units'], '.2f')} |",
         "",
-        "`expected FP` is per 1,139 units for a single band and per 2,278",
-        "for the pooled row.",
+        "`expected FP` is per 1,139 units for a single band row and per 2,278",
+        "for the pooled row.  The clean high band (0/1,135) gives a 95% upper",
+        "limit of 0.337% and 3.84 expected false positives per 1,139 units,",
+        "which is still above the pre-registered 0.17% / 3.8.",
         "",
         "<!-- PREDICTION-CHECK -->",
     ]
@@ -909,7 +932,8 @@ def render_doc(report: dict) -> str:
             "(the clean 1100-1400 Hz band gives "
             f"**{high['n_false_positives']}/{high['n_units']}**, FAP < "
             f"{_fmt(high['wilson95_high'], '.3%')}, expected < "
-            f"{_fmt(high['expected_fp_in_target_units'], '.1f')} per 1,139 units).",
+            f"{_fmt(high['expected_fp_in_target_units'], '.2f')} per 1,139 units "
+            "— still above the pre-registered 0.17%/3.8).",
             "The 200-500 Hz band is not a clean null: 4U 1728-34 has a known",
             "~363 Hz QPO and the low-frequency red noise is strong; the",
             f"crossings are broad/low-frequency fits{rms_txt} rather than",
@@ -1138,6 +1162,22 @@ def render_doc(report: dict) -> str:
             "are a **target list with a controlled but non-zero false-positive "
             "rate**, not 38 confirmed QPOs; the 16 recovered-known lines are validated "
             "by external catalogue matches, and the new candidates need follow-up.",
+            "",
+            "**Why the analytic and empirical FAPs differ.**  At the `Delta BIC = 10`",
+            "threshold the local Gaussian single-trial p is ~3.3e-8 (local sigma",
+            "~5.4), so a naive single-trial x 4,800 estimate predicts ~1.6e-4",
+            "(0.016%).  The observed per-unit FAP is 0.176% (4/2,270; 0.132% before",
+            "the floor update), a factor 8-11 larger.  The 4,800 frequencies are",
+            "correlated, the `Delta BIC = 10` cut is a model-comparison threshold",
+            "rather than a fixed p-value (the local sigma at the cut is ~5.3-6.0 and",
+            "depends on the line width), and the real PDS floor and red noise differ",
+            "from the idealised white-noise null.  The empirical FAP is therefore the",
+            "calibrated number, and the Gaussian x N rule is not a survey-wide",
+            "control: it would keep 2/4 of the empirical null's false positives.",
+            "The null is also an **off-line-band bound** (200-500 and 1100-1400 Hz,",
+            "not the survey bands; the 60-observation container calibration is",
+            "4U 1728-34 only), so an in-band null on signal-free survey-band data",
+            "remains a documented limitation.",
             "",
         ]
     lines += [

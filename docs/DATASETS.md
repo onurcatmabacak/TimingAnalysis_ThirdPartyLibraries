@@ -138,7 +138,8 @@ Generate with `pipeline/simulate.py`; the `truth` block is written to
 
 ## 5b. Automated downloads and the autonomous loop
 
-`pipeline/fetch_data.py` now automates two providers:
+`pipeline/fetch_data.py` now automates the `mast_tess`, `xmm` and `heasarc`
+providers (plus direct `--url` downloads):
 
 ```bash
 # TESS 2-minute light curve from MAST

@@ -259,8 +259,8 @@ from `pipeline/simulate.py` with a fixed seed.
 | [`BAND_METHODS.md`](docs/BAND_METHODS.md) | Lomb-Scargle vs PDS, window systematics, real TESS cases |
 | [`ROADMAP.md`](docs/ROADMAP.md) | next tools, data and validation work |
 | [`UNRESOLVED_ITEMS.md`](docs/UNRESOLVED_ITEMS.md) | open problems, removed codes, and the container acceptance test |
-| [`AQL_BURST.md`](docs/AQL_BURST.md) | Aql X-1 1997-03-01 burst QPO: public-data close-out |
-| [`EDF_ACCESS.md`](docs/EDF_ACCESS.md) | U37: FS3f decode, EDF availability, 813→776 Hz recovery |
+| [`AQL_BURST.md`](docs/AQL_BURST.md) | Aql X-1 1997-03-01 burst QPO: public-data recovery (U37) and the `outputs/aql_burst/` evidence product |
+| [`EDF_ACCESS.md`](docs/EDF_ACCESS.md) | U37: FS3f decode, 549 Hz NCO, EDF availability, 813→776 Hz recovery (PRE ≈7σ, POST ≈4σ) |
 | [`HEASOFT_INSTALL.md`](docs/HEASOFT_INSTALL.md) | HEASoft 6.37.1 / XRONOS 6.0 / XSPEC 13.0.1: container image, verification, native install |
 | [`DOCKER_ARCHITECTURE.md`](docs/DOCKER_ARCHITECTURE.md) | base → HEASoft → per-tool layers, PHA/CALDB definitions |
 | [`CI.md`](docs/CI.md) | push CI policy, docker acceptance sequence, on-demand HEASoft image, troubleshooting |

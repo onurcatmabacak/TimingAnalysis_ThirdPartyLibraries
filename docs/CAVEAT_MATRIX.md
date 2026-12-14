@@ -36,10 +36,10 @@ tool removes.
 | `wwz_libwwz` | container | trial factor over time and frequency; decay constant sets the time–frequency trade-off; the χ² null is approximate | medium |
 | `wavelet_morlet` | container | **fixed**: the global wavelet spectrum is fitted with a quadratic continuum + Gaussian line (1.556 Hz, ΔBIC 9113). The Monte Carlo FAP is retained as a diagnostic but is not the detection statistic. Edge/scale effects remain | medium |
 | `pdm_phase` | container | phase dispersion is diluted for a Q≈8 QPO over a 20 ks baseline; the frequency is recovered (1.475 Hz) but the dip significance stays below 3σ. Use PDS/LSP for broad QPOs, PDM for coherent/narrow ones | high |
-| `gp_celerite` | container | kernel choice is an assumption; a QPO kernel can absorb red noise; stationarity. The 0.005 Hz offset is 0.3% and well inside the Q≈8 FWHM (0.19 Hz) | medium |
+| `gp_celerite` | container | kernel choice is an assumption; a QPO kernel can absorb red noise; stationarity | medium |
 | `bayes_lorentz` | container | prior-sensitive evidence; PDS decimation for speed. **fixed**: the reported rms is the undecimated maximum-likelihood value (0.132 vs injected 0.15); the posterior rms is kept as a diagnostic because line/continuum degeneracy inflates it | medium |
-| `emd_hht` | container | mode mixing and the Hilbert mean frequency; **frequency fixed** by using the IMF FFT peak (1.532 Hz). The smooth-continuum EEMD null still gives only 2σ for a Q≈8 QPO | high |
-| `vmd_qpo` | container | `K`/`alpha` must be chosen; **frequency fixed** by ranking on in-band power (1.463 Hz). Mode mixing still leaves the significance at ~1.3σ | high |
+| `emd_hht` | container | mode mixing and the Hilbert mean frequency; **frequency recovered** from the IMF FFT peak (1.532 Hz), but the smooth-continuum EEMD null gives only ~2σ for a Q≈8 QPO; use PDS/LSP for detection | high |
+| `vmd_qpo` | container | `K`/`alpha` must be chosen; **frequency recovered** by in-band power ranking (1.463 Hz) but only at ~1.3σ; VMD is a decomposition, not an independent detection (see `vmd4qpo`/U30) | high |
 | `qpo_estimation` | container | Whittle likelihood on a subsampled PDS; amplitude is in PSD units, not calibrated rms; nested sampling can take minutes | medium |
 | `qpoml` | container | upstream has no weights; adapter trains on synthetic injections at runtime and reports a supporting probability, not a detection | high |
 | `vmd4qpo` | container | needs a PDS target; the IMF-variance Monte Carlo is only 2.1σ on the strong QPO; it is a decomposition, not an independent detection | high |
@@ -52,6 +52,13 @@ tool removes.
 | `spectral_timing` | container | diagnostic, not a detection; PHA files need an RMF/ARF; per-phase exposure is GTI-aware | medium |
 | `pylcsim` | container | simulation only; never a detector in the comparison table | low |
 
+The U9 caveat is split in two: the **frequency** recovery for `emd_hht`,
+`vmd_qpo` and `pdm_phase` (1.532/1.463/1.475 Hz, but only ~1.3–2σ for a
+broad QPO) is a method-sensitivity limit; the **shared-code/VMD** caveat
+(VMD/EMD ranking is a decomposition rather than an independent detection,
+U30; `stingray_pds`/`pds_lorentz` share fitting code, U22) is a separate
+independence limit.  Neither is a frequency error.
+
 GHATS, QhX and BayesPSD were removed from the runnable matrix; see
 `docs/UNRESOLVED_ITEMS.md` for the legal/technical reasons.
 
@@ -60,10 +67,10 @@ GHATS, QhX and BayesPSD were removed from the runnable matrix; see
 | claim | allowed? | qualification |
 |---|---|---|
 | “A 1.5 Hz QPO is present in the synthetic source” | yes | the injection is known; this validates the pipeline |
-| “All tools agree on 1.5 Hz” | no | 9/14 detected; the spread is 0.10 Hz |
+| “All tools agree on 1.5 Hz” | no | 11/16 detected; the spread is 0.10 Hz |
 | “The best fit is 1.498 Hz” | yes, with context | highest-evidence member; the QPO is broad (Q≈8–16) |
 | “Tool X is the best QPO finder” | no | it depends on band, sampling, rms, red noise, runtime and the control |
-| “The noise control produced no detection” | no | three of fourteen tools produced 3.3–5.3σ candidates at different frequencies; the **consensus** produced none |
+| “The noise control produced no detection” | no | three of sixteen tools produced 3.3–5.3σ candidates at different frequencies; the **consensus** produced none |
 | “This method is significant at 5σ” | only with a null | name the null and the trials penalty |
 | “This is a new astrophysical QPO” | not from this repository alone | needs real data, repetition, independent bands and a physical model |
 
