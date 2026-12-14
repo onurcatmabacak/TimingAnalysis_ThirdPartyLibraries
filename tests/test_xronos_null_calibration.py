@@ -79,6 +79,45 @@ def test_scale_fap_from_a_300_hz_band_to_the_400_hz_survey_band():
     assert scaled == pytest.approx(1.0 - 0.99 ** (6400 / 4800))
 
 
+def test_n_ind_is_derived_per_source_from_the_configs():
+    assert nc.N_IND_BY_SOURCE == {"AQLX1": 8000, "4U1608": 6400,
+                                   "4U1636": 6400, "4U1728": 4800}
+    assert nc.OFFLINE_N_IND == 4800
+    assert nc.BANDS["low"]["n_ind"] == 4800
+    assert nc.BANDS["high"]["n_ind"] == 4800
+    assert nc.SURVEY_OBSERVATIONS == 1139
+    assert nc.SURVEY_TRIALS == 7_520_000
+    assert nc.SURVEY_TRIALS_BY_SOURCE == {
+        "AQLX1": 324 * 8000, "4U1608": 367 * 6400,
+        "4U1636": 268 * 6400, "4U1728": 180 * 4800,
+    }
+
+
+def test_trials_rows_use_the_source_specific_band():
+    rows = nc.trials_rows([
+        {"source": "AQLX1", "obsid": "a", "frequency_hz": 800.0,
+         "delta_bic": 100.0, "significance_sigma": 8.0},
+        {"source": "4U1728", "obsid": "b", "frequency_hz": 800.0,
+         "delta_bic": 100.0, "significance_sigma": 8.0},
+    ])
+    by_source = {r["source"]: r for r in rows}
+    assert by_source["AQLX1"]["n_ind"] == 8000
+    assert by_source["4U1728"]["n_ind"] == 4800
+    for row in rows:
+        assert row["p_trials"] == pytest.approx(
+            nc.trials_probability(row["p_single"], row["n_ind"]), rel=1e-12)
+
+
+def test_band_summary_scales_to_the_source_band():
+    rows = [{"delta_bic": -20.0}, {"delta_bic": -25.0}]
+    # 4U 1728-34 searches 700-1000 Hz = 300 Hz = 4800 frequencies, the same as
+    # the off-line bands, so no rescaling is applied for the calibration source.
+    summary = nc.band_summary(rows, "low", n_ind_survey=nc.N_IND_BY_SOURCE["4U1728"])
+    assert summary["n_independent_frequencies"] == 4800
+    assert summary["n_ind_target_survey_band"] == 4800
+    assert summary["fap_scaled_to_survey_band"] == summary["fap"]
+
+
 # ------------------------------------------------------------------ selection
 def test_select_observations_is_evenly_spaced_and_capped():
     items = [{"obsid": f"{i:04d}"} for i in range(180)]
@@ -104,6 +143,10 @@ def test_deadtime_table_numbers_at_pca_rates():
     top = rows[2300]
     assert top["dead_time_fraction"] == pytest.approx(0.023 / 1.023, rel=1e-6)
     assert top["white_noise_level_relative"] == pytest.approx(0.954)
+    # The per-PCU (5 PCUs) suppression is 0.92%, not the literal total-rate 4.6%.
+    assert top["per_pcu_white_noise_level_relative"] == pytest.approx(1.0 - 2.0 * (2300 / 5) * 10e-6)
+    assert top["per_pcu_suppression_fraction"] == pytest.approx(0.0092)
+    assert top["n_pcu"] == 5.0
     assert 0.999 < top["transfer_1000_hz"] < 1.0
     assert top["notch_frequency_hz"] == pytest.approx(1e5)
     low = rows[700]

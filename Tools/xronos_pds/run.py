@@ -20,10 +20,20 @@ XSPEC command.  The hidden parameter is ``normalization`` and, read from
 ``-1``/``-2`` the same two with the expected white noise already subtracted.
 
 Only ``normalization=2`` is portable and matches this repository's canonical
-fractional-rms PDS (white-noise floor ``2/mean_rate``); it is the default here.
-If the configuration asks for the Leahy-style branch (``norm: "leahy"``), the
-task is run with ``normalization=1`` and the result is converted to fractional
-rms by dividing by the mean count rate -- with an explicit warning, because
+fractional-rms PDS (white-noise floor ``2/mean_rate`` before dead-time
+correction); it is the default here.  For the RXTE PCA the fit floor is
+dead-time corrected with ``statistics.poisson_floor(..., dead_time_s=10 us,
+rate_samples=interval_rates, n_pcu=N)``: the per-window ``2*<1/r>`` convention
+times ``1 - 2*(r_mean/N)*tau``.  The dead-time rate is the per-PCU rate (a
+summed stream of N PCUs is suppressed by ``1 - 2*(R/N)*tau``, i.e. 0.2-1.2% at
+0.5-3.07 kcts/s total for N=5, not the literal total-rate 1.0-6.1%).  N comes
+from the ``N_PCU`` light-curve header (written by ``pipeline/xronos_survey.py``:
+unique PCUID 0-4, or 5 for PCUID=255 merged files), then the config, then 5.
+A floor-vs-measured-PDS guard warns and retries with the uncorrected floor if
+the floor is below the measured white level or the null fit fails.  If the
+configuration asks for the Leahy-style branch (``norm: "leahy"``), the task is run with
+``normalization=1`` and the result is converted to fractional rms by dividing
+by the mean count rate -- with an explicit warning, because
 ``normalization=1`` is only exactly Leahy when the ERROR column is an exact
 noise model.
 """
@@ -243,19 +253,32 @@ def read_results(path: Path) -> tuple[np.ndarray, np.ndarray, dict]:
 
 # ----------------------------------------------------------------------- fit
 def analyse_pds(freq, power, *, m: int, mean_rate: float, f_min: float, f_max: float,
-                cfg: dict, warnings: list[str]) -> dict:
+                cfg: dict, warnings: list[str], dead_time_s: float = 0.0,
+                rate_samples=None, n_pcu: float = 5.0) -> dict:
     """Fit the shared bent-null + Lorentzian model to an averaged fractional-rms PDS.
 
     Kept separate from the subprocess so the parsing/normalisation and the fit
-    can be unit-tested without Docker.
+    can be unit-tested without Docker.  ``dead_time_s`` and ``rate_samples``
+    are passed through to :func:`pipeline.statistics.poisson_floor`; the
+    default ``dead_time_s=0`` keeps synthetic/reference calls unchanged, while
+    :func:`run` passes the PCA value, the per-interval rates and the PCU count
+    (the dead-time rate is the per-PCU rate ``R/n_pcu``).
     """
     freq = np.asarray(freq, dtype=float)
     power = np.asarray(power, dtype=float)
-    floor = statistics.poisson_floor(m, mean_rate)
+    floor = statistics.poisson_floor(m, mean_rate, dead_time_s=dead_time_s,
+                                     rate_samples=rate_samples, n_pcu=n_pcu)
     keep = (freq >= f_min) & (freq <= f_max)
     if keep.sum() < 8:
         raise ValueError(f"only {int(keep.sum())} PDS bins in {f_min}..{f_max} Hz")
     freq, power = freq[keep], power[keep]
+    guard = statistics.floor_guard(floor, freq, power)
+    floor_warnings: list[str] = []
+    if guard["warn"]:
+        floor_warnings.append(
+            "dead-time floor below measured white level "
+            f"(floor/median={guard['floor_over_median']:.3f}, "
+            f"floor/tail_mean={guard['floor_over_tail_mean']:.3f})")
 
     # Fine-resolution PDS (long FFT windows): a broad line is below the per-bin
     # noise, so the residual-bin seeds are blind to it.  Use the multi-scale
@@ -281,7 +304,29 @@ def analyse_pds(freq, power, *, m: int, mean_rate: float, f_min: float, f_max: f
     null_fit, qpo_fit, family = statistics.fit_qpo_psd(
         freq, power, m=int(m), null=cfg.get("null_model", "auto"),
         n_starts=int(cfg.get("n_starts", 4)), floor=floor, qpo_seeds=qpo_seeds)
+    floor_used = float(floor)
+    if guard["warn"] or not null_fit.success:
+        safe_floor = statistics.poisson_floor(m, mean_rate)
+        null2, qpo2, fam2 = statistics.fit_qpo_psd(
+            freq, power, m=int(m), null=cfg.get("null_model", "auto"),
+            n_starts=int(cfg.get("n_starts", 4)), floor=safe_floor,
+            qpo_seeds=qpo_seeds)
+        floor_warnings.append(
+            f"null fit {'failed' if not null_fit.success else 'guard-triggered'}; "
+            f"retried with uncorrected floor {safe_floor:.5e} (was {floor:.5e})")
+        # A guard-triggered floor is not allowed to drive the fit: prefer the
+        # safe-floor solution whenever the retry succeeds.  Without a guard
+        # warning, only replace a failed null fit when the retry improves it.
+        if guard["warn"]:
+            use_retry = bool(null2.success) or (
+                null2.loglike > null_fit.loglike)
+        else:
+            use_retry = bool(null2.success and null2.loglike > null_fit.loglike)
+        if use_retry:
+            null_fit, qpo_fit, family = null2, qpo2, fam2
+            floor_used = float(safe_floor)
     summary = statistics.qpo_summary_from_fits(null_fit, qpo_fit)
+    warnings.extend(floor_warnings)
     if not qpo_fit.success or not null_fit.success:
         warnings.append("one of the PSD fits did not converge; treat the numbers as indicative")
 
@@ -298,7 +343,10 @@ def analyse_pds(freq, power, *, m: int, mean_rate: float, f_min: float, f_max: f
     best["power"] = float(power[np.argmin(np.abs(freq - q["f0"]))]) if np.isfinite(q["f0"]) else None
     return {
         "freq": freq, "power": power, "floor": float(floor), "m": int(m),
-        "mean_rate": float(mean_rate), "null_fit": null_fit, "qpo_fit": qpo_fit,
+        "mean_rate": float(mean_rate), "dead_time_s": float(dead_time_s),
+        "n_pcu": float(n_pcu), "floor_used": float(floor_used),
+        "floor_guard": guard, "floor_warnings": floor_warnings,
+        "null_fit": null_fit, "qpo_fit": qpo_fit,
         "family": family, "summary": summary, "candidates": candidates, "best": best,
         "null_curve": null_curve, "model_curve": model_curve,
     }
@@ -344,9 +392,16 @@ def run(lc, meta, cfg, warnings):
     f_min, f_max = lc.freq_range(cfg.get("f_min_hz", cfg.get("fmin")),
                                  cfg.get("f_max_hz", cfg.get("fmax")))
     n_averaged = int(pmeta["n_frames"]) * nintfm
+    # RXTE PCA dead time: configurable, default 10 us (Belloni's prescription).
+    dead_time_s = float(cfg.get("dead_time_s", 10e-6))
+    rate_samples = pmeta.get("interval_rates") or None
+    # PCU count: from the light-curve header written by pipeline/xronos_survey.py,
+    # else the config, else the all-PCU merged default (5).
+    n_pcu = float(cfg.get("n_pcu") or lc.meta.get("n_pcu") or 5.0)
     fit = analyse_pds(freq, power, m=n_averaged, mean_rate=mean_rate,
                       f_min=max(f_min, float(freq[0])), f_max=min(f_max, float(freq[-1])),
-                      cfg=cfg, warnings=warnings)
+                      cfg=cfg, warnings=warnings, dead_time_s=dead_time_s,
+                      rate_samples=rate_samples, n_pcu=n_pcu)
     freq, power = fit["freq"], fit["power"]
     summary, family, q = fit["summary"], fit["family"], fit["qpo_fit"].params
 
@@ -387,7 +442,15 @@ def run(lc, meta, cfg, warnings):
                            "n": int(freq.size), "df_hz": float(np.median(np.diff(freq)))},
         "likelihood": "Gamma(shape=m, scale=model/m) for averaged fractional powers",
         "poisson_floor": fit["floor"], "mean_rate": fit["mean_rate"],
-        "significance": "boundary-corrected likelihood ratio + Delta BIC",
+        "dead_time_s": fit["dead_time_s"],
+        "n_pcu": fit["n_pcu"],
+        "poisson_floor_used": fit["floor_used"],
+        "floor_guard": fit["floor_guard"],
+        "rate_samples_used": len(rate_samples) if rate_samples else 0,
+        "significance": (
+            "one-sided Gaussian-equivalent LRT "
+            "(boundary-corrected p=0.5*chi2.sf(2*dlnL, k_extra), "
+            "sigma=norm.isf(p)) + Delta BIC"),
         "null_family": family,
     }
     return {

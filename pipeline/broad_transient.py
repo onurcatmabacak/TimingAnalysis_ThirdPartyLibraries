@@ -71,6 +71,13 @@ QMAX = 100.0
 F0 = 844.111336738977
 THRESHOLD_DBIC = 15.0
 MIN_EPISODE_WINDOWS = 2
+#: RXTE PCA non-paralyzable dead time used for the recorded Poisson floor.
+#: Fits here use a free continuum constant, so the dead-time floor shift is
+#: absorbed by that constant; the value is recorded for consistency with the
+#: fixed-floor XRONOS paths.  The dead-time rate is the per-PCU rate; 5 PCUs
+#: is the default for all-PCU merged PCA products.
+DEAD_TIME_S = 10e-6
+DEFAULT_N_PCU = 5
 #: Trial grid step in Hz for the frequency-shift null (line FWHM ~17 Hz, so
 #: 2 Hz oversamples the ~24 independent resolution elements and is conservative).
 TRIAL_STEP = 2.0
@@ -103,38 +110,56 @@ def window_grid() -> tuple[np.ndarray, dict]:
     return np.asarray([float(r["t0"]) for r in rows]), data
 
 
-def window_pds(t, t0):
-    """One 256 s fractional-rms PDS, binned inside a single GTI window."""
+def window_pds(t, t0, dead_time_s: float = DEAD_TIME_S):
+    """One 256 s fractional-rms PDS, binned inside a single GTI window.
+
+    Returns ``(freq, power, m, rate, floor)`` with the RXTE PCA dead-time
+    corrected Poisson floor.  The scan fits a free continuum constant, so this
+    floor is diagnostic rather than a fixed model component.
+    """
     i0 = int(np.searchsorted(t, t0, side="left"))
     i1 = int(np.searchsorted(t, t0 + SEG, side="left"))
     _, counts, _ = _bin(t[i0:i1], [(float(t0), float(t0 + SEG))], DT)
     freq, power, m, rate = _pds(counts, DT, SEG)
-    return freq, power, int(m), float(rate)
+    floor = statistics.poisson_floor(int(m), float(rate), dead_time_s=dead_time_s,
+                                     n_pcu=DEFAULT_N_PCU)
+    return freq, power, int(m), float(rate), float(floor)
 
 
-def band_pds(t, t0):
-    f, p, m, rate = window_pds(t, t0)
+def band_pds(t, t0, dead_time_s: float = DEAD_TIME_S):
+    f, p, m, rate, floor = window_pds(t, t0, dead_time_s=dead_time_s)
     sel = (f >= FMIN) & (f <= FMAX)
-    return f[sel], p[sel], m, rate
+    return f[sel], p[sel], m, rate, floor
 
 
-def build_pds_cache(t, t0s, split_name: str, force: bool = False):
+def build_pds_cache(t, t0s, split_name: str, force: bool = False,
+                    dead_time_s: float = DEAD_TIME_S):
     """Per-window 600-1000 Hz PDS arrays for one energy split."""
     path = PARTS / f"pds_{split_name}.npz"
     if path.exists() and not force:
         data = np.load(path)
-        return data["freq"], data["power"], data["m"], data["rate"]
-    freqs, powers, ms, rates = None, [], [], []
+        rates = data["rate"]
+        if "floor" in data:
+            floors = data["floor"]
+        else:
+            floors = np.asarray([statistics.poisson_floor(1, float(r),
+                                                          dead_time_s=dead_time_s)
+                                 for r in rates], dtype=float)
+        return data["freq"], data["power"], data["m"], rates, floors
+    freqs, powers, ms, rates, floors = None, [], [], [], []
     for t0 in t0s:
-        f, p, m, rate = band_pds(t, t0)
+        f, p, m, rate, floor = band_pds(t, t0, dead_time_s=dead_time_s)
         freqs = f
         powers.append(p.astype(np.float32))
         ms.append(m)
         rates.append(rate)
+        floors.append(floor)
     PARTS.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(path, freq=freqs, power=np.asarray(powers),
-                        m=np.asarray(ms), rate=np.asarray(rates))
-    return freqs, np.asarray(powers, dtype=np.float64), np.asarray(ms), np.asarray(rates)
+                        m=np.asarray(ms), rate=np.asarray(rates),
+                        floor=np.asarray(floors))
+    return (freqs, np.asarray(powers, dtype=np.float64), np.asarray(ms),
+            np.asarray(rates), np.asarray(floors))
 
 
 # ------------------------------------------------------------------- statistics
@@ -314,8 +339,8 @@ def shift_null(freq, power_2d, m: int, trial_step: float = TRIAL_STEP,
 
 
 def _sigma(p: float) -> float:
-    from scipy import stats
-    return float(stats.norm.isf(max(float(p), 1e-300) / 2.0))
+    """One-sided Gaussian-equivalent sigma of an empirical p-value."""
+    return statistics.sigma_from_p(p)
 
 
 def shift_probability(null: dict, n_episodes: int, n_windows: int,
@@ -399,7 +424,8 @@ def recurrence_check() -> dict:
 
 def analyse(split_name: str, t, t0s, jobs: int, force: bool = False,
             trial_step: float = TRIAL_STEP) -> dict:
-    freq, power_2d, ms, rates = build_pds_cache(t, t0s, split_name, force=force)
+    freq, power_2d, ms, rates, floors = build_pds_cache(
+        t, t0s, split_name, force=force, dead_time_s=DEAD_TIME_S)
     m = int(ms[0])
     f_dec, p_dec = _decimate(freq, power_2d)
     m_eff = m * DECIMATE
@@ -414,6 +440,8 @@ def analyse(split_name: str, t, t0s, jobs: int, force: bool = False,
         return {
             "split": split_name, "m": m,
             "mean_rate": float(np.mean(rates)),
+            "dead_time_s": DEAD_TIME_S,
+            "poisson_floor_mean": float(np.mean(floors)),
             "n_windows": int(power_2d.shape[0]),
             "fixed_844_dbic": [float(v) for v in db844],
             "observed_selection": obs,
@@ -439,6 +467,8 @@ def analyse(split_name: str, t, t0s, jobs: int, force: bool = False,
         "split": split_name,
         "m": m,
         "mean_rate": float(np.mean(rates)),
+        "dead_time_s": DEAD_TIME_S,
+        "poisson_floor_mean": float(np.mean(floors)),
         "n_windows": int(power_2d.shape[0]),
         "fixed_844_dbic": [float(v) for v in db844],
         "observed_selection": obs,
@@ -450,15 +480,11 @@ def analyse(split_name: str, t, t0s, jobs: int, force: bool = False,
 
 
 def _sigma_from_dbic(fit: dict) -> float:
-    """Gaussian-equivalent sigma of a Delta-BIC (3 extra parameters)."""
+    """One-sided Gaussian-equivalent sigma of a likelihood-ratio improvement."""
     if not fit:
         return 0.0
     dlnl = float(fit.get("loglike_best", 0.0)) - float(fit.get("loglike_null", 0.0))
-    if dlnl <= 0:
-        return 0.0
-    from scipy import stats
-    p = 0.5 * stats.chi2.sf(2.0 * dlnl, 3)
-    return float(stats.norm.isf(max(p, 1e-300) / 2.0))
+    return statistics.significance_from_delta_loglike(dlnl, 3)
 
 
 def build_report(splits: dict, recurrence: dict) -> dict:
@@ -485,6 +511,14 @@ def build_report(splits: dict, recurrence: dict) -> dict:
             "threshold_dbic": THRESHOLD_DBIC,
             "min_episode_windows": MIN_EPISODE_WINDOWS,
             "n_windows": allt["n_windows"], "m": allt["m"],
+            "dead_time_s": DEAD_TIME_S,
+            "poisson_floor_mean": allt.get("poisson_floor_mean"),
+            "dead_time_note": (
+                "The scan fits a free continuum constant, so the RXTE PCA "
+                "dead-time floor shift is absorbed by that constant; the "
+                "dead-time-corrected Poisson floor (per-PCU rate, default 5 "
+                "PCUs) is recorded per window for consistency with the "
+                "fixed-floor XRONOS paths."),
             "energy_splits": ["all (PHA 0-36)", "low (PHA <= 8)", "high (PHA > 8)"],
             "null": "shift the identical fixed-frequency template across 600-1000 Hz "
                     "in TRIAL_STEP Hz steps and re-run the identical episode selection",
@@ -564,6 +598,9 @@ def render_markdown(report: dict) -> str:
         "",
         "* 256 s windows, `dt = 1/4096 s`, 600-1000 Hz, fixed-844 Hz template",
         "  (f0 = 844.111 Hz, Q <= 100, rms free), identical to the stored scan.",
+        f"* Poisson floor: RXTE PCA dead-time corrected (`tau = "
+        f"{DEAD_TIME_S * 1e6:g} us`, per-window `2*<1/r>`); the fits use a free",
+        "  continuum constant, which absorbs the dead-time floor shift.",
         "* Episode selection **fixed before the null**: adjacent windows with",
         "  fixed-844 `Delta-BIC >= 15`, at least two windows per episode.",
         "* Null: shift the same template across 600-1000 Hz in 2 Hz steps and",

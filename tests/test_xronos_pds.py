@@ -227,3 +227,45 @@ def test_analyse_pds_rejects_impossible_band():
     with pytest.raises(ValueError, match="PDS bins"):
         xr.analyse_pds(freq, power, m=m, mean_rate=mean_rate,
                        f_min=4000.0, f_max=5000.0, cfg={}, warnings=[])
+
+
+def test_analyse_pds_dead_time_floor_uses_interval_rates():
+    freq, power, m, mean_rate, _ = _synthetic_psd(mean_rate=3000.0)
+    rates = [2800.0, 3000.0, 3200.0] * (m // 3) + [3000.0] * (m % 3)
+    fit = xr.analyse_pds(
+        freq, power, m=m, mean_rate=mean_rate,
+        f_min=float(freq[0]), f_max=float(freq[-1]),
+        cfg={"null_model": "powerlaw", "n_starts": 2, "n_candidates": 5},
+        warnings=[], dead_time_s=10e-6, rate_samples=rates, n_pcu=5.0)
+    expected = statistics.poisson_floor(m, mean_rate, dead_time_s=10e-6,
+                                        rate_samples=rates, n_pcu=5.0)
+    assert fit["floor"] == pytest.approx(expected, rel=1e-12)
+    assert fit["dead_time_s"] == 10e-6
+    assert fit["n_pcu"] == 5.0
+    assert fit["floor_guard"]["warn"] is False
+    # The dead-time floor is below the naive 2/mean_rate floor.
+    assert fit["floor"] < statistics.poisson_floor(m, mean_rate)
+
+
+def test_analyse_pds_guard_retries_with_uncorrected_floor(monkeypatch):
+    freq, power, m, mean_rate, floor = _synthetic_psd(mean_rate=3000.0)
+    # A deliberately bad floor (10% low) must trigger the guard and the retry.
+    calls = []
+    real_fit = statistics.fit_qpo_psd
+
+    def recording_fit(freq_, power_, **kwargs):
+        calls.append(kwargs.get("floor"))
+        return real_fit(freq_, power_, **kwargs)
+
+    monkeypatch.setattr(statistics, "fit_qpo_psd", recording_fit)
+    warnings: list[str] = []
+    fit = xr.analyse_pds(
+        freq, power, m=m, mean_rate=mean_rate,
+        f_min=float(freq[0]), f_max=float(freq[-1]),
+        cfg={"null_model": "powerlaw", "n_starts": 2, "n_candidates": 5},
+        warnings=warnings, dead_time_s=1e-3, rate_samples=[mean_rate] * m,
+        n_pcu=5.0)
+    assert fit["floor_guard"]["warn"] is True
+    assert fit["floor_used"] == pytest.approx(statistics.poisson_floor(m, mean_rate))
+    assert len(calls) == 2
+    assert any("retried with uncorrected floor" in w for w in warnings)

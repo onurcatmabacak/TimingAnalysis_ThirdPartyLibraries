@@ -21,6 +21,12 @@ three PHA bands (0-8, 8-18, 18-36) with the same machinery as the validated
 256 s survey path: ``pipeline.broadline.broad_excess`` supplies broad-line
 seeds and ``pipeline.statistics.fit_qpo_psd`` performs the bent-null +
 Lorentzian fit.  The survey frequency is always added as an explicit seed.
+The fractional-rms Poisson floor uses the per-window ``2*<1/r>`` convention
+and the RXTE PCA dead-time factor ``1 - 2*(r_mean/n_pcu)*tau`` (``tau = 10
+us``; the dead-time rate is the per-PCU rate, from PCUID 0-4 or the default
+``n_pcu=5`` for PCUID=255 all-PCU merged products).  A floor-vs-measured-PDS
+guard warns and retries with the uncorrected floor if the corrected floor
+falls below the measured white level or the null fit fails.
 
 Pre-registered criterion (fixed before the fits were inspected)
 ---------------------------------------------------------------
@@ -32,6 +38,11 @@ A row is **keep-provisional** only if
 3. the detected-band frequencies agree with each other within **2 combined
    standard errors** (95%), and the inverse-variance joint frequency agrees
    with the survey frequency within 2 combined standard errors.
+
+The inverse-variance frequency uses only the independent PHA bands; the
+overlapping 0-36 joint fit is not counted again in that average.  If any
+required ``f0`` error is missing or non-finite the check fails closed
+(demote): an unverifiable coherence test is not a passed test.
 
 Otherwise the row is **demoted**.  Band splitting is a classify/demote test,
 **not** a confirmation: an energy-coherent line in two bands raises the row to
@@ -62,7 +73,7 @@ sys.path.insert(0, str(REPO))
 from Tools.events import read_events  # noqa: E402
 from pipeline import statistics  # noqa: E402
 from pipeline.broadline import broad_excess  # noqa: E402
-from pipeline.xronos_survey import _in_gtis, _merge_gtis  # noqa: E402
+from pipeline.xronos_survey import _in_gtis, _merge_gtis, count_pcus  # noqa: E402
 
 CACHE_ROOT = REPO / "work" / "multiscale"
 OUT_ROOT = REPO / "outputs" / "xronos_band_vet"
@@ -74,6 +85,7 @@ EVENT_BIT = 0
 PHA_MIN, PHA_MAX = 0.0, 36.0
 THRESHOLD_DBIC = 10.0
 TOLERANCE_SIGMA = 2.0
+DEAD_TIME_S = 10e-6
 
 ROWS = (
     ("4U1608", "30062-02-01-00", 658.5203689913162, "xronos_provisional"),
@@ -129,7 +141,7 @@ def load_events(key: str, obsid: str):
         uniq[1:] = np.diff(t) > 0
         t, ch = t[uniq], ch[uniq]
     live = float(sum(b - a for a, b in gtis))
-    return t, ch, gtis, live
+    return t, ch, gtis, live, count_pcus(paths)
 
 
 def window_starts(gtis, seg_s: float = SEG_S) -> list[float]:
@@ -140,11 +152,16 @@ def window_starts(gtis, seg_s: float = SEG_S) -> list[float]:
     return starts
 
 
-def band_pds(t, gtis) -> tuple[np.ndarray, np.ndarray, int, float]:
-    """Average the 256 s fractional-rms PDS over non-overlapping windows."""
+def band_pds(t, gtis) -> tuple[np.ndarray, np.ndarray, int, float, np.ndarray]:
+    """Average the 256 s fractional-rms PDS over non-overlapping windows.
+
+    Returns ``(freq, power, n_used, mean_rate, rate_samples)`` so the caller
+    can apply the per-window Poisson-floor convention and the PCA dead-time
+    correction.
+    """
     nbint = int(round(SEG_S / DT))
     starts = window_starts(gtis)
-    powers, total_counts, n_used = [], 0.0, 0
+    powers, rates, total_counts, n_used = [], [], 0.0, 0
     freq = None
     for t0 in starts:
         i0 = int(np.searchsorted(t, t0, side="left"))
@@ -163,6 +180,7 @@ def band_pds(t, gtis) -> tuple[np.ndarray, np.ndarray, int, float]:
         elif f.size != freq.size:
             continue
         powers.append((p / rate).astype(np.float32))
+        rates.append(float(rate))
         total_counts += n_ph
         n_used += 1
     if n_used < 1 or freq is None:
@@ -170,12 +188,26 @@ def band_pds(t, gtis) -> tuple[np.ndarray, np.ndarray, int, float]:
     power = np.mean(np.asarray(powers, dtype=np.float64), axis=0)
     mean_rate = total_counts / (n_used * SEG_S)
     sel = (freq >= FMIN) & (freq <= FMAX)
-    return freq[sel], power[sel], n_used, float(mean_rate)
+    return freq[sel], power[sel], n_used, float(mean_rate), np.asarray(rates, dtype=float)
 
 
-def fit_band(freq, power, m: int, mean_rate: float, f0_seed: float) -> dict:
-    """Bent-null + Lorentzian fit with broad-line and survey-frequency seeds."""
-    floor = statistics.poisson_floor(m, mean_rate)
+def fit_band(freq, power, m: int, mean_rate: float, f0_seed: float,
+             rate_samples=None, n_pcu: float = 5.0) -> dict:
+    """Bent-null + Lorentzian fit with broad-line and survey-frequency seeds.
+
+    The detection rule is the pre-registered ``Delta BIC >= 10`` alone; the
+    post-hoc ``significance_sigma >= 3`` condition is not applied (it is
+    automatically satisfied by every Delta-BIC >= 10 fit at this bin count).
+    """
+    floor = statistics.poisson_floor(m, mean_rate, dead_time_s=DEAD_TIME_S,
+                                     rate_samples=rate_samples, n_pcu=n_pcu)
+    guard = statistics.floor_guard(floor, freq, power)
+    floor_warnings: list[str] = []
+    if guard["warn"]:
+        floor_warnings.append(
+            "dead-time floor is below the measured band white level "
+            f"(floor/median={guard['floor_over_median']:.3f}, "
+            f"floor/tail_mean={guard['floor_over_tail_mean']:.3f})")
     qpo_seeds = [(float(f0_seed), 50.0, 0.05)]
     try:
         ex = broad_excess(freq, power, m, FMIN, FMAX, n_candidates=2)
@@ -186,6 +218,24 @@ def fit_band(freq, power, m: int, mean_rate: float, f0_seed: float) -> dict:
         pass
     null_fit, qpo_fit, family = statistics.fit_qpo_psd(
         freq, power, m=m, null="auto", n_starts=4, floor=floor, qpo_seeds=qpo_seeds)
+    floor_used = float(floor)
+    if guard["warn"] or not null_fit.success:
+        safe_floor = statistics.poisson_floor(m, mean_rate)  # uncorrected 2/mean_rate
+        null2, qpo2, fam2 = statistics.fit_qpo_psd(
+            freq, power, m=m, null="auto", n_starts=4, floor=safe_floor,
+            qpo_seeds=qpo_seeds)
+        floor_warnings.append(
+            f"null fit {'failed' if not null_fit.success else 'guard-triggered'}; "
+            f"retried with uncorrected floor {safe_floor:.5e} "
+            f"(was {floor:.5e})")
+        if guard["warn"]:
+            use_retry = bool(null2.success) or (
+                null2.loglike > null_fit.loglike)
+        else:
+            use_retry = bool(null2.success and null2.loglike > null_fit.loglike)
+        if use_retry:
+            null_fit, qpo_fit, family = null2, qpo2, fam2
+            floor_used = float(safe_floor)
     summary = statistics.qpo_summary_from_fits(null_fit, qpo_fit)
     return {
         "frequency_hz": summary["frequency_hz"],
@@ -199,9 +249,12 @@ def fit_band(freq, power, m: int, mean_rate: float, f0_seed: float) -> dict:
         "null_family": family,
         "m": int(m),
         "mean_rate": float(mean_rate),
+        "dead_time_s": DEAD_TIME_S,
         "floor": float(floor),
-        "detected": bool(summary["delta_bic"] >= THRESHOLD_DBIC
-                         and summary["significance_sigma"] >= 3.0),
+        "floor_used": float(floor_used),
+        "floor_guard": guard,
+        "floor_warnings": floor_warnings,
+        "detected": bool(summary["delta_bic"] >= THRESHOLD_DBIC),
     }
 
 
@@ -215,10 +268,16 @@ def _combine_sigma(err_a, err_b) -> float:
 
 
 def inverse_variance_frequency(fits: list[dict]) -> tuple[float, float]:
+    """Inverse-variance mean of the detected bands' frequencies.
+
+    Only the independent PHA bands must be passed in; the overlapping 0-36
+    joint fit is deliberately not part of this average.
+    """
     vals, errs = [], []
     for f in fits:
         e = f.get("frequency_err_hz")
-        if f.get("detected") and e not in (None, 0) and math.isfinite(float(e)):
+        if _finite(f.get("frequency_hz")) and e not in (None, 0) \
+                and _finite(e) and float(e) > 0:
             vals.append(float(f["frequency_hz"]))
             errs.append(float(e))
     if not vals:
@@ -227,13 +286,56 @@ def inverse_variance_frequency(fits: list[dict]) -> tuple[float, float]:
     return float(np.sum(w * np.asarray(vals)) / np.sum(w)), float(np.sqrt(1.0 / np.sum(w)))
 
 
+def _finite(value) -> bool:
+    try:
+        return math.isfinite(float(value))
+    except (TypeError, ValueError):
+        return False
+
+
+def _finite_frequency(band: dict) -> bool:
+    """True when a fit has a finite f0 and a positive finite f0 error."""
+    if not band:
+        return False
+    err = band.get("frequency_err_hz")
+    return bool(_finite(band.get("frequency_hz")) and _finite(err)
+                and float(err) > 0)
+
+
+def _num(value, default: float = float("nan")) -> float:
+    """Numeric value or NaN for safe markdown formatting."""
+    try:
+        return float(value) if value is not None else default
+    except (TypeError, ValueError):
+        return default
+
+
+def _mid_offset_sigma(soft: dict, mid: dict) -> float:
+    """Combined-sigma frequency offset between two 256 s band fits."""
+    dsig = _combine_sigma(soft.get("frequency_err_hz"), mid.get("frequency_err_hz"))
+    if not (_finite(dsig) and dsig > 0):
+        return float("nan")
+    return abs(_num(soft.get("frequency_hz")) - _num(mid.get("frequency_hz"))) / dsig
+
+
 def apply_criterion(row: dict) -> dict:
     """Apply the pre-registered keep/demote rule to one row."""
     bands = row["bands"]
-    detected = [name for name, b in bands.items()
-                if b.get("detected") and name != "0-36"]
-    joint = bands["0-36"]
+    joint = bands.get("0-36") or {}
     reasons: list[str] = []
+    detected: list[str] = []
+    missing_error: list[str] = []
+    for name in ("0-8", "8-18", "18-36"):
+        b = bands.get(name) or {}
+        if not b.get("detected"):
+            continue
+        if _finite_frequency(b):
+            detected.append(name)
+        else:
+            missing_error.append(name)
+    if missing_error:
+        reasons.append("detected band(s) lack a finite f0 error: "
+                       + ", ".join(missing_error))
     if not joint.get("detected"):
         reasons.append("joint 0-36 PHA fit is below Delta-BIC 10")
     if len(detected) < 2:
@@ -256,27 +358,53 @@ def apply_criterion(row: dict) -> dict:
     if inconsistent:
         reasons.append("detected-band f0 values disagree by more than "
                        f"{TOLERANCE_SIGMA:g} combined sigma")
-    joint_f0, joint_err = inverse_variance_frequency(
-        [bands[name] for name in detected] + [joint])
-    survey_ok = True
-    if math.isfinite(joint_f0) and math.isfinite(joint_err) and joint.get("frequency_err_hz"):
-        dsig = _combine_sigma(joint.get("frequency_err_hz"), joint_err)
-        diff = abs(joint_f0 - float(row["survey_frequency_hz"]))
-        survey_ok = bool(math.isfinite(dsig) and dsig > 0
-                         and diff <= TOLERANCE_SIGMA * dsig)
-        if not survey_ok:
-            reasons.append("joint frequency disagrees with the survey frequency "
-                           f"by more than {TOLERANCE_SIGMA:g} combined sigma "
-                           f"({diff:.2f} Hz)")
+    # The inverse-variance frequency averages the independent PHA bands only;
+    # the overlapping 0-36 joint fit is not counted a second time here.
+    inv_f0, inv_err = inverse_variance_frequency([bands[name] for name in detected])
+    survey_err = joint.get("frequency_err_hz")
+    survey_ok = False
+    survey_check = "unverifiable"
+    if not detected:
+        reasons.append(
+            "cannot verify the inverse-variance frequency against the survey "
+            "frequency: no detected band with a finite f0 error")
+    elif not (_finite(inv_f0) and _finite(inv_err)):
+        reasons.append(
+            "cannot verify the inverse-variance frequency against the survey "
+            "frequency: missing finite inverse-variance error")
+    elif not (_finite(survey_err) and float(survey_err) > 0):
+        reasons.append(
+            "cannot verify the inverse-variance frequency against the survey "
+            "frequency: missing finite 0-36 f0 error")
+    else:
+        dsig = _combine_sigma(survey_err, inv_err)
+        if not (_finite(dsig) and dsig > 0):
+            reasons.append(
+                "cannot verify the inverse-variance frequency against the "
+                "survey frequency: non-positive combined error")
+        else:
+            diff = abs(inv_f0 - float(row["survey_frequency_hz"]))
+            survey_ok = bool(diff <= TOLERANCE_SIGMA * dsig)
+            survey_check = "pass" if survey_ok else "fail"
+            if not survey_ok:
+                reasons.append(
+                    "inverse-variance f0 disagrees with the survey frequency "
+                    f"by more than {TOLERANCE_SIGMA:g} combined sigma "
+                    f"({diff:.2f} Hz)")
     keep = bool(not reasons)
     return {
         "verdict": "keep-provisional" if keep else "demote",
         "detected_bands": detected,
         "n_detected_bands": len(detected),
+        "detected_bands_missing_error": missing_error,
         "pairwise_agreement": pair_rows,
-        "joint_frequency_hz": joint_f0,
-        "joint_frequency_err_hz": joint_err,
+        "inverse_variance_frequency_hz": inv_f0,
+        "inverse_variance_frequency_err_hz": inv_err,
+        # backwards-compatible aliases for the pre-fix field names
+        "joint_frequency_hz": inv_f0,
+        "joint_frequency_err_hz": inv_err,
         "joint_matches_survey": survey_ok,
+        "survey_frequency_check": survey_check,
         "reasons": reasons,
     }
 
@@ -284,10 +412,11 @@ def apply_criterion(row: dict) -> dict:
 def vet_row(key: str, obsid: str, f0: float, admission: str) -> dict:
     row = {"source": key, "obsid": obsid, "survey_frequency_hz": float(f0),
            "admission": admission, "bands": {}}
-    t, ch, gtis, live = load_events(key, obsid)
+    t, ch, gtis, live, n_pcu = load_events(key, obsid)
     row["n_events"] = int(t.size)
     row["live_s"] = round(float(live), 1)
-    _log(f"{key} {obsid}: {t.size} events, live={live:.0f} s")
+    row["n_pcu"] = int(n_pcu)
+    _log(f"{key} {obsid}: {t.size} events, live={live:.0f} s, n_pcu={n_pcu}")
     for name, lo, hi in ENERGY_BANDS:
         sel = (ch >= lo) & (ch < hi) if hi < PHA_MAX else (ch >= lo) & (ch <= hi)
         n_sel = int(sel.sum())
@@ -295,10 +424,13 @@ def vet_row(key: str, obsid: str, f0: float, admission: str) -> dict:
             row["bands"][name] = {"detected": False, "error": f"only {n_sel} events"}
             continue
         try:
-            freq, power, m, rate = band_pds(t[sel], gtis)
-            fit = fit_band(freq, power, m, rate, f0)
+            freq, power, m, rate, rate_samples = band_pds(t[sel], gtis)
+            fit = fit_band(freq, power, m, rate, f0,
+                           rate_samples=rate_samples, n_pcu=n_pcu)
             fit["n_events"] = n_sel
             row["bands"][name] = fit
+            for warning in fit.get("floor_warnings") or []:
+                _log(f"    floor guard: {warning}")
             _log(f"  PHA {name}: N={n_sel} m={m} f0={fit['frequency_hz']:.2f}"
                  f"+/-{fit['frequency_err_hz'] if fit['frequency_err_hz'] else float('nan'):.2f} "
                  f"Q={fit['quality_factor']:.1f} rms={fit['rms_fraction']:.4f} "
@@ -328,8 +460,13 @@ def render_doc(rows: list[dict]) -> str:
         "2. at least **two** of the three PHA bands (0-8, 8-18, 18-36) detect",
         "   the line at `Delta BIC >= 10` with a finite `f0` error;",
         "3. every pair of detected bands agrees on `f0` within **2 combined",
-        "   standard errors**, and the inverse-variance joint frequency agrees",
-        "   with the survey frequency within 2 combined standard errors.",
+        "   standard errors**, and the inverse-variance frequency of the",
+        "   detected bands (the overlapping 0-36 joint fit is not counted",
+        "   again) agrees with the survey frequency within 2 combined standard",
+        "   errors.",
+        "",
+        "If a required `f0` error is missing or non-finite the check **fails",
+        "closed** (demote): unverifiable coherence is not passed coherence.",
         "",
         "Otherwise the row is **demoted**.  Band splitting is a",
         "classify/demote test, **not** a confirmation: passing it promotes a row",
@@ -340,11 +477,19 @@ def render_doc(rows: list[dict]) -> str:
         "",
         "* 256 s windows, `dt = 1/2048 s`, non-overlapping, fully inside the",
         "  GTIs; fractional-rms PDS averaged over every full window (`m` =",
-        "  number of windows), Poisson floor `2/mean_rate`.",
+        "  number of windows).  Poisson floor uses the per-window `2*<1/r>`",
+        "  convention with the per-PCU RXTE PCA dead-time factor",
+        "  `1 - 2*(r_mean/n_pcu)*tau`",
+        f"  (`tau = {DEAD_TIME_S * 1e6:g} us`; PCUID 0-4 when present, else",
+        "  `n_pcu=5` for our PCUID=255 all-PCU merged files; 0.2-1.2% at",
+        "  0.5-3.07 kcts/s total, not the literal total-rate 1.0-6.1%).  A",
+        "  guard compares the floor with the measured band PDS median and",
+        "  high-frequency tail and retries with the uncorrected floor if the",
+        "  floor is below the white level or the null fit fails.",
         "* Fit band 600-1000 Hz; bent-or-power-law null + one Lorentzian",
         "  (`pipeline.statistics.fit_qpo_psd`), seeded at the survey frequency",
         "  plus the `pipeline.broadline.broad_excess` broad-line seeds.",
-        "* Detection: `Delta BIC >= 10` **and** `significance_sigma >= 3`.",
+        "* Detection: `Delta BIC >= 10` alone, exactly as pre-registered.",
         "",
         "## Results",
         "",
@@ -365,19 +510,34 @@ def render_doc(rows: list[dict]) -> str:
             f"| {row['source']} | {row['obsid']} | {row['survey_frequency_hz']:.2f} | "
             f"{cell(b.get('0-8'))} | {cell(b.get('8-18'))} | {cell(b.get('18-36'))} | "
             f"{cell(b.get('0-36'))} | **{row['verdict']}** |")
-    lines += ["", "`Y`/`n` = detected / not detected at `Delta BIC >= 10`; the",
-              "parenthesised number is the fitted `Delta BIC`.", ""]
+    detected_sigmas = [float(b["significance_sigma"]) for row in rows
+                       for name, b in row["bands"].items()
+                       if name != "0-36" and b.get("detected")
+                       and _finite(b.get("significance_sigma"))]
+    if detected_sigmas:
+        min_sig = min(detected_sigmas)
+        lines += ["", "`Y`/`n` = detected / not detected at `Delta BIC >= 10`; the",
+                  "parenthesised number is the fitted `Delta BIC`.  Only detected",
+                  "bands with a finite `f0` error count toward the two-band rule.",
+                  "An earlier implementation also required a post-hoc",
+                  "`significance_sigma >= 3`; that condition was not part of the",
+                  "pre-registered rule and has been removed.  Every band detected",
+                  f"here has one-sided `sigma >= {min_sig:.1f}`, so it would not",
+                  "change any band flag.", ""]
+    else:
+        lines += ["", "`Y`/`n` = detected / not detected at `Delta BIC >= 10`; the",
+                  "parenthesised number is the fitted `Delta BIC`.", ""]
     for row in rows:
         b = row["bands"]
         j = b.get("0-36") or {}
         lines += [f"### {row['source']} {row['obsid']} — {row['verdict']}", ""]
         lines.append(
             f"Survey frequency **{row['survey_frequency_hz']:.2f} Hz** "
-            f"(admission: {row['admission']}); joint fit "
-            f"**{j.get('frequency_hz', float('nan')):.2f} Hz**, "
-            f"Q = {j.get('quality_factor', float('nan')):.1f}, "
-            f"rms = {j.get('rms_fraction', float('nan')):.2%}, "
-            f"`Delta BIC = {j.get('delta_bic', float('nan')):.1f}`.")
+            f"(admission: {row['admission']}; n_pcu = {row.get('n_pcu', '?')}); joint fit "
+            f"**{_num(j.get('frequency_hz')):.2f} Hz**, "
+            f"Q = {_num(j.get('quality_factor')):.1f}, "
+            f"rms = {_num(j.get('rms_fraction')):.2%}, "
+            f"`Delta BIC = {_num(j.get('delta_bic')):.1f}`.")
         if row["reasons"]:
             lines.append("Demoted because: " + "; ".join(row["reasons"]) + ".")
         else:
@@ -398,13 +558,38 @@ def render_doc(rows: list[dict]) -> str:
         "  detection is false: the line can be real but confined to one PHA",
         "  band.  The three `xronos_provisional` rows return to the",
         "  46-candidate target list; they are not deleted from it.",
-        "* 4U 1608-52 30062-02-01-00 is the closest to surviving: its 8-18 PHA",
-        "  fit has `Delta BIC = 9.9` (0.1 below the pre-registered threshold)",
-        "  and `f0 = 662.1 +/- 0.9 Hz`, 3.4 combined sigma from the 0-8 value",
-        "  (658.5 +/- 0.5 Hz), so it is demoted on both the band count and the",
-        "  2 sigma frequency rule.",
-        "",
     ]
+    for row in rows:
+        if row["source"] != "4U1608":
+            continue
+        b = row["bands"]
+        soft, mid = b.get("0-8") or {}, b.get("8-18") or {}
+        if not (_finite(soft.get("frequency_hz")) and _finite(mid.get("frequency_hz"))):
+            continue
+        lines.append(
+            "* 4U 1608-52 30062-02-01-00 is the closest to surviving: only the "
+            "0-8 band is detected at `Delta BIC >= 10`; the 8-18 fit has "
+            f"`Delta BIC = {_num(mid.get('delta_bic')):.1f}` (below 10) and so "
+            "does not count toward the two-band rule.  Were the 8-18 fit "
+            f"counted, its `f0 = {_num(mid.get('frequency_hz')):.1f} +/- "
+            f"{_num(mid.get('frequency_err_hz')):.1f} Hz` would differ from the "
+            f"0-8 value ({_num(soft.get('frequency_hz')):.1f} +/- "
+            f"{_num(soft.get('frequency_err_hz')):.1f} Hz) by "
+            f"{_mid_offset_sigma(soft, mid):.1f} combined sigma; the "
+            "pre-registered rule does not apply that comparison because 8-18 is "
+            "not a detected band.")
+        joint = b.get("0-36") or {}
+        guard = joint.get("floor_guard")
+        if guard:
+            lines.append(
+                f"  Poisson-floor guard on the joint 0-36 fit: floor/median = "
+                f"{_num(guard.get('floor_over_median')):.3f}, floor/tail-mean = "
+                f"{_num(guard.get('floor_over_tail_mean')):.3f}, "
+                f"warn = {bool(guard.get('warn'))} "
+                f"(floor used = {_num(joint.get('floor_used')):.5e}; "
+                f"dead-time rate = R/n_pcu).  The null fit converged, so the "
+                "per-PCU floor does not drive the 0-36 fit.")
+        lines.append("")
     return "\n".join(lines)
 
 
@@ -412,28 +597,35 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--rows", default=None,
-                    help="comma-separated obsids (default: the six registered rows)")
+                    help="comma-separated obsids to re-fit; the doc is always "
+                         "rendered from all six rows (the others are loaded from "
+                         "their stored JSON, or fitted if missing)")
     ap.add_argument("--report-only", action="store_true",
                     help="re-render docs/VETTING.md from the stored row JSONs")
     args = ap.parse_args()
     wanted = {x.strip() for x in args.rows.split(",")} if args.rows else None
+    by_obsid: dict[str, dict] = {}
     if args.report_only:
-        rows = []
         for key, obsid, _f0, _adm in ROWS:
             path = OUT_ROOT / key / f"{obsid}.json"
-            if path.exists():
-                rows.append(json.loads(path.read_text()))
+            if not path.exists():
+                raise SystemExit(f"--report-only is missing stored row {path}")
+            by_obsid[obsid] = json.loads(path.read_text())
+        rows = [by_obsid[obsid] for _k, obsid, _f, _a in ROWS]
         DOC.write_text(render_doc(rows))
         _log(f"re-rendered {DOC} from {len(rows)} rows")
         return 0
-    rows = []
     for key, obsid, f0, admission in ROWS:
-        if wanted and obsid not in wanted:
+        path = OUT_ROOT / key / f"{obsid}.json"
+        if wanted and obsid not in wanted and path.exists():
+            # Merge previously computed rows so --rows never shrinks the doc.
+            by_obsid[obsid] = json.loads(path.read_text())
             continue
         row = vet_row(key, obsid, f0, admission)
         OUT_ROOT.joinpath(key).mkdir(parents=True, exist_ok=True)
-        (OUT_ROOT / key / f"{obsid}.json").write_text(json.dumps(row, indent=2) + "\n")
-        rows.append(row)
+        path.write_text(json.dumps(row, indent=2) + "\n")
+        by_obsid[obsid] = row
+    rows = [by_obsid[obsid] for _k, obsid, _f, _a in ROWS]
     DOC.write_text(render_doc(rows))
     keep = sum(1 for r in rows if r["verdict"] == "keep-provisional")
     _log(f"{keep}/{len(rows)} keep-provisional -> {DOC}")

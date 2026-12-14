@@ -33,6 +33,7 @@ from __future__ import annotations
 import argparse
 import concurrent.futures as cf
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -60,6 +61,10 @@ EVENT_BIT = 0
 PHA_MIN, PHA_MAX = 0.0, 36.0
 GTI_TOL = 1e-3
 MAX_BINS = 120_000_000  # ~2 GB light-curve FITS: refuse rather than OOM the host
+#: Active PCUs assumed when the cached event file carries only PCUID=255 (the
+#: all-PCU merged product).  Override with ``QPO_DEFAULT_N_PCU`` or a config's
+#: ``default_n_pcu``.
+DEFAULT_N_PCU = int(os.environ.get("QPO_DEFAULT_N_PCU", "5"))
 KEYS = {"AQLX1": "aqlx1", "4U1608": "4u1608", "4U1636": "4u1636", "4U1728": "4u1728"}
 
 
@@ -98,6 +103,38 @@ def _in_gtis(time, gtis, tol: float = 1e-6):
     inside = idx >= 0
     clipped = np.clip(idx, 0, stops.size - 1)
     return inside & (time <= stops[clipped] + tol)
+
+
+def count_pcus(paths, default: int | None = None) -> int:
+    """Number of active PCA PCUs represented by the cached event file(s).
+
+    Cached products either carry ``PCUID`` 0-4 per event or are all-PCU merged
+    products with ``PCUID=255``.  For the latter the active-PCU count is not
+    recoverable, so ``default`` (5, configurable) is used.  The dead-time
+    suppression applies per detector: a summed stream of ``N`` equal PCUs is
+    suppressed by ``1 - 2*(R/N)*tau``, not ``1 - 2*R*tau``.
+    """
+    fallback = int(DEFAULT_N_PCU if default is None else default)
+    ids: set[int] = set()
+    saw_merged = False
+    for path in paths:
+        try:
+            with fits.open(path, memmap=True) as hdul:
+                for hdu in hdul:
+                    if hdu.data is None or "PCUID" not in list(hdu.columns.names):
+                        continue
+                    vals = np.unique(np.asarray(hdu.data["PCUID"]))
+                    real = {int(v) for v in vals if 0 <= int(v) <= 4}
+                    if real:
+                        ids |= real
+                    elif np.any(vals == 255):
+                        saw_merged = True
+                    break
+        except Exception:  # noqa: BLE001 - fall back to the configured default
+            continue
+    if ids:
+        return len(ids)
+    return fallback
 
 
 def _load_events(key: str, obsid: str):
@@ -146,6 +183,8 @@ def _load_events(key: str, obsid: str):
         unique[1:] = np.diff(t) > 0
         t = t[unique]
     live = float(sum(b - a for a, b in gtis))
+    meta = dict(meta)
+    meta["n_pcu"] = count_pcus(paths)
     return t, gtis, live, meta
 
 
@@ -221,12 +260,14 @@ def _write_lc(path: Path, lc: dict, gtis, meta: dict, dt: float) -> None:
     table.header["TUNIT3"] = "counts/s"
     table.header["TELESCOP"] = str(meta.get("mission") or "XTE").upper()
     table.header["INSTRUME"] = str(meta.get("instrument") or "PCA").upper()
+    table.header["N_PCU"] = int(meta.get("n_pcu") or DEFAULT_N_PCU)
     primary = fits.PrimaryHDU()
     primary.header["TSTART"] = float(t_start[0])
     primary.header["TSTOP"] = tstop
     primary.header["TIMEDEL"] = float(dt)
     primary.header["TELESCOP"] = table.header["TELESCOP"]
     primary.header["INSTRUME"] = table.header["INSTRUME"]
+    primary.header["N_PCU"] = table.header["N_PCU"]
     hdul = fits.HDUList([primary, table])
     if gtis:
         hdul.append(fits.BinTableHDU.from_columns([
@@ -237,9 +278,14 @@ def _write_lc(path: Path, lc: dict, gtis, meta: dict, dt: float) -> None:
     hdul.writeto(path, overwrite=True)
 
 
-def _prepare(key: str, obsid: str, mode: str, dt: float) -> dict:
+def _prepare(key: str, obsid: str, mode: str, dt: float,
+             default_n_pcu: int | None = None) -> dict:
     """Build the scratch light curve for one observation."""
     t, gtis, live, meta = _load_events(key, obsid)
+    if default_n_pcu is not None:
+        meta["n_pcu"] = count_pcus(
+            sorted((CACHE_ROOT / key / obsid).glob("*.evt.gz")),
+            default=int(default_n_pcu))
     lc = _bin_lightcurve(t, gtis, dt, mode)
     path = SCRATCH_ROOT / key / obsid / "lightcurve.fits"
     _write_lc(path, lc, gtis, meta, dt)
@@ -248,6 +294,7 @@ def _prepare(key: str, obsid: str, mode: str, dt: float) -> dict:
             "span_s": round(lc["span_s"], 1), "n_bins": lc["n_bins"],
             "n_good": lc["n_good"], "mean_rate": round(lc["mean_rate"], 3),
             "n_gtis": len(gtis), "lc_mb": round(path.stat().st_size / 1e6, 1),
+            "n_pcu": int(meta.get("n_pcu") or DEFAULT_N_PCU),
             "gap_mode": mode}
     del t, lc
     return info
@@ -300,8 +347,50 @@ def _read_envelope(out_dir: Path) -> dict:
     }
 
 
+def trim_envelope_artifacts(out_dir: Path) -> bool:
+    """Move missing artefact names into ``pruned_artifacts`` in the envelope.
+
+    The survey keeps only ``qpo_summary.json``, so every file listed in the
+    envelope's ``artifacts`` map is deleted.  Without trimming, validation
+    reports the deleted files as missing; recording them in
+    ``pruned_artifacts`` (and emptying ``artifacts``) keeps the stored envelope
+    valid and self-describing.  Entries whose files still exist are kept, so
+    the helper is safe to call on unpruned directories as well.
+    """
+    env = out_dir / "qpo_summary.json"
+    if not env.exists():
+        return False
+    try:
+        data = json.loads(env.read_text())
+    except Exception:  # noqa: BLE001 - leave an unreadable envelope to validation
+        return False
+    arts = data.get("artifacts")
+    if not isinstance(arts, dict) or not arts:
+        return False
+    kept, removed = {}, []
+    for key, name in arts.items():
+        if isinstance(name, str) and (out_dir / name).exists():
+            kept[key] = name
+        elif isinstance(name, str):
+            removed.append(name)
+    if not removed:
+        return False
+    pruned = list(data.get("pruned_artifacts") or [])
+    pruned = sorted(set(pruned + removed))
+    data["artifacts"] = kept
+    data["pruned_artifacts"] = pruned
+    tmp = env.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(data, indent=2) + "\n")
+    tmp.replace(env)
+    return True
+
+
 def _prune_outputs(out_dir: Path) -> None:
-    """Keep only the result envelope and drop every large artefact."""
+    """Keep only the result envelope and drop every large artefact.
+
+    Artefact names are moved to ``pruned_artifacts`` in the envelope so the
+    stored result remains valid for :mod:`pipeline.validate_outputs`.
+    """
     if not out_dir.exists():
         return
     for child in out_dir.iterdir():
@@ -311,6 +400,7 @@ def _prune_outputs(out_dir: Path) -> None:
             shutil.rmtree(child, ignore_errors=True)
         else:
             child.unlink(missing_ok=True)
+    trim_envelope_artifacts(out_dir)
 
 
 def _process(item: dict, key: str, cfg_rel: str, mode: str, dt: float,
@@ -324,7 +414,12 @@ def _process(item: dict, key: str, cfg_rel: str, mode: str, dt: float,
                     "exposure_s": item.get("exposure_s")}
     t0 = time.time()
     try:
-        info = _prepare(key, obsid, mode, dt)
+        try:
+            cfg_local = json.loads((REPO / cfg_rel).read_text())
+        except Exception:  # noqa: BLE001 - config is validated by main()
+            cfg_local = {}
+        info = _prepare(key, obsid, mode, dt,
+                        default_n_pcu=cfg_local.get("default_n_pcu"))
         record.update(info)
         run = _run_container(key, obsid, cfg_rel, timeout_s, out_root_rel)
         record.update({"rc": run["rc"], "container_s": run["wall_s"]})
@@ -444,7 +539,8 @@ def main() -> int:
         def _dry(item: dict) -> str:
             obsid = str(item["obsid"])
             try:
-                info = _prepare(key, obsid, args.gap_mode, args.dt)
+                info = _prepare(key, obsid, args.gap_mode, args.dt,
+                                default_n_pcu=cfg.get("default_n_pcu"))
                 line = (f"  {obsid}: status=ok bins={info['n_bins']} "
                         f"good={info['n_good']} live={info['live_s']} "
                         f"lc_mb={info['lc_mb']} gtis={info['n_gtis']} "

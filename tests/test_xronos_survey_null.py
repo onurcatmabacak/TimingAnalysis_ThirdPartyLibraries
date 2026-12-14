@@ -11,7 +11,7 @@ import pytest
 
 from pipeline import xronos_survey_null as svn
 from pipeline.xronos_null_calibration import (
-    N_IND,
+    N_IND_BY_SOURCE,
     trials_probability,
     wilson_interval,
 )
@@ -51,7 +51,7 @@ def test_trials_probability_small_p_is_linear():
 
 
 def test_trials_probability_saturates_without_precision_loss():
-    assert trials_probability(0.5, N_IND) == pytest.approx(1.0, abs=1e-12)
+    assert trials_probability(0.5, N_IND_BY_SOURCE["4U1636"]) == pytest.approx(1.0, abs=1e-12)
 
 
 def test_unit_fap_counts_and_wilson_bounds_on_a_synthetic_null():
@@ -91,9 +91,9 @@ def test_trials_table_applies_the_survey_factor_once():
     for r in rows:
         expected = trials_probability(r["p_single"], svn.SURVEY_TRIALS)
         assert r["p_trials"] == pytest.approx(expected, rel=1e-12, abs=0)
-        # The 6,400 diagnostic is a different, per-epoch family and must not
+        # The per-epoch diagnostic is a different family and must not
         # have been chained into the headline number.
-        assert r["p_trials"] >= r["p_trials_6400_diagnostic"]
+        assert r["p_trials"] >= r["p_trials_per_epoch_diagnostic"]
     # p_single * N is the small-p limit of the headline multiplicity.
     strong = rows[-1]
     assert strong["p_trials"] == pytest.approx(
@@ -115,15 +115,48 @@ def test_trials_table_keeps_provisional_rows_flagged():
     assert all("verdict" in r for r in rows)
 
 
-def test_survey_trials_is_1139_by_6400_and_not_6400_again():
-    assert svn.SURVEY_TRIALS == 1139 * 6400
+def test_survey_trials_is_the_per_source_sum_and_not_the_epoch_count_again():
+    assert svn.SURVEY_TRIALS == 7_520_000
+    assert svn.SURVEY_TRIALS == sum(svn.SURVEY_TRIALS_BY_SOURCE.values())
+    assert svn.SURVEY_TRIALS_BY_SOURCE == {
+        "AQLX1": 324 * 8000,
+        "4U1608": 367 * 6400,
+        "4U1636": 268 * 6400,
+        "4U1728": 180 * 4800,
+    }
+    assert svn.N_IND_BY_SOURCE == {"AQLX1": 8000, "4U1608": 6400,
+                                    "4U1636": 6400, "4U1728": 4800}
     report = svn.trials_table([_row(12.0)])
     row = report[0]
-    # Small-p limit: the headline factor is 7.3e6, not 7.3e6 * 6400.
+    # Small-p limit: the headline factor is 7.52e6, not 7.52e6 * 6400.
     assert row["p_trials"] == pytest.approx(
         row["p_single"] * svn.SURVEY_TRIALS, rel=1e-4, abs=0)
     assert row["p_trials"] != pytest.approx(
         row["p_single"] * svn.SURVEY_TRIALS * 6400, rel=1e-3, abs=0)
+
+
+def test_trials_table_records_per_source_frequencies_and_multiplicity():
+    rows = svn.trials_table([_row(12.0, source="AQLX1"),
+                             _row(12.0, source="4U1728")])
+    by_source = {r["source"]: r for r in rows}
+    assert by_source["AQLX1"]["n_ind_per_epoch"] == 8000
+    assert by_source["AQLX1"]["n_trials_source"] == 324 * 8000
+    assert by_source["4U1728"]["n_ind_per_epoch"] == 4800
+    assert by_source["4U1728"]["n_trials_source"] == 180 * 4800
+    # Headline is the common survey-wide multiplicity; the per-source one is
+    # reported as a diagnostic only.
+    for row in rows:
+        assert row["n_trials_survey"] == svn.SURVEY_TRIALS
+        assert row["p_trials"] == pytest.approx(
+            trials_probability(row["p_single"], svn.SURVEY_TRIALS), rel=1e-12)
+        assert row["p_trials_source"] == pytest.approx(
+            trials_probability(row["p_single"], row["n_trials_source"]), rel=1e-12)
+
+
+def test_offline_band_independent_frequencies_are_4800():
+    assert svn.OFFLINE_N_IND == 4800
+    assert svn.BANDS["low"]["n_ind"] == 4800
+    assert svn.BANDS["high"]["n_ind"] == 4800
 
 
 def test_window_starts_respects_gti_edges():

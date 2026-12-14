@@ -5,11 +5,22 @@ tests cover the <=3%-wide frequency clustering, the tolerance matching used for
 the recovered-known / new-candidate / missing classification, and the
 outside-family selection.  Nothing here touches the event cache or the container.
 """
+import json
+
 import numpy as np
 import pytest
 
 from pipeline import xronos_survey_aggregate as agg
-from pipeline.xronos_survey import DT_S, _bin_lightcurve, _in_gtis, _merge_gtis
+from pipeline.xronos_survey import (
+    DT_S,
+    _bin_lightcurve,
+    _in_gtis,
+    _merge_gtis,
+    _prune_outputs,
+    _write_lc,
+    count_pcus,
+    trim_envelope_artifacts,
+)
 
 
 # ------------------------------------------------------------------- GTIs
@@ -130,3 +141,74 @@ def test_load_vet_handles_missing_file(tmp_path):
     path.write_text('[{"source": "4U1608", "obsid": "x", "verdict": "drop"}]')
     vet = agg._load_vet(path)
     assert vet["4U1608|x"]["verdict"] == "drop"
+
+
+# --------------------------------------------------------- artefact pruning
+def _write_env(out_dir, artifacts):
+    out_dir.mkdir(parents=True, exist_ok=True)
+    payload = {"artifacts": artifacts, "status": "ok"}
+    (out_dir / "qpo_summary.json").write_text(json.dumps(payload))
+    return out_dir / "qpo_summary.json"
+
+
+def test_prune_outputs_records_pruned_artifacts_in_envelope(tmp_path):
+    out = tmp_path / "obs"
+    env = _write_env(out, {"periodogram": "periodogram.csv",
+                           "figure": "periodogram.png"})
+    (out / "periodogram.csv").write_text("freq,power\n")
+    (out / "periodogram.png").write_bytes(b"png")
+    _prune_outputs(out)
+    assert sorted(p.name for p in out.iterdir()) == ["qpo_summary.json"]
+    data = json.loads(env.read_text())
+    assert data["artifacts"] == {}
+    assert data["pruned_artifacts"] == ["periodogram.csv", "periodogram.png"]
+
+
+def test_trim_envelope_artifacts_keeps_existing_files_and_is_idempotent(tmp_path):
+    out = tmp_path / "obs"
+    env = _write_env(out, {"periodogram": "periodogram.csv",
+                           "figure": "gone.png"})
+    (out / "periodogram.csv").write_text("freq,power\n")
+    assert trim_envelope_artifacts(out) is True
+    data = json.loads(env.read_text())
+    assert data["artifacts"] == {"periodogram": "periodogram.csv"}
+    assert data["pruned_artifacts"] == ["gone.png"]
+    assert trim_envelope_artifacts(out) is False
+    assert json.loads(env.read_text()) == data
+
+
+# ------------------------------------------------------------ PCU counting
+def _event_file(path, pcuids):
+    from astropy.io import fits
+    cols = [
+        fits.Column(name="TIME", format="D", array=np.arange(len(pcuids), dtype=float)),
+        fits.Column(name="PCUID", format="J", array=np.array(pcuids, dtype=np.int32)),
+    ]
+    fits.HDUList([fits.PrimaryHDU(),
+                  fits.BinTableHDU.from_columns(cols, name="XTE_SE")]).writeto(path)
+    return path
+
+
+def test_count_pcus_uses_unique_pcuids_and_merged_default(tmp_path):
+    p4 = _event_file(tmp_path / "four.fits", [0, 1, 2, 3, 0, 1])
+    p255 = _event_file(tmp_path / "merged.fits", [255, 255, 255])
+    assert count_pcus([p4]) == 4
+    assert count_pcus([p255]) == 5
+    assert count_pcus([p255], default=3) == 3
+    assert count_pcus([tmp_path / "missing.fits"], default=5) == 5
+
+
+def test_write_lc_records_npcu_header(tmp_path):
+    from astropy.io import fits
+    lc = {"t_start": np.arange(16, dtype=float) * 0.5,
+          "rate": np.ones(16, dtype=np.float32),
+          "error": np.ones(16, dtype=np.float32)}
+    path = tmp_path / "lc.fits"
+    _write_lc(path, lc, [(0.0, 8.0)], {"mission": "XTE", "instrument": "PCA",
+                                      "n_pcu": 4}, 0.5)
+    with fits.open(path) as hdul:
+        assert hdul[1].header["N_PCU"] == 4
+        assert hdul[0].header["N_PCU"] == 4
+    from Tools.common import read_lightcurve
+    lc_read = read_lightcurve(path)
+    assert lc_read.meta.get("n_pcu") == 4

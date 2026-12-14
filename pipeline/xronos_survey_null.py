@@ -33,8 +33,10 @@ What the module computes
 * the expected number of false positives among 2,278 units (1,139 x 2 bands);
 * a per-row FAP/trials table for all 46 new survey candidates (the three
   ``xronos_provisional`` rows are inside the 46), with the headline
-  multiplicity ``N = 1,139 x 6,400 = 7.3e6`` applied **once** to the single
-  Gaussian trial p-value.  The 6,400-frequency per-epoch factor is kept as a
+  multiplicity derived from the per-source search bands and observation
+  counts, ``N = 324x8000 + 367x6400 + 268x6400 + 180x4800 = 7,520,000``,
+  applied **once** to the single Gaussian trial p-value.  The per-source
+  per-epoch factor (AQLX1 8000, 4U1608/4U1636 6400, 4U1728 4800) is kept as a
   diagnostic column so it is not applied a second time;
 * a 60-observation cross-check against the existing container calibration in
   ``outputs/xronos_null_calibration`` (same observations, same bands).
@@ -77,8 +79,13 @@ sys.path.insert(0, str(REPO))
 
 from pipeline import statistics  # noqa: E402
 from pipeline.xronos_null_calibration import (  # noqa: E402
-    N_IND,
+    N_IND_BY_SOURCE,
+    OFFLINE_N_IND,
+    SOURCE_CONFIG_FILES,
     SURVEY_OBSERVATIONS,
+    SURVEY_OBSERVATIONS_BY_SOURCE,
+    SURVEY_TRIALS,
+    SURVEY_TRIALS_BY_SOURCE,
     classify_detections,
     gaussian_p,
     load_observation_list,
@@ -87,20 +94,25 @@ from pipeline.xronos_null_calibration import (  # noqa: E402
     trials_probability,
     wilson_interval,
 )
-from pipeline.xronos_survey import _load_events  # noqa: E402
+from pipeline.xronos_survey import DEFAULT_N_PCU, _load_events  # noqa: E402
 
 DEFAULT_OUT = "outputs/xronos_survey_null"
 DEFAULT_PARTS = "work/xronos_survey_null_parts"
 KEYS = ("AQLX1", "4U1608", "4U1636", "4U1728")
-#: Total independent frequency trials over the whole survey: 1,139 epochs x
-#: 6,400 frequencies (400 Hz / 1/16 Hz).  Applied ONCE to the single-trial p.
-SURVEY_TRIALS = SURVEY_OBSERVATIONS * int(N_IND)
+#: Total independent frequency trials over the whole survey, derived per
+#: source: 324x8000 + 367x6400 + 268x6400 + 180x4800 = 7,520,000.  Applied
+#: ONCE to the single-trial p.
 THRESHOLD_DBIC = 10.0
 #: 16 s window; df = 1/16 Hz and 4,800 independent frequencies per 300 Hz band.
 SEG_S = 16.0
+#: RXTE PCA non-paralyzable dead time (Belloni); the fractional-rms Poisson
+#: floor is suppressed by 1 - 2*(r/n_pcu)*tau using the per-PCU rate.
+DEAD_TIME_S = 10e-6
 BANDS = {
-    "low": {"f_min_hz": 200.0, "f_max_hz": 500.0, "dt_s": 1.0 / 2048.0, "nbint": 32768},
-    "high": {"f_min_hz": 1100.0, "f_max_hz": 1400.0, "dt_s": 1.0 / 4096.0, "nbint": 65536},
+    "low": {"f_min_hz": 200.0, "f_max_hz": 500.0, "dt_s": 1.0 / 2048.0,
+            "nbint": 32768, "n_ind": OFFLINE_N_IND},
+    "high": {"f_min_hz": 1100.0, "f_max_hz": 1400.0, "dt_s": 1.0 / 4096.0,
+             "nbint": 65536, "n_ind": OFFLINE_N_IND},
 }
 
 
@@ -125,9 +137,11 @@ def window_pds(t, t0: float, nbint: int, dt: float):
     """Fractional-rms PDS of one window, binned straight from the events.
 
     Returns ``(freq, power, n_ph, mean_rate)`` or ``None`` when the window has
-    too few events.  The normalisation is ``leahy / mean_rate`` so the Poisson
-    floor is ``2 / mean_rate``, the same convention as XRONOS
-    ``normalization=2`` and ``Tools/xronos_pds``.
+    too few events.  The normalisation is ``leahy / mean_rate`` so the
+    dead-time-free Poisson floor is ``2 / mean_rate``, the same convention as
+    XRONOS ``normalization=2`` and ``Tools/xronos_pds``.  The floor used in the
+    fit is dead-time corrected from the per-window rates in
+    :func:`band_observation`.
     """
     i0 = int(np.searchsorted(t, t0, side="left"))
     i1 = int(np.searchsorted(t, t0 + nbint * dt, side="left"))
@@ -143,7 +157,7 @@ def window_pds(t, t0: float, nbint: int, dt: float):
     return freq, power / mean_rate, n_ph, mean_rate
 
 
-def band_observation(t, gtis, band: str) -> dict:
+def band_observation(t, gtis, band: str, n_pcu: float = DEFAULT_N_PCU) -> dict:
     """Average the 16 s fractional PDS of one observation and fit one band."""
     spec = BANDS[band]
     dt, nbint = spec["dt_s"], int(spec["nbint"])
@@ -170,10 +184,36 @@ def band_observation(t, gtis, band: str) -> dict:
     sel = (freq >= spec["f_min_hz"]) & (freq <= spec["f_max_hz"])
     f_band = freq[sel]
     p_band = power[sel]
-    floor = statistics.poisson_floor(n_used, mean_rate)
+    rate_samples = np.asarray(rates, dtype=float)
+    floor = statistics.poisson_floor(n_used, mean_rate,
+                                     dead_time_s=DEAD_TIME_S,
+                                     rate_samples=rate_samples, n_pcu=n_pcu)
+    guard = statistics.floor_guard(floor, f_band, p_band)
+    floor_warnings: list[str] = []
+    if guard["warn"]:
+        floor_warnings.append(
+            "dead-time floor below measured white level "
+            f"(floor/median={guard['floor_over_median']:.3f}, "
+            f"floor/tail_mean={guard['floor_over_tail_mean']:.3f})")
     try:
         null_fit, qpo_fit, family = statistics.fit_qpo_psd(
             f_band, p_band, m=n_used, null="auto", n_starts=4, floor=floor)
+        floor_used = float(floor)
+        if guard["warn"] or not null_fit.success:
+            safe_floor = statistics.poisson_floor(n_used, mean_rate)
+            null2, qpo2, fam2 = statistics.fit_qpo_psd(
+                f_band, p_band, m=n_used, null="auto", n_starts=4, floor=safe_floor)
+            floor_warnings.append(
+                f"null fit {'failed' if not null_fit.success else 'guard-triggered'}; "
+                f"retried with uncorrected floor {safe_floor:.5e} (was {floor:.5e})")
+            if guard["warn"]:
+                use_retry = bool(null2.success) or (
+                    null2.loglike > null_fit.loglike)
+            else:
+                use_retry = bool(null2.success and null2.loglike > null_fit.loglike)
+            if use_retry:
+                null_fit, qpo_fit, family = null2, qpo2, fam2
+                floor_used = float(safe_floor)
         summary = statistics.qpo_summary_from_fits(null_fit, qpo_fit)
     except Exception as exc:  # noqa: BLE001 - one window/source must not kill the run
         return {"status": "fit_error", "error": f"{type(exc).__name__}: {exc}",
@@ -189,7 +229,15 @@ def band_observation(t, gtis, band: str) -> dict:
         "n_windows": n_used,
         "m": n_used,
         "mean_rate": mean_rate,
+        "rate_mean_samples": float(np.mean(rate_samples)) if rate_samples.size else mean_rate,
+        "mean_inverse_rate": (float(np.mean(1.0 / rate_samples))
+                              if rate_samples.size else 1.0 / mean_rate),
+        "dead_time_s": DEAD_TIME_S,
+        "n_pcu": int(n_pcu),
         "floor": floor,
+        "floor_used": floor_used,
+        "floor_guard": guard,
+        "floor_warnings": floor_warnings,
         "n_bins": int(f_band.size),
         "null_family": family,
         "frequency_hz": summary["frequency_hz"],
@@ -219,7 +267,8 @@ def analyse_one(item: dict, key: str, band: str, parts_root: Path) -> dict:
               "t_mjd": item.get("time_mjd"), "exposure_s": item.get("exposure_s")}
     try:
         t, gtis, live, _meta = _load_events(key, obsid)
-        record.update(band_observation(t, gtis, band))
+        record.update(band_observation(t, gtis, band,
+                                       n_pcu=_meta.get("n_pcu", DEFAULT_N_PCU)))
         record["n_events"] = int(t.size)
         record["live_s"] = round(float(live), 1)
         record["n_gtis"] = len(gtis)
@@ -271,15 +320,29 @@ def unit_fap(values, threshold: float = THRESHOLD_DBIC, n_target: int = 2278) ->
                 n_target * (k / n)) if n else None}
 
 
-def trials_table(new_rows: list[dict], n_trials: int = SURVEY_TRIALS) -> list[dict]:
-    """Apply the survey-wide trials factor once to every candidate row."""
+def trials_table(new_rows: list[dict], n_trials: int | None = None) -> list[dict]:
+    """Apply the survey-wide trials factor once to every candidate row.
+
+    The headline multiplicity is the whole survey's independent frequency
+    trials (7,520,000, derived per source from each search band and its
+    observation count).  For transparency each row also records its source's
+    own survey multiplicity (``p_trials_source``) and its per-epoch
+    frequency count (``p_trials_per_epoch_diagnostic``); neither is chained
+    into the headline p-value.
+    """
+    n_survey = int(n_trials) if n_trials is not None else int(SURVEY_TRIALS)
     out = []
     for row in sorted(new_rows, key=lambda r: float(r.get("significance_sigma") or 0)):
         sigma = float(row.get("significance_sigma") or 0)
         p_single = gaussian_p(sigma)
-        p_trials = trials_probability(p_single, n_trials)
-        p_trials_6400 = trials_probability(p_single, N_IND)
+        source = row.get("source")
+        n_epoch = int(N_IND_BY_SOURCE.get(source, 6400))
+        n_source = int(SURVEY_TRIALS_BY_SOURCE.get(source, n_survey))
+        p_trials = trials_probability(p_single, n_survey)
+        p_trials_source = trials_probability(p_single, n_source)
+        p_trials_epoch = trials_probability(p_single, n_epoch)
         sigma_trials = sigma_from_p(p_trials)
+        sigma_trials_source = sigma_from_p(p_trials_source)
         out.append({
             "source": row.get("source"),
             "obsid": row.get("obsid"),
@@ -287,13 +350,21 @@ def trials_table(new_rows: list[dict], n_trials: int = SURVEY_TRIALS) -> list[di
             "delta_bic": row.get("delta_bic"),
             "significance_sigma": sigma,
             "xronos_provisional": bool(row.get("xronos_provisional")),
+            "n_trials_survey": n_survey,
+            "n_trials_source": n_source,
+            "n_ind_per_epoch": n_epoch,
             "p_single": p_single,
             "p_trials": p_trials,
             "sigma_trials": (sigma_trials if math.isfinite(sigma_trials) else None),
-            "p_trials_6400_diagnostic": p_trials_6400,
-            "sigma_trials_6400_diagnostic": (
-                sigma_from_p(p_trials_6400) if math.isfinite(sigma_from_p(p_trials_6400)) else None),
+            "p_trials_source": p_trials_source,
+            "sigma_trials_source": (
+                sigma_trials_source if math.isfinite(sigma_trials_source) else None),
+            "p_trials_per_epoch_diagnostic": p_trials_epoch,
+            "sigma_trials_per_epoch_diagnostic": (
+                sigma_from_p(p_trials_epoch)
+                if math.isfinite(sigma_from_p(p_trials_epoch)) else None),
             "verdict": ("demote" if sigma_trials < 3.0 else "keep"),
+            "verdict_source": ("demote" if sigma_trials_source < 3.0 else "keep"),
         })
     return out
 
@@ -324,6 +395,8 @@ def container_cross_check(check_root: Path, parts_root: Path, band: str,
         pairs.append({"obsid": obs_dir.name,
                       "container_dbic": comp.get("delta_bic"),
                       "host_dbic": h.get("delta_bic"),
+                      "container_rms_fraction": ((data.get("qpo") or {}).get("best") or {}).get("rms_fraction"),
+                      "host_rms_fraction": h.get("rms_fraction"),
                       "container_m": (data.get("method") or {}).get("n_segments"),
                       "host_m": h.get("m")})
     if not pairs:
@@ -332,6 +405,11 @@ def container_cross_check(check_root: Path, parts_root: Path, band: str,
     db_h = np.asarray([p["host_dbic"] for p in pairs if _finite(p["host_dbic"])])
     n = min(db_c.size, db_h.size)
     corr = float(np.corrcoef(db_c[:n], db_h[:n])[0, 1]) if n >= 3 else None
+    diffs = [abs(p["host_dbic"] - p["container_dbic"]) for p in pairs
+             if _finite(p.get("host_dbic")) and _finite(p.get("container_dbic"))]
+    outliers = [p["obsid"] for p in pairs
+                if _finite(p.get("host_dbic")) and _finite(p.get("container_dbic"))
+                and abs(p["host_dbic"] - p["container_dbic"]) > 1.0]
     return {
         "available": True,
         "band": band,
@@ -344,6 +422,9 @@ def container_cross_check(check_root: Path, parts_root: Path, band: str,
             float(np.median(db_h[:n] - db_c[:n])) if n else None),
         "pearson_r_dbic": corr,
         "max_abs_dbic_offset": float(np.max(np.abs(db_h[:n] - db_c[:n]))) if n else None,
+        "n_within_1_dbic": int(sum(1 for d in diffs if d <= 1.0)),
+        "n_compared_dbic": len(diffs),
+        "outlier_obsids": outliers,
         "rows": pairs,
     }
 
@@ -365,6 +446,8 @@ def fp_validation(check_root: Path, parts_root: Path) -> list[dict]:
             row = {"key": key, "obsid": obsid, "band": band,
                    "host_dbic": rec.get("delta_bic"),
                    "host_frequency_hz": rec.get("frequency_hz"),
+                   "host_rms_fraction": rec.get("rms_fraction"),
+                   "host_quality_factor": rec.get("quality_factor"),
                    "host_m": rec.get("m"), "container_available": False}
             if env is not None and env.exists():
                 try:
@@ -377,6 +460,7 @@ def fp_validation(check_root: Path, parts_root: Path) -> list[dict]:
                     "container_available": bool(data),
                     "container_dbic": comp.get("delta_bic"),
                     "container_frequency_hz": best.get("frequency_hz"),
+                    "container_rms_fraction": best.get("rms_fraction"),
                     "container_m": (data.get("method") or {}).get("n_segments"),
                     "container_detected": bool((data.get("qpo") or {}).get("detected")),
                 })
@@ -386,14 +470,18 @@ def fp_validation(check_root: Path, parts_root: Path) -> list[dict]:
 
 def build_report(args) -> dict:
     parts_root = REPO / args.parts_root
-    bands, per_band_values = {}, []
+    bands, per_band_values, all_rows = {}, [], []
     for band in ("low", "high"):
         rows = _read_parts(parts_root, band)
+        all_rows.extend(rows)
         vals = [r.get("delta_bic") for r in rows]
         per_band_values.extend(vals)
         bands[band] = {**BANDS[band],
                        **unit_fap(vals, n_target=SURVEY_OBSERVATIONS),
                        "n_observations": len(rows)}
+    checkpoints_dead_time = (bool(all_rows)
+                             and all("dead_time_s" in r and "n_pcu" in r
+                                     for r in all_rows))
     pooled = unit_fap(per_band_values, n_target=2 * SURVEY_OBSERVATIONS)
     pooled["n_units_note"] = "1,139 observations x 2 off-line bands = 2,278 units"
     _recovered, new = classify_detections()
@@ -416,9 +504,16 @@ def build_report(args) -> dict:
             "n_observations_total": SURVEY_OBSERVATIONS,
             "n_units_total": SURVEY_OBSERVATIONS * len(BANDS),
             "bands": BANDS,
-            "n_independent_frequencies_per_band": 4800,
-            "survey_band_n_independent": int(N_IND),
+            "n_independent_frequencies_per_band": OFFLINE_N_IND,
+            "offline_n_ind": OFFLINE_N_IND,
+            "n_observations_by_source": SURVEY_OBSERVATIONS_BY_SOURCE,
+            "survey_band_n_independent_by_source": N_IND_BY_SOURCE,
+            "survey_trials_by_source": SURVEY_TRIALS_BY_SOURCE,
             "survey_trials": int(SURVEY_TRIALS),
+            "dead_time_s": DEAD_TIME_S,
+            "default_n_pcu": int(DEFAULT_N_PCU),
+            "dead_time_rate": "per-PCU rate R/n_pcu from PCUID; PCUID=255 merged files default n_pcu=5",
+            "checkpoints_dead_time_corrected": checkpoints_dead_time,
             "data": "work/multiscale/<KEY>/<obsid>/*.evt.gz, PHA 0-36, event bit 0",
             "statistic": "statistics.fit_qpo_psd(null=auto) and dBIC >= 10",
             "no_container_per_observation": True,
@@ -432,11 +527,13 @@ def build_report(args) -> dict:
                 "statistic per 300 Hz band, so it already includes that band's "
                 "4,800-frequency look-elsewhere. It is NOT divided or multiplied "
                 "by 4,800 again. The per-row Gaussian p is a single-trial value "
-                "and is multiplied once by 1,139 x 6,400 = 7.3e6."),
+                "and is multiplied once by the survey total "
+                "324x8000 + 367x6400 + 268x6400 + 180x4800 = 7,520,000."),
         },
         "trials": {
             "n_ind": int(SURVEY_TRIALS),
-            "n_ind_per_epoch_diagnostic": int(N_IND),
+            "n_ind_per_epoch_by_source": N_IND_BY_SOURCE,
+            "n_trials_by_source": SURVEY_TRIALS_BY_SOURCE,
             "n_candidates": len(trials),
             "n_provisional": len(provisional),
             "n_kept": len(trials) - len(demoted),
@@ -452,10 +549,23 @@ def build_report(args) -> dict:
             "multi-orbit coadds are not part of this null.",
             "The 46 candidates collapse into 25 families no wider than 3%; the "
             "reported multiplicity is per row, so families are not independent.",
-            "The off-line bands are 300 Hz wide (4,800 independent frequencies); "
-            "the survey band is 400 Hz (6,400). The empirical per-unit FAP is "
-            "band-matched to 4,800 frequencies and is not rescaled by the 4,800 "
-            "per-band factor.",
+            "The off-line bands are 300 Hz wide (4,800 independent frequencies). "
+            "The survey bands are 400/400/400/300 Hz for AQLX1/4U1608/4U1636/"
+            "4U1728 (8,000/6,400/6,400/4,800 independent frequencies at "
+            "df=1/16 Hz), giving a survey total of 7,520,000 trials. The "
+            "empirical per-unit FAP is band-matched to 4,800 frequencies and is "
+            "not rescaled by the 4,800 per-band factor.",
+            "Floor-update effect (2026-12-14): replacing the old 2/mean_rate "
+            "floor with the per-window 2*<1/r> convention plus the per-PCU "
+            "dead-time factor moved the low-band null from 3/2,270 to 4/2,270. "
+            "The new crossing is AQLX1 20092-01-01-03 (16 s PDS floor 1.275e-3 "
+            "vs the old 1.079e-3; dBIC -25.4 -> +38.3; f0 228.0 Hz, Q=100, "
+            "rms 3.0%); the other three low-band crossings stayed above 10. "
+            "The per-PCU dead-time factor alone changes the floor by 0.2-1.2%, "
+            "whereas the per-window convention can be larger when window rates "
+            "vary.  The pre-registered 0/2,278 -> FAP<0.17%, FP<3.8 claim is "
+            "therefore not met by the point estimates either (0.176%, 4.0) or "
+            "the 95% upper bounds (0.452%, 10.3).",
             "4U 1728-34 has a literature ~363 Hz QPO, so the 200-500 Hz band can "
             "contain genuine signal; that makes its FAP conservative (more "
             "crossings than a pure-noise null would give).",
@@ -465,6 +575,22 @@ def build_report(args) -> dict:
             "The fit uses the survey's own Gamma likelihood for m averaged "
             "windows; the PDS is rebuilt on the host and cross-checked against "
             "the container on 60 observations (see cross_check_60obs).",
+            "Dead-time correction: the analysis path passes dead_time_s=10 us "
+            "and the per-window rate samples to statistics.poisson_floor. "
+            "The dead-time rate is the per-PCU rate R/n_pcu (PCUID 0-4 when "
+            "present, else default n_pcu=5 for PCUID=255 merged files): for a "
+            "summed stream of N PCUs the white level is suppressed by "
+            "1 - 2*(R/N)*tau (0.2-1.2% at 0.5-3.07 kcts/s total), not the "
+            "literal total-rate 1.0-6.1%. On 4U 1608-52 30062-02-01-00 the "
+            "measured 900-1000 Hz floor is 1.250e-3 vs 2/R=1.252e-3, "
+            "confirming the per-PCU rate. "
+            + ("The stored checkpoints include dead_time_s, so the null fits "
+               "are dead-time corrected."
+               if checkpoints_dead_time else
+               "The stored checkpoints were produced with the historical "
+               "2/mean_rate floor and lack dead_time_s/n_pcu; re-run without "
+               "--report-only to apply the per-PCU dead-time-corrected floor "
+               "(0.2-1.2% at 0.5-3.1 kcts/s total for 5 PCUs)."),
         ],
     }
 
@@ -511,9 +637,17 @@ def render_doc(report: dict) -> str:
         "  observation.",
         "* **PDS**: 16 s windows binned straight from the events (no zero-fill;",
         "  only windows fully inside a GTI are used), fractional-rms",
-        "  normalisation (`leahy / mean_rate`, Poisson floor `2/mean_rate`),",
-        "  averaged over every full window of the observation with the Gamma",
-        "  likelihood for `m` averaged powers.",
+        "  normalisation (`leahy / mean_rate`), averaged over every full window",
+        "  of the observation with the Gamma likelihood for `m` averaged powers.",
+        f"* **Poisson floor**: per-window `2*<1/r>` convention with the RXTE PCA",
+        f"  dead-time factor `1 - 2*(r_mean/n_pcu)*tau` (`tau = {DEAD_TIME_S * 1e6:g} us`;",
+        "  the dead-time rate is the per-PCU rate, using PCUID 0-4 when present",
+        "  and default `n_pcu=5` for PCUID=255 all-PCU merged files).  This is",
+        "  0.2-1.2% at 0.5-3.07 kcts/s total, not the literal total-rate",
+        "  1.0-6.1%; the measured 900-1000 Hz floor of 4U 1608-52 30062-02-01-00",
+        "  (1.250e-3 vs 2/R=1.252e-3) confirms the per-PCU rate.  A guard",
+        "  compares the floor with the measured band PDS and warns/retries if the",
+        "  floor is below the white level or the null fit fails.",
         f"* **Two off-line bands**: low 200-500 Hz at `dt = 1/2048 s`,",
         "  `nbint = 32768`; high 1100-1400 Hz at `dt = 1/4096 s`,",
         "  `nbint = 65536`.  Both span 300 Hz = 4,800 independent frequencies at",
@@ -535,11 +669,27 @@ def render_doc(report: dict) -> str:
         "  of a 300 Hz band, so this number already includes that band's 4,800",
         "  independent frequencies.  It is **not** multiplied by 4,800 again.",
         f"* Per-row headline FAP: the single-trial Gaussian p from the row's",
-        f"  `significance_sigma` is multiplied **once** by",
-        f"  `N = 1,139 x 6,400 = {SURVEY_TRIALS:,}` (the whole survey's",
-        "  independent frequency trials).  The 6,400-per-epoch factor is kept",
-        "  only as a diagnostic column (`p_trials_6400_diagnostic`); applying it",
-        "  *and* 7.3e6 would double-count it.",
+        f"  `significance_sigma` is multiplied **once** by the survey-wide",
+        f"  multiplicity `N = {SURVEY_TRIALS:,}`, derived per source below.",
+        "",
+    ]
+    lines += [
+        "| source | observations | survey band (Hz) | N_ind per epoch | survey trials N_source |",
+        "|---|---:|---|---:|---:|",
+    ]
+    for key in KEYS:
+        cfg = json.loads((REPO / "configs" / "xronos_survey"
+                          / SOURCE_CONFIG_FILES[key]).read_text())
+        band_txt = f"{float(cfg['f_min_hz']):g}-{float(cfg['f_max_hz']):g}"
+        lines.append(
+            f"| {key} | {SURVEY_OBSERVATIONS_BY_SOURCE[key]} | {band_txt} | "
+            f"{N_IND_BY_SOURCE[key]} | {SURVEY_TRIALS_BY_SOURCE[key]:,} |")
+    lines += [
+        "",
+        "Total: `324x8000 + 367x6400 + 268x6400 + 180x4800 = "
+        f"{SURVEY_TRIALS:,}`.  The per-source per-epoch N_ind and the",
+        "per-source survey `sigma_trials (source)` in the trials table are",
+        "diagnostics; neither is chained into the headline p-value.",
         "",
         "## Null calibration",
         "",
@@ -565,6 +715,15 @@ def render_doc(report: dict) -> str:
         "",
         "<!-- PREDICTION-CHECK -->",
     ]
+    fpv = report.get("fp_validation") or []
+    fap_point = pooled["fap_per_unit"]
+    fp_point = pooled["expected_fp_in_target_units_point"]
+    fap_upper = pooled["wilson95_high"]
+    fp_upper = pooled["expected_fp_in_target_units"]
+    meets_point = bool(fap_point is not None and fp_point is not None
+                       and fap_point < 0.0017 and fp_point < 3.8)
+    meets_upper = bool(fap_upper is not None and fp_upper is not None
+                       and fap_upper < 0.0017 and fp_upper < 3.8)
     if pooled["n_false_positives"] == 0:
         lines += [
             f"With **0/{pooled['n_units']}** false positives the per-unit FAP is",
@@ -586,23 +745,43 @@ def render_doc(report: dict) -> str:
             f"{_fmt(pooled['expected_fp_in_target_units'], '.1f')}).",
             "",
             "The pre-registered claim was **0/2,278 → FAP < 0.17%, FP < 3.8**.",
-            "The observed **point** estimates meet it "
-            f"({_fmt(pooled['fap_per_unit'], '.3%')} < 0.17%; "
-            f"{_fmt(pooled['expected_fp_in_target_units_point'], '.1f')} < 3.8), but the",
-            "95% upper bounds do not "
-            f"({_fmt(pooled['wilson95_high'], '.3%')}; "
-            f"{_fmt(pooled['expected_fp_in_target_units'], '.1f')}).  All three",
-            "crossings are in the **200-500 Hz** band; the clean 1100-1400 Hz",
-            "band gives "
-            f"**0/{high['n_units']}** (FAP < "
+        ]
+        if meets_point and not meets_upper:
+            lines += [
+                "The observed **point** estimates meet it "
+                f"({_fmt(fap_point, '.3%')} < 0.17%; {_fmt(fp_point, '.1f')} < 3.8), "
+                "but the 95% upper bounds do not "
+                f"({_fmt(fap_upper, '.3%')}; {_fmt(fp_upper, '.1f')}).",
+            ]
+        elif meets_point and meets_upper:
+            lines += ["Both the point estimates and the 95% upper bounds meet it."]
+        else:
+            lines += [
+                "**Neither the point estimates nor the 95% upper bounds meet it** "
+                f"(point FAP {_fmt(fap_point, '.3%')} vs <0.17%, point expected FP "
+                f"{_fmt(fp_point, '.1f')} vs <3.8; 95% upper FAP "
+                f"{_fmt(fap_upper, '.3%')}, expected {_fmt(fp_upper, '.1f')}).",
+            ]
+        n_cross = pooled["n_false_positives"]
+        low_fp = low["n_false_positives"]
+        crossing_rms = sorted(
+            float(r["host_rms_fraction"]) for r in fpv
+            if r.get("band") == "low" and _finite(r.get("host_rms_fraction")))
+        rms_txt = (" (host rms " + ", ".join(f"{v:.1%}" for v in crossing_rms) + ")"
+                   if crossing_rms else "")
+        lines += [
+            (f"All {n_cross} crossings are in the **200-500 Hz** band"
+             if low_fp == n_cross else
+             f"{low_fp}/{n_cross} crossings are in the **200-500 Hz** band"),
+            "(the clean 1100-1400 Hz band gives "
+            f"**{high['n_false_positives']}/{high['n_units']}**, FAP < "
             f"{_fmt(high['wilson95_high'], '.3%')}, expected < "
             f"{_fmt(high['expected_fp_in_target_units'], '.1f')} per 1,139 units).",
             "The 200-500 Hz band is not a clean null: 4U 1728-34 has a known",
-            "~363 Hz QPO and the low-frequency red noise is strong, and the",
-            "three crossings are broad/high-rms fits (2.5%, 19%, 33%) rather",
-            "than kHz-QPO-like lines.",
+            "~363 Hz QPO and the low-frequency red noise is strong; the",
+            f"crossings are broad/low-frequency fits{rms_txt} rather than",
+            "kHz-QPO-like lines.",
         ]
-    fpv = report.get("fp_validation") or []
     if fpv:
         lines += ["", "### Container re-run of the crossings", "",
                   "| source | obsid | band | host f0 (Hz) | host dBIC | container f0 (Hz) | container dBIC | reproduced |",
@@ -618,9 +797,14 @@ def render_doc(report: dict) -> str:
                 f"{_fmt(r.get('container_frequency_hz'), '.2f')} | "
                 f"{_fmt(r.get('container_dbic'), '.2f')} | "
                 f"{'yes' if ok else 'no'} |")
-        lines += ["", "A container re-run reproduces crossings that are real in",
-                  "the data and misses those that are window-alignment",
-                  "fluctuations of the host rebuild."]
+        n_rep = sum(1 for r in fpv
+                    if r.get("container_available")
+                    and _finite(r.get("container_dbic"))
+                    and r["container_dbic"] >= THRESHOLD_DBIC)
+        lines += ["", f"{n_rep}/{len(fpv)} host crossings are reproduced by the",
+                  "container re-run; crossings that are real in the data",
+                  "reproduce, window-alignment fluctuations of the host rebuild",
+                  "do not."]
     cross = report.get("cross_check_60obs") or {}
     if any((cross.get(b) or {}).get("available") for b in ("low", "high")):
         lines += ["", "## Host/container equivalence (60 observations)", "",
@@ -637,38 +821,72 @@ def render_doc(report: dict) -> str:
                 f"{_fmt(c['median_offset_host_minus_container'], '.2f')} | "
                 f"{_fmt(c['max_abs_dbic_offset'], '.2f')} | "
                 f"{_fmt(c['pearson_r_dbic'], '.3f')} |")
-        lines += ["", "The host rebuild reproduces the container null: both give "
-                  "**0 false positives** in each band and the same median dBIC "
-                  "(`-25.43`, the zero-rms BIC floor).  58/60 low-band and 60/60 "
-                  "high-band values agree within 1 dBIC.  The two low-band "
-                  "outliers (`30042-03-05-00` host -15.0 vs container -25.4, "
-                  "`50030-03-04-01` -20.6 vs -25.4) are weak excesses far below "
-                  "the threshold and reflect the different window alignment of "
-                  "the two light-curve builders.  The dBIC correlation is not "
-                  "informative because almost every value sits on the floor."]
+        eq_bits, all_zero, outliers, medians = [], True, set(), []
+        for band in ("low", "high"):
+            c = cross.get(band) or {}
+            if not c.get("available"):
+                continue
+            all_zero = all_zero and c["container_false_positives"] == 0 \
+                and c["host_false_positives"] == 0
+            eq_bits.append(
+                f"{band}: {c.get('n_within_1_dbic')}/{c.get('n_compared_dbic')} "
+                f"within 1 dBIC, max abs offset {_fmt(c.get('max_abs_dbic_offset'), '.2f')}")
+            outliers.update(c.get("outlier_obsids") or [])
+            medians.append((c.get("container_dbic_median"), c.get("host_dbic_median")))
+        lead_txt = ("The host rebuild reproduces the container null: both give "
+                    "**0 false positives** in each band"
+                    if all_zero else
+                    "The host rebuild is compared with the container null")
+        med_txt = ""
+        if medians:
+            med_txt = ("; median dBIC (container / host) "
+                       + ", ".join(f"{_fmt(a, '.2f')} / {_fmt(b, '.2f')}"
+                                   for a, b in medians))
+        lines += ["", f"{lead_txt}{med_txt}.  " + "; ".join(eq_bits) + ".",
+                  "The dBIC correlation is not informative because almost every "
+                  "value sits on the floor."]
+        if outliers:
+            lines += [f"Outliers (> 1 dBIC): {', '.join(sorted(outliers))}; "
+                      "weak excesses far below the threshold reflect the "
+                      "different window alignment of the two light-curve builders."]
     lines += [
         "",
         "## Per-row FAP and trials (46 candidates, 3 provisional inside)",
         "",
-        f"`N = {SURVEY_TRIALS:,}` applied once.  Verdict is *demote* when the",
-        "survey-wide `sigma_trials < 3`.",
+        f"`N = {SURVEY_TRIALS:,}` applied once to every row.  Verdict is",
+        "*demote* when the survey-wide `sigma_trials < 3`; the per-source survey",
+        "multiplicity `sigma_trials (source)` is a diagnostic and is reported",
+        "alongside.",
         "",
-        "| source | obsid | f0 (Hz) | dBIC | local sigma | p_trials (7.3e6) | sigma_trials | p_trials (6400, diag) | verdict |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---|",
+        "| source | obsid | f0 (Hz) | dBIC | local sigma | N_ind/epoch | p_trials (7.52e6) | sigma_trials | sigma_trials (source) | verdict |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---|",
     ]
     for row in trials["rows"]:
         z = row["sigma_trials"]
+        zs = row["sigma_trials_source"]
         lines.append(
             f"| {row['source']} | {row['obsid']} | {_fmt(row['frequency_hz'], '.2f')} | "
             f"{_fmt(row['delta_bic'], '.0f')} | {_fmt(row['significance_sigma'], '.2f')} | "
-            f"{row['p_trials']:.2e} | {(z if z is not None else float('inf')):.2f} | "
-            f"{row['p_trials_6400_diagnostic']:.1e} | **{row['verdict']}** |")
+            f"{row['n_ind_per_epoch']} | {row['p_trials']:.2e} | "
+            f"{(z if z is not None else float('inf')):.2f} | "
+            f"{(zs if zs is not None else float('inf')):.2f} | **{row['verdict']}** |")
+    demoted_rows = [r for r in trials["rows"] if r["verdict"] == "demote"]
+    demoted_sigma = sorted(float(r["significance_sigma"]) for r in demoted_rows)
+    sigma_span = (f"{demoted_sigma[0]:.2f}-{demoted_sigma[-1]:.2f}"
+                  if demoted_sigma else "n/a")
+    source_disagree = [r for r in trials["rows"]
+                       if r.get("verdict") != r.get("verdict_source")]
     lines += [
         "",
         f"**{trials['n_kept']}/{trials['n_candidates']}** rows survive at "
         f">= 3 sigma; **{trials['n_demoted_below_3sigma']}** are demoted "
-        "(all five weakest single-epoch rows, 5.5-6.1 sigma local).  The "
-        "three `xronos_provisional` rows",
+        f"(local sigma {sigma_span}).  "
+        + (f"The per-source survey multiplicity changes no verdict "
+           f"({len(source_disagree)} disagreeing rows).  "
+           if not source_disagree else
+           f"{len(source_disagree)} row(s) would change verdict under the "
+           "per-source-only multiplicity.  ")
+        + "The three `xronos_provisional` rows",
         "(" + ", ".join(f"{r['obsid']} {_fmt(r['frequency_hz'], '.2f')} Hz"
                         for r in trials["rows"] if r["xronos_provisional"]) + ")",
         "remain far above threshold.",

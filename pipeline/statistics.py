@@ -10,6 +10,21 @@ Conventions
   frequencies is ``pi * hwhm`` for a narrow line.
 * Leahy-normalised powers have a Poisson mean of 2 and an integrated signal
   power of ``N_ph * rms**2``.
+
+Significance convention
+-----------------------
+All Gaussian-equivalent significances in this repository are **one-sided**.
+For a nested extension with ``k_extra > 0`` extra parameters, the
+boundary-corrected likelihood-ratio p-value is
+
+    p = 0.5 * chi2.sf(max(2 * dlnL, 0), k_extra)
+
+and its Gaussian-equivalent significance is ``sigma = norm.isf(p)``, with
+inverse ``p = norm.sf(sigma)``.  A zero improvement gives ``p = 0.5`` and
+``sigma = 0``; ``p = 0.05`` gives 1.6449 sigma and ``p = 1.35e-3`` gives
+3.0 sigma.  Do not divide ``p`` by two a second time when converting to
+sigma: that was the historical mis-calibration (zero improvement mapped to
+0.674 sigma and a nominal 3 sigma was 2.78 sigma one-sided).
 """
 from __future__ import annotations
 
@@ -111,9 +126,101 @@ def averaged_fractional_pds(counts, dt: float, n_segments: int):
     return freq, power / mean_rate, m, mean_rate
 
 
-def poisson_floor(m: int = 1, mean_rate: float = 1.0) -> float:
-    """Expected fractional-rms PDS floor for a counting experiment."""
-    return 2.0 / float(mean_rate)
+def poisson_floor(m: int = 1, mean_rate: float = 1.0, dead_time_s: float = 0.0,
+                  rate_samples=None, n_pcu: float = 1.0) -> float:
+    """Expected fractional-rms PDS floor for a counting experiment.
+
+    ``m`` is accepted for callers that think in averaged spectra; the expected
+    floor is independent of the number of averaged segments.  If one observed
+    count rate per averaged PDS window is supplied in ``rate_samples``, the
+    per-window convention ``2 * mean(1 / r_i)`` is used (each window's
+    fractional PDS has its own ``2 / r_i`` floor before averaging); otherwise
+    the floor is ``2 / mean_rate``.
+
+    RXTE PCA dead time suppresses the Poisson white-noise level (Belloni's
+    prescription).  For a non-paralyzable detector the suppression is
+    ``1 - 2 * rate_detector * tau``.  The light curves here sum all active
+    PCUs, so the detector rate is ``rate_mean / n_pcu``: for ``N`` PCUs with
+    rates ``r_i`` and total ``R = sum r_i`` the fractional-PDS white level of
+    the summed stream is suppressed by ``1 - 2*tau*(sum r_i**2 / R)``, which is
+    ``1 - 2*(R/N)*tau`` for equal rates.  Using the total rate (``n_pcu=1``)
+    over-corrects by a factor of ``N``: on 4U 1608-52 30062-02-01-00
+    (R = 1598 cts/s, merged all-PCU file) the measured 900-1000 Hz floor is
+    1.250e-3, matching ``2/R = 1.252e-3`` (5 PCUs -> 0.64% suppression),
+    whereas the unphysical total-rate formula predicts 1.212e-3 and drives the
+    fixed-floor null fit below the data median.  With ``tau = 10 us`` and five
+    PCUs the range is 0.2-1.2% at 0.5-3.07 kcts/s total.
+
+    ``n_pcu`` defaults to 1 so the literal single-stream formula is still
+    available for tests/callers that pass a detector (not summed) rate.  The
+    default ``dead_time_s = 0`` keeps the historical Python reference tools
+    unchanged.
+    """
+    rates = None
+    if rate_samples is not None:
+        rates = np.asarray(rate_samples, dtype=float)
+        rates = rates[np.isfinite(rates) & (rates > 0)]
+    if rates is not None and rates.size:
+        rate_mean = float(np.mean(rates))
+        base = 2.0 * float(np.mean(1.0 / rates))
+    else:
+        rate_mean = float(mean_rate)
+        base = 2.0 / rate_mean
+    pcu = max(float(n_pcu), 1.0)
+    factor = max(0.0, 1.0 - 2.0 * (rate_mean / pcu) * float(dead_time_s))
+    return float(base * factor)
+
+
+def floor_guard(floor: float, freq, power, tolerance: float = 0.05,
+                tail_fraction: float = 0.2, tail_tolerance: float = 0.02) -> dict:
+    """Sanity-check a fixed Poisson floor against the measured band PDS.
+
+    The fixed-floor fit must not run silently with a floor well below the
+    measured white level: such a floor makes the Gamma likelihood favour a
+    spurious broad component (or breaks the null seed).  The guard compares
+    ``floor`` with
+
+    * the median power of the band (the literal ``tolerance`` rule; a Gamma
+      median is ~4% below its mean, so this is deliberately lenient), and
+    * the mean of the highest-frequency ``tail_fraction`` of the band, which
+      is the closest empirical proxy for the white-noise level and where a kHz
+      QPO/red-noise contribution is smallest (``tail_tolerance`` default 2%).
+
+    On 4U 1608-52 30062-02-01-00 the total-rate floor is 3.0% below the
+    high-frequency mean and triggers; the per-PCU floor is 0.5% below and does
+    not.  Callers should warn and retry with a safe floor (e.g. the uncorrected
+    ``2/mean_rate``) when the guard fires or the null fit reports failure.
+    """
+    p = np.asarray(power, dtype=float)
+    f = np.asarray(freq, dtype=float)
+    good = np.isfinite(p) & (p > 0) & np.isfinite(f)
+    out = {"floor": float(floor), "median_power": float("nan"),
+           "tail_mean_power": float("nan"), "floor_over_median": float("nan"),
+           "floor_over_tail_mean": float("nan"), "warn_median": False,
+           "warn_tail": False, "warn": False}
+    if not good.any():
+        return out
+    p = p[good]
+    f = f[good]
+    median = float(np.median(p))
+    f_lo = float(f.min())
+    f_hi = float(f.max())
+    tail_sel = f >= f_lo + (1.0 - float(tail_fraction)) * (f_hi - f_lo)
+    tail = p[tail_sel] if tail_sel.any() else p
+    tail_mean = float(np.mean(tail))
+    warn_median = bool(median > 0 and floor < (1.0 - float(tolerance)) * median)
+    warn_tail = bool(tail_mean > 0
+                     and floor < (1.0 - float(tail_tolerance)) * tail_mean)
+    out.update({
+        "median_power": median,
+        "tail_mean_power": tail_mean,
+        "floor_over_median": float(floor / median) if median > 0 else float("nan"),
+        "floor_over_tail_mean": float(floor / tail_mean) if tail_mean > 0 else float("nan"),
+        "warn_median": warn_median,
+        "warn_tail": warn_tail,
+        "warn": bool(warn_median or warn_tail),
+    })
+    return out
 
 
 def lorentzian(freq, f0, hwhm):
@@ -373,14 +480,91 @@ def fit_qpo_psd(freq, power, m: int = 1, null: str = "auto", n_starts: int = 4,
     return null_fit, qpo_fit, family
 
 
+# --------------------------------------------------------------- significance
+#: Significance rule shared by tool envelopes and the migration script.
+DETECTION_SIGMA = 3.0
+#: Recognisable prefix of the historical (two-sided) method string.
+LEGACY_SIGNIFICANCE_METHOD = "boundary-corrected likelihood ratio (3 extra parameters)"
+#: Finite storage cap for an underflowed p-value (p = 0 -> sigma = 37.07).
+SIGMA_CAP = float(stats.norm.isf(1e-300))
+
+
+def lrt_p_value(delta_loglike: float, k_extra: int = 3) -> float:
+    """One-sided boundary-corrected likelihood-ratio p-value.
+
+    ``p = 0.5 * chi2.sf(max(2*dlnL, 0), k_extra)`` for ``k_extra > 0``; a
+    non-positive improvement gives ``p = 0.5`` and one extra parameter is the
+    minimum.  The half-factor is the boundary correction for a line amplitude
+    constrained to be non-negative, not a two-sided conversion.
+    """
+    k = int(k_extra)
+    if k <= 0:
+        return 1.0
+    try:
+        dlnl = float(delta_loglike)
+    except (TypeError, ValueError):
+        return 1.0
+    if not math.isfinite(dlnl):
+        return 1.0
+    return float(0.5 * stats.chi2.sf(max(2.0 * dlnl, 0.0), k))
+
+
+def sigma_from_p(p: float) -> float:
+    """One-sided Gaussian-equivalent significance: ``norm.isf(p)``.
+
+    ``p = 0`` (chi-square survival underflow for a very large improvement) is
+    stored as the finite cap ``norm.isf(1e-300) ~ 37.07`` so that the result
+    remains a valid finite number in JSON envelopes; ``p = 1`` gives 0.
+    """
+    p = float(p)
+    if not math.isfinite(p):
+        return float("nan")
+    if p <= 0.0:
+        return SIGMA_CAP
+    if p >= 1.0:
+        return 0.0
+    return float(stats.norm.isf(p))
+
+
+def p_from_sigma(sigma: float) -> float:
+    """One-sided tail probability of a Gaussian deviation: ``norm.sf(sigma)``."""
+    sigma = float(sigma)
+    if not math.isfinite(sigma):
+        return float("nan")
+    return float(stats.norm.sf(sigma))
+
+
+def significance_from_delta_loglike(delta_loglike: float, k_extra: int = 3) -> float:
+    """One-sided Gaussian-equivalent sigma of a likelihood-ratio improvement."""
+    return sigma_from_p(lrt_p_value(delta_loglike, k_extra))
+
+
+def is_detected(significance_sigma, delta_bic) -> bool:
+    """Canonical detection flag: one-sided sigma >= 3 and Delta BIC > 0."""
+    try:
+        sigma = float(significance_sigma)
+        dbic = float(delta_bic)
+    except (TypeError, ValueError):
+        return False
+    return bool(math.isfinite(sigma) and math.isfinite(dbic)
+                and sigma >= DETECTION_SIGMA and dbic > 0.0)
+
+
+def significance_method(k_extra: int = 3) -> str:
+    """Human-readable description recorded in every LRT-based envelope."""
+    return ("one-sided Gaussian-equivalent LRT "
+            f"(boundary-corrected p=0.5*chi2.sf(2*dlnL, {int(k_extra)}); "
+            "sigma=norm.isf(p))")
+
+
 def qpo_summary_from_fits(null_fit: FitResult, qpo_fit: FitResult) -> dict:
     """Convert the two PDS fits into the standard QPO summary block."""
     dBIC = null_fit.info()["bic"] - qpo_fit.info()["bic"]
     dAIC = null_fit.info()["aic"] - qpo_fit.info()["aic"]
     dlnL = qpo_fit.loglike - null_fit.loglike
     k_extra = qpo_fit.n_params - null_fit.n_params
-    p = 0.5 * stats.chi2.sf(max(2 * dlnL, 0.0), k_extra) if k_extra > 0 else 1.0
-    sigma = float(stats.norm.isf(max(p, 1e-300) / 2.0)) if p < 1 else 0.0
+    p = lrt_p_value(dlnL, k_extra)
+    sigma = sigma_from_p(p)
     f0 = qpo_fit.params.get("f0", float("nan"))
     q = qpo_fit.params.get("q", float("nan"))
     rms = qpo_fit.params.get("rms", float("nan"))
@@ -399,8 +583,8 @@ def qpo_summary_from_fits(null_fit: FitResult, qpo_fit: FitResult) -> dict:
         "delta_bic": float(dBIC),
         "significance_sigma": float(sigma),
         "log10_fap": float(np.log10(max(p, 1e-300))),
-        "significance_method": "boundary-corrected likelihood ratio (3 extra parameters)",
-        "detected": bool(sigma >= 3.0 and dBIC > 0),
+        "significance_method": significance_method(k_extra),
+        "detected": is_detected(sigma, dBIC),
     }
 
 
@@ -483,7 +667,7 @@ def fap_from_surrogates(value: float, surrogates) -> tuple[float, float]:
     if s.size == 0 or not np.isfinite(value):
         return float("nan"), float("nan")
     p = (1.0 + np.sum(s >= value)) / (s.size + 1.0)
-    sigma = float(stats.norm.isf(p / 2.0)) if p < 1 else 0.0
+    sigma = sigma_from_p(p)
     return float(p), sigma
 
 
@@ -514,8 +698,10 @@ def weighted_mean(values, errors):
 
 
 def sigma_to_fap(sigma: float) -> float:
-    return float(2.0 * stats.norm.sf(abs(sigma)))
+    """One-sided Gaussian tail probability ``norm.sf(sigma)``."""
+    return p_from_sigma(abs(float(sigma)))
 
 
 def fap_to_sigma(p: float) -> float:
-    return float(stats.norm.isf(max(float(p), 1e-300) / 2.0))
+    """One-sided Gaussian-equivalent significance ``norm.isf(p)``."""
+    return sigma_from_p(p)

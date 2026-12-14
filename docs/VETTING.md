@@ -12,8 +12,13 @@ A row is **keep-provisional** only if **all** of the following hold:
 2. at least **two** of the three PHA bands (0-8, 8-18, 18-36) detect
    the line at `Delta BIC >= 10` with a finite `f0` error;
 3. every pair of detected bands agrees on `f0` within **2 combined
-   standard errors**, and the inverse-variance joint frequency agrees
-   with the survey frequency within 2 combined standard errors.
+   standard errors**, and the inverse-variance frequency of the
+   detected bands (the overlapping 0-36 joint fit is not counted
+   again) agrees with the survey frequency within 2 combined standard
+   errors.
+
+If a required `f0` error is missing or non-finite the check **fails
+closed** (demote): unverifiable coherence is not passed coherence.
 
 Otherwise the row is **demoted**.  Band splitting is a
 classify/demote test, **not** a confirmation: passing it promotes a row
@@ -24,55 +29,69 @@ demoted regardless of its local significance.
 
 * 256 s windows, `dt = 1/2048 s`, non-overlapping, fully inside the
   GTIs; fractional-rms PDS averaged over every full window (`m` =
-  number of windows), Poisson floor `2/mean_rate`.
+  number of windows).  Poisson floor uses the per-window `2*<1/r>`
+  convention with the per-PCU RXTE PCA dead-time factor
+  `1 - 2*(r_mean/n_pcu)*tau`
+  (`tau = 10 us`; PCUID 0-4 when present, else
+  `n_pcu=5` for our PCUID=255 all-PCU merged files; 0.2-1.2% at
+  0.5-3.07 kcts/s total, not the literal total-rate 1.0-6.1%).  A
+  guard compares the floor with the measured band PDS median and
+  high-frequency tail and retries with the uncorrected floor if the
+  floor is below the white level or the null fit fails.
 * Fit band 600-1000 Hz; bent-or-power-law null + one Lorentzian
   (`pipeline.statistics.fit_qpo_psd`), seeded at the survey frequency
   plus the `pipeline.broadline.broad_excess` broad-line seeds.
-* Detection: `Delta BIC >= 10` **and** `significance_sigma >= 3`.
+* Detection: `Delta BIC >= 10` alone, exactly as pre-registered.
 
 ## Results
 
 | source | obsid | survey f0 | 0-8 f0 | 8-18 f0 | 18-36 f0 | 0-36 f0 | verdict |
 |---|---|---:|---:|---:|---:|---:|---|
-| 4U1608 | 30062-02-01-00 | 658.52 | 658.5 (Y, 331.5) | 662.1 (n, 9.9) | 664.4 (n, -31.7) | 659.2 (Y, 497.1) | **demote** |
-| 4U1636 | 60032-01-05-00 | 747.69 | 930.3 (n, -34.6) | 739.1 (Y, 41.3) | 877.2 (n, -24.5) | 747.7 (Y, 81.2) | **demote** |
-| 4U1636 | 60032-01-24-00 | 775.40 | 780.2 (n, -34.6) | 776.4 (Y, 26.8) | 784.7 (n, -27.3) | 774.9 (Y, 85.2) | **demote** |
-| 4U1636 | 60032-01-12-00 | 817.40 | 686.4 (n, -34.6) | 825.8 (Y, 49.9) | 820.0 (n, -23.2) | 824.7 (Y, 71.7) | **demote** |
+| 4U1608 | 30062-02-01-00 | 658.52 | 658.4 (Y, 367.0) | 662.1 (n, 9.9) | 664.3 (n, -31.2) | 659.1 (Y, 517.1) | **demote** |
+| 4U1636 | 60032-01-05-00 | 747.69 | 930.3 (n, -34.6) | 739.6 (Y, 41.3) | 877.2 (n, -24.5) | 747.9 (Y, 77.4) | **demote** |
+| 4U1636 | 60032-01-24-00 | 775.40 | 780.5 (n, -27.8) | 776.4 (Y, 26.8) | 783.6 (n, -27.3) | 774.9 (Y, 85.2) | **demote** |
+| 4U1636 | 60032-01-12-00 | 817.40 | 817.4 (n, -34.6) | 826.0 (Y, 49.9) | 819.6 (n, -23.2) | 823.8 (Y, 87.9) | **demote** |
 | 4U1728 | 20083-01-04-01 | 923.89 | 690.6 (n, -34.6) | 983.6 (n, -34.6) | 923.9 (n, -31.1) | 893.7 (n, -10.6) | **demote** |
-| 4U1728 | 40033-06-03-05 | 873.02 | 893.2 (n, -34.6) | 865.1 (n, -14.1) | 875.4 (n, -32.0) | 873.4 (n, 1.7) | **demote** |
+| 4U1728 | 40033-06-03-05 | 873.02 | 893.2 (n, -34.6) | 865.1 (n, -14.1) | 875.3 (n, -32.0) | 873.4 (n, 1.7) | **demote** |
 
 `Y`/`n` = detected / not detected at `Delta BIC >= 10`; the
-parenthesised number is the fitted `Delta BIC`.
+parenthesised number is the fitted `Delta BIC`.  Only detected
+bands with a finite `f0` error count toward the two-band rule.
+An earlier implementation also required a post-hoc
+`significance_sigma >= 3`; that condition was not part of the
+pre-registered rule and has been removed.  Every band detected
+here has one-sided `sigma >= 7.3`, so it would not
+change any band flag.
 
 ### 4U1608 30062-02-01-00 — demote
 
-Survey frequency **658.52 Hz** (admission: xronos_provisional); joint fit **659.16 Hz**, Q = 54.9, rms = 6.41%, `Delta BIC = 497.1`.
+Survey frequency **658.52 Hz** (admission: xronos_provisional; n_pcu = 5); joint fit **659.15 Hz**, Q = 53.8, rms = 6.50%, `Delta BIC = 517.1`.
 Demoted because: detected in only 1 PHA band(s) (0-8).
 
 ### 4U1636 60032-01-05-00 — demote
 
-Survey frequency **747.69 Hz** (admission: xronos_provisional); joint fit **747.71 Hz**, Q = 22.9, rms = 4.09%, `Delta BIC = 81.2`.
+Survey frequency **747.69 Hz** (admission: xronos_provisional; n_pcu = 4); joint fit **747.93 Hz**, Q = 23.1, rms = 4.05%, `Delta BIC = 77.4`.
 Demoted because: detected in only 1 PHA band(s) (8-18).
 
 ### 4U1636 60032-01-24-00 — demote
 
-Survey frequency **775.40 Hz** (admission: xronos_provisional); joint fit **774.89 Hz**, Q = 54.8, rms = 5.73%, `Delta BIC = 85.2`.
+Survey frequency **775.40 Hz** (admission: xronos_provisional; n_pcu = 3); joint fit **774.89 Hz**, Q = 55.0, rms = 5.73%, `Delta BIC = 85.2`.
 Demoted because: detected in only 1 PHA band(s) (8-18).
 
 ### 4U1636 60032-01-12-00 — demote
 
-Survey frequency **817.40 Hz** (admission: broadline_provisional); joint fit **824.70 Hz**, Q = 34.7, rms = 5.27%, `Delta BIC = 71.7`.
-Demoted because: detected in only 1 PHA band(s) (8-18); joint frequency disagrees with the survey frequency by more than 2 combined sigma (7.74 Hz).
+Survey frequency **817.40 Hz** (admission: broadline_provisional; n_pcu = 3); joint fit **823.78 Hz**, Q = 33.3, rms = 5.51%, `Delta BIC = 87.9`.
+Demoted because: detected in only 1 PHA band(s) (8-18); inverse-variance f0 disagrees with the survey frequency by more than 2 combined sigma (8.60 Hz).
 
 ### 4U1728 20083-01-04-01 — demote
 
-Survey frequency **923.89 Hz** (admission: new candidate); joint fit **893.73 Hz**, Q = 100.0, rms = 2.55%, `Delta BIC = -10.6`.
-Demoted because: joint 0-36 PHA fit is below Delta-BIC 10; detected in only 0 PHA band(s) (none).
+Survey frequency **923.89 Hz** (admission: new candidate; n_pcu = 5); joint fit **893.73 Hz**, Q = 100.0, rms = 2.55%, `Delta BIC = -10.6`.
+Demoted because: joint 0-36 PHA fit is below Delta-BIC 10; detected in only 0 PHA band(s) (none); cannot verify the inverse-variance frequency against the survey frequency: no detected band with a finite f0 error.
 
 ### 4U1728 40033-06-03-05 — demote
 
-Survey frequency **873.02 Hz** (admission: new candidate); joint fit **873.37 Hz**, Q = 27.9, rms = 3.74%, `Delta BIC = 1.7`.
-Demoted because: joint 0-36 PHA fit is below Delta-BIC 10; detected in only 0 PHA band(s) (none).
+Survey frequency **873.02 Hz** (admission: new candidate; n_pcu = 5); joint fit **873.37 Hz**, Q = 27.9, rms = 3.74%, `Delta BIC = 1.7`.
+Demoted because: joint 0-36 PHA fit is below Delta-BIC 10; detected in only 0 PHA band(s) (none); cannot verify the inverse-variance frequency against the survey frequency: no detected band with a finite f0 error.
 
 ## Caveats
 
@@ -87,8 +106,5 @@ Demoted because: joint 0-36 PHA fit is below Delta-BIC 10; detected in only 0 PH
   detection is false: the line can be real but confined to one PHA
   band.  The three `xronos_provisional` rows return to the
   46-candidate target list; they are not deleted from it.
-* 4U 1608-52 30062-02-01-00 is the closest to surviving: its 8-18 PHA
-  fit has `Delta BIC = 9.9` (0.1 below the pre-registered threshold)
-  and `f0 = 662.1 +/- 0.9 Hz`, 3.4 combined sigma from the 0-8 value
-  (658.5 +/- 0.5 Hz), so it is demoted on both the band count and the
-  2 sigma frequency rule.
+* 4U 1608-52 30062-02-01-00 is the closest to surviving: only the 0-8 band is detected at `Delta BIC >= 10`; the 8-18 fit has `Delta BIC = 9.9` (below 10) and so does not count toward the two-band rule.  Were the 8-18 fit counted, its `f0 = 662.1 +/- 1.0 Hz` would differ from the 0-8 value (658.4 +/- 0.5 Hz) by 3.4 combined sigma; the pre-registered rule does not apply that comparison because 8-18 is not a detected band.
+  Poisson-floor guard on the joint 0-36 fit: floor/median = 1.033, floor/tail-mean = 0.996, warn = False (floor used = 1.24365e-03; dead-time rate = R/n_pcu).  The null fit converged, so the per-PCU floor does not drive the 0-36 fit.

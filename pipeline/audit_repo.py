@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from pipeline import io_layout
 from pipeline.tool_registry import TOOLS
+from pipeline.validate_outputs import iter_envelopes
 
 
 REQUIRED = [
@@ -57,7 +58,10 @@ def audit() -> dict:
     fits = [f for f in tracked if f.endswith((".fits", ".fit", ".evt"))]
     if fits:
         problems.append(f"{len(fits)} FITS file(s) are git-tracked")
-    n_outputs = len(list(io_layout.OUTPUT_ROOT.glob("*/*/qpo_summary.json"))) if io_layout.OUTPUT_ROOT.exists() else 0
+    # Count every tool envelope, including nested survey/null/vetting/XSPEC
+    # products (the old ``*/*/qpo_summary.json`` glob saw 79 of ~1,545).
+    n_outputs = (len(list(iter_envelopes(io_layout.OUTPUT_ROOT)))
+                 if io_layout.OUTPUT_ROOT.exists() else 0)
     return {"problems": problems, "notes": notes, "n_tools": len(TOOLS), "n_outputs": n_outputs}
 
 

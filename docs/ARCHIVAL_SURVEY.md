@@ -103,10 +103,11 @@ frequency-shift look-elsewhere null (`pipeline/broad_transient.py`,
 `docs/U38_BROAD_TRANSIENT.md`, 2026-12-03): the excess is **real in the hard
 band** (6 episodes / 19 windows in PHA>8, each episode `Delta BIC` 50-289, a
 coadded line at 844.5 Hz / Q=71 / rms 9.7 % / `Delta BIC` 909) but the
-all-energy episode-count statistic gives p=0.036 (2.1 sigma), and the PHA>8
-count gives p=0.005 (2.8 sigma, the 196-trial floor); it is **withdrawn as a
-transient claim** below the repository's 3 sigma standard.  810 Hz is not
-claimed.
+all-energy episode-count statistic gives p=0.0355 (**1.81 sigma** one-sided;
+the stored U38 report predates the one-sided convention and quotes 2.10), and
+the PHA>8 count gives p=0.0051 (**2.57 sigma** one-sided, the 196-trial floor);
+it is **withdrawn as a transient claim** below the repository's 3 sigma
+standard.  810 Hz is not claimed.
 
 ## Aql X-1 and 4U 1728-34 (corrected surveys complete)
 
@@ -327,7 +328,7 @@ valuable for the 844 Hz fit; the full 256 s survey re-run is pending.
 
 ### XRONOS 6.0 official-container survey (2026-12-01)
 
-The full 1,139-observation survey of the four LMXBs was re-run with the **official HEASoft 6.37.1 / XRONOS 6.0** image (`qpo/xronos_pds:latest`, `FROM heasoft:v6.37.1`; see [`HEASOFT_INSTALL.md`](HEASOFT_INSTALL.md#01-xronos-pds-through-the-adapter)).  `pipeline/xronos_survey.py` reads the cached PCA event files (`Event` bit 0 / all PCUs, PHA 0-36, `TIMEZERO` and FITS GTIs), builds a `dt = 1/2048 s` light curve with the gap bins dropped, runs the adapter **once per observation** through `pipeline/runners/run_tool_docker.sh` and keeps only the `qpo_summary.json` envelope.  The PDS uses `nbint = 32768` newbins per interval (**16 s windows**), fractional-rms normalisation (`normalization=2`, no SNR weighting) and the shared bent-null + Lorentzian fit; per-source fit bands are Aql X-1 500-1000 Hz, 4U 1608-52 / 4U 1636-53 600-1000 Hz, 4U 1728-34 700-1000 Hz.  Detection requires `significance_sigma >= 3` and `Delta BIC > 0` against the null.  The products are `outputs/xronos_survey/<source>/survey.json`, `outputs/xronos_survey/analysis.md` and `outputs/xronos_survey/comparison.md`; `pipeline/xronos_survey_aggregate.py` rebuilds them from the envelopes.
+The full 1,139-observation survey of the four LMXBs was re-run with the **official HEASoft 6.37.1 / XRONOS 6.0** image (`qpo/xronos_pds:latest`, `FROM heasoft:v6.37.1`; see [`HEASOFT_INSTALL.md`](HEASOFT_INSTALL.md#01-xronos-pds-through-the-adapter)).  `pipeline/xronos_survey.py` reads the cached PCA event files (`Event` bit 0 / all PCUs, PHA 0-36, `TIMEZERO` and FITS GTIs), builds a `dt = 1/2048 s` light curve with the gap bins dropped, runs the adapter **once per observation** through `pipeline/runners/run_tool_docker.sh` and keeps only the `qpo_summary.json` envelope.  The PDS uses `nbint = 32768` newbins per interval (**16 s windows**), fractional-rms normalisation (`normalization=2`, no SNR weighting) and the shared bent-null + Lorentzian fit; per-source fit bands are Aql X-1 500-1000 Hz, 4U 1608-52 / 4U 1636-53 600-1000 Hz, 4U 1728-34 700-1000 Hz.  Detection requires the **one-sided Gaussian-equivalent** `significance_sigma >= 3` (`p = 0.5*chi2.sf(2*dlnL, 3)`, `sigma = norm.isf(p)`; zero improvement gives 0, `p=0.05` gives 1.645 sigma) and `Delta BIC > 0` against the null.  The stored survey envelopes were produced before the one-sided/dead-time code changes; their `significance_sigma` and `detected` flags were migrated from the stored `delta_loglike` with `pipeline/recompute_significance.py` (1,471 envelopes, 0 detection-flag flips), and their deleted artefacts are recorded in `pruned_artifacts` so the stored envelopes validate.  The products are `outputs/xronos_survey/<source>/survey.json`, `outputs/xronos_survey/analysis.md` and `outputs/xronos_survey/comparison.md`; `pipeline/xronos_survey_aggregate.py` rebuilds them from the envelopes.
 
 #### Coverage
 
@@ -345,23 +346,23 @@ All 1,139 envelopes are `status = ok`; there are no failed observations.  This c
 
 | source | obsid | catalogue Hz | XRONOS Hz | rel. diff | sigma | Delta BIC |
 |---|---|---:|---:|---:|---:|---:|
-| AQLX1 | 20098-03-07-00 | 766.23 | 763.27 | 0.39% | 7.5 | 35 |
-| AQLX1 | 30072-01-01-01 | 676.00 | 677.33 | 0.20% | 14.9 | 204 |
+| AQLX1 | 20098-03-07-00 | 766.23 | 763.27 | 0.39% | 7.4 | 36 |
+| AQLX1 | 30072-01-01-01 | 676.00 | 677.33 | 0.20% | 14.8 | 204 |
 | AQLX1 | 30072-01-01-03 | 841.00 | 839.23 | 0.21% | 13.7 | 170 |
-| AQLX1 | 70069-03-02-01 | 772.87 | 769.44 | 0.44% | 12.4 | 134 |
+| AQLX1 | 70069-03-02-01 | 772.87 | 769.44 | 0.44% | 12.3 | 134 |
 | 4U1608 | 70058-01-37-00 | 856.16 | 856.13 | 0.00% | 28.6 | 803 |
 | 4U1608 | 70059-01-20-00 | 704.48 | 705.02 | 0.08% | 19.3 | 357 |
-| 4U1608 | 70059-03-02-02 | 845.85 | 845.99 | 0.02% | 15.1 | 211 |
+| 4U1608 | 70059-03-02-02 | 845.85 | 845.99 | 0.02% | 15.0 | 211 |
 | 4U1636 | 60032-01-12-00 | 817.45 | 822.00 | 0.56% | 13.6 | 168 |
-| 4U1636 | 60032-05-17-00 | 864.86 | 863.94 | 0.11% | 10.0 | 81 |
+| 4U1636 | 60032-05-17-00 | 864.86 | 863.94 | 0.11% | 9.9 | 82 |
 | 4U1728 | 10073-01-03-00 | 741.00 | 741.43 | 0.06% | 17.0 | 274 |
 | 4U1728 | 20083-01-03-02 | 892.54 | 892.74 | 0.02% | 14.1 | 183 |
 | 4U1728 | 20083-01-04-00 | 843.63 | 838.80 | 0.57% | 14.6 | 197 |
 | 4U1728 | 20083-01-04-02 | 853.01 | 853.76 | 0.09% | 16.1 | 243 |
-| 4U1728 | 30042-03-02-00 | 711.27 | 708.05 | 0.45% | 6.8 | 27 |
+| 4U1728 | 30042-03-02-00 | 711.27 | 708.05 | 0.45% | 6.7 | 28 |
 | 4U1728 | 50030-03-08-00 | 757.92 | 754.44 | 0.46% | 11.1 | 107 |
 | 4U1728 | 50030-03-08-01 | 771.80 | 770.02 | 0.23% | 11.9 | 125 |
-| 4U1728 | 50030-03-08-03 | 768.92 | 769.11 | 0.03% | 10.0 | 82 |
+| 4U1728 | 50030-03-08-03 | 768.92 | 769.11 | 0.03% | 9.9 | 82 |
 
 Recovery rate per source: AQLX1 4/11, 4U1608 3/6, 4U1636 2/3, 4U1728 8/8 — **17 of 28** catalogue rows are reproduced in frequency, all within 0.57 % and at the 2% tolerance; the 11 unmatched rows are listed in `outputs/xronos_survey/comparison.md`: the 16 s search does not confirm them (all survey `ok`), but **all 11 are recovered at 256 s with the patched broad-line seeding** (§256 s windows: fixed, below), so they are a window/seeding effect rather than missing data.
 
@@ -404,18 +405,18 @@ The families show the same parallel-track pattern as the earlier surveys: Aql X-
 | source | obsid | f0 (Hz) | sigma | Delta BIC | nearest catalogue (Hz) | vetting verdict |
 |---|---|---:|---:|---:|---:|---|
 | 4U1608 | 30062-02-01-01 | 601.21 | 13.9 | 177 | 702.35 | **drop** — band-edge (0.2% from the 600-1000 Hz limit); candidate absorbed by the known 702.4 Hz line (two-Lorentzian vs one-Lorentzian dBIC -26.3) (single-band recovery (soft keV band)) |
-| 4U1608 | 90408-01-01-03 | 615.03 | 7.9 | 43 | 702.35 | not vetted (<10σ) |
+| 4U1608 | 90408-01-01-03 | 615.03 | 7.8 | 43 | 702.35 | not vetted (<10σ) |
 | 4U1608 | 30062-02-01-00 | 658.52 | 17.8 | 302 | 702.35 | **provisional** — recovered in soft, mid |
 | 4U1636 | 60032-01-05-00 | 747.69 | 10.4 | 91 | 817.45 | **provisional** — single-band recovery (mid keV band) |
-| 4U1636 | 60032-01-09-03 | 755.35 | 6.1 | 17 | 817.45 | not vetted (<10σ) |
-| 4U1636 | 60032-01-20-01 | 756.24 | 15.6 | 226 | 817.45 | **drop** — candidate absorbed by the known 817.4 Hz line (two-Lorentzian vs one-Lorentzian dBIC -26.3) (single-band recovery (mid keV band)) |
+| 4U1636 | 60032-01-09-03 | 755.35 | 6.0 | 17 | 817.45 | not vetted (<10σ) |
+| 4U1636 | 60032-01-20-01 | 756.24 | 15.5 | 226 | 817.45 | **drop** — candidate absorbed by the known 817.4 Hz line (two-Lorentzian vs one-Lorentzian dBIC -26.3) (single-band recovery (mid keV band)) |
 | 4U1636 | 50030-02-10-00 | 762.14 | 17.7 | 297 | 817.45 | **drop** — candidate absorbed by the known 817.4 Hz line (two-Lorentzian vs one-Lorentzian dBIC -26.3) (single-band recovery (mid keV band)) |
 | 4U1636 | 60032-01-24-00 | 775.40 | 10.8 | 100 | 817.45 | **provisional** — single-band recovery (mid keV band) |
-| 4U1636 | 60032-05-04-00 | 783.27 | 5.5 | 9 | 817.45 | not vetted (<10σ) |
-| 4U1636 | 50030-02-05-00 | 903.05 | 7.5 | 37 | 864.86 | not vetted (<10σ) |
+| 4U1636 | 60032-05-04-00 | 783.27 | 5.3 | 9 | 817.45 | not vetted (<10σ) |
+| 4U1636 | 50030-02-05-00 | 903.05 | 7.4 | 37 | 864.86 | not vetted (<10σ) |
 | 4U1636 | 30053-02-01-01 | 903.65 | 9.9 | 80 | 864.86 | not vetted (<10σ) |
-| 4U1728 | 20083-01-04-01 | 923.89 | 5.7 | 13 | 892.54 | not vetted (<10σ) |
-| AQLX1 | 50049-02-15-05 | 648.71 | 7.8 | 41 | 676.00 | not vetted (<10σ) |
+| 4U1728 | 20083-01-04-01 | 923.89 | 5.6 | 13 | 892.54 | not vetted (<10σ) |
+| AQLX1 | 50049-02-15-05 | 648.71 | 7.7 | 41 | 676.00 | not vetted (<10σ) |
 
 Vetting (only the >=10σ rows; weaker rows stay listed but unvetted) re-derives the 16 s PDS on the host from the same events and checks (i) a forced-seed Lorentzian at the candidate frequency, (ii) 25 off-line forced fits at frequencies >=5% away, (iii) a two-Lorentzian fit against the nearest known catalogue line, and (iv) the fit in PHA 0-8, 8-18 and 18-36 keV.  In-family detections were not vetted, as instructed.
 
@@ -491,7 +492,7 @@ at 256 s** (2 % match; the other 256 s runs — Aql X-1 7/7, 4U 1608-52 3/3,
 The 256 s pass is validation only; the catalogue rows are unchanged and the
 16 s survey remains the catalogue source.
 
-#### Survey-wide null calibration (2026-12-03)
+#### Survey-wide null calibration (re-run 2026-12-14 with the corrected floor)
 
 `pipeline/xronos_survey_null.py` rebuilt the 16 s averaged PDS **on the host**
 for every one of the 1,139 cached observations (no container per observation),
@@ -504,22 +505,40 @@ than one 16 s window).
 
 | band | units | dBIC >= 10 | FAP/unit | 95% Wilson | expected FP / 2,278 |
 |---|---:|---:|---:|---|---:|
-| low 200-500 Hz | 1,135 | 3 | 0.264% | [0.090%, 0.774%] | 6.0 (17.6) |
-| high 1100-1400 Hz | 1,135 | 0 | 0.000% | [0.000%, 0.337%] | 0.0 (7.7) |
-| pooled | 2,270 | 3 | 0.132% | [0.045%, 0.388%] | 3.0 (8.8) |
+| low 200-500 Hz | 1,135 | 4 | 0.352% | [0.137%, 0.903%] | 4.0 (10.3) |
+| high 1100-1400 Hz | 1,135 | 0 | 0.000% | [0.000%, 0.337%] | 0.0 (3.8) |
+| pooled | 2,270 | 4 | 0.176% | [0.069%, 0.452%] | 4.0 (10.3) |
 
-The pre-registered `0/2,278 -> FAP < 0.17%, FP < 3.8` claim is met by the
-point estimates (0.132% < 0.17%; 3.0 < 3.8) but not by the 95% upper bounds
-(0.388%; 8.8).  All three crossings are in the 200-500 Hz band, where
-4U 1728-34 has a known ~363 Hz QPO and the low-frequency red noise is strong;
-they are broad/high-rms fits (2.5%, 19%, 33%) rather than kHz-QPO-like lines.
-A container re-run reproduces two of the three (one exactly, one to 3 dBIC)
-and misses the third, which is a window-alignment fluctuation of the host
-rebuild.  The clean high band is the defensible survey-wide null.
+The re-run used the corrected floor (per-window `2*<1/r>` plus the per-PCU
+dead-time factor; see below).  The pre-registered `0/2,278 -> FAP < 0.17%,
+FP < 3.8` claim is now met by **neither** the point estimates (0.176% > 0.17%;
+4.0 > 3.8) nor the 95% upper bounds (0.452%; 10.3).  All four crossings are in
+the 200-500 Hz band; the clean 1100-1400 Hz band remains **0/1,135** (FAP <
+0.337%, expected < 3.8 per 1,139 units) and is the defensible survey-wide
+null.  The 200-500 Hz band is not a clean null: 4U 1728-34 has a known
+~363 Hz QPO and low-frequency red noise is strong; the crossings are
+broad/low-frequency fits (host rms 2.6%, 3.0%, 19.5%, 37.1%), not kHz-QPO-like
+lines.
 
-The 60-observation host/container cross-check gives 0 false positives in each
-band and the same median `Delta BIC` (-25.43, the zero-rms BIC floor);
-58/60 low-band and 60/60 high-band values agree within 1 dBIC.
+The increase from the previous 3/2,270 came from the floor update: replacing
+the old `2/mean_rate` floor with the per-window `2*<1/r>` convention (plus the
+small per-PCU dead-time factor) moved **AQLX1 20092-01-01-03** from
+`Delta BIC = -25.4` (16 s PDS floor 1.079e-3) to `+38.3` (floor 1.275e-3;
+f0 = 228.0 Hz, Q = 100, rms = 3.0%); the dead-time factor alone changes the
+floor by only 0.2-1.2%.  A container re-run reproduces **2/4** host crossings
+(AQLX1 30188-03-11-00 exactly; 4U 1728-34 10073-01-04-00 within 0.3 dBIC) and
+does not reproduce the other two (the new 20092 crossing is not detected by
+the container; 60429-01-06-00 host f0 210.6 Hz vs container 454.2 Hz).  The
+new crossing is therefore a host-rebuild/window-floor effect, not a robust
+container detection; it is counted conservatively in the FAP above.
+
+The 60-observation host/container cross-check (re-run with the corrected
+floor) gives 0 false positives in each band and the same median `Delta BIC`
+(-25.43, the zero-rms BIC floor); median offset 0.00.  55/60 low-band and 60/60
+high-band values agree within 1 dBIC; the five low-band outliers (max abs
+offset 19.09) are weak excesses below threshold that reflect the per-window
+host floor vs the powspec frame rates and window alignment (details in
+`docs/XRONOS_SURVEY_STATISTICS.md`).
 
 #### Energy-coherence veto of the six candidate rows (2026-12-03)
 
@@ -529,28 +548,40 @@ seeded at the survey frequency and with the `broad_excess` broad-line seeds.
 The pre-registered criterion (stated before the fits in `docs/VETTING.md`):
 keep-provisional only if the joint 0-36 fit is detected at `Delta BIC >= 10`,
 at least two PHA bands detect at `Delta BIC >= 10` with finite `f0` errors, and
-the detected-band frequencies agree within 2 combined standard errors and with
-the survey frequency.
+the detected-band frequencies agree within 2 combined standard errors and their
+inverse-variance frequency (the overlapping 0-36 fit is not counted again)
+agrees with the survey frequency.  A missing error fails closed.  Detection is
+`Delta BIC >= 10` alone; the earlier post-hoc `significance_sigma >= 3` condition
+was removed (every detected band here has one-sided sigma >= 7.3 anyway).  The
+vetting was re-run with the per-PCU dead-time floor; the verdicts are unchanged.
 
 **All six rows are demoted (0/6 keep).**
 
 | source | obsid | survey Hz | 0-8 | 8-18 | 18-36 | 0-36 | verdict |
 |---|---|---:|---|---|---|---|---|
-| 4U1608 | 30062-02-01-00 | 658.52 | 658.5 (332) | 662.1 (9.9) | - | 659.2 (497) | demote |
-| 4U1636 | 60032-01-05-00 | 747.69 | - | 739.1 (41) | - | 747.7 (81) | demote |
+| 4U1608 | 30062-02-01-00 | 658.52 | 658.4 (367) | 662.1 (9.9) | - | 659.1 (517) | demote |
+| 4U1636 | 60032-01-05-00 | 747.69 | - | 739.6 (41) | - | 747.9 (77) | demote |
 | 4U1636 | 60032-01-24-00 | 775.40 | - | 776.4 (27) | - | 774.9 (85) | demote |
-| 4U1636 | 60032-01-12-00 | 817.40 | - | 825.8 (50) | - | 824.7 (72) | demote |
+| 4U1636 | 60032-01-12-00 | 817.40 | - | 826.0 (50) | - | 823.8 (88) | demote |
 | 4U1728 | 20083-01-04-01 | 923.89 | - | - | - | 893.7 (-11) | demote |
 | 4U1728 | 40033-06-03-05 | 873.02 | - | - | - | 873.4 (2) | demote |
 
 Entries are fitted `f0` (Hz) and, in parentheses, `Delta BIC`; `-` means not
 detected.  The three `xronos_provisional` rows are detected in one PHA band
-only at 256 s (4U 1608 658.52 in 0-8; 4U 1636 747.69/775.40 in 8-18), and the
-4U 1608 8-18 fit sits 0.1 below the `Delta BIC` threshold with a 3.4 sigma
-frequency offset.  The 817.4 Hz row is not reproduced: the 256 s joint fit
-finds 824.7 Hz (the XRONOS survey detection of that obsid is 822.0 Hz).  The
-two weak 4U 1728-34 rows are not confirmed at all (joint `Delta BIC` -10.6 and
-+1.7; the 923.89 Hz fit is pulled to the known 892.5 Hz line).
+only at 256 s (4U 1608 658.52 in 0-8; 4U 1636 747.69/775.40 in 8-18), so they
+fail the two-band rule.  For 4U 1608 30062-02-01-00 the 8-18 fit sits 0.1
+below the `Delta BIC` threshold (9.9); were it counted, its `f0` would differ
+from 0-8 by 3.4 combined sigma, but the pre-registered rule does not apply that
+comparison because 8-18 is not a detected band.  The 817.4 Hz row is not
+reproduced: the 256 s joint fit finds 823.8 Hz (the XRONOS survey detection of
+that obsid is 822.0 Hz) and its inverse-variance band frequency disagrees with
+817.4 Hz by 8.6 Hz.  The two weak 4U 1728-34 rows are not confirmed at all
+(joint `Delta BIC` -10.6 and +1.7; the 923.89 Hz fit is pulled to the known
+892.5 Hz line), and their survey-frequency comparison fails closed because no
+band is detected.  The 0-8/8-18/0-36 Poisson-floor guards are all below
+their warning thresholds (e.g. 30062 0-36 floor/tail-mean = 0.996, no warning);
+the 4U 1728 18-36 and 40033 0-36 fits triggered the null-fit retry with the
+uncorrected floor and converged, leaving the verdicts unchanged.
 
 A demotion is a **status** change, not evidence that the 16 s detections are
 false; it means the pre-registered energy-coherence criterion is not met.  The
@@ -561,23 +592,51 @@ three `xronos_provisional` rows return to the 46-candidate target list.
 The first null (`pipeline/xronos_null_calibration.py`) ran the container on 60
 of the 180 4U 1728-34 observations in the same two off-line bands.  It found
 **0/60** threshold crossings per band: every null fit returned the rms = 0
-solution (`Delta BIC = -25.43`), so the 95% upper limit was 6.0% per
-observation per band (<137 false threshold crossings in 1,139 observations x
-2 bands).  This is **superseded** by the survey-wide host rebuild above: the
-60-observation container products are retained only as the equivalence check
-(0 host and 0 container false positives per band, same median `Delta BIC`).
+solution (`Delta BIC = -25.43`).  Re-running it with the corrected per-PCU /
+per-window floor gives the same **0/60** in each band (median `Delta BIC`
+-25.43; one low-band guard retry on the short observation 40033-06-02-02) and
+the per-source per-epoch trials give 46 new candidates, 0 demoted below 3
+sigma and 40 at >=5 sigma.  This remains **superseded** by the survey-wide host
+rebuild above: the 60-observation container products are retained only as the
+equivalence check (0 host and 0 container false positives per band, same
+median `Delta BIC`, 55/60 low-band and 60/60 high-band values within 1 dBIC).
 
 **Dead time.**  The RXTE PCA has a non-paralyzable dead time `td ~ 10 us`
-(Belloni's timing lectures).  At the 0.50-3.07 kcts/s rates of the 63 detections
-the dead-time fraction is **0.50-2.98%**, the low-frequency white-noise level is
-suppressed by `2 r td = 1.0-6.1%`, and `sinc^2(pi nu td) > 0.999` across
-600-1000 Hz.  The dead-time notch at `1/td ~ 100 kHz` is two orders of
-magnitude above the band, and the QPO rms is unaffected at the <0.2% level, far
-below the 1-2% rms errors; the few-percent Poisson-level change is absorbed by
-the null model.  Only the brightest non-detections (~11 kcts/s) reach a ~10%
-dead-time fraction.  Dead time is therefore negligible for these detections, as
-prescribed by Belloni: it modifies the Poisson component (low-frequency
-depression plus the `1/td` feature), not the QPO.
+(Belloni's timing lectures).  The 63 detections have total all-PCU rates of
+0.50-3.07 kcts/s; **per PCU** the rate is `R/N_pcu`, so the fractional-rms
+white-noise level of the summed stream is suppressed by
+`1 - 2*tau*(sum r_i^2 / R) ≈ 1 - 2*(R/N_pcu)*td = 0.2-1.2%` for five PCUs
+(0.25-1.5% for four, 0.33-2.0% for three, up to 3.1% for two; the cached
+products carry `n_pcu` 2-5, mostly 5), **not** the literal total-rate `1.0-6.1%` (which
+over-corrects by the PCU count).  The measured 900-1000 Hz fractional-PDS mean
+of 4U 1608-52 30062-02-01-00 (R = 1,598 cts/s; PCUID=255 all-PCU merged file,
+`n_pcu=5`) is `1.250e-3`, matching `2/R = 1.252e-3`; the total-rate floor would
+be `1.212e-3` (3.0% low) and indeed made that band's null fit fail (the
+literal-formula rerun gave `dBIC = 31,132` instead of 497 with the old floor,
+or 517 with the per-PCU floor, before the guard).
+The adopted implementation therefore passes the per-PCU rate
+(`statistics.poisson_floor(..., dead_time_s=10 us, n_pcu=N)`, with unique
+PCUID 0-4 when present and `n_pcu=5` default for PCUID=255) through
+`Tools/xronos_pds`, `xronos_band_vet`, `xronos_survey_null` and
+`broad_transient`; the Python reference tools keep `dead_time_s=0`.  A guard
+compares the floor with the measured band-PDS median and high-frequency mean
+and warns/retries with the uncorrected floor if the floor is >2% below the
+high-frequency mean or the null fit fails.  On 30062 0-36 the per-PCU floor is
+`1.2437e-3` (floor/median = 1.033, floor/tail-mean = 0.996, no warning; null
+converged); the 4U 1728-34 18-36 and 40033 0-36 fits needed the null-fit retry
+and converged unchanged.
+
+The bias of *omitting* the per-PCU correction is small: a 1.2% floor error at
+3.07 kcts/s changes a Q~100, 6%-rms line's recovered rms by +0.1% (5.75% vs
+5.74%, `m ~ 220`, 12/12 detections).  The literal total-rate 6.1% floor error
+instead biases the same line low by 11-22% (4.5-5.1% vs 5.7%) and can collapse
+short-coadd (`m ~ 14`) fits to rms = 0.  The dead-time notch at `1/td ~ 100 kHz`
+is two orders of magnitude above the band and `sinc^2(pi nu td) > 0.999`
+across 600-1000 Hz; only the brightest non-detections (~11 kcts/s) reach a
+~10% dead-time fraction.  The stored 16 s survey envelopes predate this
+change; their sigma/detected flags were migrated from stored `delta_loglike`,
+while the host survey-wide null, the vetting and the 60-observation container
+calibration were re-run with the per-PCU floor.
 
 Reproduce the superseded 60-observation products with::
 
@@ -596,15 +655,28 @@ and the survey-wide calibration with::
 - No barycentric correction; frequencies can differ from barycentred literature values at the <0.01 % level, far below the 2% catalogue match.
 - `Delta BIC` is a single-epoch, single-trial value.  The survey-wide null
   (`docs/XRONOS_SURVEY_STATISTICS.md`, all 1,139 observations, two off-line
-  bands) gives **3/2,270** threshold crossings (0.13% per observation-band,
-  95% upper 0.39%; **0/1,135** in the clean 1100-1400 Hz band).  Applying the
-  survey multiplicity `N = 1,139 x 6,400 = 7.29e6` **once** to each row's
-  single-trial p leaves **41/46** rows at >=3 sigma and demotes the five
-  weakest (5.46-6.11 sigma local) to 1.0-2.7 sigma.  The 6,400-per-epoch
-  factor is kept only as a diagnostic and is not applied a second time.
+  bands, re-run with the corrected floor) gives **4/2,270** threshold
+  crossings (0.176% per observation-band, 95% upper 0.452%; **0/1,135** in
+  the clean 1100-1400 Hz band).  The survey multiplicity is derived per
+  source: `N = 324x8000 + 367x6400 + 268x6400 + 180x4800 = 7,520,000`
+  (AQLX1 2,592,000; 4U1608 2,348,800; 4U1636 1,715,200; 4U1728 864,000),
+  applied **once** to each row's single-trial p.  It leaves **41/46** rows at
+  >=3 sigma and demotes the five weakest (5.34-5.99 sigma local, one-sided)
+  to 0.53-2.42 sigma; using only the per-source survey multiplicity gives
+  1.42-2.92 sigma and changes no verdict.  The per-source per-epoch N_ind and
+  the per-source-only `sigma_trials` are diagnostics and are not chained into
+  the headline p-value.
 - The catalogue recovered-known rows are the validated sample; the 46 new candidates are a target list for epoch stacking and two-Lorentzian / energy-resolved vetting before any catalogue update.
 
 - The 256 s validation products (`outputs/xronos_survey_256s/`) are validation only and do not change the catalogue.
+
+- `pipeline/validate_outputs.py` now walks every nested envelope tree
+  (`outputs/**/qpo_summary.json`, excluding the aggregate `comparison`/`scores`/
+  `report` trees): **1,546** envelopes, **5** documented short-light-curve
+  `status=error` envelopes skipped with their reason (the same five 4U 1728-34
+  observations listed above), and **0** errors.  The XRONOS survey keeps only
+  `qpo_summary.json`; the discarded artefact names are recorded in
+  `pruned_artifacts` so the stored envelopes stay valid.
 
 ## Paper settings and reproduction
 
@@ -666,7 +738,9 @@ gives **841.0–843.6 Hz** (1–8 s), inside the paper's 615–895 Hz band.
 - **4U 1636-53:** the single-window 844 Hz candidate (ΔBIC 46) is **withdrawn**
   after the frequency-shift look-elsewhere (2026-12-03): the excess is real in
   PHA>8 (6 episodes, coadded ΔBIC 909) but the corrected episode count is
-  2.1-2.8 sigma, below 3 sigma.  The earlier 810 Hz claim was already withdrawn
+  1.8-2.6 sigma **one-sided** (2.1-2.8 sigma under the old two-sided conversion;
+  the stored U38 report still quotes the old values), below 3 sigma.  The
+  earlier 810 Hz claim was already withdrawn
   as a circular fixed-frequency fit.
 - **4U 1728-34:** a real kHz QPO at **841.0–843.6 Hz** (1–8 s; Q≈20; rms
   7.1 %; ΔBIC 114–127), coherent at 128 s (847.4 Hz, ΔBIC 117), inside the
