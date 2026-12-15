@@ -14,13 +14,13 @@ Two documented exceptions are handled explicitly, never silently:
   records the discarded file names in ``pruned_artifacts``; an artefact listed
   there is accepted as intentionally pruned.  An artefact that is simply
   missing (and not listed as pruned) is still an error.
-* **Known tool failures on short light curves.**  Five 4U 1728-34 observations
-  in ``outputs/xronos_survey_256s`` are shorter than one 256 s window, so the
-  adapter returned ``status = "error"`` with a ``nbint does not fit`` message.
-  They are documented in ``docs/ARCHIVAL_SURVEY.md`` and
-  ``docs/UNRESOLVED_ITEMS.md``; ``KNOWN_SKIPPED`` records each one with its
-  reason and the validator reports them as skipped rather than as passes.  A
-  ``status = "error"`` envelope that is *not* registered here is still an
+* **Shorter-window fallback.**  The five short 4U 1728-34 256 s-validation
+  observations (106k-295k bins) originally could not form a 256 s window and
+  returned ``status = "error"``.  The adapter now floors a fixed ``nbint`` to
+  the largest fitting power of two (128/64/32 s windows), so all five run and
+  there are no known skips.  ``KNOWN_SKIPPED`` is retained for any future
+  documented tool failure and reports it as skipped rather than as a pass; a
+  ``status = "error"`` envelope that is *not* registered there is still an
   error.
 """
 from __future__ import annotations
@@ -40,21 +40,10 @@ SCHEMA = io_layout.SCHEMA_ROOT / "qpo_summary.schema.json"
 #: Top-level output trees that hold aggregate copies/summaries, not envelopes.
 EXCLUDED_TOP = ("comparison", "scores", "report")
 
-#: Documented, expected short-light-curve tool failures (relative to the output
-#: root).  The 256 s validation pass could not build a full 256 s window for
-#: these five 4U 1728-34 observations; the 16 s survey path still covers them.
-KNOWN_SKIPPED = {
-    "xronos_survey_256s/4U1728/40033-06-03-00/qpo_summary.json":
-        "short 4U 1728-34 light curve: nbint=262144 does not fit in 212956 bins (<256 s)",
-    "xronos_survey_256s/4U1728/40033-06-02-02/qpo_summary.json":
-        "short 4U 1728-34 light curve: nbint=131072 does not fit in 106494 bins (<256 s)",
-    "xronos_survey_256s/4U1728/90406-01-01-00/qpo_summary.json":
-        "short 4U 1728-34 light curve: nbint=262144 does not fit in 215014 bins (<256 s)",
-    "xronos_survey_256s/4U1728/40027-06-01-04/qpo_summary.json":
-        "short 4U 1728-34 light curve: nbint=262144 does not fit in 229327 bins (<256 s)",
-    "xronos_survey_256s/4U1728/10073-01-10-00/qpo_summary.json":
-        "short 4U 1728-34 light curve: nbint=262144 does not fit in 258816 bins (<256 s)",
-}
+#: Documented, expected tool failures (relative to the output root).  Empty:
+#: the five short 4U 1728-34 256 s observations now run with a floored nbint
+#: (128/64/32 s windows) instead of failing.
+KNOWN_SKIPPED: dict[str, str] = {}
 
 
 def iter_envelopes(root: Path = io_layout.OUTPUT_ROOT):

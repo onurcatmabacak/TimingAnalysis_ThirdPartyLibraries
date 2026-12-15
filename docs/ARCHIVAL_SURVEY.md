@@ -495,9 +495,14 @@ the same values as before the patch.
 **256 s validation** (`configs/xronos_survey/256s/*.json`, products in
 `outputs/xronos_survey_256s/`; the 16 s survey products are untouched):
 
-*4U 1728-34, all 180 observations* (`--jobs 4`, 72.4 min): 175 envelopes `ok`,
-5 observations skipped because their light curve is shorter than one 256 s window
-(106k–259k bins < 524288; the tool cannot form one interval), 13 detections.
+*4U 1728-34, all 180 observations* (`--jobs 4`): 175 at the 256 s window and
+5 at a shorter window because their light curve cannot form one 256 s window
+(106k–295k bins; a fixed `nbint` is now floored to the largest power of two
+that fits): **128 s** for 10073-01-10-00, **64 s** for 40027-06-01-04,
+40033-06-03-00 and 90406-01-01-00, and **32 s** for 40033-06-02-02.  All 180
+envelopes are `ok`; **14** detections.  The 128 s run of 10073-01-10-00 adds a
+band-edge 990.34 Hz candidate (ΔBIC 39.0, m=1), which is not one of the eight
+catalogue lines below.
 **8/8 catalogue lines recovered:**
 
 | obsid | catalogue Hz | 256 s Hz | rel. diff | ΔBIC |
@@ -747,9 +752,9 @@ and the survey-wide calibration with::
 
 - `pipeline/validate_outputs.py` now walks every nested envelope tree
   (`outputs/**/qpo_summary.json`, excluding the aggregate `comparison`/`scores`/
-  `report` trees): **1,556** envelopes, **5** documented short-light-curve
-  `status=error` envelopes skipped with their reason (the same five 4U 1728-34
-  observations listed above), and **0** errors.  The XRONOS survey keeps only
+  `report` trees): **1,556** envelopes, **0** known skips, **1,556** validated,
+  and **0** errors (the five short 4U 1728-34 observations now run at shorter
+  128/64/32 s windows).  The XRONOS survey keeps only
   `qpo_summary.json`; the discarded artefact names are recorded in
   `pruned_artifacts` so the stored envelopes stay valid.
 

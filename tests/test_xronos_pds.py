@@ -269,3 +269,13 @@ def test_analyse_pds_guard_retries_with_uncorrected_floor(monkeypatch):
     assert fit["floor_used"] == pytest.approx(statistics.poisson_floor(m, mean_rate))
     assert len(calls) == 2
     assert any("retried with uncorrected floor" in w for w in warnings)
+
+
+def test_choose_nbint_floors_to_fit_short_light_curves():
+    """A fixed nbint must not round up above the light curve: the five short
+    4U 1728-34 256 s observations need the largest fitting power of two."""
+    assert xr.choose_nbint(258_816, {"nbint": 524_288}) == 131_072
+    assert xr.choose_nbint(229_327, {"nbint": 524_288}) == 131_072
+    assert xr.choose_nbint(106_494, {"nbint": 524_288}) == 65_536
+    for n in (64, 100, 1000, 258_816):
+        assert xr.choose_nbint(n, {"nbint": 524_288}) <= n

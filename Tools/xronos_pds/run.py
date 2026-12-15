@@ -73,15 +73,29 @@ def _pow2_nearest(n: float) -> int:
     return int(2 ** round(math.log2(n)))
 
 
+def _pow2_floor(n: float) -> int:
+    """Largest power of two that does not exceed ``n`` (min 32).
+
+    A fixed ``nbint`` must never round *up* above the light curve: for a light
+    curve shorter than the requested window the nearest power of two can be
+    larger than the data and the FFT interval cannot be formed (the five short
+    4U 1728-34 256 s observations).  Flooring to the largest fitting window
+    lets those observations run at the shorter window and records it in the
+    envelope.
+    """
+    n = max(float(n), 32.0)
+    return int(2 ** math.floor(math.log2(n)))
+
+
 def choose_nbint(n_bins: int, cfg: dict) -> int:
     """Newbins per interval: the configured value, else derived from n_segments."""
     if cfg.get("nbint"):
         nbint = int(cfg["nbint"])
         if nbint < 32 or nbint & (nbint - 1):
             raise ValueError(f"nbint must be a power of two >= 32 for the XRONOS FFT, got {nbint}")
-        return min(nbint, _pow2_nearest(n_bins))
+        return min(nbint, _pow2_floor(n_bins))
     n_segments = max(1, int(cfg.get("n_segments") or 16))
-    return min(_pow2_nearest(n_bins / n_segments), _pow2_nearest(n_bins))
+    return min(_pow2_nearest(n_bins / n_segments), _pow2_floor(n_bins))
 
 
 def choose_nintfm(cfg: dict) -> int:
@@ -363,7 +377,12 @@ def run(lc, meta, cfg, warnings):
     if abs(dtnb / lc.dt - round(dtnb / lc.dt)) > 1e-6:
         warnings.append(f"dtnb={dtnb} is not an integer multiple of the light-curve bin {lc.dt}; "
                         "XRONOS will round it")
+    requested_nbint = int(cfg.get("nbint") or 0)
     nbint = choose_nbint(len(lc), cfg)
+    if requested_nbint and nbint < requested_nbint:
+        warnings.append(
+            f"nbint reduced from {requested_nbint} to {nbint} to fit {len(lc)} bins "
+            f"(window {nbint * lc.dt:.3g} s)")
     nintfm = choose_nintfm(cfg)
     n_intervals = len(lc) // nbint
     if n_intervals < 1:

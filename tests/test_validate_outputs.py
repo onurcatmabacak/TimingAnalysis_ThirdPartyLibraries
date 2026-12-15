@@ -115,9 +115,7 @@ def test_registered_skip_that_recovers_is_validated_normally(tmp_path):
     assert summary["errors"] == []
 
 
-def test_the_five_short_lc_envelopes_are_documented():
-    assert len(vo.KNOWN_SKIPPED) == 5
-    obsids = {k.split("/")[-2] for k in vo.KNOWN_SKIPPED}
-    assert obsids == {"40033-06-03-00", "40033-06-02-02", "90406-01-01-00",
-                      "40027-06-01-04", "10073-01-10-00"}
-    assert all("256" in reason for reason in vo.KNOWN_SKIPPED.values())
+def test_no_known_skipped_envelopes_remain():
+    # The five short 4U 1728-34 256 s observations now run at 128/64/32 s
+    # windows (the fixed nbint is floored to the largest fitting power of two).
+    assert vo.KNOWN_SKIPPED == {}
